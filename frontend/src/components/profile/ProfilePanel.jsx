@@ -123,7 +123,7 @@ const Option = memo(function Option({ entry, selected, onChoose }) {
           <ProfileSprite id={entry.id} fallback={MISSING} className="h-16 w-16" />
         </span>
         <span className="w-full truncate text-center text-[13px] leading-tight text-ink">{formatSlug(entry.species)}</span>
-        <span className="font-mono text-[10px] text-ink-soft">{String(entry.number).padStart(4, '0')}</span>
+        <span className="font-mono text-xs text-ink-soft">{String(entry.number).padStart(4, '0')}</span>
       </button>
     </li>
   );

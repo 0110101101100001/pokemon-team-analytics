@@ -24,12 +24,12 @@ function ThemePreview({ theme }) {
     <span aria-hidden="true" className="block overflow-hidden rounded-sm border border-line bg-bg">
       <span className="flex items-center justify-between bg-header px-2 py-1.5">
         <span className="font-serif text-[13px] font-bold text-header-ink">Smearglepedia</span>
-        <span className="rounded-sm bg-accent-fill px-1.5 py-0.5 text-[10px] font-semibold leading-none text-accent-on">Entrar</span>
+        <span className="rounded-sm bg-accent-fill px-1.5 py-0.5 text-xs font-semibold leading-none text-accent-on">Entrar</span>
       </span>
       <span className="block p-2">
         <span className="flex items-center gap-2 rounded-sm border border-ink bg-surface py-1 pl-2 pr-1 shadow-hard-sm">
           <span className="min-w-0 flex-1">
-            <span className="block font-mono text-[9px] text-ink-soft">
+            <span className="block font-mono text-xs text-ink-soft">
               Nº {String(pokemon.number).padStart(4, '0')}{pokemon.shiny ? ' · shiny' : ''}
             </span>
             <span className="block truncate font-serif text-sm font-bold leading-tight text-ink">{formatSlug(pokemon.species ?? theme.id)}</span>

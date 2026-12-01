@@ -11,8 +11,8 @@ export function LearnersToggle({ move, open, panelId, onToggle, label = `Pokémo
       aria-expanded={open}
       aria-controls={open ? panelId : undefined}
       aria-label={label}
-      className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] border-ink px-2 font-reading text-[13px] font-semibold leading-none text-ink transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt sm:px-2.5 ${
-        open ? 'bg-paper-2' : 'bg-paper hover:bg-paper-2'
+      className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] px-2 font-reading text-[13px] font-semibold leading-none text-ink-soft transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt sm:px-2.5 ${
+        open ? 'border-ink bg-paper-2 text-ink' : 'border-transparent hover:border-ink/40 hover:text-ink'
       }`}
     >
       <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

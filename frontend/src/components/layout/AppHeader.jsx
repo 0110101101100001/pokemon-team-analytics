@@ -1,4 +1,4 @@
-import { Suspense, lazy, memo, useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Suspense, lazy, memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import SectionTabs from './SectionTabs';
 import { InkEdge, PaintSpeckle } from '../InkDecor';
 import ProfileAvatar from '../profile/ProfileAvatar';
@@ -52,6 +52,7 @@ const subscribePhone = (onChange) => {
   return () => query.removeEventListener('change', onChange);
 };
 const readPhone = () => window.matchMedia(PHONE_QUERY).matches;
+const OTHER_LOGO_DELAY_MS = 3000;
 
 function BrandMark({ collapsed }) {
   const theme = useSyncExternalStore(subscribeTheme, readTheme);
@@ -65,10 +66,16 @@ function BrandMark({ collapsed }) {
   const full = pick('logo');
   const reduced = pick('reducedLogo');
   const reducedActive = collapsed || phone;
+  // Só a versão visível baixa na abertura; a outra entra uns segundos depois, pronta para a troca ao recolher.
+  const [warm, setWarm] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setWarm(true), OTHER_LOGO_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <span className={`relative block ${EASE} ${collapsed ? BOX.collapsed : BOX.open}`}>
-      <img
+      {(warm || !reducedActive) && <img
         src={full.src}
         srcSet={`${full.src} 1x, ${full.src2x} 2x`}
         alt={reducedActive ? '' : BRAND_ALT}
@@ -78,8 +85,8 @@ function BrandMark({ collapsed }) {
         decoding="async"
         onError={fallBack('logo')}
         className={`absolute left-0 top-0 h-full w-auto max-w-none origin-left ${LAYER} ${HIDDEN} ${collapsed ? '' : 'sm:visible sm:scale-100 sm:opacity-100'}`}
-      />
-      <img
+      />}
+      {(warm || reducedActive) && <img
         src={reduced.src}
         alt={reducedActive ? 'Smearglepedia' : ''}
         aria-hidden={reducedActive ? undefined : true}
@@ -90,7 +97,7 @@ function BrandMark({ collapsed }) {
         className={`absolute left-0 top-0 h-full w-auto max-w-none origin-left ${LAYER} ${SHOWN} ${
           collapsed ? '' : 'sm:invisible sm:scale-95 sm:opacity-0'
         }`}
-      />
+      />}
     </span>
   );
 }

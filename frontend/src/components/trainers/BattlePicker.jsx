@@ -5,7 +5,7 @@ import { BATTLE_GROUPS } from '../../utils/trainers';
 // Acima disso os chips ocupariam linhas demais: vira um seletor com setas e menu.
 const MAX_CHIPS = 6;
 
-const SUBTITLE = 'font-reading text-[11px] font-semibold text-ink-soft';
+const SUBTITLE = 'font-reading text-xs font-semibold text-ink-soft';
 const ACTIVE = 'border-accent bg-accent/10 text-ink';
 const IDLE = 'border-ink/35 text-ink hover:border-ink';
 
@@ -146,7 +146,7 @@ function BattleSelect({ entries, value, onChange }) {
         className={`flex h-12 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-sm border-[1.5px] px-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:max-w-[22rem] ${ACTIVE}`}
       >
         <span className="min-w-0 flex-1"><EntryText entry={current} /></span>
-        <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-soft">{index + 1}/{entries.length}</span>
+        <span className="shrink-0 font-mono text-xs tabular-nums text-ink-soft">{index + 1}/{entries.length}</span>
         <ChevronDown className={`h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       <button type="button" onClick={() => step(1)} aria-label="Próxima batalha" className={arrow}>

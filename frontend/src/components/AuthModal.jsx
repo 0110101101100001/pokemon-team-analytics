@@ -5,8 +5,8 @@ import { MIN_PASSWORD, passwordProblem } from '../utils/accountSecurity';
 
 // login e signup são as abas; forgot pede o e-mail do link de redefinição; recovery é a volta desse link.
 const MODES = {
-  login: { title: 'Bem-vindo de volta', subtitle: 'Abra seu guia de campo.', submit: 'Entrar' },
-  signup: { title: 'Nova conta', subtitle: 'Cadastre-se para salvar seus times.', submit: 'Criar conta' },
+  login: { title: 'Entrar', subtitle: 'Use o e-mail e a senha da sua conta.', submit: 'Entrar' },
+  signup: { title: 'Criar conta', subtitle: 'Com uma conta, você salva times, builds, favoritos e o histórico.', submit: 'Criar conta' },
   forgot: { title: 'Esqueci minha senha', subtitle: 'Mandamos um link para você criar uma senha nova.', submit: 'Enviar link' },
   recovery: { title: 'Nova senha', subtitle: 'Escolha a senha que vai usar daqui em diante.', submit: 'Salvar senha' },
 };

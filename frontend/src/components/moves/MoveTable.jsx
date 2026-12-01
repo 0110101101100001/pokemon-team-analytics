@@ -60,17 +60,18 @@ function MoveTable({ moves, openMove, onToggleMove, onSelectMove, entryByName, o
 
   return (
     <>
-      <div className="paper-card overflow-x-auto">
+      {/* Largura de leitura: em telas largas as colunas se espalhavam e o botão "Pokémon" ia para a outra ponta. */}
+      <div className="paper-card max-w-5xl overflow-x-auto">
         <table className="w-full border-collapse font-reading text-sm text-smeargle-text">
           <thead>
             <tr className="border-b border-umber/20 text-left">
               <th scope="col" className={HEAD}>Golpe</th>
-              <th scope="col" className={HEAD}>Tipo</th>
-              <th scope="col" className={`${HEAD} max-sm:hidden`}>Categoria</th>
-              <th scope="col" className={`${HEAD} text-right`}>Poder</th>
-              <th scope="col" className={`${HEAD} text-right max-sm:hidden`}>Precisão</th>
-              <th scope="col" className={`${HEAD} text-right max-md:hidden`}>PP</th>
-              <th scope="col" className={`${HEAD} text-right`}><span className="sr-only">Quem aprende</span></th>
+              <th scope="col" className={`${HEAD} w-28`}>Tipo</th>
+              <th scope="col" className={`${HEAD} w-28 max-sm:hidden`}>Categoria</th>
+              <th scope="col" className={`${HEAD} w-20 text-right`}>Poder</th>
+              <th scope="col" className={`${HEAD} w-24 text-right max-sm:hidden`}>Precisão</th>
+              <th scope="col" className={`${HEAD} w-16 text-right max-md:hidden`}>PP</th>
+              <th scope="col" className={`${HEAD} w-px text-right`}><span className="sr-only">Quem aprende</span></th>
             </tr>
           </thead>
           <tbody>

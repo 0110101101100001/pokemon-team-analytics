@@ -61,10 +61,11 @@ export default function TypesSection({ onShowPokemon }) {
       <SectionHeading
         title="Tabela de tipos"
         subtitle="Quanto dano cada tipo de ataque causa em cada tipo, na geração atual (com Fairy)."
-        hint="Toque num tipo para ver o resumo"
       />
 
-      <section aria-labelledby="tipos-matriz" className="space-y-3">
+      {/* Em telas largas a matriz fica à esquerda e o resumo do tipo e a defesa ao lado, no espaço que sobrava. */}
+      <div className="grid items-start gap-6 min-[1400px]:grid-cols-[auto_minmax(0,1fr)]">
+      <section aria-labelledby="tipos-matriz" className="min-w-0 space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
           <h3 id="tipos-matriz" className="section-title !mb-0">Matriz de efetividade</h3>
           <ul className="flex flex-wrap gap-x-3 gap-y-1 font-reading text-xs text-ink-soft" aria-label="Legenda da matriz">
@@ -77,13 +78,14 @@ export default function TypesSection({ onShowPokemon }) {
         <TypeMatrix selected={selected} onSelectType={selectType} />
       </section>
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2 min-[1400px]:grid-cols-1">
         <div ref={panelRef} className="min-w-0 scroll-mt-28">
           <TypePanel type={selected} onSelect={selectType} onShowPokemon={onShowPokemon} />
         </div>
         <div className="min-w-0">
           <DefenseCalculator first={first} second={second} onChange={changeDefense} />
         </div>
+      </div>
       </div>
     </div>
   );

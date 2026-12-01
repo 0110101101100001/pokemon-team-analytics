@@ -64,17 +64,23 @@ function normalizeSet(name, raw) {
   };
 }
 
-let request = null;
+const tierRequests = new Map();
 
 /**
- * Todas as builds (gen9.json, ~1 MB), baixadas à parte e uma vez: só o esboço de times precisa delas,
- * porque percorre o meta inteiro. Quem olha um Pokémon usa fetchSmogonSets, que baixa só o arquivo dele.
+ * As builds que o esboço e a comparação usam em um tier de singles (`tierKey`: 'ou', 'uu'…): a primeira de cada
+ * Pokémon, no formato do gen9.json ({ nome: { tier: { build } } }), de public/data/sketch-sets (scripts/
+ * build-smogon-sets.mjs). ~25 KB por tier, no lugar do gen9.json inteiro (~1 MB). Uma vez por tier na sessão.
  */
-export function loadAllSets() {
-  request ??= import('../data/gen9.json').then((module) => module.default).catch((error) => {
-    request = null;
-    throw error;
-  });
+export function loadTierSets(tierKey) {
+  let request = tierRequests.get(tierKey);
+  if (!request) {
+    request = fetchStaticJson(`sketch-sets/${tierKey}.json`).then((sets) => {
+      if (!sets) throw new Error(`Builds do tier ${tierKey} indisponíveis`);
+      return sets;
+    });
+    request.catch(() => tierRequests.delete(tierKey));
+    tierRequests.set(tierKey, request);
+  }
   return request;
 }
 

@@ -20,12 +20,12 @@ function MobileTurnBar({ fighters, sides, picks, trapped, onPass }) {
       <div className="grid grid-cols-2 gap-3">
         {fighters.map((fighter, index) => (
           <div key={index} className="min-w-0">
-            <p className="flex items-baseline justify-between gap-1 font-mono text-[11px] tabular-nums text-umber">
+            <p className="flex items-baseline justify-between gap-1 font-mono text-xs tabular-nums text-umber">
               <span className="truncate font-reading text-xs font-semibold text-ink">{fighter.name}</span>
               {fighter.current}/{fighter.max}
             </p>
             <HpTrack current={fighter.current} max={fighter.max} preview={fighter.current ? fighter.preview : null} className="mt-0.5 h-2" />
-            <p className="mt-0.5 truncate font-reading text-[11px] italic text-ink-soft">{moveName(index)}</p>
+            <p className="mt-0.5 truncate font-reading text-xs italic text-ink-soft">{moveName(index)}</p>
           </div>
         ))}
       </div>

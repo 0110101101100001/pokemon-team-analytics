@@ -9,7 +9,7 @@ export const loadPokemonDrawer = () => import('./PokemonDrawer');
 const PokemonDrawer = lazy(loadPokemonDrawer);
 
 function DrawerFallback() {
-  return <SmeargleSway label="Molhando o pincel..." className="h-full" />;
+  return <SmeargleSway label="Carregando..." className="h-full" />;
 }
 
 /**

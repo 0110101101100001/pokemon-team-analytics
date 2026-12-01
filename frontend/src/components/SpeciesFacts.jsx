@@ -15,13 +15,13 @@ function ScaleTile({ label, value, note }) {
         <span className={LABEL}>{label}</span>
         <span className="font-mono text-sm font-bold tabular-nums text-ink">
           {value}
-          <span className="text-[10px] font-medium text-umber">/{SPECIES_STAT_MAX}</span>
+          <span className="text-xs font-medium text-umber">/{SPECIES_STAT_MAX}</span>
         </span>
       </div>
       <div className="brush-bar-track mt-1.5 !h-1.5">
         <div className="brush-bar bg-olive" style={{ width: `max(${(value / SPECIES_STAT_MAX) * 100}%, 4px)` }} />
       </div>
-      {note && <span className="mt-1 block text-[11px] italic text-ink-soft">{note}</span>}
+      {note && <span className="mt-1 block text-xs italic text-ink-soft">{note}</span>}
     </div>
   );
 }
@@ -36,7 +36,7 @@ function FactTile({ label, children }) {
 }
 
 /**
- * Dados da espécie na Ficha de Campo: captura, felicidade e curva de XP; e as classificações
+ * Dados da espécie no Resumo da ficha: captura, felicidade e curva de XP; e as classificações
  * (bebê, lendário, mítico), a geração de estreia, habitat, forma e cor.
  * A PokéAPI guarda esses dados só na espécie; a estreia é a única que segue a forma escolhida (`formName`).
  */
@@ -47,13 +47,13 @@ function SpeciesFacts({ species, formName, formLabel, gridGeneration, isAlternat
   return (
     <div className="space-y-3">
       {isAlternateForm && (
-        <p className="text-[11px] italic text-ink-soft">
+        <p className="text-xs italic text-ink-soft">
           A estreia é a de {formLabel}; os outros dados são da espécie, que a PokéAPI não separa por forma.
         </p>
       )}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="space-y-2">
-          <h4 className="font-reading text-sm font-bold text-ink">Captura & Criação</h4>
+          <h4 className="font-reading text-sm font-bold text-ink">Captura e criação</h4>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {facts.captureRate != null && (
               <ScaleTile label="Taxa de captura" value={facts.captureRate} note={captureDifficulty(facts.captureRate)} />

@@ -5,6 +5,7 @@ import { thumbnailSpriteUrl } from '../../services/api';
 import { formatSlug } from '../../utils/filters';
 import { capitalize } from '../../utils/typeColors';
 import { useTeamBuilderScore } from '../../hooks/useTeamBuilderScore';
+import { formatPercent } from '../../utils/formatPercent';
 
 const SUGGESTION_LIMIT = 8;
 
@@ -13,7 +14,7 @@ const listTypes = (types) => types.map(capitalize).join(', ');
 /** Motivos de uma sugestão em uma linha curta (também usado pelo esboço). */
 export function describeReasons({ patched, newCoverage, countered, usage, partners = [], answers = [], core }) {
   const parts = [];
-  if (usage != null) parts.push(`${usage.toFixed(1)}% de uso`);
+  if (usage != null) parts.push(`${formatPercent(usage)} de uso`);
   if (partners.length) parts.push(`par de ${partners.join(', ')}`);
   if (core) parts.push(`mesmo núcleo de ${core}`);
   if (answers.length) parts.push(`segura ${answers.join(', ')}`);
@@ -37,7 +38,7 @@ const SuggestionRow = memo(function SuggestionRow({ pokemon, score, detail, onAd
             <span className="font-reading text-sm font-semibold text-smeargle-text">{formatSlug(pokemon.name)}</span>
             {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-[8px]" />)}
           </span>
-          {detail && <span className="mt-0.5 block truncate font-serif text-[11px] italic text-smeargle-textDim/80">{detail}</span>}
+          {detail && <span className="mt-0.5 block truncate font-serif text-xs italic text-smeargle-textDim/80">{detail}</span>}
         </span>
         <span className="shrink-0 rounded-sm bg-umber px-2 py-0.5 font-mono text-sm tabular-nums text-paper">{score}</span>
         <Plus className="h-4 w-4 shrink-0 text-umber/60" aria-hidden="true" />

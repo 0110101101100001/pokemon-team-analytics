@@ -46,7 +46,7 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
     content = (
       <p className="flex items-center gap-2 text-sm text-umber">
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-        Molhando o pincel...
+        Carregando...
       </p>
     );
   } else if (collections.status === 'error') {
@@ -70,7 +70,7 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
                 className="flex w-[4.5rem] cursor-pointer flex-col items-center rounded-md border border-transparent px-1 py-1 transition-colors hover:border-smeargle-olive/50 hover:bg-smeargle-olive/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-transparent disabled:hover:bg-transparent"
               >
                 <img src={thumbnailSpriteUrl(entry.id)} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 object-contain" />
-                <span className="w-full truncate text-center font-serif text-[11px] font-semibold text-smeargle-text">{name}</span>
+                <span className="w-full truncate text-center font-serif text-xs font-semibold text-smeargle-text">{name}</span>
               </button>
             </li>
           );
@@ -88,7 +88,7 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
         aria-controls={panelId}
         className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
       >
-        <span className="font-hand text-xl leading-none text-umber">dos favoritos e vistos</span>
+        <span className="font-hand text-xl leading-none text-umber">Favoritos e vistos</span>
         <ChevronDown
           className={`h-4 w-4 shrink-0 text-umber transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
           aria-hidden="true"
@@ -115,7 +115,7 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
               {label}
               {count > 0 && (
-                <span className="font-mono text-[11px] tabular-nums text-ink-soft">{count}</span>
+                <span className="font-mono text-xs tabular-nums text-ink-soft">{count}</span>
               )}
               <BrushUnderline color="var(--accent)" active={selected} className="inset-x-2 -bottom-0.5 h-[5px] w-[calc(100%-1rem)]" />
             </button>

@@ -10,8 +10,9 @@ const SLOTS = Array.from({ length: TEAM_SIZE }, (_, index) => index);
 const TeamSlot = memo(function TeamSlot({ pokemon, selected, onSelect, onRemove }) {
   if (!pokemon) {
     return (
-      <li className="flex h-28 items-center justify-center rounded-sketch border-2 border-dashed border-umber/25 font-hand text-lg text-umber/45">
-        vazio
+      // Vaga livre: baixa quando o time está vazio; numa linha com Pokémon, estica até a altura dos cards.
+      <li className="h-full min-h-14 rounded-sketch border-2 border-dashed border-umber/25">
+        <span className="sr-only">Vaga livre</span>
       </li>
     );
   }

@@ -31,7 +31,7 @@ function TrainerSearch({ trainers, onPick }) {
   return (
     <div>
       <label className="block">
-        <span className="mb-0.5 block font-hand text-base leading-none text-umber">treinador</span>
+        <span className="mb-0.5 block font-hand text-base leading-none text-umber">Treinador</span>
         <span className="relative block">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-umber/70" aria-hidden="true" />
           <input
@@ -155,9 +155,9 @@ function TrainerTeamPicker({ pool, activeMember, initialBattleId = null, onPick 
   const members = useMemo(() => membersOf(battle, state.battleData), [battle, state.battleData, membersOf]);
 
   return (
-    <SourcePanel title="time de um treinador" selected={trainer && battle ? [trainer.name, stageName(battle)?.toLowerCase()].filter(Boolean).join(' · ') : trainer?.name} defaultOpen={Boolean(initialBattleId)} onOpen={load}>
+    <SourcePanel title="Time de um treinador" selected={trainer && battle ? [trainer.name, stageName(battle)?.toLowerCase()].filter(Boolean).join(' · ') : trainer?.name} defaultOpen={Boolean(initialBattleId)} onOpen={load}>
       {state.status === 'loading' && (
-        <BrushLoader label="Chamando os treinadores..." className="items-start py-2" />
+        <BrushLoader label="Carregando os treinadores..." className="items-start py-2" />
       )}
 
       {state.status === 'error' && (

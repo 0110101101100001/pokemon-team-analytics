@@ -28,9 +28,9 @@ function PartyStrip({ bench, pool, planned, inBattle, onBring, onAdd, onRemove }
   return (
     <div className="rounded-md border border-sepia/30 bg-page/50 px-2.5 py-2" role="group" aria-label="Reservas">
       <div className="flex items-baseline gap-2">
-        <span className="font-hand text-lg leading-none text-sepia">reservas</span>
+        <span className="font-hand text-lg leading-none text-sepia">Reservas</span>
         {bench.length > 0 && (
-          <span className="font-reading text-[11px] italic text-umber">
+          <span className="font-reading text-xs italic text-umber">
             {inBattle ? 'toque para trocar no próximo turno' : 'toque para pôr em campo'}
           </span>
         )}
@@ -74,7 +74,7 @@ function PartyStrip({ bench, pool, planned, inBattle, onBring, onAdd, onRemove }
                     decoding="async"
                     className={`h-10 w-10 object-contain ${down ? 'opacity-50 [filter:grayscale(1)_sepia(0.7)]' : ''}`}
                   />
-                  <span className={`font-mono text-[10px] font-bold tabular-nums ${down ? 'text-vermilion-deep' : 'text-umber'}`}>{memberState(member)}</span>
+                  <span className={`font-mono text-xs font-bold tabular-nums ${down ? 'text-vermilion-deep' : 'text-umber'}`}>{memberState(member)}</span>
                 </button>
                 {!inBattle && (
                   <button

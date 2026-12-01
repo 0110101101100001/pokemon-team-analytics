@@ -14,7 +14,7 @@ import { MAX_TYPE_FILTERS, typeFilterCount } from '../utils/filters';
 import { setRegistered, usePreferences } from '../preferences/usePreferences';
 
 const REGIONAL_NOTICES = {
-  loading: { icon: Loader2, iconClass: 'animate-spin', text: 'Folheando a Pokédex regional...' },
+  loading: { icon: Loader2, iconClass: 'animate-spin', text: 'Carregando a Pokédex regional...' },
   error: { icon: TriangleAlert, iconClass: 'text-vermilion-deep', text: 'Não foi possível carregar esta Pokédex regional agora. Tente de novo em instantes.' },
 };
 
@@ -189,10 +189,9 @@ function PokedexSection({
       )}
 
       <SectionHeading
-        rule={!showGenerations}
         wideSubtitle
         asideBesideTitle
-        title={isRegional ? 'Registro Regional' : 'Registro Nacional'}
+        title={isRegional ? 'Pokédex Regional' : 'Pokédex Nacional'}
         subtitle={(
           <>
             {/* Celular: o contador numa linha só. */}

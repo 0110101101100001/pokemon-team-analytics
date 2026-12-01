@@ -318,7 +318,7 @@ function FiltersBar({
         <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
         Filtros
         {activeFilters.length > 0 && (
-          <span className="rounded-full bg-[color:var(--header-accent-text,var(--paint-pistachio))] px-1.5 font-mono text-[11px] font-bold tabular-nums text-header">
+          <span className="rounded-full bg-[color:var(--header-accent-text,var(--paint-pistachio))] px-1.5 font-mono text-xs font-bold tabular-nums text-header">
             {activeFilters.length}
           </span>
         )}
@@ -336,7 +336,7 @@ function FiltersBar({
         Avançados
         {/* Texto pequeno: o tema pode trocar o tom de destaque do header por um com contraste (--header-accent-text). */}
         {advancedCount > 0 && (
-          <span className="font-mono text-[11px] font-bold tabular-nums text-[color:var(--header-accent-text,var(--paint-pistachio))]">
+          <span className="font-mono text-xs font-bold tabular-nums text-[color:var(--header-accent-text,var(--paint-pistachio))]">
             {advancedCount}
           </span>
         )}

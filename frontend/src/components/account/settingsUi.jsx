@@ -18,7 +18,7 @@ export function PanelSection({ title, description, children, className = '' }) {
   );
 }
 
-export function Loading({ children = 'Molhando o pincel...' }) {
+export function Loading({ children = 'Carregando...' }) {
   return (
     <BrushLoader label={children} className="py-10" />
   );

@@ -14,6 +14,7 @@ import { formatSlug } from '../../utils/filters';
 import { setLine } from '../../utils/sketchExplain';
 import { fixesForSlot, checksOf, pickFix, worstThreat } from '../../utils/sketchEdit';
 import { ROLE_LABELS } from '../../utils/teamRoles';
+import { formatPercent } from '../../utils/formatPercent';
 
 /** Por quanto tempo o retorno da última edição (deltas e pulso na grade) fica visível. */
 const FEEDBACK_MS = 4000;
@@ -23,7 +24,7 @@ const FEEDBACK_MS = 4000;
 function Expandable({ summary, children, className = '' }) {
   return (
     <details className={`group ${className}`}>
-      <summary className="flex cursor-pointer list-none items-center gap-1 text-[11px] font-semibold text-brown marker:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-semibold text-brown marker:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
         <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
         {summary}
       </summary>
@@ -62,7 +63,7 @@ function ScoreBadge({ value, caption, title }) {
   return (
     <span className="flex flex-col items-center rounded-sketch bg-umber px-2.5 py-1 text-paper" title={title}>
       <span className="font-mono text-xl font-bold leading-none tabular-nums">{value}</span>
-      <span className="text-[11px]">{caption}</span>
+      <span className="text-xs">{caption}</span>
     </span>
   );
 }
@@ -77,7 +78,7 @@ function GauntletGrid({ threats, changed }) {
 
   return (
     <div>
-      <ul className="mb-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-smeargle-textDim" aria-label="Legenda do teste do meta">
+      <ul className="mb-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-smeargle-textDim" aria-label="Legenda do teste do meta">
         {STATUS_ORDER.map((status) => (
           <li key={status} className="flex items-center gap-1">
             <span className={`h-2.5 w-2.5 rounded-full ${STATUS[status].dot}`} aria-hidden="true" />
@@ -108,10 +109,10 @@ function GauntletGrid({ threats, changed }) {
           ))}
         </ul>
       </div>
-      <p className="mt-1 min-h-[2.5rem] font-serif text-[11px] leading-snug text-smeargle-textDim" aria-live="polite">
+      <p className="mt-1 min-h-[2.5rem] font-serif text-xs leading-snug text-smeargle-textDim" aria-live="polite">
         {shown ? (
           <>
-            <strong className="font-semibold text-smeargle-text">{shown.name}</strong> ({shown.usage.toFixed(1)}% de uso, {STATUS[shown.status].label}): {shown.text}
+            <strong className="font-semibold text-smeargle-text">{shown.name}</strong> ({formatPercent(shown.usage)} de uso, {STATUS[shown.status].label}): {shown.text}
           </>
         ) : (
           <span className="italic">Passe o mouse ou toque em uma ameaça para ver quem responde e como.</span>
@@ -122,7 +123,7 @@ function GauntletGrid({ threats, changed }) {
 }
 
 // Pílula de função: altura fixa, rótulo da função e quem cobre em tom mais leve.
-const rolePill = 'inline-flex h-6 items-center gap-1.5 rounded-sm border px-2.5 text-[11px] leading-none tracking-[0.01em]';
+const rolePill = 'inline-flex h-6 items-center gap-1.5 rounded-sm border px-2.5 text-xs leading-none tracking-[0.01em]';
 const roleName = 'font-semibold';
 
 function RoleChecklist({ checklist, coveredBy }) {
@@ -151,7 +152,7 @@ function PickReasons({ members }) {
   return (
     <ul className="space-y-1">
       {members.map(({ pokemon, explain }) => (
-        <li key={pokemon.id} className="font-serif text-[11px] leading-snug text-smeargle-textDim/90">
+        <li key={pokemon.id} className="font-serif text-xs leading-snug text-smeargle-textDim/90">
           <span className="font-semibold text-smeargle-text">{formatSlug(pokemon.name)}:</span>{' '}
           {explain ? (
             <>
@@ -243,10 +244,10 @@ function SketchCard({
         <div className="min-w-0">
           <h3 className="flex flex-wrap items-center gap-x-1.5 font-serif text-base font-bold leading-tight text-smeargle-text">
             {evaluation.title} <span className="font-sans text-xs font-semibold text-smeargle-textDim/70">#{index + 1}</span>
-            {edited && <span className="rounded-sm bg-paint-ochre/20 px-2 py-0.5 font-hand text-sm font-normal leading-4 text-ochre-deep">editado</span>}
+            {edited && <span className="rounded-sm bg-paint-ochre/20 px-2 py-0.5 font-hand text-sm font-normal leading-4 text-ochre-deep">Editado</span>}
           </h3>
           {evaluation.fit.averageSpeed != null && (
-            <p className="text-[11px] text-smeargle-textDim">velocidade base média {Math.round(evaluation.fit.averageSpeed)}</p>
+            <p className="text-xs text-smeargle-textDim">velocidade base média {Math.round(evaluation.fit.averageSpeed)}</p>
           )}
         </div>
         <div className="flex flex-col items-end gap-1">
@@ -255,7 +256,7 @@ function SketchCard({
             <ScoreBadge value={evaluation.gauntlet.score} caption="teste do meta" title="Nota do teste do meta (0–100): abra os detalhes abaixo" />
           </div>
           {feedback && (
-            <p className="flex gap-2 text-[11px]" role="status">
+            <p className="flex gap-2 text-xs" role="status">
               <Delta label="Teste do meta" value={feedback.delta.gauntlet} />
               <span aria-hidden="true">·</span>
               <Delta label="Estilo" value={feedback.delta.fit} suffix="%" />
@@ -299,7 +300,7 @@ function SketchCard({
           Desfazer
         </button>
       </div>
-      <p className="mt-1 text-[10px] text-smeargle-textDim/80">Toque em um Pokémon para fixar ou trocar. Regenerar mantém os fixos.</p>
+      <p className="mt-1 text-xs text-smeargle-textDim/80">Toque em um Pokémon para fixar ou trocar. Regenerar mantém os fixos.</p>
 
       {fix.status === 'done' && (
         <div className="mt-2">
@@ -317,12 +318,12 @@ function SketchCard({
       <div className="mt-3 space-y-3">
         <div className="space-y-1">
           <Expandable summary={`Por que ${evaluation.gauntlet.score} no teste do meta?`}>
-            <ul className="list-disc space-y-0.5 pl-4 font-serif text-[11px] text-smeargle-textDim">
+            <ul className="list-disc space-y-0.5 pl-4 font-serif text-xs text-smeargle-textDim">
               {gauntletLines(evaluation.gauntlet).map((line) => <li key={line}>{line}</li>)}
             </ul>
           </Expandable>
           <Expandable summary={`Por que ${fitPercent}% no estilo?`}>
-            <ul className="list-disc space-y-0.5 pl-4 font-serif text-[11px] text-smeargle-textDim">
+            <ul className="list-disc space-y-0.5 pl-4 font-serif text-xs text-smeargle-textDim">
               {fitLines(evaluation.fit).map((line) => <li key={line}>{line}</li>)}
             </ul>
           </Expandable>
@@ -333,7 +334,7 @@ function SketchCard({
         <PickReasons members={added} />
 
         <Expandable summary="Sets dos Pokémon novos">
-          <ul className="space-y-1 font-serif text-[11px] text-smeargle-textDim">
+          <ul className="space-y-1 font-serif text-xs text-smeargle-textDim">
             {added.map(({ pokemon, set }) => (
               <li key={pokemon.id}>
                 <span className="font-semibold text-smeargle-text">{formatSlug(pokemon.name)}:</span> {setLine(set) || 'sem build no tier'}

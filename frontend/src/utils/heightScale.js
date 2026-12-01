@@ -1,5 +1,5 @@
 /*
-  Escala da ficha (Medidas & Escala): o Pokémon ao lado de uma silhueta humana, os dois na mesma escala de pixels por
+  Escala da ficha (Altura e peso): o Pokémon ao lado de uma silhueta humana, os dois na mesma escala de pixels por
   metro. Funções puras: o componente (HeightScale.jsx) só mede o espaço e a arte e desenha o que sai daqui.
 */
 
@@ -9,16 +9,22 @@ export const HUMAN_REFERENCE_M = 1.7;
 // Proporção largura/altura da silhueta humana (public/human-silhouette.png, recortada sem margem: 718 × 1546).
 export const HUMAN_ASPECT = 718 / 1546;
 
-// Folga acima da figura mais alta e espaço horizontal entre as figuras e nas bordas, em px.
-const HEADROOM = 1.08;
-const GAP_PX = 24;
-const SIDE_PX = 24;
-// O humano nunca fica menor que isso, mesmo ao lado de um Pokémon gigante.
-export const HUMAN_MIN_PX = 24;
+// Margem interna do quadro e espaço mínimo entre as duas figuras, em px. A linha de chão é a borda de baixo.
+const PAD_PX = 16;
+const GAP_PX = 16;
+// Abaixo disso uma figura ganha a lupa; abaixo de MARKER_PX ela vira só um traço no chão.
+export const TINY_PX = 14;
+export const MARKER_PX = 4;
+// Lupa: quadrado no canto de cima, a figura ampliada a LENS_FIGURE_PX de altura e o rótulo embaixo.
+export const LENS_PX = 64;
+const LENS_FIGURE_PX = 40;
+const LENS_LABEL_PX = 16;
+const LENS_MARGIN_PX = 8;
 
-// Barras de escala possíveis, em metros; vale a maior que cabe em até BAR_MAX_PX.
-const BAR_STEPS_M = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
-const BAR_MAX_PX = 110;
+// Barras de escala possíveis, em metros; vale a maior com largura entre BAR_MIN_PX e BAR_MAX_PX.
+export const BAR_STEPS_M = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
+export const BAR_MIN_PX = 60;
+export const BAR_MAX_PX = 140;
 
 /**
  * Caixa dos pixels com alfa > 0 de uma imagem RGBA (`data` do getImageData). Null se a imagem for toda transparente.
@@ -51,28 +57,74 @@ export function pokemonMeters(measureM, bounds, lengthMeasured) {
   return { widthM: bounds.w * metersPerPx, heightM: bounds.h * metersPerPx };
 }
 
-/** Maior barra de escala (em metros) que cabe em BAR_MAX_PX com `pxPerM`. */
+/**
+ * Barra de escala com `pxPerM`: o maior valor "redondo" com largura entre BAR_MIN_PX e BAR_MAX_PX. Se nenhum cair na
+ * faixa (escala extrema), o de largura mais perto dela.
+ */
 export function scaleBar(pxPerM) {
-  const meters = [...BAR_STEPS_M].reverse().find((step) => step * pxPerM <= BAR_MAX_PX) ?? BAR_STEPS_M[0];
+  const inRange = BAR_STEPS_M.filter((step) => step * pxPerM >= BAR_MIN_PX && step * pxPerM <= BAR_MAX_PX);
+  const distance = (step) => Math.max(BAR_MIN_PX - step * pxPerM, step * pxPerM - BAR_MAX_PX, 0);
+  const meters = inRange.at(-1) ?? [...BAR_STEPS_M].sort((a, b) => distance(a) - distance(b))[0];
   return { meters, px: meters * pxPerM };
 }
 
+/** Escala que faz humano e Pokémon caberem lado a lado (com o espaço entre eles) em `width` × `height`. */
+function fitScale(humanM, pokemon, width, height) {
+  const byHeight = height / Math.max(humanM.heightM, pokemon.heightM);
+  const byWidth = (width - GAP_PX) / (humanM.widthM + pokemon.widthM);
+  return Math.min(byHeight, byWidth);
+}
+
 /**
- * Pixels por metro e tamanhos de desenho para caber no quadro `plate` ({ width, height } em px).
- * A escala é a maior em que humano e Pokémon cabem lado a lado e em altura; para um Pokémon muito pequeno os dois
- * continuam inteiros no quadro (o Pokémon fica pequeno, mas o humano nunca é cortado). Só o piso do humano
- * (HUMAN_MIN_PX) pode deixar um Pokémon gigante passar da borda.
+ * Desenho do quadro `plate` ({ width, height } em px): pixels por metro, a posição de cada figura (x, y do canto de
+ * cima, width, height), a lupa e a barra de escala. Uma escala só (`pxPerM`) para as figuras e a barra.
+ * - A escala é a maior em que as duas figuras cabem inteiras, lado a lado, sem encostar (GAP_PX) e dentro da margem.
+ *   Nada é cortado, por maior que seja a diferença (Eternatus Eternamax tem 59 humanos de altura).
+ * - Figura com menos de TINY_PX de altura fica em escala real (ou vira um traço, abaixo de MARKER_PX) e ganha a lupa:
+ *   a mesma figura ampliada num canto de cima, com uma linha até ela. Com lupa, a faixa de cima fica livre para ela.
  */
 export function computeScale({ measureM, bounds, lengthMeasured, plate }) {
-  const pokemon = pokemonMeters(measureM, bounds, lengthMeasured);
-  const humanWidthM = HUMAN_REFERENCE_M * HUMAN_ASPECT;
-  const byHeight = plate.height / (Math.max(HUMAN_REFERENCE_M, pokemon.heightM) * HEADROOM);
-  const byWidth = (plate.width - GAP_PX - SIDE_PX) / (humanWidthM + pokemon.widthM);
-  const pxPerM = Math.max(Math.min(byHeight, byWidth), HUMAN_MIN_PX / HUMAN_REFERENCE_M);
-  return {
-    pxPerM,
-    human: { width: humanWidthM * pxPerM, height: HUMAN_REFERENCE_M * pxPerM },
-    pokemon: { width: pokemon.widthM * pxPerM, height: pokemon.heightM * pxPerM, ...pokemon },
-    bar: scaleBar(pxPerM),
+  const pokemonM = pokemonMeters(measureM, bounds, lengthMeasured);
+  const humanM = { widthM: HUMAN_REFERENCE_M * HUMAN_ASPECT, heightM: HUMAN_REFERENCE_M };
+  const width = plate.width - PAD_PX * 2;
+  let height = plate.height - PAD_PX;
+  let pxPerM = fitScale(humanM, pokemonM, width, height);
+
+  const smallest = Math.min(humanM.heightM, pokemonM.heightM) * pxPerM;
+  const lensFor = smallest < TINY_PX ? (humanM.heightM < pokemonM.heightM ? 'human' : 'pokemon') : null;
+  if (lensFor) {
+    height = plate.height - (LENS_PX + LENS_LABEL_PX + LENS_MARGIN_PX * 2);
+    pxPerM = fitScale(humanM, pokemonM, width, height);
+  }
+
+  const size = (meters) => ({ width: meters.widthM * pxPerM, height: meters.heightM * pxPerM });
+  const human = size(humanM);
+  const pokemon = { ...size(pokemonM), ...pokemonM };
+  const startX = PAD_PX + (width - (human.width + GAP_PX + pokemon.width)) / 2;
+  const place = (figure, x) => {
+    const marker = figure.height < MARKER_PX;
+    return { ...figure, x, y: plate.height - figure.height, tiny: figure.height < TINY_PX, marker };
   };
+  const placedHuman = place(human, startX);
+  const placedPokemon = place(pokemon, startX + human.width + GAP_PX);
+
+  let lens = null;
+  if (lensFor) {
+    const target = lensFor === 'human' ? placedHuman : placedPokemon;
+    // Ampliada a LENS_FIGURE_PX de altura; se ficar larga demais para a lupa, encolhe mantendo a proporção.
+    const zoom = Math.min(LENS_FIGURE_PX / target.height, (LENS_PX - 8) / target.width);
+    const x = lensFor === 'human' ? LENS_MARGIN_PX : plate.width - LENS_PX - LENS_MARGIN_PX;
+    lens = {
+      target: lensFor,
+      x,
+      y: LENS_MARGIN_PX,
+      size: LENS_PX,
+      figure: { width: target.width * zoom, height: target.height * zoom },
+      // A linha sai do meio de baixo da lupa (acima do rótulo) e chega no topo da figura em escala real.
+      from: { x: x + LENS_PX / 2, y: LENS_MARGIN_PX + LENS_PX + LENS_LABEL_PX },
+      to: { x: target.x + target.width / 2, y: plate.height - Math.max(target.height, MARKER_PX + 2) },
+    };
+  }
+
+  return { pxPerM, human: placedHuman, pokemon: placedPokemon, lens, bar: scaleBar(pxPerM) };
 }

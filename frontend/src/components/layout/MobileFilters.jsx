@@ -28,7 +28,7 @@ function MobileFilters({ count = 0, onClear, children, className = '' }) {
         <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
         Filtros
         {count > 0 && (
-          <span className="rounded-full bg-[color:var(--header-accent-text,var(--paint-pistachio))] px-1.5 font-mono text-[11px] font-bold tabular-nums text-header">
+          <span className="rounded-full bg-[color:var(--header-accent-text,var(--paint-pistachio))] px-1.5 font-mono text-xs font-bold tabular-nums text-header">
             {count}
           </span>
         )}

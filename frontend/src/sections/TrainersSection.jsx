@@ -41,7 +41,7 @@ const filterSelects = (games, roles) => [
   { group: 'role', placeholder: 'Papel', options: roles.map((role) => option(role, roleLabel(role))) },
 ];
 
-const HEADING_TITLE = 'Rumo à Liga';
+const HEADING_TITLE = 'Liga';
 // Folga entre a barra de gerações e o começo da região, no salto e na conta da região "atual".
 const JUMP_GAP = 12;
 
@@ -227,8 +227,6 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
             Líderes, Elite 4 e campeões · <ResultCount count={count} singular="treinador" plural="treinadores" query={debouncedQuery} />
           </>
         ) : 'Líderes, Elite 4 e campeões de cada região'}
-        hint="Toque em um card para ver os times"
-        rule={!showGenerations}
       />
 
       {activeFilters.length > 0 && (
@@ -246,7 +244,7 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
         </div>
       )}
 
-      {status === 'loading' && <BrushLoader label="Chamando os treinadores..." className="py-16" />}
+      {status === 'loading' && <BrushLoader label="Carregando os treinadores..." className="py-16" />}
 
       {status === 'error' && (
         <LoadError onRetry={retry} />

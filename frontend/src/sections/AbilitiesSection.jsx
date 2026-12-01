@@ -79,10 +79,7 @@ export default function AbilitiesSection({ entryByName, onSelectPokemon }) {
       <SectionHeading
         title="Habilidades"
         subtitle={<ResultCount count={count} singular="habilidade" plural="habilidades" query={deferredQuery} />}
-        hint="Toque em “Pokémon” para ver quem tem"
       />
-
-      <p className="font-reading text-sm italic text-brown">* Toque no nome da habilidade para ver mais informações.</p>
 
       <AbilityTable
         abilities={abilities}

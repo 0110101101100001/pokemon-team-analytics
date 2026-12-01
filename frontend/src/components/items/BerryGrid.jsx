@@ -24,7 +24,7 @@ function BerryCard({ berry, onSelect }) {
           <img src={itemSpriteUrl(berry.name)} alt="" width={30} height={30} loading="lazy" decoding="async" className="h-[30px] w-[30px] shrink-0 [image-rendering:pixelated]" />
           <span className="min-w-0">
             <span className="block truncate font-serif text-base font-black tracking-tight text-ink">{name}</span>
-            <span className="block truncate text-[11px] italic text-ink-soft">{berryCategoryLabel(berry.category)}</span>
+            <span className="block truncate text-xs italic text-ink-soft">{berryCategoryLabel(berry.category)}</span>
           </span>
         </span>
 
@@ -33,7 +33,7 @@ function BerryCard({ berry, onSelect }) {
           {flavors.length > 0 ? (
             <span className="mt-1 block space-y-1">
               {flavors.map((flavor) => (
-                <span key={flavor.key} className="flex items-center gap-2 text-[11px] font-semibold text-ink">
+                <span key={flavor.key} className="flex items-center gap-2 text-xs font-semibold text-ink">
                   <span className="w-14 shrink-0">{flavor.label}</span>
                   <span className="brush-bar-track !h-1.5 flex-1">
                     <span className="brush-bar block bg-olive" style={{ width: `${Math.min(flavor.value / FLAVOR_MAX, 1) * 100}%` }} />
@@ -51,7 +51,7 @@ function BerryCard({ berry, onSelect }) {
           <span className="block">
             <span className={LABEL}>Natural Gift</span>
             <span className="mt-0.5 flex items-center gap-1.5">
-              {berry.naturalGift.type && <PokemonTypeBadge type={berry.naturalGift.type} className="!px-1.5 !text-[9px]" />}
+              {berry.naturalGift.type && <PokemonTypeBadge type={berry.naturalGift.type} className="!px-1.5 !text-[11px]" />}
               <span className="font-mono text-xs font-bold tabular-nums text-ink">{berry.naturalGift.power}</span>
             </span>
           </span>

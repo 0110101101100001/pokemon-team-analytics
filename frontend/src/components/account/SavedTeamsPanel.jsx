@@ -96,7 +96,7 @@ function SavedTeamsPanel({ userId, onOpenTeam, onCreateTeam }) {
   }, []);
 
   if (state.status === 'loading') {
-    return <BrushLoader label="Molhando o pincel..." className="py-10" />;
+    return <BrushLoader label="Carregando..." className="py-10" />;
   }
 
   return (

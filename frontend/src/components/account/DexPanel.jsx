@@ -73,7 +73,7 @@ function RegisterPokemon({ pool, registered, onToggle }) {
                   <img src={thumbnailSpriteUrl(entry.id)} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 shrink-0 object-contain [image-rendering:pixelated]" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-serif text-sm font-bold text-ink">{name}</span>
-                    <span className="font-mono text-[11px] text-ink-soft">Nº {String(entry.number).padStart(4, '0')}</span>
+                    <span className="font-mono text-xs text-ink-soft">Nº {String(entry.number).padStart(4, '0')}</span>
                   </span>
                   <button
                     type="button"

@@ -28,7 +28,7 @@ function SwapOptionRow({ option, onSwap, actionLabel = 'Trocar' }) {
   return (
     <li className="flex items-start gap-2.5 rounded-md border border-umber/15 bg-paper p-2">
       <img src={thumbnailSpriteUrl(pokemon.id)} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 shrink-0 object-contain" />
-      <div className="min-w-0 flex-1 space-y-0.5 text-[11px] leading-snug">
+      <div className="min-w-0 flex-1 space-y-0.5 text-xs leading-snug">
         <p className="flex flex-wrap items-center gap-1">
           <span className="font-reading text-sm font-semibold text-smeargle-text">{formatSlug(pokemon.name)}</span>
           {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-[8px]" />)}

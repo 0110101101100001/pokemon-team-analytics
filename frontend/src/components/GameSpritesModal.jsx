@@ -201,7 +201,7 @@ function GameSpritesModal({ sprites, pokemonId, name, number, initialShiny = fal
             <p className="font-mono text-xs font-bold text-ink-soft">
               Nº {String(number).padStart(4, '0')} · <span className="capitalize">{name}</span>
             </p>
-            <h2 id="sprites-por-geracao" className="font-serif text-xl font-black text-ink sm:text-2xl">Sprites por geração</h2>
+            <h2 id="sprites-por-geracao" className="font-serif text-xl font-black text-ink sm:text-2xl">Sprites</h2>
           </div>
           <button
             type="button"
@@ -229,7 +229,7 @@ function GameSpritesModal({ sprites, pokemonId, name, number, initialShiny = fal
           <div className="flex flex-wrap gap-4">
             {groups.map((group) => (
               <section key={group.label} aria-label={group.label} className="rounded-md border border-line p-3">
-                <h3 className="mb-2 text-[11px] font-semibold text-ink-soft">{group.label}</h3>
+                <h3 className="mb-2 text-xs font-semibold text-ink-soft">{group.label}</h3>
                 <div className="flex flex-wrap gap-3">
                   {group.entries.map((entry) => (
                     <SpriteSlot

@@ -54,7 +54,7 @@ export const BreedingBasics = memo(function BreedingBasics({ species }) {
         <div className={TILE}>
           <span className={LABEL}>Ovo</span>
           <span className="block text-xs font-bold text-ink">{hatch.cycles} ciclos</span>
-          <span className="text-[11px] text-ink-soft">cerca de {hatch.steps.toLocaleString('pt-BR')} passos</span>
+          <span className="text-xs text-ink-soft">cerca de {hatch.steps.toLocaleString('pt-BR')} passos</span>
         </div>
       )}
       <div className={`${TILE} col-span-2`}>
@@ -92,7 +92,7 @@ function PartnerGroup({ group, partners, onSelectPokemon }) {
                   {/* O nome aparece dentro do quadro no hover e no foco pelo teclado (a rolagem da grade não o corta); nome longo quebra a linha. */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 bg-ink/85 px-0.5 py-0.5 text-center font-reading text-[10px] leading-[1.1] tracking-tight [overflow-wrap:anywhere] text-paper opacity-0 transition-opacity group-hover/sprite:opacity-100 group-focus-visible/sprite:opacity-100 motion-reduce:transition-none"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 bg-ink/85 px-0.5 py-0.5 text-center font-reading text-xs leading-[1.1] tracking-tight [overflow-wrap:anywhere] text-paper opacity-0 transition-opacity group-hover/sprite:opacity-100 group-focus-visible/sprite:opacity-100 motion-reduce:transition-none"
                   >
                     {name}
                   </span>

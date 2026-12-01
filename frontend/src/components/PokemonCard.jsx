@@ -47,8 +47,8 @@ function CardSprite({ src: requested, priority }) {
 
 const MissingSprite = () => <span aria-hidden="true" className="font-serif text-5xl font-bold text-ink/45">?</span>;
 
-// Mancha do card no desktop (lg): 80% da área do sprite (112px), proporção 1,1.
-const DESKTOP_BLOB = { w: 99, h: 90 };
+// Mancha do card no desktop (lg): 80% da área do sprite (96px), proporção 1,1.
+const DESKTOP_BLOB = { w: 85, h: 77 };
 
 /**
  * Sprite do card no desktop: recortado nos pixels opacos; os pequenos crescem em múltiplo inteiro e os grandes cabem
@@ -156,8 +156,8 @@ function PokemonCard({
       )}
 
       {/* Linha de cima com 40px: as áreas de toque dos botões (40 × 40) entram sem mudar a altura do card. */}
-      <div className="-mx-1 -mt-1 flex h-11 items-center justify-between gap-1 pl-1.5 sm:-mx-1.5 sm:-mt-1.5 sm:h-10">
-        <span className={`whitespace-nowrap font-mono text-[10px] font-bold text-ink tabular-nums sm:text-xs ${selecting ? 'invisible' : ''}`}>
+      <div className="-mx-1 -mt-1 flex h-11 items-center justify-between gap-1 pl-1.5 sm:-mx-1.5 sm:-mt-1.5 sm:h-10 lg:h-9">
+        <span className={`whitespace-nowrap font-mono text-xs font-bold text-ink tabular-nums sm:text-xs ${selecting ? 'invisible' : ''}`}>
           Nº {String(number).padStart(4, '0')}
         </span>
         <div className="flex items-center">
@@ -174,7 +174,7 @@ function PokemonCard({
         z-20 sobre o botão esticado do card, para o botão da dex ser clicável (o isolate da mancha prende o z-index aqui
         dentro); pointer-events-none deixa o clique no sprite passar para o botão que abre a ficha.
       */}
-      <div className="pointer-events-none relative isolate z-20 my-1 flex h-[104px] items-center justify-center sm:h-[150px] lg:my-0.5 lg:h-[112px]" style={risoStyleFor(types[0] ?? 'normal')}>
+      <div className="pointer-events-none relative isolate z-20 my-1 flex h-[104px] items-center justify-center sm:h-[150px] lg:my-0 lg:h-[96px]" style={risoStyleFor(types[0] ?? 'normal')}>
         <span aria-hidden="true" className="blob absolute -z-10 h-[80%] aspect-[1.1]" style={blobStyle(id ?? number, types[0])} />
         {desktop
           ? <FittedSprite src={thumbnailSpriteUrl(id ?? number)} priority={priority} />
@@ -197,7 +197,7 @@ function PokemonCard({
       <h3 className="break-words text-center font-serif text-[15px] font-bold capitalize leading-tight text-ink max-sm:line-clamp-2 sm:text-xl sm:leading-snug lg:truncate lg:text-lg lg:leading-snug">
         {name}
       </h3>
-      <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1 sm:mt-2.5 sm:gap-1.5 lg:mt-1.5 lg:gap-1">
+      <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1 sm:mt-2.5 sm:gap-1.5 lg:mt-1 lg:gap-1">
         {types.map((type) => (
           <TypeStamp key={type} type={type} />
         ))}

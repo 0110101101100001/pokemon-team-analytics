@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { PRIMAL_WEATHERS, TERRAINS, WEATHERS } from '../../data/battleModifiers';
 import { FOREVER, MAX_DURATION, turnsLeft, withTimer, withoutTimer } from '../../utils/durations';
 import { formatSlug } from '../../utils/filters';
@@ -38,7 +39,7 @@ function Chip({ pressed, onToggle, title, flashing = '', children }) {
       aria-pressed={pressed}
       onClick={onToggle}
       title={title}
-      className={`h-7 cursor-pointer rounded-sm border px-2.5 font-serif text-[11px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${flashing} ${
+      className={`h-7 cursor-pointer rounded-sm border px-2.5 font-serif text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${flashing} ${
         pressed ? 'border-vermilion bg-vermilion text-paper' : 'border-umber/25 bg-paper/70 text-umber hover:border-umber/50'
       }`}
     >
@@ -58,7 +59,7 @@ function TurnsSelect({ label, turns, pressed = false, onChange }) {
       onChange={(e) => onChange(Number(e.target.value))}
       aria-label={`Turnos restantes de ${label}`}
       title="Turnos que faltam, contando este"
-      className={`shrink-0 cursor-pointer rounded-sm font-mono text-[11px] font-bold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+      className={`shrink-0 cursor-pointer rounded-sm font-mono text-xs font-bold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
         pressed ? 'h-7 border border-vermilion bg-paper px-0.5 text-vermilion-deep' : 'h-5 bg-transparent text-umber'
       }`}
     >
@@ -103,26 +104,26 @@ function SideConditions({ index, title, conditions, timed, flash, onChange }) {
         )}
         <label
           key={flashKey(flash, `${index}:spikes`)}
-          className={`flex h-7 items-center gap-1 rounded-sm border border-umber/25 bg-paper/70 pl-2.5 pr-1 font-serif text-[11px] font-semibold text-umber ${flashClass(flash, `${index}:spikes`)}`}
+          className={`flex h-7 items-center gap-1 rounded-sm border border-umber/25 bg-paper/70 pl-2.5 pr-1 font-serif text-xs font-semibold text-umber ${flashClass(flash, `${index}:spikes`)}`}
         >
           Spikes
           <select
             value={conditions.spikes}
             onChange={(e) => onChange({ spikes: Number(e.target.value) })}
-            className="h-5 cursor-pointer rounded-sm bg-transparent font-mono text-[11px] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+            className="h-5 cursor-pointer rounded-sm bg-transparent font-mono text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
           >
             {[0, 1, 2, 3].map((layers) => <option key={layers} value={layers}>{layers}</option>)}
           </select>
         </label>
         <label
           key={flashKey(flash, `${index}:toxicSpikes`)}
-          className={`flex h-7 items-center gap-1 rounded-sm border border-umber/25 bg-paper/70 pl-2.5 pr-1 font-serif text-[11px] font-semibold text-umber ${flashClass(flash, `${index}:toxicSpikes`)}`}
+          className={`flex h-7 items-center gap-1 rounded-sm border border-umber/25 bg-paper/70 pl-2.5 pr-1 font-serif text-xs font-semibold text-umber ${flashClass(flash, `${index}:toxicSpikes`)}`}
         >
           Toxic Spikes
           <select
             value={conditions.toxicSpikes}
             onChange={(e) => onChange({ toxicSpikes: Number(e.target.value) })}
-            className="h-5 cursor-pointer rounded-sm bg-transparent font-mono text-[11px] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+            className="h-5 cursor-pointer rounded-sm bg-transparent font-mono text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
           >
             {[0, 1, 2].map((layers) => <option key={layers} value={layers}>{layers}</option>)}
           </select>
@@ -130,6 +131,17 @@ function SideConditions({ index, title, conditions, timed, flash, onChange }) {
       </div>
     </fieldset>
   );
+}
+
+// Salas ligadas e condições ativas dos dois lados (hazards, telas, camadas de Spikes contam como uma).
+const isActive = (value) => value === true || (typeof value === 'number' && value > 0) || (value && typeof value === 'object' && 'slug' in value);
+function countActive(field) {
+  const rooms = ROOMS.filter(({ key }) => field[key]).length;
+  const sides = field.sides.reduce(
+    (total, side) => total + Object.entries(side).filter(([key, value]) => key !== 'timers' && isActive(value)).length,
+    0,
+  );
+  return rooms + sides;
 }
 
 /**
@@ -142,15 +154,16 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
   const timed = { ...battleField, weather: rawWeather };
   const setTurns = (key) => (turns) => onChange({ timers: withTimer(timed, key, turns).timers });
   const setValue = (key, value) => onChange({ [key]: value, timers: withoutTimer(field.timers, key) });
+  const activeEffects = countActive(field);
 
   return (
     <section className="paper-card space-y-2.5 p-3.5 sm:p-4" aria-label="Campo de batalha">
-      <h3 className="font-hand text-xl leading-none text-sepia">campo de batalha</h3>
+      <h3 className="font-hand text-xl leading-none text-sepia">Campo de batalha</h3>
 
       <div className="grid grid-cols-2 gap-2">
         <div key={flashKey(flash, 'weather')} className={`min-w-0 rounded-sm ${flashClass(flash, 'weather')}`}>
           <div className="mb-0.5 flex h-5 items-end justify-between gap-1">
-            <span className="font-hand text-base leading-none text-umber">clima</span>
+            <span className="font-hand text-base leading-none text-umber">Clima</span>
             <TurnsSelect label="clima" turns={turnsLeft(timed, 'weather')} onChange={setTurns('weather')} />
           </div>
           <select aria-label="clima" value={field.weather} onChange={(e) => setValue('weather', e.target.value)} className={`${SELECT} w-full`}>
@@ -160,7 +173,7 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
         </div>
         <div key={flashKey(flash, 'terrain')} className={`min-w-0 rounded-sm ${flashClass(flash, 'terrain')}`}>
           <div className="mb-0.5 flex h-5 items-end justify-between gap-1">
-            <span className="font-hand text-base leading-none text-umber">terreno</span>
+            <span className="font-hand text-base leading-none text-umber">Terreno</span>
             <TurnsSelect label="terreno" turns={turnsLeft(timed, 'terrain')} onChange={setTurns('terrain')} />
           </div>
           <select aria-label="terreno" value={field.terrain} onChange={(e) => setValue('terrain', e.target.value)} className={`${SELECT} w-full`}>
@@ -172,20 +185,28 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
 
       {weatherSuppressor ? (
         <p className="font-hand text-base leading-tight text-olive-ink">
-          sem clima: {formatSlug(weatherSuppressor)} anula qualquer clima em campo
+          Sem clima: {formatSlug(weatherSuppressor)} anula qualquer clima em campo
         </p>
       ) : autoWeather && (!field.weather || PRIMAL_WEATHERS.has(autoWeather.value)) && (
         <p className="font-hand text-base leading-tight text-olive-ink">
-          clima em campo: {weatherLabel(autoWeather.value)}, trazido por {formatSlug(autoWeather.ability)}
+          Clima em campo: {weatherLabel(autoWeather.value)}, trazido por {formatSlug(autoWeather.ability)}
           {field.weather && field.weather !== 'none' && field.weather !== autoWeather.value ? ' (clima primal: não pode ser trocado)' : ''}
         </p>
       )}
       {autoTerrain && !field.terrain && (
         <p className="font-hand text-base leading-tight text-olive-ink">
-          terreno em campo: {terrainLabel(autoTerrain.value)}, trazido por {formatSlug(autoTerrain.ability)}
+          Terreno em campo: {terrainLabel(autoTerrain.value)}, trazido por {formatSlug(autoTerrain.ability)}
         </p>
       )}
 
+      {/* Salas e as condições de cada lado (~25 botões): recolhidas por padrão, com quantas estão ligadas no resumo. */}
+      <details className="group" open={activeEffects > 0 || undefined}>
+        <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1.5 font-hand text-base leading-none text-umber focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
+          <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+          Salas, hazards e telas
+          {activeEffects > 0 && <span className="font-mono text-xs tabular-nums text-ink">({activeEffects} {activeEffects === 1 ? 'ativo' : 'ativos'})</span>}
+        </summary>
+      <div className="mt-2 space-y-2.5">
       <div className="flex flex-wrap gap-1">
         {ROOMS.map(({ key, label, hint }) => (
           <span key={flashKey(flash, key)} className="inline-flex gap-px">
@@ -210,6 +231,8 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
           />
         ))}
       </div>
+      </div>
+      </details>
     </section>
   );
 }

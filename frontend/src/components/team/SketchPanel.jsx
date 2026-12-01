@@ -65,7 +65,7 @@ function SketchPanel({ team, pool, session, onLoadTeam }) {
   const [reseeding, setReseeding] = useState(false);
   const [reseedNotice, setReseedNotice] = useState(null);
   const { meta, status: metaStatus, pool: deferredPool } = useSmogonMeta(pool, plan.tier);
-  const data = useSketchData();
+  const data = useSketchData(plan.tier);
   const userId = session?.user?.id ?? null;
 
   const changePlan = useCallback((changes) => {
@@ -237,7 +237,7 @@ function SketchPanel({ team, pool, session, onLoadTeam }) {
       ) : data.status === 'error' ? (
         <Message>Não foi possível carregar as builds e os atributos usados no esboço. Tente de novo em instantes.</Message>
       ) : result.status === 'running' ? (
-        <BrushLoader label="Esboçando e testando contra o meta..." className="py-8" />
+        <BrushLoader label="Montando o esboço..." className="py-8" />
       ) : result.status === 'done' ? (
         cards.length === 0 ? (
           <Message>
@@ -245,7 +245,7 @@ function SketchPanel({ team, pool, session, onLoadTeam }) {
           </Message>
         ) : (
           <div className="space-y-2">
-            <p className="flex flex-wrap justify-between gap-2 text-[11px] text-smeargle-textDim">
+            <p className="flex flex-wrap justify-between gap-2 text-xs text-smeargle-textDim">
               <span>{tierLabelOf(result.plan.tier)} · {resultArchetype.label}</span>
               <span>calculado em {result.ms} ms</span>
             </p>

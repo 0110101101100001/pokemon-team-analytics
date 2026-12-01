@@ -60,7 +60,7 @@ function TeamTypeTable({ team }) {
             {rows.map(({ type, multipliers, weak, resist, coverage }) => (
               <tr key={type} className="border-b border-sepia/10 last:border-0">
                 <th scope="row" className="sticky left-0 bg-paper py-1 pl-3 pr-2 text-left font-normal">
-                  <PokemonTypeBadge type={type} className="!px-1.5 !text-[9px]" />
+                  <PokemonTypeBadge type={type} className="!px-1.5 !text-[11px]" />
                 </th>
                 {multipliers.map((value, index) => {
                   const style = MULTIPLIER_STYLE[value];
@@ -86,7 +86,7 @@ function TeamTypeTable({ team }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-2 font-serif text-[11px] italic text-smeargle-textDim/70">
+      <p className="mt-2 font-serif text-xs italic text-smeargle-textDim/70">
         Células: dano recebido de cada tipo (vazio = 1x). Fracos/Resist.: quantos membros são fracos ou resistem (inclui imunidade).
         Cobertura: quantos membros acertam esse tipo com dano super efetivo usando STAB.
       </p>

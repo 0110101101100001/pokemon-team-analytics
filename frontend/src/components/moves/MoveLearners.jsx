@@ -26,7 +26,7 @@ const METHOD_COLOR = {
   tutor: 'text-paint-magenta',
   other: 'text-sepia',
 };
-const STAMP = 'type-stamp !px-1 !py-0.5 !text-[9px] font-bold';
+const STAMP = 'type-stamp !px-1 !py-0.5 !text-[11px] font-bold';
 
 // Textos da lista; a aba Habilidades troca "aprende" por "tem".
 export const LEARNER_COPY = {
@@ -96,8 +96,8 @@ const LearnerButton = memo(function LearnerButton({ learner, onSelect }) {
         <span className="min-w-0 flex-1">
           <span className="block truncate font-serif text-sm font-bold leading-tight text-ink">{label}</span>
           <span className="mt-1 flex flex-wrap items-center gap-1">
-            {number && <span className="font-mono text-[10px] tracking-wide text-umber">{formatDexNumber(number)}</span>}
-            {types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1 !py-0.5 !text-[9px]" />)}
+            {number && <span className="font-mono text-xs tracking-wide text-umber">{formatDexNumber(number)}</span>}
+            {types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1 !py-0.5 !text-[11px]" />)}
             {hidden && <span className={`${STAMP} text-vermilion`}>oculta</span>}
           </span>
         </span>

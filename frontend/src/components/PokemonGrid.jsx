@@ -98,7 +98,7 @@ function generationStarts(list) {
 
 const REGION_OF = new Map(GENERATION_SECTIONS.map(({ generation, name }) => [generation, name]));
 // Altura estimada da placa de geração ainda não medida: compacta no celular, ~130px com as silhuetas.
-const plateEstimate = () => (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 639px)').matches ? 52 : 136);
+const plateEstimate = () => (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 639px)').matches ? 52 : 60);
 
 /**
  * Linhas da grade virtualizada. Na ordem nacional (`starts`), a lista é separada por região como em Rumo à Liga: cada
@@ -114,12 +114,7 @@ function buildRows(list, columns, starts) {
   const rows = [];
   segments.forEach(({ generation, from, to }, segment) => {
     if (generation) {
-      // A faixa de números e a contagem da placa: as espécies do trecho (as formas ficam com a espécie).
-      const numbers = list.slice(from, to).filter((entry) => !entry.isForm).map((entry) => entry.number);
-      rows.push({
-        kind: 'heading', generation, first: from, end: from,
-        plate: { low: Math.min(...numbers), high: Math.max(...numbers), count: to - from },
-      });
+      rows.push({ kind: 'heading', generation, first: from, end: from, plate: { count: to - from } });
     }
     for (let first = from; first < to; first += columns) {
       const end = Math.min(first + columns, to);
@@ -322,14 +317,12 @@ function PokemonGrid({
                   ref={virtualizer.measureElement}
                   data-index={item.index}
                   data-kind="heading"
-                  className="absolute inset-x-0 top-0 pb-4 sm:pb-5"
+                  className="absolute inset-x-0 top-0 pb-3 sm:pb-4"
                   style={position}
                 >
                   <GenerationPlate
                     generation={row.generation}
                     region={REGION_OF.get(row.generation)}
-                    first={row.plate.low}
-                    last={row.plate.high}
                     count={row.plate.count}
                   />
                 </div>

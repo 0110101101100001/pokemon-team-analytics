@@ -9,6 +9,7 @@ import { buildSmogonNameIndex } from '../utils/smogon';
 import {
   INVESTMENTS, SPEED_TIER_SIZE, boostedSpeed, buildSpeedTiers, placeSpeed, speedStat, tierLevel, topSpread,
 } from '../utils/speedTiers';
+import { formatPercent } from '../utils/formatPercent';
 
 const LABEL = 'font-reading text-xs font-semibold text-ink-soft';
 const FIELD = 'paper-field h-9 cursor-pointer pl-2.5 pr-7 font-reading text-sm';
@@ -70,7 +71,7 @@ function MetaRow({ tier, position, onSelect }) {
   const name = formatSlug(tier.entryName);
   return (
     <li className="grid grid-cols-[2rem_minmax(0,1fr)_3.5rem_4.5rem] items-center gap-2 px-2 py-1 sm:grid-cols-[2rem_minmax(0,1fr)_4rem_3.5rem_5.5rem]">
-      <span className="font-mono text-[11px] tabular-nums text-ink-soft">{position}</span>
+      <span className="font-mono text-xs tabular-nums text-ink-soft">{position}</span>
       <button
         type="button"
         onClick={() => onSelect(tier.entryName)}
@@ -79,10 +80,10 @@ function MetaRow({ tier, position, onSelect }) {
         <img src={thumbnailSpriteUrl(tier.id)} alt="" width={32} height={32} loading="lazy" decoding="async" className="h-8 w-8 shrink-0 object-contain [image-rendering:pixelated]" />
         <span className="truncate font-reading text-sm text-ink" title={name}>{name}</span>
       </button>
-      <span className="hidden text-right font-mono text-[11px] tabular-nums text-ink-soft sm:block">{tier.usage.toFixed(1)}%</span>
+      <span className="hidden text-right font-mono text-xs tabular-nums text-ink-soft sm:block">{formatPercent(tier.usage)}</span>
       <span className="text-right font-mono text-sm font-bold tabular-nums text-ink">{tier.speed}</span>
-      <span className="text-right font-mono text-[11px] tabular-nums text-ink-soft" title={tier.scarfSpeed ? `Choice Scarf em ${tier.scarfUsage.toFixed(0)}% dos sets` : undefined}>
-        {tier.scarfSpeed ? <>{tier.scarfSpeed} <span className="opacity-75">({tier.scarfUsage.toFixed(0)}%)</span></> : '–'}
+      <span className="text-right font-mono text-xs tabular-nums text-ink-soft" title={tier.scarfSpeed ? `Choice Scarf em ${formatPercent(tier.scarfUsage, 0)} dos sets` : undefined}>
+        {tier.scarfSpeed ? <>{tier.scarfSpeed} <span className="opacity-75">({formatPercent(tier.scarfUsage, 0)})</span></> : '–'}
       </span>
     </li>
   );
@@ -164,7 +165,7 @@ function SpeedTierTable({ tier, pokemonName, pokemonId, baseSpeed, ownSpreads, e
         </div>
       </div>
 
-      {status === 'loading' && <BrushLoader label="Cronometrando o meta..." className="py-6" />}
+      {status === 'loading' && <BrushLoader label="Carregando a tabela de velocidade..." className="py-6" />}
       {status === 'error' && (
         <p className="text-center font-reading text-sm italic text-vermilion-deep">Não foi possível carregar o meta deste tier agora.</p>
       )}

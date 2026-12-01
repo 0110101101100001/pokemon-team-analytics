@@ -161,8 +161,8 @@ function TurnPanel({ sides, picks, incoming, trapped, error, turn, history, name
       </div>
 
       <div className="mt-2.5 grid grid-cols-2 gap-2">
-        <MovePick label="seu golpe" side={sides[0]} value={picks[0]} trapped={trapped[0]} onChange={(slot) => onPick(0, slot)} />
-        <MovePick label="golpe do oponente" side={sides[1]} value={picks[1]} trapped={trapped[1]} onChange={(slot) => onPick(1, slot)} />
+        <MovePick label="Seu golpe" side={sides[0]} value={picks[0]} trapped={trapped[0]} onChange={(slot) => onPick(0, slot)} />
+        <MovePick label="Golpe do oponente" side={sides[1]} value={picks[1]} trapped={trapped[1]} onChange={(slot) => onPick(1, slot)} />
         {leaving.map((index) => (
           <div key={index} className={index ? 'col-start-2' : 'col-start-1'}>
             <IncomingPick

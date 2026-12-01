@@ -73,7 +73,7 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
       </div>
 
       {move && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-smeargle-textDim">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-smeargle-textDim">
           <PokemonTypeBadge type={battleType || move.type} className="!px-1.5 !text-[8px]" />
           <span>{CATEGORY_LABELS[move.damageClass]}</span>
           {isStatus ? (
@@ -94,7 +94,7 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
                   aria-pressed={mode === option}
                   onClick={() => patch({ mode: option })}
                   title={modeTitle(option, label, gmaxMove)}
-                  className={`h-6 cursor-pointer px-1.5 font-reading text-[11px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt ${
+                  className={`h-6 cursor-pointer px-1.5 font-reading text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt ${
                     mode === option ? 'bg-vermilion text-paper' : 'bg-paper text-ink hover:bg-paper-2'
                   }`}
                 >

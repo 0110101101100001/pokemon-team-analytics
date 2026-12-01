@@ -31,17 +31,20 @@ function PokemonCry({ pokemonId, criesUrl, label = 'Ouvir cry', className = '' }
         />
       )}
       <Icon className="w-4 h-4 shrink-0" />
-      <span aria-hidden="true" className="flex items-center gap-[3px] h-3.5">
-        {WAVE_DELAYS_MS.map((delay) => (
-          <span
-            key={delay}
-            className={`w-[3px] h-full rounded-sm bg-current transition-transform ${
-              playing ? 'animate-cry-wave motion-reduce:animate-none' : 'scale-y-[0.35] opacity-60'
-            }`}
-            style={playing ? { animationDelay: `${delay}ms` } : undefined}
-          />
-        ))}
-      </span>
+      {/* Parado, o botão diz o que faz; tocando, as barras mostram o som. */}
+      {playing ? (
+        <span aria-hidden="true" className="flex items-center gap-[3px] h-3.5">
+          {WAVE_DELAYS_MS.map((delay) => (
+            <span
+              key={delay}
+              className="w-[3px] h-full rounded-sm bg-current animate-cry-wave motion-reduce:animate-none"
+              style={{ animationDelay: `${delay}ms` }}
+            />
+          ))}
+        </span>
+      ) : (
+        <span aria-hidden="true" className="font-reading text-xs font-bold">{failed ? 'Sem cry' : 'Cry'}</span>
+      )}
     </button>
   );
 }

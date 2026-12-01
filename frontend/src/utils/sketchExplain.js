@@ -1,6 +1,7 @@
 import { ROLE_LABELS, WALLBREAKER_BASE_STAT, roleEvidence } from './teamRoles';
 import { formatSlug } from './filters';
 import { capitalize } from './typeColors';
+import { formatPercent } from './formatPercent';
 
 /*
   Textos do card do esboço: por que cada Pokémon entrou (começando pela função) e o set em uma linha.
@@ -79,7 +80,7 @@ export function explainPick({ pokemon, reasons }, meta, teamSmogonNames, set = n
   if (reasons?.countered?.length) parts.push(`responde a ${listTypes(reasons.countered)}`);
   if (reasons?.newCoverage?.length) parts.push(`bate em ${listTypes(reasons.newCoverage)}`);
   if (reasons?.core && teamSmogonNames.has(reasons.core)) parts.push(`mesmo núcleo de ${reasons.core}`);
-  if (reasons?.usage != null) parts.push(`${reasons.usage.toFixed(1)}% de uso`);
+  if (reasons?.usage != null) parts.push(`${formatPercent(reasons.usage)} de uso`);
 
   return {
     roles: note ? [...roles, note] : roles,

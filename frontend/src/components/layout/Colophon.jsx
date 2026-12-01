@@ -42,7 +42,7 @@ function Colophon({ onOpenAbout }) {
         {edition && (
           <>
             {' · '}
-            <span className="italic">{FOOTER.editionPrefix} {edition}</span>
+            <span>{FOOTER.editionPrefix} {edition}</span>
           </>
         )}
       </p>
@@ -56,7 +56,7 @@ function Colophon({ onOpenAbout }) {
         ))}
       </p>
       <p className="flex items-center gap-1 text-xs">
-        <span>{FOOTER.version} · {FOOTER.year ?? new Date().getFullYear()}</span>
+        <span>{[FOOTER.version, FOOTER.year ?? new Date().getFullYear()].filter(Boolean).join(' · ')}</span>
         {onOpenAbout && (
           <>
             <span aria-hidden="true">·</span>

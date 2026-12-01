@@ -49,7 +49,7 @@ export function MemberShortcut({ spriteId, label, caption, active, onClick }) {
       }`}
     >
       <img src={thumbnailSpriteUrl(spriteId)} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 object-contain" />
-      {caption && <span className="font-mono text-[10px] font-bold tabular-nums text-umber">{caption}</span>}
+      {caption && <span className="font-mono text-xs font-bold tabular-nums text-umber">{caption}</span>}
     </button>
   );
 }

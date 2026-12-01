@@ -22,7 +22,7 @@ const CONDITION_LABELS = {
   stickyWeb: 'Sticky Web',
 };
 
-const OUTLINE = 'inline-flex h-5 items-center border-[1.5px] px-1 font-mono text-[10px] font-bold leading-none tabular-nums';
+const OUTLINE = 'inline-flex h-5 items-center border-[1.5px] px-1 font-mono text-xs font-bold leading-none tabular-nums';
 
 function statusDetail(side) {
   if (side.status === 'toxic') return ` ${Math.min(15, (side.toxicTurns ?? 0) + 1)}/16`;
@@ -61,7 +61,7 @@ function StateChips({ side, conditions, className = '' }) {
   return (
     <ul className={`flex flex-wrap gap-1 ${className}`} aria-label="Estado em batalha">
       {status && (
-        <li className="type-chip !px-1 !py-0.5 font-mono text-[10px]" data-type={status[1]} title={status[2]}>
+        <li className="type-chip !px-1 !py-0.5 font-mono text-xs" data-type={status[1]} title={status[2]}>
           {status[0]}{statusDetail(side)}
         </li>
       )}

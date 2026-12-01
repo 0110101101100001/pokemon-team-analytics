@@ -55,7 +55,7 @@ function MoveCoverage({ team }) {
   return (
     <div>
       <p className="mb-3 font-reading text-sm text-smeargle-text">
-        <span className="ink-splotch font-black tabular-nums">{covered.length}</span>
+        <span className="font-black tabular-nums">{covered.length}</span>
         <span className="ml-2">de {TYPE_NAMES.length} tipos levam dano super efetivo de {attackCount} golpe{attackCount !== 1 ? 's' : ''}.</span>
       </p>
 
@@ -65,7 +65,7 @@ function MoveCoverage({ team }) {
           return (
             <li key={type} className={`flex min-h-[3.25rem] flex-col justify-center gap-1 rounded-md border px-2 py-1.5 ${tier.className}`}>
               <div className="flex items-center justify-between gap-1">
-                <PokemonTypeBadge type={type} className="!px-1.5 !text-[9px]" />
+                <PokemonTypeBadge type={type} className="!px-1.5 !text-[11px]" />
                 <span className={`inline-flex h-5 min-w-6 items-center justify-center rounded-sketch px-1 font-mono text-xs font-bold ${tier.badge}`}>{tier.label}</span>
               </div>
               {hitters.length > 0 && (
@@ -95,7 +95,7 @@ function MoveCoverage({ team }) {
           nenhum golpe passa de resistido contra: {walls.map((row) => capitalize(row.type)).join(', ')}
         </p>
       )}
-      <p className="mt-2 font-serif text-[11px] italic text-smeargle-textDim/70">
+      <p className="mt-2 font-serif text-xs italic text-smeargle-textDim/70">
         Cada célula mostra o melhor resultado dos golpes do time contra um Pokémon só daquele tipo, e quem o alcança com dano super efetivo.
       </p>
     </div>

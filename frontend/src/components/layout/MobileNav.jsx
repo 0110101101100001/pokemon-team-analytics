@@ -9,7 +9,7 @@ const BAR = BAR_IDS.map((id) => SECTIONS.find((section) => section.id === id));
 const MORE = SECTIONS.filter((section) => !BAR_IDS.includes(section.id));
 
 const ITEM_CLASS =
-  'relative flex h-14 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 font-reading text-[11px] leading-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent';
+  'relative flex h-14 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 font-reading text-xs leading-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent';
 
 /**
  * Navegação principal no celular (abaixo de sm): barra fixa embaixo com Pokédex, Times, Calculadora, Liga e "Mais",

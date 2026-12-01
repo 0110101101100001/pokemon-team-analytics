@@ -101,7 +101,7 @@ function HeldBySection({ groups }) {
                 <li key={name} className="flex items-center gap-1 rounded-sm border-[1.5px] border-ink/50 bg-paper py-0.5 pl-0.5 pr-2">
                   <img src={thumbnailSpriteUrl(id)} alt="" width={24} height={24} loading="lazy" decoding="async" className="h-6 w-6 object-contain" />
                   <span className="font-reading text-sm font-medium text-ink">{formatSlug(name)}</span>
-                  <span className="font-mono text-[11px] font-bold tabular-nums text-accent-text">{rarity}%</span>
+                  <span className="font-mono text-xs font-bold tabular-nums text-accent-text">{rarity}%</span>
                 </li>
               ))}
             </ul>
@@ -262,7 +262,7 @@ function MoveAbilityModal({ kind, name, onClose }) {
               <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {attributesFor(info).map(([term, value]) => (
                   <div key={term} className="rounded-sm border-[1.5px] border-ink/70 bg-paper-2 px-3 py-2">
-                    <dt className="font-reading text-[11px] font-semibold text-ink-soft">{term}</dt>
+                    <dt className="font-reading text-xs font-semibold text-ink-soft">{term}</dt>
                     <dd className="mt-0.5 font-reading text-[15px] font-semibold text-ink">{value}</dd>
                   </div>
                 ))}

@@ -27,7 +27,7 @@ function SavedTeamPicker({ teams, loggedIn, activeMember, defaultOpen = false, o
   };
 
   return (
-    <SourcePanel title="seus times" selected={team?.label} defaultOpen={defaultOpen && Boolean(team)}>
+    <SourcePanel title="Seus times" selected={team?.label} defaultOpen={defaultOpen && Boolean(team)}>
       {team && (
         <>
           {teams.length > 1 && (

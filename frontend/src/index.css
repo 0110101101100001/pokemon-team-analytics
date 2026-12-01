@@ -212,6 +212,7 @@
     box-shadow: none !important;
   }
 
+  /* Placeholders retos: itálico neles baixaria a Newsreader itálica (144 KB) já na primeira tela. */
   :where(main, [role='dialog'], [role='alertdialog']) ::placeholder {
     color: var(--ink-soft) !important;
     opacity: 1;
@@ -255,7 +256,7 @@
     No hover sobem para cima e para a esquerda e a sombra cresce; ao apertar, assentam no papel.
   */
   .btn-action {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded-sm border-[1.5px] border-ink bg-accent-fill px-5 font-reading text-[15px] font-semibold leading-none text-accent-on shadow-hard-sm transition-[transform,box-shadow,background-color] duration-150 ease-out hover:-translate-x-px hover:-translate-y-px hover:bg-[var(--accent-fill-hover)] hover:shadow-hard-md active:translate-x-px active:translate-y-px active:shadow-hard-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0;
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-sm border-[1.5px] border-ink bg-accent-fill px-5 font-reading text-[15px] font-semibold leading-none text-accent-on shadow-hard-sm transition-[transform,box-shadow,background-color] duration-150 ease-out hover:-translate-x-px hover:-translate-y-px hover:bg-[var(--accent-fill-hover)] hover:shadow-hard-md active:translate-x-px active:translate-y-px active:shadow-hard-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-ink/30 disabled:bg-paper-2 disabled:text-ink-soft disabled:shadow-none disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:bg-paper-2 disabled:hover:shadow-none motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0;
   }
 
   .btn-action > svg {
@@ -266,45 +267,9 @@
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border-[1.5px] border-ink bg-paper px-4 py-2 font-reading text-[15px] font-medium text-ink shadow-hard-sm transition-[transform,box-shadow,background-color] duration-150 ease-out hover:-translate-x-px hover:-translate-y-px hover:bg-paper-2 hover:shadow-hard-md active:translate-x-px active:translate-y-px active:shadow-hard-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0;
   }
 
-  /* Título de bloco: o ponto é uma gota de tinta. */
+  /* Título de bloco. */
   .section-title {
-    @apply mb-3 flex items-center gap-2 font-serif text-base font-bold tracking-tight text-ink;
-  }
-
-  .section-title::before {
-    content: '';
-    display: inline-block;
-    width: 0.6rem;
-    height: 0.6rem;
-    background: var(--ink-olive);
-    border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%;
-  }
-
-  /* Duas gotas de tinta salpicadas no canto de um número de destaque. */
-  .ink-splotch {
-    @apply relative inline-block;
-  }
-
-  .ink-splotch::before {
-    content: '';
-    position: absolute;
-    top: -4px;
-    right: -6px;
-    width: 9px;
-    height: 9px;
-    background: var(--ink-olive);
-    border-radius: 50% 20% 70% 30% / 70% 30% 50% 60%;
-  }
-
-  .ink-splotch::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: -5px;
-    width: 6px;
-    height: 6px;
-    background: var(--ink-brown);
-    border-radius: 60% 40% 30% 70% / 50% 60% 70% 40%;
+    @apply mb-3 font-serif text-base font-bold tracking-tight text-ink;
   }
 
   /*
@@ -344,7 +309,7 @@
   }
 
   .paper-field {
-    @apply h-10 w-full rounded-sm border-[1.5px] border-ink bg-paper px-3 font-reading text-[15px] text-ink transition-colors placeholder:italic disabled:cursor-not-allowed disabled:opacity-60;
+    @apply h-10 w-full rounded-sm border-[1.5px] border-ink bg-paper px-3 font-reading text-[15px] text-ink transition-colors disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .paper-label {
@@ -376,28 +341,16 @@
 }
 
 @layer components {
-  /*
-    Barra de atributo como pincelada: a ponta direita tem o fim irregular do pincel e o corpo
-    tem os riscos das cerdas. O comprimento continua sendo o valor.
-  */
+  /* Barra de atributo: trilho claro e a barra lisa na cor do atributo; o comprimento é o valor. */
   .brush-bar-track {
-    height: 0.6rem;
-    border-radius: 0.35rem 0.5rem 0.4rem 0.3rem / 0.3rem 0.45rem 0.35rem 0.4rem;
+    height: 0.5rem;
+    border-radius: 2px;
     background: color-mix(in srgb, var(--ink) 9%, transparent);
   }
 
   .brush-bar {
     height: 100%;
-    background-image:
-      repeating-linear-gradient(180deg, rgba(242, 234, 217, 0.22) 0 1px, transparent 1px 3px),
-      linear-gradient(90deg, rgba(28, 26, 23, 0.1), transparent 30%, transparent 85%, rgba(28, 26, 23, 0.18));
-    -webkit-mask:
-      linear-gradient(#000, #000) left / calc(100% - 13px) 100% no-repeat,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0h6c2 0 3 1 4 1.5S13 2 13 3s-2 1-2 2 3 1 3 2-3 1-4 1.5S8 10 6 10H0z'/%3E%3C/svg%3E") right / 14px 100% no-repeat;
-    mask:
-      linear-gradient(#000, #000) left / calc(100% - 13px) 100% no-repeat,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0h6c2 0 3 1 4 1.5S13 2 13 3s-2 1-2 2 3 1 3 2-3 1-4 1.5S8 10 6 10H0z'/%3E%3C/svg%3E") right / 14px 100% no-repeat;
-    border-radius: 0.35rem 0 0 0.3rem;
+    border-radius: 2px;
     transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -422,7 +375,7 @@
   @media (max-width: 639px) {
     .print-card .type-chip {
       padding: 0.25rem 0.35rem;
-      font-size: 0.6rem;
+      font-size: 0.75rem;
     }
   }
 
@@ -446,16 +399,6 @@
   */
   :root:has(input:is([type='search'], [type='text'], [type='email'], [type='password'], :not([type])):focus) .mobile-nav {
     display: none;
-  }
-
-  /* Pincel seco (atributos base da ficha): a ponta se abre em cerdas de comprimentos diferentes, onde a tinta acabou. */
-  .brush-bar-dry {
-    -webkit-mask:
-      linear-gradient(#000, #000) left / calc(100% - 13px) 100% no-repeat,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0h11v1.6H6v.5h8v1.5H6v.5h3v1.6H6v.5h7v1.5H6v.5h2V10H0z'/%3E%3C/svg%3E") right / 14px 100% no-repeat;
-    mask:
-      linear-gradient(#000, #000) left / calc(100% - 13px) 100% no-repeat,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0h11v1.6H6v.5h8v1.5H6v.5h3v1.6H6v.5h7v1.5H6v.5h2V10H0z'/%3E%3C/svg%3E") right / 14px 100% no-repeat;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1031,11 +974,11 @@
   }
 
   /*
-    Anotação a nanquim em Newsreader itálico. O ajuste de altura mantém o tamanho visual que a fonte manuscrita
-    anterior tinha nas mesmas classes text-*, sem precisar reescrever cada uso.
+    Rótulo de campo e de bloco: Newsreader reta em seminegrito. O ajuste de altura mantém o tamanho visual que a fonte
+    manuscrita anterior tinha nas mesmas classes text-*, sem reescrever cada uso.
   */
   .font-hand {
-    font-style: italic;
+    font-weight: 600;
     font-size-adjust: 0.4;
   }
 }
@@ -1144,12 +1087,13 @@
     color: var(--chip-text, var(--fixed-light));
     /* Nos temas escuros, um fio claro separa do fundo os tipos escuros (Dark, Ghost). */
     box-shadow: inset 0 0 0 1px var(--chip-edge);
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 0.68rem;
+    /* Nome do tipo na serifa de leitura, com inicial maiúscula: em mono, caixa-alta e espaçado ficava ilegível. */
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 0.78rem;
     font-weight: 600;
     line-height: 1;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    text-transform: capitalize;
   }
 
   /* Tipos claros (Electric, Ice): nos temas que definem --chip-edge-pale, um fio para destacar da superfície clara. */
@@ -1261,12 +1205,11 @@
     padding: 0.3rem 0.45rem;
     border: 1.5px solid currentColor;
     border-radius: var(--radius-sm);
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 0.68rem;
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 0.75rem;
     font-weight: 600;
     line-height: 1;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0.02em;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1356,7 +1299,7 @@
   @media (min-width: 1024px) {
     .print-card .type-chip {
       padding: 0.28rem 0.4rem;
-      font-size: 0.62rem;
+      font-size: 0.75rem;
     }
   }
 }
@@ -1512,34 +1455,6 @@
 }
 
 /*
-  Placa de abertura das gerações (GenerationPlate): silhuetas dos iniciais em tinta e a pincelada de baixo no --accent.
-  A silhueta é o sprite da PokéAPI como máscara (mask-image), pintado com --ink a 16%, em 1× (96px) e pixelado.
-*/
-@layer components {
-  .plate-silhouette {
-    display: block;
-    width: 96px;
-    height: 96px;
-    margin-left: -18px;
-    background-color: var(--ink);
-    opacity: 0.16;
-    image-rendering: pixelated;
-    -webkit-mask: var(--silhouette) center / 96px 96px no-repeat;
-    mask: var(--silhouette) center / 96px 96px no-repeat;
-  }
-
-  .plate-brush {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    height: 7px;
-    background-color: var(--accent);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6c40-3 90-4 150-3s120 2 180 0 140-3 200-1c40 1 60 2 66 3-6 2-40 3-90 3l-190 1-170-1C80 8 20 8 2 6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6c40-3 90-4 150-3s120 2 180 0 140-3 200-1c40 1 60 2 66 3-6 2-40 3-90 3l-190 1-170-1C80 8 20 8 2 6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-  }
-}
-
-/*
   Carregamentos (BrushLoader, SmeargleSway). A pincelada tem pathLength 100: o traço entra pela esquerda, completa e
   sai pela direita. Com movimento reduzido (sistema ou conta) os dois ficam parados: a pincelada inteira, o Smeargle reto.
 */
@@ -1581,27 +1496,9 @@
 }
 
 /*
-  Carimbo de borracha (RubberStamp): borda de 2px na cor de destaque, texto na versão dela com contraste (--accent-text),
-  serifa em negrito. A borda irregular vem do filtro "stamp-rough" (BlobDefs), só em até 7 carimbos por tela.
+  Uma elevação por pilha: um card dentro de outro card ou de um modal fica plano, só com o contorno. Fora de camada
+  de propósito, para valer sobre as sombras dos utilitários (shadow-card, shadow-panel...).
 */
-@layer components {
-  .rubber-stamp {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.15rem 0.45rem;
-    border: 2px solid var(--accent);
-    border-radius: 3px 5px 3px 6px;
-    color: var(--accent-text);
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: 0.8125rem;
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    transform: rotate(var(--stamp-rotate, 0deg));
-  }
-
-  .rubber-stamp[data-rough] {
-    filter: url(#stamp-rough);
-  }
+:is(.paper-card, .print-card, .shadow-panel, [role='dialog']) :is(.paper-card, .shadow-card, .shadow-hard, .shadow-panel) {
+  box-shadow: none;
 }

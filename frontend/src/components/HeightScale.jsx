@@ -3,7 +3,7 @@ import { HUMAN_REFERENCE_M, computeScale, opaqueBounds } from '../utils/heightSc
 
 const HUMAN_URL = '/human-silhouette.png';
 // Altura mínima do quadro, em px; no card ele cresce até ocupar a altura que sobra.
-const PLATE_MIN_PX = 140;
+const PLATE_MIN_PX = 300;
 
 const meters = (value, digits = 1) =>
   `${value.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })} m`;
@@ -73,47 +73,97 @@ function useElementSize() {
 }
 
 /** Uma imagem como máscara na cor `color`, recortada pela caixa `crop` (px da imagem) e desenhada em `width × height`. */
-function Silhouette({ url, crop, width, height, color, className = '', ...rest }) {
+function Silhouette({ url, crop, width, height, color, className = '', style, ...rest }) {
   const scale = height / crop.h;
   const mask = `url("${url}") ${-crop.x * scale}px ${-crop.y * scale}px / ${crop.width * scale}px ${crop.height * scale}px no-repeat`;
-  return <span className={`block shrink-0 ${className}`} style={{ width, height, backgroundColor: color, WebkitMask: mask, mask }} {...rest} />;
+  return <span className={`block shrink-0 ${className}`} style={{ ...style, width, height, backgroundColor: color, WebkitMask: mask, mask }} {...rest} />;
 }
 
 // A silhueta humana já vem recortada sem margem: a caixa é a imagem inteira (718 × 1546).
 const HUMAN_CROP = { x: 0, y: 0, w: 718, h: 1546, width: 718, height: 1546 };
 
+/** Traço no chão, no lugar de uma figura pequena demais para aparecer (menos de 4 px). */
+function Marker({ figure }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute bottom-0 block w-0.5 bg-ink"
+      style={{ left: figure.x + figure.width / 2 - 1, height: 6 }}
+    />
+  );
+}
+
+/** Uma figura do quadro na posição e no tamanho que computeScale calculou (ou o traço, se for minúscula). */
+function Figure({ figure, url, crop, color, className = '' }) {
+  if (figure.marker) return <Marker figure={figure} />;
+  return (
+    <Silhouette
+      url={url}
+      crop={crop}
+      width={figure.width}
+      height={figure.height}
+      color={color}
+      className={`absolute ${className}`}
+      style={{ left: figure.x, top: figure.y }}
+      aria-hidden="true"
+    />
+  );
+}
+
+/** Lupa: a figura pequena ampliada num canto de cima, com a linha até onde ela está em escala real. */
+function Lens({ lens, plate, url, crop, color, className = '' }) {
+  return (
+    <>
+      <svg aria-hidden="true" className="pointer-events-none absolute inset-0" width={plate.width} height={plate.height}>
+        <line x1={lens.from.x} y1={lens.from.y} x2={lens.to.x} y2={lens.to.y} stroke="currentColor" strokeWidth="1" className="text-ink/45" />
+      </svg>
+      <div aria-hidden="true" className="absolute flex flex-col items-center" style={{ left: lens.x, top: lens.y, width: lens.size }}>
+        <span className="flex items-center justify-center rounded-full border-[1.5px] border-ink/60 bg-surface" style={{ width: lens.size, height: lens.size }}>
+          <Silhouette url={url} crop={crop} width={lens.figure.width} height={lens.figure.height} color={color} className={className} />
+        </span>
+        <span className="mt-0.5 text-xs leading-none text-ink-soft">ampliado</span>
+      </div>
+    </>
+  );
+}
+
 /**
- * Medidas & Escala: o Pokémon ao lado de uma silhueta humana de referência, na mesma escala de pixels por metro, com
+ * Altura e peso: o Pokémon ao lado de uma silhueta humana de referência, na mesma escala de pixels por metro, com
  * uma barra de escala derivada dela. `measureM` é a medida oficial (altura, ou comprimento quando `lengthMeasured`);
- * `color`, a tinta da silhueta. O quadro ocupa a altura livre do card (que precisa ser flex em coluna).
+ * `color`, a tinta da silhueta. O quadro ocupa a altura livre do card (que precisa ser flex em coluna), com no mínimo
+ * PLATE_MIN_PX. Posições, lupa e barra vêm de computeScale (utils/heightScale.js); nada passa da borda.
  */
 function HeightScale({ measureM, artworkUrl, name, color = 'var(--ink)', lengthMeasured = false }) {
   const bounds = useArtworkBounds(artworkUrl);
   const [plateRef, plate] = useElementSize();
-  if (!measureM || !artworkUrl) return null;
+  if (!artworkUrl) return null;
+  if (!measureM) return <p className="mt-2 text-sm text-ink-soft">Sem altura registrada.</p>;
   const scale = bounds && plate && computeScale({ measureM, bounds, lengthMeasured, plate });
+  const magnified = scale?.lens ? (scale.lens.target === 'human' ? 'humano ampliado' : 'Pokémon ampliado') : null;
+  const summary = `Comparação de escala: humano de ${meters(HUMAN_REFERENCE_M, 2)} e ${name} de ${meters(measureM)}${magnified ? `, ${magnified}` : ''}`;
+  const human = { url: HUMAN_URL, crop: HUMAN_CROP, color: 'var(--ink)', className: 'opacity-[0.55]' };
+  const pokemon = { url: artworkUrl, crop: bounds, color };
 
   return (
     <figure className="mt-1 flex min-h-0 flex-1 flex-col">
-      {/* As silhuetas ficam em absoluto: o tamanho do quadro vem só do espaço livre, nunca delas. */}
-      <div ref={plateRef} className="relative flex-1 overflow-hidden border-b-[1.5px] border-ink/70" style={{ minHeight: PLATE_MIN_PX }}>
+      {/* As figuras ficam em absoluto: o tamanho do quadro vem só do espaço livre, nunca delas. */}
+      <div
+        ref={plateRef}
+        role="img"
+        aria-label={summary}
+        className="relative flex-1 overflow-hidden border-b-[1.5px] border-ink/70"
+        style={{ minHeight: PLATE_MIN_PX }}
+      >
         {scale && (
-          <div className="absolute inset-0 flex items-end justify-center gap-6 px-3">
-            <Silhouette url={HUMAN_URL} crop={HUMAN_CROP} {...scale.human} color="var(--ink)" className="opacity-[0.55]" aria-hidden="true" />
-            <Silhouette
-              url={artworkUrl}
-              crop={bounds}
-              width={scale.pokemon.width}
-              height={scale.pokemon.height}
-              color={color}
-              role="img"
-              aria-label={`Silhueta de ${name}, ${meters(measureM)}, ao lado de um humano de ${meters(HUMAN_REFERENCE_M, 2)}`}
-            />
-          </div>
+          <>
+            <Figure figure={scale.human} {...human} />
+            <Figure figure={scale.pokemon} {...pokemon} />
+            {scale.lens && <Lens lens={scale.lens} plate={plate} {...(scale.lens.target === 'human' ? human : pokemon)} />}
+          </>
         )}
       </div>
-      <figcaption className="mt-1.5 flex items-center justify-between gap-3 text-[11px] text-umber">
-        <span className="flex items-center gap-1.5">
+      <figcaption className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-ink-soft">
+        <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
           {scale && (
             <>
               <span aria-hidden="true" className="block h-1.5 border-x-[1.5px] border-b-[1.5px] border-ink/60" style={{ width: scale.bar.px }} />
@@ -121,10 +171,12 @@ function HeightScale({ measureM, artworkUrl, name, color = 'var(--ink)', lengthM
             </>
           )}
         </span>
-        <span className="italic">Humano: {meters(HUMAN_REFERENCE_M, 2)} · {name}: {meters(measureM)}</span>
+        <span>
+          Humano: {meters(HUMAN_REFERENCE_M, 2)} · {name}: {meters(measureM)}{magnified ? ` (${magnified})` : ''}
+        </span>
       </figcaption>
       {lengthMeasured && (
-        <p className="mt-1.5 text-[11px] text-umber">
+        <p className="mt-1.5 text-xs text-ink-soft">
           Para este Pokémon, a medida oficial indica o comprimento do corpo, não a altura em pé.
         </p>
       )}

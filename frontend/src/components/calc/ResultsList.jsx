@@ -37,7 +37,7 @@ function ResultsList({ directions, selected, onSelect }) {
                     <span className="font-mono text-xs font-bold tabular-nums text-umber">
                       {result.reason ? '—' : `${damagePercent(result.min, result.hp)}–${damagePercent(result.max, result.hp)}%`}
                     </span>
-                    <span className="col-span-2 truncate font-serif text-[11px] italic text-smeargle-textDim">{ko.text}</span>
+                    <span className="col-span-2 truncate font-serif text-xs italic text-smeargle-textDim">{ko.text}</span>
                   </button>
                 </li>
               );

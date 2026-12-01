@@ -77,7 +77,7 @@ const BuildCard = memo(function BuildCard({ pokemonName, set, onOpenItem, onOpen
           type="button"
           onClick={handleCopy}
           title="Copiar no formato do Pokémon Showdown"
-          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border border-ink/20 bg-paper px-2.5 text-[11px] font-bold text-umber transition-colors hover:border-olive/70 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border border-ink/20 bg-paper px-2.5 text-xs font-bold text-umber transition-colors hover:border-olive/70 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
           <CopyIcon className="h-3.5 w-3.5" aria-hidden="true" />
           <span aria-live="polite">
@@ -113,7 +113,7 @@ const BuildCard = memo(function BuildCard({ pokemonName, set, onOpenItem, onOpen
       <ol className="space-y-1 rounded-md bg-page/70 p-2.5 text-xs">
         {set.moves.map((slot, index) => (
           <li key={slot.join('|')} className="flex items-baseline gap-2">
-            <span className="w-3 shrink-0 text-right font-mono text-[10px] text-umber">{index + 1}</span>
+            <span className="w-3 shrink-0 text-right font-mono text-xs text-umber">{index + 1}</span>
             <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
               <Options values={slot} onSelect={onOpenMove} />
             </span>
@@ -188,7 +188,7 @@ function PokemonBuilds({ variety, pokemonLabel, onOpenItem, onOpenAbility, onOpe
             ))}
           </select>
         </label>
-        <span className="text-[11px] text-umber">
+        <span className="text-xs text-umber">
           Builds de <strong className="text-ink">{smogonName}</strong>
         </span>
       </div>
@@ -206,7 +206,7 @@ function PokemonBuilds({ variety, pokemonLabel, onOpenItem, onOpenAbility, onOpe
         ))}
       </div>
 
-      <p className="text-[11px] italic text-umber/85">
+      <p className="text-xs italic text-umber/85">
         Opções separadas por “/” são alternativas para o mesmo campo. O botão Showdown copia a primeira de cada.
       </p>
     </div>

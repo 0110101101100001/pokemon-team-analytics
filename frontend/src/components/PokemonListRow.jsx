@@ -59,7 +59,7 @@ function PokemonListRow({
         aria-label={`Abrir a ficha de ${name}${sketched ? ' (fora da sua dex)' : ''}`}
         className="absolute inset-0 z-10 cursor-pointer rounded-md focus:outline-none"
       />
-      <span className="font-mono text-[11px] font-bold tabular-nums text-ink sm:text-xs">{String(number).padStart(4, '0')}</span>
+      <span className="font-mono text-xs font-bold tabular-nums text-ink sm:text-xs">{String(number).padStart(4, '0')}</span>
       {/* A mesma mancha do card, em miniatura, atrás do sprite. */}
       <span className="relative isolate flex h-12 w-12 items-center justify-center sm:h-10 sm:w-10">
         <span aria-hidden="true" className="blob absolute -z-10 h-[86%] aspect-[1.1]" style={blobStyle(id ?? number, types[0])} />

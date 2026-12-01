@@ -39,7 +39,7 @@ function ThreatSprites({ threats, statusOf = (threat) => threat.status }) {
         </li>
       ))}
       {threats.length > SPRITES_SHOWN && (
-        <li className="font-mono text-[11px] text-smeargle-textDim">+{threats.length - SPRITES_SHOWN}</li>
+        <li className="font-mono text-xs text-smeargle-textDim">+{threats.length - SPRITES_SHOWN}</li>
       )}
     </ul>
   );
@@ -54,7 +54,7 @@ function Row({ label, children }) {
   );
 }
 
-const Empty = ({ children }) => <p className="font-serif text-[11px] italic text-smeargle-textDim/80">{children}</p>;
+const Empty = ({ children }) => <p className="font-serif text-xs italic text-smeargle-textDim/80">{children}</p>;
 
 const roleList = (roles) => roles.map((role) => ROLE_LABELS[role] ?? formatSlug(role)).join(', ');
 
@@ -91,9 +91,9 @@ function CandidateColumn({ option, best, showBest, onRemove, onPlace }) {
           <div className="flex items-end justify-between gap-2">
             <div>
               <p className="font-mono text-3xl font-bold leading-none tabular-nums text-smeargle-text">{option.evaluation.gauntlet.score}</p>
-              <p className="mt-0.5 text-[10px] text-smeargle-textDim">teste do meta</p>
+              <p className="mt-0.5 text-xs text-smeargle-textDim">teste do meta</p>
             </div>
-            <div className="flex flex-col items-end gap-1 text-[11px]">
+            <div className="flex flex-col items-end gap-1 text-xs">
               {best && showBest && (
                 <span className="inline-flex items-center gap-1 rounded-sm bg-olive-deep px-2 py-0.5 font-semibold text-paper">
                   <Crown className="h-3 w-3" aria-hidden="true" />
@@ -104,7 +104,7 @@ function CandidateColumn({ option, best, showBest, onRemove, onPlace }) {
             </div>
           </div>
           {option.outOfTier && (
-            <p className="font-reading text-[11px] italic text-vermilion-deep">Fora do tier: sem set nem dados de uso da Smogon.</p>
+            <p className="font-reading text-xs italic text-vermilion-deep">Fora do tier: sem set nem dados de uso da Smogon.</p>
           )}
 
           <Row label={`Resolve (${option.fixed.length})`}>
@@ -135,7 +135,7 @@ function CandidateColumn({ option, best, showBest, onRemove, onPlace }) {
             ) : <Empty>Nenhuma função nova.</Empty>}
           </Row>
           <Row label="Set testado">
-            <p className="font-serif text-[11px] leading-snug text-smeargle-textDim">{setLine(option.set) || 'sem build no tier'}</p>
+            <p className="font-serif text-xs leading-snug text-smeargle-textDim">{setLine(option.set) || 'sem build no tier'}</p>
           </Row>
 
           <button type="button" onClick={() => onPlace(option)} className="btn-action mt-auto !h-9 w-full justify-center font-serif">
@@ -163,7 +163,7 @@ function CandidateCompare({ team, pool, onPlace }) {
   const effectiveReplace = replaceIndex ?? (isFull ? 0 : null);
 
   const { meta, status: metaStatus, pool: deferredPool } = useSmogonMeta(pool, tier);
-  const data = useSketchData();
+  const data = useSketchData(tier);
   const ready = metaStatus === 'ready' && data.status === 'ready';
 
   const ctx = useMemo(() => (ready ? sketchContext({
@@ -247,7 +247,7 @@ function CandidateCompare({ team, pool, onPlace }) {
         </p>
       ) : comparison && (
         <div className="space-y-2">
-          <p className="text-[11px] text-smeargle-textDim">
+          <p className="text-xs text-smeargle-textDim">
             {tierLabel} · sem o candidato{effectiveReplace != null && ` (e sem ${formatSlug(team[effectiveReplace].name)})`}, o time faz{' '}
             <strong className="font-semibold text-smeargle-text">{comparison.baseline.gauntlet.score}</strong> no teste do meta.
             {candidates.length === 1 && ' Adicione mais um candidato para comparar.'}

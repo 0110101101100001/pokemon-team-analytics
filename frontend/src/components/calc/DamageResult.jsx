@@ -15,9 +15,8 @@ const share = (value, hp) => `${Math.min((value / hp) * 100, 100)}%`;
 function DamageResult({ entry, hint }) {
   if (!entry) {
     return (
-      <section className="paper-card px-5 py-6" aria-label="Resultado" aria-live="polite">
-        <p className="font-hand text-2xl leading-tight text-brown">a conta ainda está em branco…</p>
-        <p className="mt-1 font-serif text-lg font-semibold leading-snug text-ink">{hint}</p>
+      <section className="paper-card px-5 py-5" aria-label="Resultado" aria-live="polite">
+        <p className="font-reading text-base text-ink-soft">{hint}</p>
       </section>
     );
   }
@@ -38,11 +37,11 @@ function DamageResult({ entry, hint }) {
           {/* O percentual é o que decide a jogada: ele vem grande; o dano em pontos fica como nota. */}
           <div className="mt-1 flex flex-wrap items-baseline gap-x-3">
             <p className="font-serif text-4xl font-black tabular-nums tracking-tight text-ink sm:text-5xl">
-              <span className="ink-splotch">{damagePercent(min, hp)}</span>–{damagePercent(max, hp)}<span className="text-2xl sm:text-3xl">%</span>
+              <span>{damagePercent(min, hp)}</span>–{damagePercent(max, hp)}<span className="text-2xl sm:text-3xl">%</span>
             </p>
             <p className="font-mono text-sm font-bold tabular-nums text-umber">
               {min}–{max}
-              <span className="ml-1 font-sans text-[11px] font-semibold">de {hp} HP</span>
+              <span className="ml-1 font-sans text-xs font-semibold">de {hp} HP</span>
             </p>
           </div>
           <p className="mt-1 font-serif text-base font-bold text-ink">{ko.text}</p>

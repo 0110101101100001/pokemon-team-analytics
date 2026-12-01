@@ -30,7 +30,7 @@ const SavedTeamRow = memo(function SavedTeamRow({ team, onLoad, onDelete }) {
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-base font-bold text-umber">{team.name}</p>
-          <p className="font-serif text-[11px] italic text-smeargle-textDim/70">
+          <p className="font-serif text-xs italic text-smeargle-textDim/70">
             {DATE_FORMAT.format(new Date(team.created_at))}
           </p>
         </div>
@@ -189,11 +189,10 @@ export default function TeamManagerModal({ open, onClose, session, team = [], on
 
         <header className="mb-5 pr-6">
           <h2 id={`${ids}-title`} className="font-display text-2xl font-bold text-umber">Meus times</h2>
-          <p className="mt-1 font-serif text-sm italic text-smeargle-textDim/80">Salve seus times e retome de onde parou.</p>
         </header>
 
         {!userId ? (
-          <p className="rounded-sketch border border-dashed border-umber/30 px-4 py-6 text-center font-serif text-sm italic text-smeargle-textDim/80">
+          <p className="rounded-sketch border border-dashed border-umber/30 px-4 py-6 text-center font-reading text-sm text-ink-soft">
             Entre na sua conta para salvar e ver seus times.
           </p>
         ) : (
@@ -201,7 +200,7 @@ export default function TeamManagerModal({ open, onClose, session, team = [], on
             <form onSubmit={handleSave} className="mb-4">
               <label htmlFor={`${ids}-name`} className="mb-1.5 block font-hand text-lg leading-none text-umber">
                 Salvar time atual
-                <span className="ml-2 font-sans text-[11px] text-smeargle-textDim/70">{team.length}/{TEAM_SIZE}</span>
+                <span className="ml-2 font-sans text-xs text-smeargle-textDim/70">{team.length}/{TEAM_SIZE}</span>
               </label>
               <div className="flex gap-2">
                 <input
@@ -212,7 +211,7 @@ export default function TeamManagerModal({ open, onClose, session, team = [], on
                   maxLength={MAX_NAME_LENGTH}
                   placeholder={team.length ? 'Nome do time' : 'Adicione Pokémon ao time primeiro'}
                   disabled={!team.length}
-                  className="h-11 min-w-0 flex-1 rounded-sm border-[1.5px] border-ink bg-paper px-3 font-reading text-[15px] text-ink transition-colors placeholder:italic disabled:cursor-not-allowed disabled:opacity-60"
+                  className="h-11 min-w-0 flex-1 rounded-sm border-[1.5px] border-ink bg-paper px-3 font-reading text-[15px] text-ink transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                 />
                 <button
                   type="submit"
@@ -236,7 +235,7 @@ export default function TeamManagerModal({ open, onClose, session, team = [], on
               {status === 'loading' ? (
                 <p className="flex items-center justify-center gap-2 py-8 font-hand text-xl text-umber">
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  Molhando o pincel...
+                  Carregando...
                 </p>
               ) : teams.length === 0 ? (
                 <p className="flex flex-col items-center gap-2 py-8 text-center font-serif text-sm italic text-smeargle-textDim/70">

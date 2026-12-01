@@ -18,7 +18,7 @@ function SectionLink({ section, active, compact }) {
   return (
     <a href={sectionHref(section)} aria-current={active ? 'page' : undefined} className={`${LINK_CLASS} ${stateClass(active)}`}>
       <Icon className="h-4 w-4 shrink-0" style={active ? { color: pigment } : undefined} aria-hidden="true" />
-      <span className={`truncate text-[10px] leading-none sm:text-[13px] lg:hidden ${compact ? 'sr-only' : ''}`}>{shortLabel}</span>
+      <span className={`truncate text-xs leading-none sm:text-[13px] lg:hidden ${compact ? 'sr-only' : ''}`}>{shortLabel}</span>
       <span className="hidden whitespace-nowrap text-[15px] leading-none lg:inline">{label}</span>
       <BrushUnderline color={pigment} active={active} className="inset-x-3 bottom-0.5 h-[4px] w-[calc(100%-1.5rem)]" />
     </a>

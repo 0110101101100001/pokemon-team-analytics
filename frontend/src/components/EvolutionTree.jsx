@@ -66,7 +66,7 @@ const formatSpeciesName = (slug) =>
 const EvolutionBadge = memo(function EvolutionBadge({ icon, text }) {
   const Icon = BADGE_ICONS[icon] ?? Sparkles;
   return (
-    <span className="inline-flex items-center gap-1 px-1.5 py-[2px] rounded-sketch bg-paper border border-brown/30 text-[10px] font-semibold text-ink leading-tight shadow-2xs">
+    <span className="inline-flex items-center gap-1 px-1.5 py-[2px] rounded-sketch bg-paper border border-brown/30 text-xs font-semibold text-ink leading-tight shadow-2xs">
       <Icon className="w-3 h-3 shrink-0 text-umber" aria-hidden="true" />
       {text}
     </span>
@@ -122,13 +122,13 @@ const SpeciesNode = memo(function SpeciesNode({ node, current, onSelect }) {
         )}
       </div>
       <span
-        className={`mt-1.5 text-[11px] font-serif text-center leading-tight ${
+        className={`mt-1.5 text-xs font-serif text-center leading-tight ${
           current ? 'font-black text-ink' : 'font-bold text-ink/85'
         } ${interactive ? 'underline decoration-transparent decoration-dashed underline-offset-2 group-hover:decoration-umber/60' : ''}`}
       >
         {name}
       </span>
-      <span className="text-[9px] font-mono tracking-wide text-umber">
+      <span className="text-xs font-mono tracking-wide text-umber">
         #{String(node.speciesId).padStart(3, '0')}
       </span>
     </Tag>
@@ -187,7 +187,7 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, onSe
   const handleSelect = onSelectPokemon ? selectNode : undefined;
 
   if (region && !speciesByName) {
-    return <BrushLoader label={`Traçando a linha de ${REGIONS[region].label}...`} className="py-6" />;
+    return <BrushLoader label="Carregando a evolução..." className="py-6" />;
   }
 
   const hasOutOfLine = layout.nodes.some((n) => n.outOfLine);
@@ -221,7 +221,7 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, onSe
         {Array.from({ length: layout.stageCount }, (_, stage) => (
           <span
             key={stage}
-            className="absolute top-0 text-center text-[11px] font-bold text-umber/80"
+            className="absolute top-0 text-center text-xs font-bold text-umber/80"
             style={{ left: nodeX(stage), width: NODE_W }}
           >
             {STAGE_LABELS[stage] ?? `${stage}ª evolução`}
@@ -274,7 +274,7 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, onSe
             >
               {edge.alternatives.map((badges, index) => (
                 <div key={index} className="flex flex-wrap items-center justify-center gap-1">
-                  {index > 0 && <span className="text-[9px] italic text-umber">ou</span>}
+                  {index > 0 && <span className="text-xs italic text-umber">ou</span>}
                   {badges.map((badge) => <EvolutionBadge key={badge.text} {...badge} />)}
                 </div>
               ))}
@@ -288,7 +288,7 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, onSe
       </div>
 
       {(region || hasOutOfLine) && (
-        <p className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-umber">
+        <p className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-umber">
           {region && (
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-sm border-2 border-dashed border-olive-deep/70" aria-hidden="true" />

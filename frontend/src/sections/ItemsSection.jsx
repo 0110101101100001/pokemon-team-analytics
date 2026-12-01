@@ -47,14 +47,6 @@ const SEARCH_LABELS = {
   berries: ['Pesquisar Berry por nome', 'Nome da Berry (ex.: sitrus)...'],
 };
 
-// Dica de cada visão: carimbo à direita do título (sm+) ou "i" no celular.
-const ITEM_HINTS = {
-  items: 'Toque num item para ver o efeito',
-  machines: 'Toque num golpe para ver os detalhes',
-  megas: 'Toque na pedra ou na habilidade para ver o efeito',
-  berries: 'Toque numa Berry para ver o efeito em batalha',
-};
-
 // As máquinas têm a sua própria visão; fora dela, o bolso "machines" só repetiria a lista.
 const MACHINE_POCKET = 'machines';
 
@@ -270,9 +262,8 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
       </HeaderToolbar>
 
       <SectionHeading
-        title="Inventário e Mochila"
+        title="Itens"
         subtitle={<ResultCount count={count} {...COUNT_WORDS[view]} query={deferredQuery} />}
-        hint={ITEM_HINTS[view]}
       />
 
       {showingBerries ? (
@@ -303,7 +294,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
       ) : index.status === 'error' ? (
         <LoadError onRetry={index.retry} />
       ) : (
-        <BrushLoader label="Revirando a mochila..." className="py-16" />
+        <BrushLoader label="Carregando os itens..." className="py-16" />
       )}
 
       {detail && <MoveAbilityModal kind={detail.kind} name={detail.name} onClose={closeDetail} />}

@@ -1,7 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BarChart3, BookOpen, Check, Cpu, Egg, GitBranch, Images, MoreHorizontal, NotebookPen, Ruler, Scale, Search, Shield, Sparkles,
-  Swords, Volume2, Weight, X,
+  BarChart3, BookOpen, Check, Images, MoreHorizontal, NotebookPen, Scale, Search, Sparkles, Swords, Volume2, X,
 } from 'lucide-react';
 import PokemonTypeBadge, { TYPE_INK } from './PokemonTypeBadge';
 import PokemonEncounters from './PokemonEncounters';
@@ -42,6 +41,7 @@ import { COMPARE_LIMIT } from '../utils/compare';
 import { BrushHighlight } from './InkDecor';
 import { defensiveProfile } from '../data/typeChart';
 import { activeMoveGame, gamesWithMoves, groupByGeneration, versionGroupsOf } from '../utils/moveGames';
+import { formatPercent } from '../utils/formatPercent';
 
 /* ---------------------------------------------------------------- dados estáticos */
 
@@ -67,7 +67,7 @@ const SMOGON_TIERS = [
 ];
 
 const LEARN_METHODS = [
-  { value: 'level-up', label: 'Por Nível' },
+  { value: 'level-up', label: 'Por nível' },
   { value: 'machine', label: 'TM / TR' },
   { value: 'egg', label: 'Ovo' },
 ];
@@ -77,7 +77,7 @@ const Z_METHOD = { value: 'z', label: 'Z exclusivo' };
 const GMAX_METHOD = { value: 'gmax', label: 'G-Max' };
 
 const TABS = [
-  { value: 'overview', label: 'Ficha de Campo', icon: BookOpen },
+  { value: 'overview', label: 'Resumo', icon: BookOpen },
   { value: 'competitive', label: 'Competitivo', icon: BarChart3 },
   { value: 'moves', label: 'Movimentos', icon: Swords },
   { value: 'builds', label: 'Builds', icon: NotebookPen },
@@ -220,7 +220,12 @@ function TeamToggleButton({ entry, team, onToggle }) {
       aria-label={action.replace('{name}', formatFormName(entry.name))}
       title={title}
       className={`${ROUND_BUTTON} px-3 text-xs font-bold disabled:cursor-default ${
-        status === 'taken' ? 'border-olive bg-olive/15 text-olive-ink hover:bg-olive/25' : `${ROUND_IDLE} disabled:opacity-50 disabled:hover:shadow-none`
+        // A ação principal da ficha: preenchida na cor de destaque enquanto o Pokémon não está no time.
+        status === 'taken'
+          ? 'border-olive bg-olive/15 text-olive-ink hover:bg-olive/25'
+          : status === 'full'
+            ? `${ROUND_IDLE} opacity-50`
+            : 'border-ink bg-accent-fill text-accent-on hover:bg-[var(--accent-fill-hover)]'
       }`}
     >
       <BumpIcon bumps={bumps} icon={Icon} />
@@ -265,7 +270,7 @@ function moreItems({ entry, name, team, compared, onToggleTeam, onToggleCompare,
       onSelect: () => onToggleCompare(name),
     });
   }
-  items.push({ key: 'sprites', label: 'Sprites por geração', icon: Images, onSelect: onOpenSprites });
+  items.push({ key: 'sprites', label: 'Sprites', icon: Images, onSelect: onOpenSprites });
   items.push({
     key: 'cry',
     label: 'Ouvir o cry',
@@ -347,14 +352,11 @@ const HeroSprite = memo(function HeroSprite({ sources, alt, onLoad }) {
   );
 });
 
-const SectionCard = memo(function SectionCard({ icon: Icon, title, action, className = '', children }) {
+const SectionCard = memo(function SectionCard({ title, action, className = '', children }) {
   return (
     <section className={`${SHEET} space-y-3 p-4 sm:p-5 ${className}`}>
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 font-serif text-base font-bold tracking-tight text-ink">
-          {Icon && <Icon className="h-4 w-4 text-olive-ink" aria-hidden="true" />}
-          {title}
-        </h3>
+        <h3 className="font-serif text-base font-bold tracking-tight text-ink">{title}</h3>
         {action}
       </header>
       {children}
@@ -362,13 +364,13 @@ const SectionCard = memo(function SectionCard({ icon: Icon, title, action, class
   );
 });
 
-// Pincelada na cor do atributo (tokens --stat-*, themes.css); o comprimento é o valor (de 255), escrito ao lado.
+// Barra na cor do atributo (tokens --stat-*, themes.css); o comprimento é o valor (de 255), escrito ao lado.
 const StatBar = memo(function StatBar({ name, value }) {
   return (
     <div className="flex items-center gap-3 text-xs">
       <span className="w-20 font-semibold text-brown">{STAT_LABELS[name] ?? capitalize(name)}</span>
       <div className="brush-bar-track flex-1">
-        <div className="brush-bar brush-bar-dry" style={{ width: `max(${(value / 255) * 100}%, 14px)`, backgroundColor: `var(--stat-${name}, var(--stat-hp))` }} />
+        <div className="brush-bar" style={{ width: `max(${(value / 255) * 100}%, 4px)`, backgroundColor: `var(--stat-${name}, var(--stat-hp))` }} />
       </div>
       <span className="w-8 text-right font-mono font-bold tabular-nums text-ink">{value}</span>
     </div>
@@ -379,7 +381,7 @@ const EffectivenessRow = memo(function EffectivenessRow({ types, multiplier, lab
   if (!types?.length) return null;
   return (
     <div className="flex items-start gap-3 p-2.5 rounded-md border border-ink/12 bg-paper">
-      <span className={`shrink-0 w-11 py-1 rounded-md text-center text-[11px] font-black ${tone}`}>{multiplier}</span>
+      <span className={`shrink-0 w-11 py-1 rounded-md text-center text-xs font-black ${tone}`}>{multiplier}</span>
       <div className="space-y-1">
         <span className={`block ${LABEL}`}>{label}</span>
         <div className="flex flex-wrap gap-1.5">
@@ -398,9 +400,8 @@ const UsageChip = memo(function UsageChip({ name, pct, onSelect }) {
       {...interactive}
       className={`inline-flex items-center gap-1.5 rounded-sm border border-ink/20 bg-paper px-3 py-1.5 text-xs font-semibold capitalize ${onSelect ? CLICKABLE : ''}`}
     >
-      <span className="w-1.5 h-1.5 rounded-sm bg-olive" aria-hidden="true" />
       <span className="text-ink">{name}</span>
-      <span className="text-[10px] font-bold text-umber">{pct.toFixed(1)}%</span>
+      <span className="text-xs font-bold text-umber">{formatPercent(pct)}</span>
     </Tag>
   );
 });
@@ -413,11 +414,11 @@ const SpreadCard = memo(function SpreadCard({ index, nature, evs, pct }) {
       <div className="flex items-center justify-between mb-1.5 text-xs font-bold text-ink">
         <span>
           Build {index + 1}
-          <span className="ml-1 font-normal text-[10px] text-umber">({pct.toFixed(1)}%)</span>
+          <span className="ml-1 font-normal text-xs text-umber">({formatPercent(pct)})</span>
         </span>
-        <span className="px-2 py-0.5 rounded-md bg-olive/15 text-olive-ink text-[10px] font-mono">{nature}</span>
+        <span className="font-reading text-xs font-semibold text-ink-soft">{nature}</span>
       </div>
-      <p className="text-[11px] font-mono text-umber bg-page p-1.5 rounded-md">
+      <p className="text-xs font-mono text-umber bg-page p-1.5 rounded-md">
         {hp} HP / {atk} Atk / {def} Def / {spa} SpA / {spd} SpD / {spe} Spe
       </p>
     </div>
@@ -640,7 +641,7 @@ export default function PokemonDrawer({
   const openItem = useCallback((name) => setInfoEntry({ kind: 'item', name }), []);
   const closeInfo = useCallback(() => setInfoEntry(null), []);
 
-  // As abas Z e G-Max só existem nas formas que têm o golpe; trocando para outra forma, volta para "Por Nível".
+  // As abas Z e G-Max só existem nas formas que têm o golpe; trocando para outra forma, volta para "Por nível".
   const gmaxMove = gmaxMoveFor(currentFormName);
   const zMoves = useMemo(() => zMovesFor(currentFormName), [currentFormName]);
   const learnMethods = [
@@ -669,7 +670,7 @@ export default function PokemonDrawer({
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center bg-page" style={PAPER_BG}>
-        <SmeargleSway label="Carregando dados de campo..." />
+        <SmeargleSway label="Carregando a ficha..." />
       </div>
     );
   }
@@ -693,7 +694,6 @@ export default function PokemonDrawer({
   // Quadrúpedes e serpentiformes: a "altura" oficial é o comprimento do corpo (escala e nota abaixo dela). O shape é
   // da espécie: as formas alternativas (Alola, Mega...) herdam a regra.
   const lengthMeasured = isLengthMeasured(species?.shape?.name);
-  const genus = species?.genera?.find((entry) => entry.language.name === 'en')?.genus;
   const baseStats = detail.stats.map((s) => ({ name: s.stat.name, value: s.base_stat }));
   const totalStat = baseStats.reduce((sum, s) => sum + s.value, 0);
   const isAlternateForm = Boolean(currentFormName && baseFormName && currentFormName !== baseFormName);
@@ -714,7 +714,6 @@ export default function PokemonDrawer({
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
           <p className="min-w-0 flex-1 truncate px-1 font-reading text-sm text-ink">
-            <span className="font-mono text-xs font-bold text-ink-soft">{formatDexNumber(species?.id ?? detail.id)}</span>{' '}
             <span className="font-semibold">{displayName}</span>
           </p>
           {onToggleFavorite && (
@@ -782,10 +781,23 @@ export default function PokemonDrawer({
                 {displayName}
               </span>
             </h2>
-            {/* A categoria oficial da espécie, como a legenda de uma prancha de atlas (a PokéAPI não traz em português). */}
-            {genus && <p className="font-reading text-sm italic leading-tight text-umber">{genus}</p>}
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               {currentTypes.map((type) => <PokemonTypeBadge key={type} type={type} />)}
+              {/* Formas num seletor junto aos tipos: em botões, um Pikachu ocupava três linhas da ficha. */}
+              {forms.length > 0 && (
+                <label className="ml-1 flex items-center gap-1.5">
+                  <span className={LABEL}>Forma</span>
+                  <select
+                    value={currentFormName}
+                    onChange={(event) => handleFormChange(event.target.value)}
+                    className={`${FIELD} h-8 max-w-[14rem] px-2 text-xs`}
+                  >
+                    {[baseFormName, ...forms].map((form, index) => (
+                      <option key={form} value={form}>{index === 0 ? 'Base' : formatFormName(form)}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </div>
             {/* O indicador saiu dos cards da Pokédex: aqui fica a nota, só quando não há estatísticas. */}
             {smogonListed === false && <p className="mt-1.5 font-reading text-xs italic text-umber">Sem estatísticas de uso na Smogon</p>}
@@ -811,12 +823,12 @@ export default function PokemonDrawer({
             <button
               type="button"
               onClick={() => setSpritesOpen(true)}
-              aria-label="Sprites por geração"
-              title="Sprites por geração"
+              aria-label="Sprites"
+              title="Sprites"
               className={`${ROUND_BUTTON} ${ROUND_IDLE} px-3 text-xs font-bold`}
             >
               <Images className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden lg:inline">Sprites por geração</span>
+              <span className="hidden lg:inline">Sprites</span>
             </button>
             <button
               type="button"
@@ -856,41 +868,19 @@ export default function PokemonDrawer({
       </header>
 
       <div className="flex-1 space-y-4 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:space-y-5 sm:p-5">
-        {forms.length > 0 && (
-          <div className={`${SHEET} flex flex-wrap items-center gap-2 px-4 py-3`}>
-            <span className={`mr-1 ${LABEL}`}>Formas</span>
-            {[baseFormName, ...forms].map((form, index) => {
-              const selected = currentFormName === form;
-              return (
-                <button
-                  key={form}
-                  type="button"
-                  onClick={() => handleFormChange(form)}
-                  aria-pressed={selected}
-                  className={`${PILL} ${selected ? PILL_ON : PILL_OFF}`}
-                >
-                  {index === 0 ? 'Base' : formatFormName(form)}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
         {/* ------------------------------------------------ Ficha de campo */}
         {activeTab === 'overview' && (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <SectionCard
-                icon={Cpu}
-                title="Status Base"
-                action={<span className="rounded-sm border border-ink/60 bg-olive-deep px-2.5 py-1 font-mono text-[11px] font-bold tabular-nums text-accent-on shadow-hard-sm">Total {totalStat}</span>}
+                title="Atributos base"
+                action={<span className="rounded-sm border border-ink/60 bg-olive-deep px-2.5 py-1 font-mono text-xs font-bold tabular-nums text-accent-on">Total {totalStat}</span>}
               >
                 <div className="space-y-2">
                   {baseStats.map((stat) => <StatBar key={stat.name} {...stat} />)}
                 </div>
                 <div className="border-t border-ink/10 pt-3">
-                  <h4 className={`mb-2 flex items-center gap-1.5 ${LABEL}`}>
-                    <Sparkles className="h-3.5 w-3.5 text-umber" aria-hidden="true" />
+                  <h4 className={`mb-2 ${LABEL}`}>
                     Habilidades
                   </h4>
                   <div className="flex flex-wrap gap-1.5">
@@ -899,18 +889,17 @@ export default function PokemonDrawer({
                         key={a.ability.name}
                         type="button"
                         onClick={() => openAbility(a.ability.name)}
-                        className={`rounded-md border border-ink/20 bg-paper px-2.5 py-1 text-[11px] font-medium capitalize text-ink ${CLICKABLE}`}
+                        className={`rounded-md border border-ink/20 bg-paper px-2.5 py-1 text-xs font-medium capitalize text-ink ${CLICKABLE}`}
                       >
                         {a.ability.name.replace(/-/g, ' ')}
-                        {a.is_hidden && <span className="ml-1 text-[9px] font-bold text-umber">(oculta)</span>}
+                        {a.is_hidden && <span className="ml-1 text-xs font-bold text-umber">(oculta)</span>}
                       </button>
                     ))}
                   </div>
                 </div>
                 {species && (
                   <div className="border-t border-ink/10 pt-3">
-                    <h4 className={`mb-2 flex items-center gap-1.5 ${LABEL}`}>
-                      <Egg className="h-3.5 w-3.5 text-umber" aria-hidden="true" />
+                    <h4 className={`mb-2 ${LABEL}`}>
                       Criação
                     </h4>
                     <BreedingBasics species={species} />
@@ -918,21 +907,23 @@ export default function PokemonDrawer({
                 )}
               </SectionCard>
 
-              {/* Coluna em flex: a escala estica até o fim do card, que tem a altura do Status Base ao lado. */}
-              <SectionCard icon={Ruler} title="Medidas & Escala" className="flex flex-col">
+              {/* Coluna em flex: a escala estica até o fim do card, que tem a altura dos Atributos base ao lado. */}
+              <SectionCard title="Altura e peso" className="flex flex-col">
                 <div className="grid grid-cols-2 gap-2">
                   <div className="flex items-center gap-2 p-2.5 rounded-md bg-paper/80 border border-ink/10">
-                    <Ruler className="w-4 h-4 text-umber" aria-hidden="true" />
                     <div>
                       <span className="block text-xs font-semibold text-umber">Altura</span>
                       <span className="block text-xs font-bold text-ink">{(detail.height / 10).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 p-2.5 rounded-md bg-paper/80 border border-ink/10">
-                    <Weight className="w-4 h-4 text-umber" aria-hidden="true" />
                     <div>
                       <span className="block text-xs font-semibold text-umber">Peso</span>
-                      <span className="text-xs font-bold text-ink">{(detail.weight / 10).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg</span>
+                      <span className="text-xs font-bold text-ink">
+                        {detail.weight
+                          ? `${(detail.weight / 10).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg`
+                          : 'Sem peso registrado'}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -947,7 +938,7 @@ export default function PokemonDrawer({
             </div>
 
             {species && (
-              <SectionCard icon={Egg} title="Dados da Espécie">
+              <SectionCard title="Dados da espécie">
                 <SpeciesFacts
                   species={species}
                   formName={currentFormName}
@@ -960,7 +951,7 @@ export default function PokemonDrawer({
             )}
 
             {typeEffectiveness && (
-              <SectionCard icon={Shield} title="Fraquezas & Resistências">
+              <SectionCard title="Fraquezas e resistências">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="space-y-3">
                     {EFFECTIVENESS_ROWS.weak.map((row) => (
@@ -976,7 +967,7 @@ export default function PokemonDrawer({
               </SectionCard>
             )}
 
-            <SectionCard icon={GitBranch} title="Árvore Evolutiva">
+            <SectionCard title="Evolução">
               {evolutionChain ? (
                 <EvolutionTree
                   chain={evolutionChain}
@@ -997,8 +988,7 @@ export default function PokemonDrawer({
         {/* ------------------------------------------------ Competitivo */}
         {activeTab === 'competitive' && (
           <SectionCard
-            icon={BarChart3}
-            title="Painel Competitivo Smogon"
+            title="Uso na Smogon"
             action={
               <select value={selectedSmogonTier} onChange={(e) => setSelectedSmogonTier(e.target.value)} className={FIELD}>
                 {SMOGON_TIERS.map((tier) => <option key={tier.value} value={tier.value}>{tier.label}</option>)}
@@ -1006,36 +996,21 @@ export default function PokemonDrawer({
             }
           >
             {smogonLoading ? (
-              <BrushLoader label="Sincronizando estatísticas..." className="py-8" />
+              <BrushLoader label="Carregando o uso na Smogon..." className="py-8" />
             ) : smogon ? (
               <div className="space-y-4">
-                <div className="p-4 rounded-md border border-ink/12 bg-paper">
-                  <div className="mb-2 flex items-center justify-between">
-                    <span className={LABEL}>Taxa de uso no tier</span>
-                    <span className="font-serif text-2xl font-black tabular-nums text-olive-ink">{smogon.usage_percent?.toFixed(2)}%</span>
-                  </div>
-                  <div className="brush-bar-track">
-                    <div className="brush-bar bg-olive" style={{ width: `max(${Math.min(smogon.usage_percent ?? 0, 100)}%, 6px)` }} />
-                  </div>
-                  <div className="flex items-center justify-between mt-2.5 text-[11px] text-umber">
-                    <span>
-                      <strong className="text-ink">{smogon.name}</strong>
-                      {' · '}
-                      <span className="uppercase">{smogon.tier || selectedSmogonTier}</span>
-                    </span>
-                    <span>Coleta <strong className="text-ink">{smogon.date}</strong></span>
-                  </div>
-                </div>
+                <p className="font-reading text-sm text-ink-soft">
+                  <strong className="font-mono tabular-nums text-ink">{formatPercent(smogon.usage_percent, 2)}</strong> dos times de{' '}
+                  <span className="uppercase">{smogon.tier || selectedSmogonTier}</span> usam {smogon.name}, nos dados de {smogon.date}.
+                </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <h4 className="flex items-center gap-2 font-reading text-sm font-bold text-ink">
-                      <Cpu className="w-4 h-4 text-olive-ink" aria-hidden="true" /> Spreads EV
-                    </h4>
+                    <h4 className={LABEL}>Spreads de EV</h4>
                     {spreads.length > 0 ? (
                       spreads.map(({ key, ...spread }, index) => <SpreadCard key={key} index={index} {...spread} />)
                     ) : (
-                      <p className="text-[11px] italic text-umber">Nenhuma spread registrada.</p>
+                      <p className="text-xs italic text-umber">Nenhuma spread registrada.</p>
                     )}
                   </div>
 
@@ -1070,7 +1045,7 @@ export default function PokemonDrawer({
                       >
                         <span className="text-xs font-bold capitalize text-ink">{name.replace(/-/g, ' ')}</span>
                         <span className="flex items-center gap-2 w-1/3">
-                          <span className="w-8 text-right text-[10px] font-bold text-umber">{pct.toFixed(0)}%</span>
+                          <span className="w-8 text-right text-xs font-bold text-umber">{formatPercent(pct, 0)}</span>
                           <span className="brush-bar-track block flex-1 !h-1.5">
                             <span className="brush-bar block bg-olive" style={{ width: `max(${Math.min(pct, 100)}%, 6px)` }} />
                           </span>
@@ -1108,7 +1083,6 @@ export default function PokemonDrawer({
         {/* ------------------------------------------------ Movimentos */}
         {activeTab === 'moves' && (
           <SectionCard
-            icon={Swords}
             title="Movimentos"
             action={
               <div className="flex flex-wrap items-center gap-2">
@@ -1192,7 +1166,7 @@ export default function PokemonDrawer({
                   </thead>
                   <tbody className="divide-y divide-ink/10">
                     {movesetLoading ? (
-                      <tr><td colSpan={7}><BrushLoader label="Compilando o learnset..." className="py-8" /></td></tr>
+                      <tr><td colSpan={7}><BrushLoader label="Carregando os golpes..." className="py-8" /></td></tr>
                     ) : visibleMoves.length === 0 ? (
                       <tr><td colSpan={7} className="py-8 text-center text-xs text-umber">Nenhum golpe para este filtro.</td></tr>
                     ) : (
@@ -1227,7 +1201,7 @@ export default function PokemonDrawer({
 
         {/* ------------------------------------------------ Builds */}
         {activeTab === 'builds' && (
-          <SectionCard icon={NotebookPen} title="Builds da Smogon">
+          <SectionCard title="Builds da Smogon">
             <PokemonBuilds
               variety={variety}
               pokemonLabel={displayName}

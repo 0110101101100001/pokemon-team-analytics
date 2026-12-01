@@ -36,8 +36,8 @@ import { CALCULATOR_HREF, trainerBattleFromHash } from '../navigation/sections';
 
 // `trainers`: o lado pode puxar o time de um líder, Elite 4 ou campeão.
 const SIDES = [
-  { title: 'Seu Pokémon', caption: 'do seu lado', picker: 'Escolher seu Pokémon por nome ou número...', field: 'Seu lado' },
-  { title: 'Oponente', caption: 'do outro lado', picker: 'Escolher o oponente por nome ou número...', field: 'Lado do oponente', trainers: true },
+  { title: 'Seu Pokémon', picker: 'Escolher seu Pokémon por nome ou número...', field: 'Seu lado' },
+  { title: 'Oponente', picker: 'Escolher o oponente por nome ou número...', field: 'Lado do oponente', trainers: true },
 ];
 
 /**
@@ -529,9 +529,8 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
   return (
     <div className={`space-y-4 ${fighters.every(Boolean) ? 'pb-32 lg:pb-0' : ''}`}>
       <SectionHeading
-        title="Conta de Batalha"
-        subtitle="Simulador de dano e projeção de turno"
-        hint="Fórmula da Gen 5+ · batalhas simples"
+        title="Calculadora de dano"
+        subtitle="Dano e simulação de turnos pela fórmula da Gen 5+, em batalhas simples"
       />
 
       <BattleScoreboard fighters={fighters} />
@@ -580,7 +579,6 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
             key={meta.title}
             className={index === 0 ? 'xl:col-start-1 xl:row-start-1' : 'xl:col-start-3 xl:row-start-1'}
             title={meta.title}
-            caption={meta.caption}
             pickerPlaceholder={meta.picker}
             side={sides[index]}
             planned={switchUid(turnPicks[index])}

@@ -7,7 +7,7 @@ import { STAT_LABELS } from '../../utils/stats';
 import EmptyState from '../EmptyState';
 
 const LABEL = 'block text-xs font-semibold text-umber';
-const LINK = 'cursor-pointer rounded-sm text-left font-semibold underline decoration-umber/35 decoration-dashed underline-offset-4 transition-colors hover:text-olive-ink hover:decoration-olive-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
+const LINK = 'cursor-pointer rounded-sm text-left font-semibold underline-offset-4 transition-colors hover:text-olive-ink hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
 
 const signed = (value) => (value > 0 ? `+${value}` : value < 0 ? `−${Math.abs(value)}` : '0');
 const diffTone = (value) => (value > 0 ? 'text-good' : value < 0 ? 'text-danger' : 'text-umber');
@@ -74,7 +74,7 @@ function MegaCard({ mega, baseEntry, onSelectPokemon, onSelectItem, onSelectAbil
           ) : (
             <span className="text-xs text-ink-soft">de {formatSlug(mega.base)}</span>
           )}
-          <span className="mt-0.5 block text-[11px] italic text-umber">{megaDebutLabel(mega.generation) ?? `${mega.generation}ª geração`}</span>
+          <span className="mt-0.5 block text-xs italic text-umber">{megaDebutLabel(mega.generation) ?? `${mega.generation}ª geração`}</span>
         </div>
       </header>
 

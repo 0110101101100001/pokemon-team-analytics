@@ -139,14 +139,9 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
       <SectionHeading
         title="Movimentos"
         subtitle={<ResultCount count={count} singular="golpe" plural="golpes" query={deferredQuery} />}
-        hint={contest ? 'Toque em “Combos” para ver os encadeamentos' : 'Toque em “Pokémon” para ver quem aprende'}
       />
 
       <KindTabs value={kind} onChange={setKind} />
-
-      {(kind === 'learnable' || contest) && (
-        <p className="font-reading text-sm italic text-brown">* Toque no nome do golpe para ver mais informações.</p>
-      )}
 
       {contest && <ContestTable moves={contestMoves} openMove={openMove} onToggleMove={toggleMove} onSelectMove={setDetail} onClearFilters={clearFilters} />}
       {special && (

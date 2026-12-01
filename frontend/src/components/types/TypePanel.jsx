@@ -3,7 +3,7 @@ import { BookOpen, Shield, Swords } from 'lucide-react';
 import { TYPE_NAMES, defensiveProfile, offensiveProfile } from '../../data/typeChart';
 import { capitalize } from '../../utils/typeColors';
 
-const CHIP = 'type-chip cursor-pointer !text-[11px] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-1';
+const CHIP = 'type-chip cursor-pointer !text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-1';
 
 /** Chips clicáveis de tipo: clicar troca o tipo escolhido. */
 function TypeChips({ types, onSelect }) {
@@ -49,14 +49,14 @@ function TypePanel({ type, onSelect, onShowPokemon }) {
 
       {!type ? (
         <div className="space-y-2">
-          <p className="font-reading text-sm italic text-ink-soft">Toque num tipo da matriz ou escolha aqui.</p>
+          <p className="font-reading text-sm italic text-ink-soft">Toque em um tipo da matriz ou escolha aqui.</p>
           <TypeChips types={TYPE_NAMES} onSelect={onSelect} />
         </div>
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-3">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-brown">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-brown">
                 <Swords className="h-3.5 w-3.5" aria-hidden="true" />
                 No ataque
               </p>
@@ -65,7 +65,7 @@ function TypePanel({ type, onSelect, onShowPokemon }) {
               <Group label="Não afeta" multiplier="0×" types={offense.noEffect} onSelect={onSelect} />
             </div>
             <div className="space-y-3">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-brown">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-brown">
                 <Shield className="h-3.5 w-3.5" aria-hidden="true" />
                 Na defesa
               </p>

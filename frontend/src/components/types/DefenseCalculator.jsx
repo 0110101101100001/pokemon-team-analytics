@@ -76,11 +76,11 @@ function DefenseCalculator({ first, second, onChange }) {
             <div key={key} className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-2 border-t border-line/60 pt-2 first:border-t-0 first:pt-0">
               <dt className="flex flex-col items-start gap-0.5">
                 <span className={`inline-flex h-6 min-w-10 items-center justify-center rounded-sm px-1.5 font-mono text-sm font-bold ${tone}`}>{label}</span>
-                <span className="font-reading text-[11px] text-muted">{caption}</span>
+                <span className="font-reading text-xs text-muted">{caption}</span>
               </dt>
               <dd className="flex min-h-6 flex-wrap gap-1.5">
                 {profile[key].length
-                  ? profile[key].map((type) => <span key={type} className="type-chip !text-[11px]" data-type={type}>{capitalize(type)}</span>)
+                  ? profile[key].map((type) => <span key={type} className="type-chip !text-xs" data-type={type}>{capitalize(type)}</span>)
                   : <span className="font-reading text-sm italic text-ink-soft">nenhum</span>}
               </dd>
             </div>

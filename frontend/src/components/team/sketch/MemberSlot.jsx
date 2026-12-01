@@ -29,7 +29,7 @@ function MemberMenu({ member, onToggleLock, onSwap, onClose }) {
         <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
         Trocar…
       </button>
-      {member.locked && <p className="px-2.5 pb-1 text-[10px] italic text-smeargle-textDim">Destrave para trocar</p>}
+      {member.locked && <p className="px-2.5 pb-1 text-xs italic text-smeargle-textDim">Destrave para trocar</p>}
     </div>
   );
 }
@@ -66,10 +66,10 @@ const MemberSlot = forwardRef(function MemberSlot({ member, menuOpen, changed, o
           </span>
         )}
         {member.fromSeed && (
-          <span className="absolute -bottom-1.5 rounded-sm bg-umber px-1.5 font-hand text-[11px] leading-4 text-paper">seu</span>
+          <span className="absolute -bottom-1.5 rounded-sm bg-umber px-1.5 font-hand text-xs leading-4 text-paper">Seu</span>
         )}
       </button>
-      <span className={`w-full truncate text-center font-serif text-[10px] ${member.fromSeed ? 'text-smeargle-textDim/70' : 'font-semibold text-smeargle-text'}`}>
+      <span className={`w-full truncate text-center font-serif text-xs ${member.fromSeed ? 'text-smeargle-textDim/70' : 'font-semibold text-smeargle-text'}`}>
         {name}
       </span>
       {menuOpen && <MemberMenu member={member} onToggleLock={onToggleLock} onSwap={onSwap} onClose={onCloseMenu} />}

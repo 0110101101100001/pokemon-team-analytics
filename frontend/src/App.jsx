@@ -72,9 +72,11 @@ const ACCOUNT_PARAM = "conta";
 // resto (pacote da seção, fontes, primeiros sprites) pode esperar depois disso.
 const AUTH_WAIT_MS = 4000;
 const ASSETS_WAIT_MS = 2500;
+// Espera depois da abertura antes de baixar a ficha em segundo plano.
+const DRAWER_PREFETCH_DELAY_MS = 1500;
 
 function SectionFallback() {
-  return <BrushLoader label="Molhando o pincel..." className="py-24" />;
+  return <BrushLoader label="Carregando..." className="py-24" />;
 }
 
 export default function App() {
@@ -131,8 +133,6 @@ export default function App() {
         const entries = buildPokedexEntries({ pokemon, species, typeIndex, eggGroupIndex: eggGroups.index });
         setPokemonList(entries);
         setEggGroupNames(eggGroups.names);
-        // Com a grade pronta, a ficha é baixada em segundo plano: o primeiro clique já abre na hora.
-        (window.requestIdleCallback ?? setTimeout)(() => loadPokemonDrawer().catch(() => {}));
 
       })
       .catch((err) => console.error("Erro ao carregar lista:", err))
@@ -277,6 +277,20 @@ export default function App() {
     return () => { active = false; };
   }, [booted, dataReady, accountSettled, authTimedOut, preferences, pokedexView, pokedex.collection, pokemonList]);
 
+  // Com a primeira tela pronta, a ficha é baixada em segundo plano (o primeiro clique já abre na hora), sem disputar
+  // a abertura com as fontes e os sprites.
+  useEffect(() => {
+    if (!booted) return undefined;
+    let idle = 0;
+    const timer = setTimeout(() => {
+      idle = (window.requestIdleCallback ?? setTimeout)(() => loadPokemonDrawer().catch(() => {}), { timeout: 4000 });
+    }, DRAWER_PREFETCH_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      (window.cancelIdleCallback ?? clearTimeout)(idle);
+    };
+  }, [booted]);
+
   // O botão da ficha alterna: a entrada da grade entra no time com um set vazio (como pelo Team Builder) ou,
   // se a espécie já está no time, sai dele. Um aviso confirma o que aconteceu.
   const handleToggleTeam = useCallback((entry) => {
@@ -345,7 +359,7 @@ export default function App() {
   if (!booted) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <SmeargleLoader label="Preparando a tinta..." />
+        <SmeargleLoader label="Carregando..." />
       </div>
     );
   }

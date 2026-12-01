@@ -18,11 +18,11 @@ const EncounterLocation = memo(function EncounterLocation({ location }) {
       <div className="flex items-start justify-between gap-2">
         <span className="text-xs font-bold text-ink leading-snug">{location.name}</span>
         {location.levelRange && (
-          <span className="shrink-0 text-[10px] font-semibold text-umber">{location.levelRange}</span>
+          <span className="shrink-0 text-xs font-semibold text-umber">{location.levelRange}</span>
         )}
       </div>
       {location.exclusiveTo && (
-        <span className="inline-block px-1.5 py-px rounded-md bg-paper border border-ink/15 text-[11px] font-bold text-umber">
+        <span className="inline-block px-1.5 py-px rounded-md bg-paper border border-ink/15 text-xs font-bold text-umber">
           Só em {location.exclusiveTo.join(', ')}
         </span>
       )}
@@ -30,7 +30,7 @@ const EncounterLocation = memo(function EncounterLocation({ location }) {
         {location.methods.map((method) => (
           <span
             key={method.name}
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sketch border text-[10px] font-semibold ${RARITY_STYLES[method.rarity.tone]}`}
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sketch border text-xs font-semibold ${RARITY_STYLES[method.rarity.tone]}`}
           >
             {method.label}
             <span className="font-medium opacity-80">· {method.rarity.label} {method.chance}%</span>
@@ -103,17 +103,17 @@ function PokemonEncounters({ pokemonId }) {
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <MapPin className="h-4 w-4 text-olive-ink" aria-hidden="true" />
-          <h3 className="font-serif text-base font-bold tracking-tight text-ink">Rotas de Encontro</h3>
+          <h3 className="font-serif text-base font-bold tracking-tight text-ink">Onde encontrar</h3>
         </div>
         {status === 'ready' && groups.length > 0 && (
-          <span className="rounded-sm border border-ink/60 bg-olive-deep px-2.5 py-1 text-[10px] font-bold text-accent-on shadow-hard-sm">
+          <span className="rounded-sm border border-ink/60 bg-olive-deep px-2.5 py-1 text-xs font-bold text-accent-on shadow-hard-sm">
             {groups.length} {groups.length === 1 ? 'jogo' : 'jogos'}
           </span>
         )}
       </div>
 
       {status === 'loading' && (
-        <BrushLoader label="Consultando o mapa de campo..." className="items-start" />
+        <BrushLoader label="Carregando os locais de encontro..." className="items-start" />
       )}
       {status === 'error' && (
         <p className="text-xs text-umber">Não foi possível carregar os locais de encontro.</p>

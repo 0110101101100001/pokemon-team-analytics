@@ -1,8 +1,8 @@
 // Textos do rodapé (Colophon). Provisórios: o autor do site ajusta aqui. `href: null` = crédito sem link.
-// `year: null` usa o ano corrente.
+// `version: null` esconde a versão; `year: null` usa o ano corrente.
 export const FOOTER = {
   name: 'Smearglepedia',
-  version: 'v0.0',
+  version: null,
   year: null,
   creditsLabel: 'Dados:',
   credits: [
@@ -10,6 +10,6 @@ export const FOOTER = {
     { label: 'Smogon', href: 'https://www.smogon.com/stats/' },
     { label: 'Dittobase', href: null },
   ],
-  editionPrefix: 'Edição de',
+  editionPrefix: 'Uso da Smogon de',
   about: 'Sobre',
 };

@@ -16,24 +16,14 @@ import { createBattleSet, normalizeBattleSet } from '../utils/stats';
 import { fromStoredTeam } from '../utils/savedTeams';
 import { TEAM_SIZE, speciesOf, teamSlotFor } from '../utils/teamScore';
 
-// Abas em dois grupos, na ordem de uso: primeiro analisar o time como está, depois decidir quem entra
-// (o próximo Pokémon, a dúvida entre candidatos e, por fim, o time inteiro de uma vez).
-const PANEL_GROUPS = [
-  {
-    label: 'Analisar',
-    panels: [
-      { key: 'coverage', label: 'cobertura dos golpes', icon: Crosshair },
-      { key: 'defense', label: 'fraquezas', icon: ShieldHalf },
-    ],
-  },
-  {
-    label: 'Montar',
-    panels: [
-      { key: 'suggestions', label: 'sugestões', icon: Sparkles },
-      { key: 'compare', label: 'comparar', icon: Scale },
-      { key: 'sketch', label: 'esboço', icon: PenLine },
-    ],
-  },
+// Abas na ordem de uso: primeiro analisar o time como está, depois decidir quem entra (o próximo Pokémon, a dúvida
+// entre candidatos e, por fim, o time inteiro de uma vez).
+const PANELS = [
+  { key: 'coverage', label: 'Cobertura', icon: Crosshair },
+  { key: 'defense', label: 'Fraquezas', icon: ShieldHalf },
+  { key: 'suggestions', label: 'Sugestões', icon: Sparkles },
+  { key: 'compare', label: 'Comparar', icon: Scale },
+  { key: 'sketch', label: 'Esboço', icon: PenLine },
 ];
 
 export default function TeamBuilderSection({ team, onTeamChange, pool, session, collections, entryByName }) {
@@ -98,11 +88,11 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
       <SectionHeading
         title={(
           <>
-            Esboço de Equipe
+            Montar time
             <span className="ml-2 font-sans text-xs font-semibold text-smeargle-textDim/70">{team.length}/{TEAM_SIZE}</span>
           </>
         )}
-        subtitle="Monte e analise seu time competitivo"
+        subtitle="Seis vagas, com análise de cobertura e fraquezas"
         aside={(
           <div className="flex flex-wrap gap-2">
             <CopyShowdownButton getTeam={getTeam} disabled={team.length === 0} className="btn-outline cursor-pointer font-serif" />
@@ -140,44 +130,33 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
           {selected ? (
             <TeamMemberEditor key={selected.id} member={selected} onChange={updateSet} />
           ) : (
-            <p className="paper-card px-6 py-10 font-hand text-xl leading-snug text-sepia">
-              Adicione o primeiro Pokémon para montar o set: item, natureza, EVs, IVs e golpes.
+            <p className="px-1 py-2 font-reading text-sm text-ink-soft">
+              Adicione um Pokémon para montar o set: item, natureza, EVs, IVs e golpes.
             </p>
           )}
         </div>
 
         <section className="paper-card p-4 pt-5 sm:p-5 sm:pt-6" aria-label="Análise do time">
-          <div role="tablist" aria-label="Painéis de análise do time" className="isolate mb-4 flex flex-wrap gap-x-4 gap-y-3">
-            {PANEL_GROUPS.map((group, groupIndex) => (
-              <div
-                key={group.label}
-                role="presentation"
-                className={`flex min-w-0 flex-col gap-0.5 ${groupIndex > 0 ? 'sm:border-l sm:border-ink/15 sm:pl-4' : ''}`}
+          <div role="tablist" aria-label="Painéis de análise do time" className="isolate mb-4 flex flex-wrap gap-x-1 gap-y-2">
+            {PANELS.map(({ key, label, icon: Icon }) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={activePanel === key}
+                disabled={isPanelDisabled(key)}
+                onClick={() => setPanel(key)}
+                className="ink-tab"
               >
-                <span aria-hidden="true" className="px-2.5 text-xs font-semibold text-brown">{group.label}</span>
-                <div role="presentation" className="flex flex-wrap gap-x-1 gap-y-2">
-                  {group.panels.map(({ key, label, icon: Icon }) => (
-                    <button
-                      key={key}
-                      type="button"
-                      role="tab"
-                      aria-selected={activePanel === key}
-                      disabled={isPanelDisabled(key)}
-                      onClick={() => setPanel(key)}
-                      className="ink-tab"
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                {label}
+              </button>
             ))}
           </div>
 
           {team.length === 0 && activePanel !== 'sketch' ? (
-            <p className="py-8 text-center font-reading text-sm italic text-smeargle-textDim/70">
-              A análise aparece aqui assim que o time tiver um Pokémon. Ou abra o esboço para montar um time do zero.
+            <p className="py-8 text-center font-reading text-sm text-ink-soft">
+              Com um Pokémon no time, a análise aparece aqui. O esboço monta um time do zero.
             </p>
           ) : activePanel === 'coverage' ? (
             <MoveCoverage team={team} />

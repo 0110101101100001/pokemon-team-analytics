@@ -25,7 +25,7 @@ function MoveField({ index, move, learnset, onPick }) {
         options={learnset}
         onPick={handlePick}
       />
-      <p className="mt-1 flex h-5 items-center gap-1.5 text-[11px] font-medium text-smeargle-textDim">
+      <p className="mt-1 flex h-5 items-center gap-1.5 text-xs font-medium text-smeargle-textDim">
         {move && (
           <>
             <PokemonTypeBadge type={move.type} className="!px-1.5 !text-[8px]" />
@@ -68,7 +68,7 @@ function TeamMemberEditor({ member, onChange }) {
       <header className="flex items-center gap-3 border-b border-sepia/25 pb-3">
         <img src={officialSpriteUrl(id)} alt="" width={72} height={72} decoding="async" className="h-[72px] w-[72px] shrink-0 object-contain" />
         <div className="min-w-0 flex-1">
-          <p className="font-hand text-lg leading-none text-umber">ficha de batalha</p>
+          <p className="font-hand text-lg leading-none text-umber">Ficha de batalha</p>
           <h3 className="truncate font-serif text-xl font-black tracking-tight text-ink">{formatSlug(name)}</h3>
           <div className="mt-1 flex gap-1">{types.map((type) => <PokemonTypeBadge key={type} type={type} />)}</div>
         </div>

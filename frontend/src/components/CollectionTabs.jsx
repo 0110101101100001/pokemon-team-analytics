@@ -19,15 +19,16 @@ const NOTICES = {
 };
 
 /**
- * Seletor entre a Pokédex completa, os favoritos e o histórico do usuário: pílulas compactas, na linha do contador.
+ * Seletor entre a Pokédex completa, os favoritos e o histórico do usuário: botões compactos, na linha do contador.
  * Mesma troca de coleção de antes (o estado vive em usePokedexFilters); só o desenho mudou.
- * No celular, ao lado do título, cada pílula vira só o ícone (44 × 44); o nome e a contagem ficam para leitores de
+ * No celular, ao lado do título, cada botão vira só o ícone (44 × 44); o nome e a contagem ficam para leitores de
  * tela e no title.
  */
 function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error }) {
   return (
     <div className="flex items-center justify-end gap-x-1.5 gap-y-1.5 sm:flex-wrap sm:gap-x-2">
-      <div role="tablist" aria-label="Coleções" className="inline-flex shrink-0 gap-1.5 sm:flex-wrap">
+      {/* Grupo de alternância (como Grade/Lista): um bloco com divisórias e a opção ativa preenchida. */}
+      <div role="tablist" aria-label="Coleções" className="inline-flex shrink-0 divide-x-[1.5px] divide-line-strong overflow-hidden rounded-sm border-[1.5px] border-line-strong">
         {Object.entries(COLLECTIONS).map(([key, { label, icon: Icon }]) => {
           const selected = view === key;
           return (
@@ -38,16 +39,16 @@ function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error
               aria-selected={selected}
               onClick={() => onChange(key)}
               title={counts[key] > 0 ? `${label} (${counts[key]})` : label}
-              className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-[1.5px] font-reading text-sm sm:h-8 sm:w-auto sm:px-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
+              className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap font-reading text-sm sm:h-8 sm:w-auto sm:px-3 transition-colors focus:outline-none focus-visible:relative focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt ${
                 selected
-                  ? 'border-accent-text bg-accent/15 font-semibold text-ink'
-                  : 'border-line-strong text-ink-soft hover:border-ink hover:text-ink'
+                  ? 'bg-accent/15 font-semibold text-ink'
+                  : 'text-ink-soft hover:bg-ink/5 hover:text-ink'
               }`}
             >
               <Icon className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
               <span className="max-sm:sr-only">{label}</span>
               {counts[key] > 0 && (
-                <span className="font-mono text-[11px] tabular-nums text-ink-soft max-sm:sr-only">{counts[key]}</span>
+                <span className="font-mono text-xs tabular-nums text-ink-soft max-sm:sr-only">{counts[key]}</span>
               )}
             </button>
           );
@@ -60,7 +61,7 @@ function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error
           onClick={onClearHistory}
           aria-label="Limpar histórico"
           title="Limpar histórico"
-          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-reading text-sm font-medium text-vermilion-deep sm:h-8 sm:w-auto sm:px-2.5 transition-colors hover:bg-vermilion-deep/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-sm font-reading text-sm font-medium text-vermilion-deep sm:h-8 sm:w-auto sm:px-2.5 transition-colors hover:bg-vermilion-deep/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
           <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
           <span className="max-sm:sr-only">Limpar histórico</span>
@@ -103,7 +104,7 @@ function CollectionNoticeComponent({ view, status, isEmpty, onLogin, onExplore, 
       </>
     );
   } else if (status === 'loading') {
-    content = <BrushLoader label="Molhando o pincel..." />;
+    content = <BrushLoader label="Carregando..." />;
   }
   if (!content) return null;
 

@@ -1,7 +1,11 @@
 import { memo, useState } from 'react';
 import { officialSpriteUrl, thumbnailSpriteUrl } from '../../services/api';
+import { DEFAULT_PROFILE_POKEMON } from '../../utils/profilePokemon';
 
-const OFFICIAL = { url: officialSpriteUrl, className: '' };
+// O Pokémon padrão (o de todo visitante) vem de uma cópia local em 112 px (scripts/build-default-avatar.mjs): a arte
+// oficial tem 475 px e ~115 KB para um avatar de 52 px.
+const officialAvatarUrl = (id) => (id === DEFAULT_PROFILE_POKEMON ? '/avatar-default.webp' : officialSpriteUrl(id));
+const OFFICIAL = { url: officialAvatarUrl, className: '' };
 const PIXEL = { url: thumbnailSpriteUrl, className: 'profile-photo-pixel' };
 // Ordem de tentativa por estilo: o escolhido primeiro e o outro se a imagem falhar.
 const SOURCES = { official: [OFFICIAL, PIXEL], '2d': [PIXEL, OFFICIAL] };

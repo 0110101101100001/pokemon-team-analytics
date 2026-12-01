@@ -94,7 +94,7 @@ function Field({ label, children, className = '' }) {
  * Um lado da calculadora: o Pokémon (pela busca ou do time), Mega/Primal, Tera, nível, habilidade, item, status,
  * os estágios de cada atributo, os quatro golpes e, recolhidos, natureza, EVs e IVs.
  */
-function CombatantPanel({ caption, title, pickerPlaceholder, side, battle, forms, gmaxMove, moveTypes, ownTypes, hpPreview, ability, speed, faster, airborne, pool, teams, loggedIn, teamsOpen, extraSource, planned, inBattle, onBring, onAddReserve, onRemoveReserve, onChange, onMoveChange, onPick, onLogin, className = '' }) {
+function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMove, moveTypes, ownTypes, hpPreview, ability, speed, faster, airborne, pool, teams, loggedIn, teamsOpen, extraSource, planned, inBattle, onBring, onAddReserve, onRemoveReserve, onChange, onMoveChange, onPick, onLogin, className = '' }) {
   const { pokemon, set, boosts } = side;
 
   const patchSet = useCallback((changes) => onChange({ set: { ...set, ...changes } }), [set, onChange]);
@@ -116,9 +116,8 @@ function CombatantPanel({ caption, title, pickerPlaceholder, side, battle, forms
 
   return (
     <section className={`paper-card p-4 sm:p-5 ${className}`} aria-label={title}>
-      <header className="mb-3 flex items-baseline gap-2">
+      <header className="mb-3">
         <h3 className="font-serif text-xl font-black tracking-tight text-ink">{title}</h3>
-        <p className="font-hand text-lg leading-none text-umber">{caption}</p>
       </header>
 
       <PokemonPicker pool={pool} onPick={onPick} label={pickerPlaceholder} placeholder={pickerPlaceholder} />
@@ -239,7 +238,7 @@ function CombatantPanel({ caption, title, pickerPlaceholder, side, battle, forms
                 aria-pressed={Boolean(side.dynamax)}
                 onClick={() => onChange(toggleDynamax(side, stats.hp))}
                 title="PS dobrados por 3 turnos; os golpes viram Max e os de status, Max Guard"
-                className={`h-7 cursor-pointer rounded-sm border px-2.5 font-serif text-[11px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+                className={`h-7 cursor-pointer rounded-sm border px-2.5 font-serif text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
                   side.dynamax ? 'border-vermilion bg-vermilion text-paper' : 'border-umber/25 bg-paper/70 text-umber hover:border-umber/50'
                 }`}
               >
@@ -283,7 +282,7 @@ function CombatantPanel({ caption, title, pickerPlaceholder, side, battle, forms
           </div>
 
           <div>
-            <span className="mb-1 block font-hand text-base leading-none text-umber">golpes</span>
+            <span className="mb-1 block font-hand text-base leading-none text-umber">Golpes</span>
             <ul className="space-y-1.5">
               {side.moves.map((slot, index) => (
                 // Os quatro espaços são fixos: a posição é a identidade de cada um.
@@ -295,7 +294,7 @@ function CombatantPanel({ caption, title, pickerPlaceholder, side, battle, forms
           {/* Estágios começam fechados; o resumo mostra os que estão ativos. */}
           <details className="group rounded-md border border-sepia/30 bg-page/50">
             <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
-              <span id={stagesId} className="font-hand text-lg leading-none text-sepia">estágios</span>
+              <span id={stagesId} className="font-hand text-lg leading-none text-sepia">Estágios</span>
               <span className="ml-auto truncate font-mono text-xs tabular-nums text-umber">{boostSummary(boosts)}</span>
               <ChevronDown className="h-4 w-4 shrink-0 text-umber transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
             </summary>
@@ -320,7 +319,7 @@ function CombatantPanel({ caption, title, pickerPlaceholder, side, battle, forms
 
           <details className="group rounded-md border border-sepia/30 bg-page/50">
             <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
-              <span className="font-hand text-lg leading-none text-sepia">natureza, EVs e IVs</span>
+              <span className="font-hand text-lg leading-none text-sepia">Natureza, EVs e IVs</span>
               <span className="ml-auto truncate font-mono text-xs tabular-nums text-umber">
                 {formatSlug(set.nature)} · {evTotal(set.evs)}/{MAX_EV_TOTAL} EVs
                 {stats && ` · HP ${stats.hp}`}

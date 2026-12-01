@@ -10,6 +10,7 @@ import { COMPARE_LIMIT, statLeaders, statTotal } from '../../utils/compare';
 import { formatSlug } from '../../utils/filters';
 import { STAT_KEYS } from '../../utils/stats';
 import { DEFAULT_TIER, SINGLES_TIERS } from '../../utils/tiers';
+import { formatPercent } from '../../utils/formatPercent';
 
 const LABEL = 'font-reading text-xs font-semibold text-ink-soft';
 
@@ -32,7 +33,7 @@ function UsageLine({ label, entry }) {
   return (
     <p className="truncate font-reading text-[13px] text-ink" title={`${label}: ${name}`}>
       <span className="text-ink-soft">{label}:</span> {name}{' '}
-      <span className="font-mono text-[11px] font-bold tabular-nums text-ink-soft">{pct.toFixed(1)}%</span>
+      <span className="font-mono text-xs font-bold tabular-nums text-ink-soft">{formatPercent(pct)}</span>
     </p>
   );
 }
@@ -43,7 +44,7 @@ function SmogonUsage({ usage }) {
   if (!usage) return <p className="font-reading text-sm italic text-ink-soft">Sem dados neste tier.</p>;
   return (
     <div className="space-y-0.5">
-      <p className="font-serif text-xl font-black tabular-nums text-ink">{usage.usage?.toFixed(2)}%</p>
+      <p className="font-serif text-xl font-black tabular-nums text-ink">{formatPercent(usage.usage, 2)}</p>
       <UsageLine label="Item" entry={usage.item} />
       <UsageLine label="Habilidade" entry={usage.ability} />
     </div>
@@ -76,7 +77,7 @@ function PokemonColumn({ entry, index, detail, usage, onSelect, onRemove }) {
           <img src={thumbnailSpriteUrl(entry.id)} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-14 w-14 shrink-0 object-contain [image-rendering:pixelated]" />
           <span className="min-w-0">
             <span className="block truncate font-serif text-base font-bold text-ink" title={name}>{name}</span>
-            <span className="font-mono text-[11px] font-bold tabular-nums text-ink-soft">{dexNumber(entry.number)}</span>
+            <span className="font-mono text-xs font-bold tabular-nums text-ink-soft">{dexNumber(entry.number)}</span>
           </span>
         </button>
         <button
