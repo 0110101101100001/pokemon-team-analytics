@@ -41,11 +41,11 @@ function Group({ title, note, children }) {
 }
 
 /** As abas "Dynamax / G-Max" e "Golpes Z" da seção Movimentos. */
-function SpecialMoves({ kind, filters, entryByName, onSelectPokemon }) {
+function SpecialMoves({ kind, filters, entryByName, onSelectPokemon, onClearFilters }) {
   const { first, second } = useMemo(() => specialMovesOf(kind, filters), [kind, filters]);
 
   if (first.length + second.length === 0) {
-    return <EmptyState title="nenhum golpe com esses filtros" hint="Ajuste a busca ou o tipo." />;
+    return <EmptyState copy="specialMoves" action={onClearFilters && { onClick: onClearFilters }} />;
   }
 
   if (kind === 'max') {

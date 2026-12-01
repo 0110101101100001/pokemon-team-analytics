@@ -3,7 +3,8 @@ import { ChevronDown } from 'lucide-react';
 import { REFERENCE_GROUP, SECTIONS, sectionHref } from '../../navigation/sections';
 import { BrushUnderline } from '../InkDecor';
 
-const LINK_CLASS = 'relative flex flex-col items-center gap-1 rounded-[3px] px-1 pb-2 pt-1.5 font-reading transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-pistachio/70 sm:flex-row sm:gap-2 sm:px-3 sm:py-2 xl:px-2 min-[1536px]:px-3';
+// A aba ativa leva a pincelada embaixo do nome, na tinta da própria aba (verde na Pokédex). Alvo de 40px de altura.
+const LINK_CLASS = 'relative flex flex-col items-center gap-1 rounded-sm px-1 pb-2 pt-1.5 font-reading transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-pistachio/70 sm:min-h-10 sm:flex-row sm:gap-2 sm:px-3 sm:py-2 xl:px-2 min-[1536px]:px-3';
 const stateClass = (active) => (active
   ? 'font-semibold text-header-ink'
   : 'font-medium text-header-ink hover:underline hover:decoration-header-ink/50 hover:underline-offset-[6px]');
@@ -110,7 +111,7 @@ function ReferenceMenu({ activeId }) {
       <ul
         id={`${ids}-referencia`}
         hidden={!open}
-        className="absolute left-0 top-[calc(100%+6px)] z-50 w-56 rounded-[6px] border-[1.5px] border-ink bg-surface p-1.5 text-ink shadow-panel animate-fade-in motion-reduce:animate-none"
+        className="reference-panel absolute left-0 top-[calc(100%+6px)] z-50 w-56 rounded-t-[6px] border-[1.5px] border-ink p-1.5 pb-2.5 text-ink animate-fade-in motion-reduce:animate-none"
       >
         {groupSections.map((section, index) => {
           const { id, label: name, icon: ItemIcon, pigment } = section;
@@ -122,7 +123,7 @@ function ReferenceMenu({ activeId }) {
                 href={sectionHref(section)}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => close(false)}
-                className={`flex min-h-10 items-center gap-2.5 rounded-[3px] px-3 font-reading text-[15px] transition-colors hover:bg-ink/[0.07] focus:outline-none focus-visible:bg-ink/[0.07] focus-visible:ring-2 focus-visible:ring-accent-text ${
+                className={`flex min-h-10 items-center gap-2.5 rounded-sm px-3 font-reading text-[15px] transition-colors hover:bg-ink/[0.07] focus:outline-none focus-visible:bg-ink/[0.07] focus-visible:ring-2 focus-visible:ring-accent-text ${
                   isActive ? 'font-semibold' : ''
                 }`}
               >

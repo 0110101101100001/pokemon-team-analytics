@@ -102,7 +102,7 @@ function TypeMatrix({ selected, onSelectType }) {
         {readout ?? <span className="italic text-ink-soft">Passe o mouse ou use as setas numa célula para ler o confronto.</span>}
       </p>
       {/* A rolagem fica na caixa da matriz: os cabeçalhos grudam nela, e a página não rola para os lados. */}
-      <div className="max-h-[min(78vh,44rem)] w-fit max-w-full overflow-auto rounded-[4px] border border-line bg-surface [scrollbar-width:thin]">
+      <div className="max-h-[min(78vh,44rem)] w-fit max-w-full overflow-auto rounded-md border border-line bg-surface [scrollbar-width:thin]">
         <table className="border-separate border-spacing-0 font-mono text-sm" onMouseLeave={() => setSpot(null)} onBlur={leaveTable}>
           <caption className="sr-only">
             Tabela de tipos: as linhas são o tipo do ataque e as colunas o tipo do defensor. Use as setas para andar
@@ -110,7 +110,7 @@ function TypeMatrix({ selected, onSelectType }) {
           </caption>
           <thead>
             <tr>
-              <th scope="col" className="sticky left-0 top-0 z-30 border-b border-r border-line bg-surface px-2 py-1.5 text-left align-bottom font-reading text-[10px] font-semibold uppercase leading-tight tracking-[0.06em] text-muted">
+              <th scope="col" className="sticky left-0 top-0 z-30 border-b border-r border-line bg-surface px-2 py-1.5 text-left align-bottom font-reading text-xs font-semibold leading-tight text-muted">
                 <span className="block whitespace-nowrap"><span className="sm:hidden">Atq.</span><span className="hidden sm:inline">Ataque</span> ↓</span>
                 <span className="block whitespace-nowrap"><span className="sm:hidden">Def.</span><span className="hidden sm:inline">Defesa</span> →</span>
               </th>

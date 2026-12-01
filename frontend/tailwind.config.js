@@ -104,24 +104,30 @@ export default {
         // Serifa de leitura do texto corrido, rótulos e controles; mono fica só para números.
         reading: ['"Newsreader"', 'Georgia', 'serif'],
       },
+      // Dois raios (index.css, :root): --radius-sm para botões, chips e campos; --radius-md para cards, painéis e modais.
       borderRadius: {
         'xl': '1.25rem',
         'pill': '9999px',
-        'panel': '4px',
-        // Cantos dos cards impressos: quase retos.
-        'sketch': '4px',
+        'sm': 'var(--radius-sm)',
+        'md': 'var(--radius-md)',
+        'panel': 'var(--radius-md)',
+        'sketch': 'var(--radius-md)',
       },
       boxShadow: {
         // Sombra dura do papel impresso, na cor de sombra do tema (--shadow-hard).
-        'card': '3px 3px 0 color-mix(in srgb, var(--shadow-base) 14%, transparent)',
-        'card-hover': '4px 5px 0 color-mix(in srgb, var(--shadow-base) 20%, transparent)',
-        'panel': '5px 5px 0 var(--shadow-hard)',
-        'hard': '3px 3px 0 var(--shadow-hard)',
-        'hard-hover': '2px 2px 0 var(--shadow-hard)',
-        'ink': '0 0 0 1px var(--ink), 3px 3px 0 var(--shadow-hard)',
+        // Duas elevações (index.css, :root): --shadow-hard-sm para botões e chips, --shadow-hard-md para cards e modais.
+        'hard-sm': 'var(--shadow-hard-sm)',
+        'hard-md': 'var(--shadow-hard-md)',
+        'card': 'var(--shadow-hard-md)',
+        'card-hover': 'var(--shadow-hard-md)',
+        'panel': 'var(--shadow-hard-md)',
+        'hard': 'var(--shadow-hard-md)',
+        'hard-hover': 'var(--shadow-hard-sm)',
+        'ink': '0 0 0 1px var(--ink), var(--shadow-hard-sm)',
       },
       animation: {
         'fade-in': 'fadeIn 0.25s ease-out',
+        'sheet-up': 'sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1)',
         'bubble-pop': 'bubblePop 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
         'loader-sweep': 'loaderSweep 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite',
         'cry-wave': 'cryWave 0.8s ease-in-out infinite',
@@ -140,6 +146,10 @@ export default {
         fadeIn: {
           '0%': { opacity: '0' },
           '100%': { opacity: '1' },
+        },
+        sheetUp: {
+          '0%': { transform: 'translateY(100%)' },
+          '100%': { transform: 'translateY(0)' },
         },
         bubblePop: {
           '0%': { opacity: '0', transform: 'scale(0.97) translateY(6px)' },

@@ -133,3 +133,9 @@ async function queryStats(name, tier, { date, signal }) {
   }
   return data;
 }
+
+/** Mês mais recente do gen9ou ('2026-10'): a "edição" dos dados de uso que o rodapé mostra. Null sem dados. */
+export const fetchSmogonEdition = () => cached('edition', async () => {
+  const date = await latestDate('gen9ou');
+  return date ? monthOf(date) : null;
+});

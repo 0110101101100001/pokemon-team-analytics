@@ -94,7 +94,7 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
   const activePanel = isPanelDisabled(panel) ? 'coverage' : panel;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <SectionHeading
         title={(
           <>
@@ -154,7 +154,7 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
                 role="presentation"
                 className={`flex min-w-0 flex-col gap-0.5 ${groupIndex > 0 ? 'sm:border-l sm:border-ink/15 sm:pl-4' : ''}`}
               >
-                <span aria-hidden="true" className="px-2.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-brown">{group.label}</span>
+                <span aria-hidden="true" className="px-2.5 text-xs font-semibold text-brown">{group.label}</span>
                 <div role="presentation" className="flex flex-wrap gap-x-1 gap-y-2">
                   {group.panels.map(({ key, label, icon: Icon }) => (
                     <button

@@ -1,14 +1,9 @@
-import logging
 from typing import List, Dict, Any, Optional, Set, Tuple
 import pandas as pd
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
 
-from app.services.pokeapi_service import (
-    get_pokemon_types_from_pokeapi,
-)
-
-logger = logging.getLogger(__name__)
+from app.services.pokeapi_service import get_pokemon_types_from_pokeapi
 
 WEIGHT_AFFINITY = 0.50
 WEIGHT_USAGE = 0.30
@@ -66,12 +61,11 @@ def compute_item_similarity(affinity_matrix: pd.DataFrame) -> pd.DataFrame:
         return affinity_matrix
 
     similarity_values = cosine_similarity(affinity_matrix.values)
-    similarity_df = pd.DataFrame(
+    return pd.DataFrame(
         similarity_values,
         index=affinity_matrix.index,
         columns=affinity_matrix.columns,
     )
-    return similarity_df
 
 
 def get_affinity_recommendations(
@@ -112,15 +106,10 @@ def get_affinity_recommendations(
 
     ranked = sorted(candidate_scores.items(), key=lambda x: x[1], reverse=True)
 
-    results = []
-    for name, score in ranked[:top_k]:
-        results.append({
-            "name": name,
-            "affinity_score": float(score),
-            "synergy_with": best_synergy_source.get(name, ""),
-        })
-
-    return results
+    return [
+        {"name": name, "affinity_score": float(score), "synergy_with": best_synergy_source.get(name, "")}
+        for name, score in ranked[:top_k]
+    ]
 
 
 def normalize_scores(
@@ -162,7 +151,6 @@ def compute_type_coverage_score(
 
 
 def build_composite_recommendations(
-    team: List[str],
     affinity_results: List[Dict[str, Any]],
     usage_map: Dict[str, float],
     pokeapi_data_map: Dict[str, Optional[Dict[str, Any]]],

@@ -40,3 +40,21 @@ export function useModalBehavior(onClose, initialFocusRef) {
     };
   }, [initialFocusRef]);
 }
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])';
+
+/** Mantém o Tab dentro do modal: do último volta ao primeiro, e vice-versa. Use no onKeyDown do diálogo. */
+export function trapFocus(event, container) {
+  if (event.key !== 'Tab' || !container) return;
+  const items = [...container.querySelectorAll(FOCUSABLE)].filter((node) => node.offsetParent !== null);
+  if (!items.length) return;
+  const first = items[0];
+  const last = items.at(-1);
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}

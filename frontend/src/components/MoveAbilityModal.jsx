@@ -90,15 +90,15 @@ function HeldBySection({ groups }) {
   if (groups.length === 0) return null;
   return (
     <section className="space-y-2">
-      <h3 className="border-b border-ink/30 pb-1 font-reading text-xs font-semibold uppercase tracking-wider text-ink-soft">Onde encontrar</h3>
+      <h3 className="border-b border-ink/30 pb-1 font-reading text-xs font-semibold text-ink-soft">Onde encontrar</h3>
       <p className="font-reading text-sm text-ink-soft">Segurado por Pokémon selvagens; capture ou use Thief/Covet para pegar.</p>
       <ul className="space-y-2">
         {groups.map(({ versions, holders }) => (
-          <li key={versions.join(',')} className="rounded-[3px] border-[1.5px] border-ink/70 bg-paper-2 px-3 py-2">
+          <li key={versions.join(',')} className="rounded-sm border-[1.5px] border-ink/70 bg-paper-2 px-3 py-2">
             <p className="font-reading text-sm font-semibold text-ink">{versions.map(versionLabel).join(' · ')}</p>
             <ul className="mt-1.5 flex flex-wrap gap-1.5">
               {holders.map(({ name, id, rarity }) => (
-                <li key={name} className="flex items-center gap-1 rounded-[2px] border-[1.5px] border-ink/50 bg-paper py-0.5 pl-0.5 pr-2">
+                <li key={name} className="flex items-center gap-1 rounded-sm border-[1.5px] border-ink/50 bg-paper py-0.5 pl-0.5 pr-2">
                   <img src={thumbnailSpriteUrl(id)} alt="" width={24} height={24} loading="lazy" decoding="async" className="h-6 w-6 object-contain" />
                   <span className="font-reading text-sm font-medium text-ink">{formatSlug(name)}</span>
                   <span className="font-mono text-[11px] font-bold tabular-nums text-accent-text">{rarity}%</span>
@@ -126,12 +126,12 @@ function EvolutionSection({ evolutions }) {
   if (!evolutions?.length) return null;
   return (
     <section className="space-y-2">
-      <h3 className="border-b border-ink/30 pb-1 font-reading text-xs font-semibold uppercase tracking-wider text-ink-soft">Evolução</h3>
+      <h3 className="border-b border-ink/30 pb-1 font-reading text-xs font-semibold text-ink-soft">Evolução</h3>
       <ul className="space-y-1.5">
         {evolutions.map((evolution) => (
           <li
             key={`${evolution.from}-${evolution.to}-${evolution.trigger}-${evolution.gender}-${evolution.timeOfDay}`}
-            className="rounded-[3px] border-[1.5px] border-ink/70 bg-paper-2 px-2.5 py-1.5"
+            className="rounded-sm border-[1.5px] border-ink/70 bg-paper-2 px-2.5 py-1.5"
           >
             <div className="flex flex-wrap items-center gap-1.5">
               <EvolutionSide name={evolution.from} id={evolution.fromId} />
@@ -154,7 +154,7 @@ function TextBlock({ title, entries }) {
   if (shown.length === 0) return null;
   return (
     <section className="space-y-1.5">
-      <h3 className="border-b border-ink/30 pb-1 font-reading text-xs font-semibold uppercase tracking-wider text-ink-soft">{title}</h3>
+      <h3 className="border-b border-ink/30 pb-1 font-reading text-xs font-semibold text-ink-soft">{title}</h3>
       {shown.map((entry, index) => (
         <p
           key={entry.text}
@@ -214,7 +214,7 @@ function MoveAbilityModal({ kind, name, onClose }) {
         className="paper-card relative flex max-h-[85vh] w-full max-w-lg flex-col shadow-panel animate-bubble-pop motion-reduce:animate-none"
       >
         <header className="flex items-start gap-3 border-b-[1.5px] border-ink px-6 pb-4 pt-5">
-          <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink bg-paper-2 text-ink shadow-[2px_2px_0_var(--shadow-hard)]">
+          <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink bg-paper-2 text-ink shadow-hard-sm">
             {state.info?.sprite ? (
               <img src={state.info.sprite} alt="" width={30} height={30} className="h-[30px] w-[30px] object-contain [image-rendering:pixelated]" />
             ) : (
@@ -236,7 +236,7 @@ function MoveAbilityModal({ kind, name, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[3px] border-[1.5px] border-ink bg-paper text-ink transition-colors hover:bg-paper-2"
+            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink bg-paper text-ink transition-colors hover:bg-paper-2"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -261,8 +261,8 @@ function MoveAbilityModal({ kind, name, onClose }) {
             <>
               <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {attributesFor(info).map(([term, value]) => (
-                  <div key={term} className="rounded-[3px] border-[1.5px] border-ink/70 bg-paper-2 px-3 py-2">
-                    <dt className="font-reading text-[11px] font-semibold uppercase tracking-wider text-ink-soft">{term}</dt>
+                  <div key={term} className="rounded-sm border-[1.5px] border-ink/70 bg-paper-2 px-3 py-2">
+                    <dt className="font-reading text-[11px] font-semibold text-ink-soft">{term}</dt>
                     <dd className="mt-0.5 font-reading text-[15px] font-semibold text-ink">{value}</dd>
                   </div>
                 ))}

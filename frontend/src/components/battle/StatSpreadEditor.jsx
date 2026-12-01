@@ -6,8 +6,8 @@ import {
 import { formatSlug } from '../../utils/filters';
 
 const NUMBER_CLASS =
-  'h-8 w-full rounded-[3px] border-[1.5px] border-ink bg-paper px-1.5 text-center font-mono text-sm tabular-nums text-ink';
-const HEAD_CLASS = 'pb-1 text-[10px] font-bold uppercase tracking-wider text-umber';
+  'h-8 w-full rounded-sm border-[1.5px] border-ink bg-paper px-1.5 text-center font-mono text-sm tabular-nums text-ink';
+const HEAD_CLASS = 'pb-1 text-xs font-bold text-umber';
 
 const natureLabel = ({ name, plus, minus }) =>
   plus ? `${formatSlug(name)} (+${STAT_LABELS[plus]} −${STAT_LABELS[minus]})` : `${formatSlug(name)} (neutra)`;
@@ -87,9 +87,9 @@ function StatSpreadEditor({ baseStats, set, onChange }) {
       </table>
 
       <div className="mt-1.5 flex items-center gap-2">
-        <div className="h-2 flex-1 overflow-hidden rounded-[3px] border border-umber/20 bg-page" aria-hidden="true">
+        <div className="h-2 flex-1 overflow-hidden rounded-sm border border-umber/20 bg-page" aria-hidden="true">
           <div
-            className={`h-full rounded-[3px] transition-[width] duration-200 motion-reduce:transition-none ${remaining > 0 ? 'bg-smeargle-olive' : 'bg-sepia'}`}
+            className={`h-full rounded-sm transition-[width] duration-200 motion-reduce:transition-none ${remaining > 0 ? 'bg-smeargle-olive' : 'bg-sepia'}`}
             style={{ width: `${(used / MAX_EV_TOTAL) * 100}%` }}
           />
         </div>

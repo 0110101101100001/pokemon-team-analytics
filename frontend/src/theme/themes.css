@@ -43,6 +43,7 @@
   --wash-strong: 22%;
   --wash-soft: 12%;
   --chip-edge: transparent;
+  --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
 }
 
 [data-theme='wailord'] {
@@ -68,6 +69,9 @@
   --wash-strong: 22%;
   --wash-soft: 12%;
   --chip-edge: transparent;
+  --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
+  /* Sem a faixa clara atrás das abas: com ela, o branco das abas caía para 4,4:1 no pior ponto. */
+  --header-menu-stroke: 0;
   /* Branco sobre o azul do header fica no limite (4,5:1): o placeholder usa a cor cheia e se distingue pelo itálico. */
   --header-placeholder-tone: var(--header-ink);
 }
@@ -95,10 +99,12 @@
   --wash-strong: 22%;
   --wash-soft: 12%;
   --chip-edge: transparent;
+  --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
 }
 
 [data-theme='groudon'] {
   color-scheme: dark;
+  --is-dark: 1;
   --bg: #1a1210;
   --surface: #2f1d18;
   --border: #55322a;
@@ -120,11 +126,12 @@
   --decor-opacity: 0.45;
   --wash-strong: 9%;
   --wash-soft: 5%;
-  --chip-edge: color-mix(in srgb, var(--ink) 24%, transparent);
+  --chip-edge: color-mix(in srgb, var(--ink) 40%, var(--surface));
 }
 
 [data-theme='zoroark'] {
   color-scheme: dark;
+  --is-dark: 1;
   --bg: #17161b;
   --surface: #2a2830;
   --border: #45424f;
@@ -146,11 +153,12 @@
   --decor-opacity: 0.45;
   --wash-strong: 9%;
   --wash-soft: 5%;
-  --chip-edge: color-mix(in srgb, var(--ink) 24%, transparent);
+  --chip-edge: color-mix(in srgb, var(--ink) 40%, var(--surface));
 }
 
 [data-theme='chandelure'] {
   color-scheme: dark;
+  --is-dark: 1;
   --bg: #141118;
   --surface: #241e2c;
   --border: #3e3450;
@@ -172,7 +180,7 @@
   --decor-opacity: 0.45;
   --wash-strong: 9%;
   --wash-soft: 5%;
-  --chip-edge: color-mix(in srgb, var(--ink) 24%, transparent);
+  --chip-edge: color-mix(in srgb, var(--ink) 40%, var(--surface));
 }
 
 /* Os seis temas da segunda leva (tabela do brief, contraste já conferido). */
@@ -263,6 +271,7 @@
 
 [data-theme='haxorus'] {
   color-scheme: dark;
+  --is-dark: 1;
   --bg: #17160f;
   --surface: #2b291f;
   --border: #4a4630;
@@ -290,6 +299,7 @@
 
 [data-theme='heracross'] {
   color-scheme: dark;
+  --is-dark: 1;
   --bg: #121828;
   --surface: #1f2a43;
   --border: #34466b;
@@ -317,6 +327,7 @@
 
 [data-theme='darkrai'] {
   color-scheme: dark;
+  --is-dark: 1;
   --bg: #1a1224;
   --surface: #2d2040;
   --border: #4a3866;
@@ -344,6 +355,7 @@
 
 [data-theme='aggron'] {
   color-scheme: dark;
+  --is-dark: 1;
   --bg: #121315;
   --surface: #24272b;
   --border: #43484f;
@@ -375,6 +387,7 @@
 
 [data-theme='ninetales-shiny'] {
   color-scheme: dark;
+  --is-dark: 1;
   --bg: #17161e;
   --surface: #2a2834;
   --border: #4a4758;
@@ -483,6 +496,13 @@
   --secondary-text: color-mix(in srgb, var(--secondary) 55%, var(--ink)); /* texto no tom do secondary */
   --border-strong: color-mix(in srgb, var(--border) 40%, var(--ink)); /* borda de campo, ≥3:1 com o fundo */
   --focus: var(--accent-text);
+  /* Barras dos atributos base na ficha: uma cor fixa por atributo, a mesma em todos os temas. */
+  --stat-hp: #829b72;
+  --stat-attack: #b5654a;
+  --stat-defense: #c9a66b;
+  --stat-special-attack: #6d98b5;
+  --stat-special-defense: #7ab8b8;
+  --stat-speed: #b87a8a;
   --danger: color-mix(in srgb, #b3261e 55%, var(--ink));
   /* O par do --danger para o que é bom (resistências, golpes super efetivos): verde em todos os temas. */
   --good: color-mix(in srgb, #2e7d32 62%, var(--ink));
@@ -504,14 +524,28 @@
   /* Sombra dura do papel impresso: a tinta (ou preto, nos escuros) com transparência. */
   --shadow-hard: color-mix(in srgb, var(--shadow-base) var(--shadow-alpha), transparent);
   --scrim: color-mix(in srgb, var(--shadow-base) 55%, transparent);
+  /*
+    Auditoria de contraste (docs/contrast-audit, src/theme/contrast-audit.test.js): tokens dos controles, da barra de
+    gerações e do gênero. Os do header (--field-border, --control-border, --kbd-*) são redefinidos na toolbar clara.
+  */
+  /* 1 nos temas escuros: escolhe o ajuste da mancha do Pokémon (.blob) para o modo. */
+  --is-dark: 0;
+  --bar-bg: var(--bg);
+  --bar-segment: color-mix(in srgb, var(--ink) 55%, var(--bar-bg));
+  --bar-segment-past: color-mix(in srgb, var(--ink) 75%, var(--bar-bg));
+  --field-border: color-mix(in srgb, var(--header-ink) 70%, transparent);
+  --control-border: color-mix(in srgb, var(--header-ink) 70%, transparent);
+  --kbd-text: var(--header-ink);
+  --kbd-border: color-mix(in srgb, var(--header-ink) 70%, transparent);
+  /* Gênero na ficha: o azul e o magenta de sempre, misturados à tinta do tema (escurecem nos claros, clareiam nos escuros). */
+  --gender-male: color-mix(in srgb, #4f6d8a 55%, var(--ink));
+  --gender-female: color-mix(in srgb, #9e3d64 55%, var(--ink));
   /* Header: fundo dos botões e das pinceladas, sempre um pouco mais escuro que o papel do header. */
   --header-solid: color-mix(in srgb, var(--header) 88%, #000000);
   /* Placeholder da busca do header (o campo é transparente, então o fundo é o --header): ≥4,5:1, medido no teste. */
   --header-placeholder: var(--header-placeholder-tone, color-mix(in srgb, var(--header-ink) 90%, var(--header)));
   /* Decoração do fundo: pontilhado, aguadas e manchas, com pouca opacidade. */
   --dot: color-mix(in srgb, var(--secondary) 13%, transparent);
-  --splat-accent: color-mix(in srgb, var(--accent) 16%, var(--bg));
-  --splat-secondary: color-mix(in srgb, var(--secondary) 18%, var(--bg));
   /* Texto sobre as cores fixas (tipos, fraquezas): não muda com o tema. */
   --fixed-light: #f2ead9;
   --fixed-dark: #1c1a17;

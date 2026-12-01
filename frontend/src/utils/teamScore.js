@@ -1,15 +1,8 @@
 import { TYPE_NAMES, effectiveness } from '../data/typeChart';
 import { buildMetaProfile, scoreMeta } from './metaScore';
+import { TEAM_SIZE } from './teamSlots';
 
-export const TEAM_SIZE = 6;
-
-export const speciesOf = (pokemon) => pokemon.species ?? pokemon.name;
-
-/** Se o Pokémon pode entrar no time: há vaga e a espécie ainda não está nele. Devolve 'ok', 'full' ou 'taken'. */
-export function teamSlotFor(team, pokemon) {
-  if (team.some((member) => speciesOf(member) === speciesOf(pokemon))) return 'taken';
-  return team.length >= TEAM_SIZE ? 'full' : 'ok';
-}
+export { TEAM_SIZE, speciesOf, teamSlotFor } from './teamSlots';
 
 const WEIGHTS = { defense: 3, offense: 2, synergy: 1.5, counters: 2.5, stats: 1 };
 

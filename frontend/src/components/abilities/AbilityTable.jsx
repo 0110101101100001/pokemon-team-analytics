@@ -66,7 +66,7 @@ function AbilityTable({ abilities, openAbility, onToggleAbility, onSelectAbility
   const batch = useIncrementalList(abilities, BATCH_SIZE);
 
   if (abilities.length === 0) {
-    return <EmptyState title="nenhuma habilidade com esses filtros" hint="Ajuste a busca ou a geração." />;
+    return <EmptyState copy="abilities" />;
   }
 
   return (

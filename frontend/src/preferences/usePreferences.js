@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { createPreferencesStore } from './preferences';
+import { createPreferencesStore, toggleRegistered } from './preferences';
 import { fetchUserPreferences, saveUserPreferences } from '../services/userSettings';
 
 let saveErrorHandler = null;
@@ -32,6 +32,14 @@ export function usePreferences() {
 }
 
 export const savePreferences = (patch) => preferencesStore.save(patch);
+
+/** Registra (`on`) ou tira um Pokémon da dex da conta. Lê o estado na hora: os cards não re-renderizam por ele. */
+export function setRegistered(name, on) {
+  const { userId, status, values } = preferencesStore.getState();
+  if (!userId || status !== 'ready' || !values.dex_mode) return;
+  const next = toggleRegistered(values.dex_registered, name, on);
+  if (next) preferencesStore.save({ dex_registered: next });
+}
 
 const SAVED_MS = 2500;
 

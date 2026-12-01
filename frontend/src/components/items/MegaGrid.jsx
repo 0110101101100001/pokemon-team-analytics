@@ -6,8 +6,8 @@ import { MEGA_STAT_KEYS, megaDebutLabel } from '../../utils/megas';
 import { STAT_LABELS } from '../../utils/stats';
 import EmptyState from '../EmptyState';
 
-const LABEL = 'block text-[10px] font-semibold uppercase text-umber';
-const LINK = 'cursor-pointer rounded-[2px] text-left font-semibold underline decoration-umber/35 decoration-dashed underline-offset-4 transition-colors hover:text-olive-ink hover:decoration-olive-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
+const LABEL = 'block text-xs font-semibold text-umber';
+const LINK = 'cursor-pointer rounded-sm text-left font-semibold underline decoration-umber/35 decoration-dashed underline-offset-4 transition-colors hover:text-olive-ink hover:decoration-olive-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
 
 const signed = (value) => (value > 0 ? `+${value}` : value < 0 ? `−${Math.abs(value)}` : '0');
 const diffTone = (value) => (value > 0 ? 'text-good' : value < 0 ? 'text-danger' : 'text-umber');
@@ -33,7 +33,7 @@ function StatDiffs({ mega }) {
   return (
     <table className="w-full text-xs">
       <thead>
-        <tr className="text-[10px] font-semibold uppercase text-umber">
+        <tr className="text-xs font-semibold text-umber">
           <th className="pb-1 text-left font-semibold">Atributo</th>
           <th className="pb-1 text-right font-semibold">Base</th>
           <th className="pb-1 text-right font-semibold">Mega</th>
@@ -121,9 +121,9 @@ function MegaCard({ mega, baseEntry, onSelectPokemon, onSelectItem, onSelectAbil
 }
 
 /** Grade das Megas e Primais: pedra, habilidade, tipos e quanto muda cada atributo em relação à forma base. */
-function MegaGrid({ megas, resolveBase, onSelectPokemon, onSelectItem, onSelectAbility }) {
+function MegaGrid({ megas, resolveBase, onSelectPokemon, onSelectItem, onSelectAbility, onClearFilters }) {
   if (megas.length === 0) {
-    return <EmptyState title="nenhuma Mega com esses filtros" hint="Ajuste a busca ou o tipo." />;
+    return <EmptyState copy="megas" action={onClearFilters && { onClick: onClearFilters }} />;
   }
   return (
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

@@ -21,13 +21,13 @@ const previewSprite = ({ number, shiny }) => `${SPRITES_BASE}/pokemon/${shiny ? 
 function ThemePreview({ theme }) {
   const { pokemon } = theme;
   return (
-    <span aria-hidden="true" className="block overflow-hidden rounded-[3px] border border-line bg-bg">
+    <span aria-hidden="true" className="block overflow-hidden rounded-sm border border-line bg-bg">
       <span className="flex items-center justify-between bg-header px-2 py-1.5">
         <span className="font-serif text-[13px] font-bold text-header-ink">Smearglepedia</span>
-        <span className="rounded-[2px] bg-accent-fill px-1.5 py-0.5 text-[10px] font-semibold leading-none text-accent-on">Entrar</span>
+        <span className="rounded-sm bg-accent-fill px-1.5 py-0.5 text-[10px] font-semibold leading-none text-accent-on">Entrar</span>
       </span>
       <span className="block p-2">
-        <span className="flex items-center gap-2 rounded-[3px] border border-ink bg-surface py-1 pl-2 pr-1 shadow-[2px_2px_0_var(--shadow-hard)]">
+        <span className="flex items-center gap-2 rounded-sm border border-ink bg-surface py-1 pl-2 pr-1 shadow-hard-sm">
           <span className="min-w-0 flex-1">
             <span className="block font-mono text-[9px] text-ink-soft">
               Nº {String(pokemon.number).padStart(4, '0')}{pokemon.shiny ? ' · shiny' : ''}
@@ -70,7 +70,7 @@ const ThemeCard = memo(function ThemeCard({ theme, checked, onChoose, cardRef })
       // As logos do tema começam a baixar antes do clique: a troca do header sai sem buraco.
       onMouseEnter={() => prefetchThemeLogos(theme.id)}
       onFocus={() => prefetchThemeLogos(theme.id)}
-      className={`relative flex cursor-pointer flex-col gap-2 rounded-[4px] border-2 bg-surface p-2 text-left text-ink transition-colors ${
+      className={`relative flex cursor-pointer flex-col gap-2 rounded-md border-2 bg-surface p-2 text-left text-ink transition-colors ${
         checked ? 'border-accent-text' : 'border-line hover:border-line-strong'
       }`}
     >
@@ -80,7 +80,7 @@ const ThemeCard = memo(function ThemeCard({ theme, checked, onChoose, cardRef })
           <span className="flex flex-wrap items-center gap-1.5">
             <span className="font-serif text-base font-bold">{theme.name}</span>
             {theme.id === DEFAULT_THEME && (
-              <span className="rounded-[2px] border border-line-strong px-1 font-mono text-[10px] uppercase tracking-wider text-ink-soft">Padrão</span>
+              <span className="rounded-sm border border-line-strong px-1 font-reading text-xs text-ink-soft">Padrão</span>
             )}
           </span>
           <span className="mt-0.5 block text-[13px] leading-snug text-ink-soft">{theme.description}</span>

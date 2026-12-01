@@ -7,6 +7,12 @@ const POKEMON = `${SPRITES_BASE}/pokemon`;
 /** As URLs de sprite que a PokéAPI devolve apontam para o raw do GitHub; aqui passam a usar a CDN. */
 export const spriteCdnUrl = (url) => (url?.startsWith(RAW_SPRITES_BASE) ? SPRITES_BASE + url.slice(RAW_SPRITES_BASE.length) : url);
 
+/**
+ * A mesma imagem direto do GitHub, ou null se a URL não é da CDN. O repositório passa do limite de 50 MB do jsDelivr:
+ * um arquivo que a CDN ainda não tem em cache volta 403 ("Package size exceeded"), e só o raw entrega.
+ */
+export const spriteRawUrl = (url) => (url?.startsWith(SPRITES_BASE) ? RAW_SPRITES_BASE + url.slice(SPRITES_BASE.length) : null);
+
 // O 2D animado é o de Black/White, que só existe até o fim da geração V.
 export const LAST_GEN5_NUMBER = 649;
 
@@ -16,7 +22,8 @@ export const LAST_GEN5_NUMBER = 649;
  * - '2d-animated': o animado de Black/White (até o nº 649), com o 2D parado de reserva;
  * - '3d-animated': o animado do Showdown;
  * - 'static': a arte oficial.
- * Cada estilo tenta primeiro os do mesmo jeito e só depois os outros, para a ficha nunca ficar sem imagem.
+ * Cada estilo tenta primeiro os do mesmo jeito e só depois os outros, para a ficha nunca ficar sem imagem. Cada sprite
+ * vem pela CDN e, se ela recusar, pelo GitHub, antes de passar ao próximo estilo.
  * `detail` é a resposta de /pokemon/{id} da PokéAPI.
  */
 export function heroSpriteSources(detail, { shiny = false, style = '3d-animated' } = {}) {
@@ -39,7 +46,7 @@ export function heroSpriteSources(detail, { shiny = false, style = '3d-animated'
     static: [artwork, showdown, flat2d],
   }[style] ?? [showdown, artwork, flat2d];
 
-  return [...new Set(order.filter(Boolean))];
+  return [...new Set(order.filter(Boolean).flatMap((url) => [url, spriteRawUrl(url)]).filter(Boolean))];
 }
 
 /** Arte oficial é desenho liso; o resto é pixel art e cresce sem borrar. */

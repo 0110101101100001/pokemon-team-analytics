@@ -15,6 +15,7 @@ from app.core.rate_limit import limit_recommend
 from app.core.security import verify_sync_token
 from app.schemas.recommendation import RecommendRequest, RecommendResponse
 from app.scrapers.update_smogon import run_sync
+from app.services.pokeapi_service import PokeAPIUnavailable
 from app.services.recommendation_service import build_recommendation
 from app.routers.pokemon_stats import router as pokemon_stats_router
 
@@ -58,6 +59,8 @@ async def recommend(request: RecommendRequest):
         return await build_recommendation(request, supabase)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
+    except PokeAPIUnavailable as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
     except HTTPException:
         raise
     except Exception:

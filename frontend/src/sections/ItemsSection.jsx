@@ -1,6 +1,6 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import LoadError from '../components/LoadError';
-import SmeargleLoader from '../components/SmeargleLoader';
+import BrushLoader from '../components/BrushLoader';
 import GameOptions from '../components/GameOptions';
 import MoveAbilityModal from '../components/MoveAbilityModal';
 import ItemGrid from '../components/items/ItemGrid';
@@ -11,8 +11,9 @@ import BERRIES from '../data/berries.json';
 import { BERRY_CATEGORIES, filterBerries } from '../utils/itemData';
 import { HeaderSearch, HeaderSegmented, HeaderSelect, OPTION_CLASS } from '../components/layout/HeaderControls';
 import HeaderToolbar, { ToolbarRow } from '../components/layout/HeaderToolbar';
+import MobileFilters from '../components/layout/MobileFilters';
 import ViewToggle from '../components/layout/ViewToggle';
-import SectionHeading, { HEADING_PILL_CLASS, ResultCount } from '../components/layout/SectionHeading';
+import SectionHeading, { ResultCount } from '../components/layout/SectionHeading';
 import { DEFAULT_GAME_ID, GAMES } from '../data/games';
 import { ITEM_GROUPS, OTHER_GROUP, categoryOrder, itemGroupOf } from '../data/itemCategories';
 import MACHINES from '../data/machines.json';
@@ -44,6 +45,14 @@ const SEARCH_LABELS = {
   machines: ['Pesquisar item por golpe ou número', 'Golpe ou número (ex.: tm26)...'],
   megas: ['Pesquisar Mega por Pokémon ou pedra', 'Pokémon ou pedra (ex.: charizardite)...'],
   berries: ['Pesquisar Berry por nome', 'Nome da Berry (ex.: sitrus)...'],
+};
+
+// Dica de cada visão: carimbo à direita do título (sm+) ou "i" no celular.
+const ITEM_HINTS = {
+  items: 'Toque num item para ver o efeito',
+  machines: 'Toque num golpe para ver os detalhes',
+  megas: 'Toque na pedra ou na habilidade para ver o efeito',
+  berries: 'Toque numa Berry para ver o efeito em batalha',
 };
 
 // As máquinas têm a sua própria visão; fora dela, o bolso "machines" só repetiria a lista.
@@ -171,24 +180,24 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
   const countByView = { items: items.length, machines: machines.length, megas: megas.length, berries: berries.length };
   const count = countByView[view];
   const [searchLabel, searchPlaceholder] = SEARCH_LABELS[view];
+  // Filtros de cada visão (o jogo das TMs é a escolha da tabela, não um filtro).
+  const filterCount = showingItems
+    ? (group ? 1 : 0) + (category ? 1 : 0)
+    : showingBerries ? (berryCategory ? 1 : 0) + (moveType ? 1 : 0) : moveType ? 1 : 0;
+  const clearFilters = () => {
+    if (showingItems) {
+      handleGroup({ target: { value: '' } });
+    } else {
+      setBerryCategory('');
+      setMoveType('');
+    }
+  };
 
-  return (
-    <div className="space-y-6">
-      <HeaderToolbar>
-        <ToolbarRow rowFrom="lg">
-          {/* Com quatro visões, o seletor e a busca empilham no celular para o campo não ficar espremido. */}
-          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2 lg:contents">
-            <HeaderSegmented label="Visão dos itens" options={VIEWS} value={view} onChange={setView} className="shrink-0" />
-            <HeaderSearch
-              label={searchLabel}
-              placeholder={searchPlaceholder}
-              value={query}
-              onChange={handleQuery}
-              className="min-w-0 lg:flex-1"
-            />
-          </div>
+  // Os mesmos controles na barra (sm+) e no sheet de filtros do celular.
+  const filterControls = (
+    <>
           {showingItems ? (
-            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-1.5 sm:gap-2 lg:contents">
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-1.5 max-sm:grid-cols-1 sm:gap-2 lg:contents">
               <HeaderSelect label="Filtrar por grupo de itens" value={group} onChange={handleGroup} className="lg:w-44 lg:shrink-0">
                 <option value="" className={OPTION_CLASS}>Todos os grupos</option>
                 {groups.map(({ id, label }) => (
@@ -206,10 +215,10 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
                 <option value="" className={OPTION_CLASS}>{group ? 'Todas as categorias' : 'Escolha um grupo'}</option>
                 {categories.map((name) => <option key={name} value={name} className={OPTION_CLASS}>{formatSlug(name)}</option>)}
               </HeaderSelect>
-              <ViewToggle value={itemLayout} onChange={setItemLayout} className="w-20 sm:w-auto" />
+              <ViewToggle value={itemLayout} onChange={setItemLayout} className="w-[5.5rem] sm:w-auto" />
             </div>
           ) : showingBerries ? (
-            <div className="grid grid-cols-2 gap-1.5 sm:gap-2 lg:contents">
+            <div className="grid grid-cols-2 gap-1.5 max-sm:grid-cols-1 sm:gap-2 lg:contents">
               <HeaderSelect label="Filtrar Berries pela função" value={berryCategory} onChange={(e) => setBerryCategory(e.target.value)} className="lg:w-48 lg:shrink-0">
                 <option value="" className={OPTION_CLASS}>Todas as funções</option>
                 {Object.entries(BERRY_CATEGORIES).map(([value, label]) => <option key={value} value={value} className={OPTION_CLASS}>{label}</option>)}
@@ -225,7 +234,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
               {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type} className={OPTION_CLASS}>{formatSlug(type)}</option>)}
             </HeaderSelect>
           ) : (
-            <div className="grid grid-cols-2 gap-1.5 sm:gap-2 lg:contents">
+            <div className="grid grid-cols-2 gap-1.5 max-sm:grid-cols-1 sm:gap-2 lg:contents">
               <HeaderSelect label="Jogo dos itens" value={gameId} onChange={handleGame} className="lg:w-44 lg:shrink-0">
                 <GameOptions games={MACHINE_GAMES} />
               </HeaderSelect>
@@ -235,24 +244,39 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
               </HeaderSelect>
             </div>
           )}
+    </>
+  );
+
+  return (
+    <div className="space-y-4 sm:space-y-6">
+      <HeaderToolbar>
+        <ToolbarRow rowFrom="lg">
+          {/* Celular: as visões numa linha e a busca com o botão de filtros na de baixo. */}
+          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2 lg:contents">
+            <HeaderSegmented label="Visão dos itens" options={VIEWS} value={view} onChange={setView} className="shrink-0" />
+            <div className="flex min-w-0 flex-1 gap-1.5 lg:contents">
+              <HeaderSearch
+                label={searchLabel}
+                placeholder={searchPlaceholder}
+                value={query}
+                onChange={handleQuery}
+                className="min-w-0 lg:flex-1"
+              />
+              <MobileFilters count={filterCount} onClear={view === 'machines' ? () => setMoveType('') : clearFilters}>{filterControls}</MobileFilters>
+            </div>
+          </div>
+          <div className="max-sm:hidden lg:contents">{filterControls}</div>
         </ToolbarRow>
       </HeaderToolbar>
 
       <SectionHeading
         title="Inventário e Mochila"
         subtitle={<ResultCount count={count} {...COUNT_WORDS[view]} query={deferredQuery} />}
-        aside={(
-          <span className={HEADING_PILL_CLASS}>
-            {showingItems && 'Toque num item para ver o efeito'}
-            {showingMegas && 'Toque na pedra ou na habilidade para ver o efeito'}
-            {showingBerries && 'Toque numa Berry para ver o efeito em batalha'}
-            {view === 'machines' && 'Toque num golpe para ver os detalhes'}
-          </span>
-        )}
+        hint={ITEM_HINTS[view]}
       />
 
       {showingBerries ? (
-        <BerryGrid berries={berries} onSelect={selectItem} />
+        <BerryGrid berries={berries} onSelect={selectItem} onClearFilters={clearFilters} />
       ) : showingMegas ? (
         <MegaGrid
           megas={megas}
@@ -260,6 +284,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
           onSelectPokemon={onSelectPokemon}
           onSelectItem={selectItem}
           onSelectAbility={selectAbility}
+          onClearFilters={clearFilters}
         />
       ) : !showingItems ? (
         <MachineTable
@@ -271,13 +296,14 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
           onSelectMove={selectMove}
           entryByName={entryByName}
           onSelectPokemon={onSelectPokemon}
+          onClearFilters={() => setMoveType('')}
         />
       ) : index.status === 'ready' ? (
-        <ItemGrid items={items} onSelect={selectItem} view={itemLayout} />
+        <ItemGrid items={items} onSelect={selectItem} view={itemLayout} onClearFilters={clearFilters} />
       ) : index.status === 'error' ? (
-        <LoadError message="Não foi possível carregar os itens agora." onRetry={index.retry} />
+        <LoadError onRetry={index.retry} />
       ) : (
-        <SmeargleLoader label="Revirando a mochila..." className="py-16" />
+        <BrushLoader label="Revirando a mochila..." className="py-16" />
       )}
 
       {detail && <MoveAbilityModal kind={detail.kind} name={detail.name} onClose={closeDetail} />}

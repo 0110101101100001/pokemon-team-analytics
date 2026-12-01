@@ -4,14 +4,14 @@ import { BrushUnderline, InkMarker } from '../InkDecor';
 // Campo de papel, comum à busca e aos selects: fundo transparente e só o sublinhado a tinta, sem caixa.
 // No foco o sublinhado engrossa e pega o pistache.
 export const FIELD_CLASS =
-  'h-9 sm:h-10 w-full rounded-none border-0 border-b-[1.5px] border-header-ink/50 bg-transparent text-header-ink [color-scheme:dark] transition-[border-color,border-width] hover:border-header-ink/85 focus:outline-none focus:border-b-[2.5px] focus:border-paint-pistachio';
+  'h-11 sm:h-10 lg:h-11 w-full rounded-none border-0 border-b-[1.5px] border-[color:var(--field-border)] bg-transparent text-header-ink [color-scheme:dark] transition-[border-color,border-width] hover:border-header-ink focus:outline-none focus:border-b-[2.5px] focus:border-paint-pistachio';
 export const SELECT_CLASS = `${FIELD_CLASS} appearance-none pl-1 pr-6 sm:pr-7 font-reading text-sm font-medium cursor-pointer`;
 // O autopreenchimento do navegador pinta o fundo de claro: uma sombra interna no tom médio do header o cobre.
 const AUTOFILL_CLASS = 'autofill:shadow-[inset_0_0_0_1000px_var(--header-solid)] autofill:[-webkit-text-fill-color:var(--header-ink)] autofill:[caret-color:var(--header-ink)]';
 export const TEXT_INPUT_BASE = `${FIELD_CLASS} ${AUTOFILL_CLASS} pl-7 font-reading text-[15px] placeholder:italic placeholder:text-[color:var(--header-placeholder)]`;
 // Botão do header: retângulo de contorno, como um carimbo. O fundo é opaco para os respingos não passarem atrás do texto.
 export const HEADER_BUTTON_CLASS =
-  'relative h-9 sm:h-10 inline-flex items-center justify-center gap-2 rounded-[3px] border-[1.5px] border-header-ink/55 bg-header-solid px-3 font-reading text-sm font-medium text-header-ink transition-colors cursor-pointer hover:border-header-ink hover:bg-[color-mix(in_srgb,var(--header-solid)_82%,#000)] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-pistachio/70';
+  'relative h-11 sm:h-10 lg:h-11 inline-flex items-center justify-center gap-2 rounded-sm border-[1.5px] border-[color:var(--control-border)] bg-header-solid px-3 font-reading text-sm font-medium text-header-ink transition-colors cursor-pointer hover:border-header-ink hover:bg-[color-mix(in_srgb,var(--header-solid)_82%,#000)] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-pistachio/70';
 export const TEXT_INPUT_CLASS = `${TEXT_INPUT_BASE} pr-3`;
 export const OPTION_CLASS = 'bg-header text-header-ink font-reading';
 export const ICON_CLASS = 'pointer-events-none absolute top-1/2 -translate-y-1/2 w-4 h-4 text-header-ink/80';
@@ -59,7 +59,7 @@ export function HeaderSearch({ label, placeholder, value, onChange, className = 
 /** Alternador do header: opções em texto, a ativa marcada por uma pincelada pistache em vez de fundo. */
 export function HeaderSegmented({ label, options, value, onChange, className = 'sm:shrink-0' }) {
   return (
-    <div role="group" aria-label={label} className={`flex h-9 items-stretch gap-1 sm:h-10 ${className}`}>
+    <div role="group" aria-label={label} className={`flex h-11 items-stretch gap-1 sm:h-10 lg:h-11 ${className}`}>
       {options.map((option) => {
         const selected = option.value === value;
         return (

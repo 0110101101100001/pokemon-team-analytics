@@ -11,7 +11,7 @@ import { formatSlug } from '../../utils/filters';
 import { STAT_KEYS } from '../../utils/stats';
 import { DEFAULT_TIER, SINGLES_TIERS } from '../../utils/tiers';
 
-const LABEL = 'font-reading text-xs font-semibold uppercase tracking-wider text-ink-soft';
+const LABEL = 'font-reading text-xs font-semibold text-ink-soft';
 
 // Uma tinta por coluna, na ordem em que os Pokémon entraram: liga o card às barras dos atributos.
 const SERIES = ['#4F6D8A', '#9E3D64', '#B98428', '#5F7A52'];
@@ -23,7 +23,7 @@ const TOTAL_MAX = 780;
 const dexNumber = (number) => `#${String(number).padStart(4, '0')}`;
 
 function SeriesMark({ index }) {
-  return <span aria-hidden="true" className="inline-block h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ backgroundColor: SERIES[index] }} />;
+  return <span aria-hidden="true" className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: SERIES[index] }} />;
 }
 
 function UsageLine({ label, entry }) {
@@ -66,12 +66,12 @@ function Abilities({ detail }) {
 function PokemonColumn({ entry, index, detail, usage, onSelect, onRemove }) {
   const name = formatSlug(entry.name);
   return (
-    <li className="flex min-w-0 flex-col gap-3 rounded-[3px] border-[1.5px] border-ink/70 border-t-[5px] bg-paper-2 p-3" style={{ borderTopColor: SERIES[index] }}>
+    <li className="flex min-w-0 flex-col gap-3 rounded-sm border-[1.5px] border-ink/70 border-t-[5px] bg-paper-2 p-3" style={{ borderTopColor: SERIES[index] }}>
       <div className="flex items-start gap-2">
         <button
           type="button"
           onClick={() => onSelect(entry.name)}
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[2px] text-left transition-colors hover:bg-olive/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-sm text-left transition-colors hover:bg-olive/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
           <img src={thumbnailSpriteUrl(entry.id)} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-14 w-14 shrink-0 object-contain [image-rendering:pixelated]" />
           <span className="min-w-0">
@@ -83,7 +83,7 @@ function PokemonColumn({ entry, index, detail, usage, onSelect, onRemove }) {
           type="button"
           onClick={() => onRemove(entry.name)}
           aria-label={`Tirar ${name} da comparação`}
-          className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[3px] border border-ink/40 text-ink transition-colors hover:border-ink hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-ink/40 text-ink transition-colors hover:border-ink hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -170,7 +170,7 @@ export default function CompareModal({ names, entryByName, pool, onAdd, onRemove
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[3px] border-[1.5px] border-ink bg-paper text-ink transition-colors hover:bg-paper-2"
+            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink bg-paper text-ink transition-colors hover:bg-paper-2"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

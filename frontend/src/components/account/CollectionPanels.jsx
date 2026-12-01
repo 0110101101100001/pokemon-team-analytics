@@ -1,5 +1,7 @@
 import { memo, useMemo, useState } from 'react';
-import { Heart, History, Loader2, Trash2, X } from 'lucide-react';
+import { Loader2, Trash2, X } from 'lucide-react';
+import EmptyState from '../EmptyState';
+import { DEFAULT_SECTION, sectionHref } from '../../navigation/sections';
 import { ErrorNote, Loading, SMALL_BUTTON } from './settingsUi';
 import { thumbnailSpriteUrl } from '../../services/api';
 import { formatSlug } from '../../utils/filters';
@@ -12,7 +14,7 @@ const sheetHref = (name) => formatHash(['pokedex'], new URLSearchParams({ pokemo
 function PokemonRow({ name, entry, meta, action }) {
   return (
     <li className="flex items-center gap-3 rounded-sketch border border-line bg-paper px-2 py-1.5 shadow-card">
-      <a href={sheetHref(name)} className="flex min-w-0 flex-1 items-center gap-3 rounded-[3px] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt">
+      <a href={sheetHref(name)} className="flex min-w-0 flex-1 items-center gap-3 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center">
           {entry && (
             <img src={thumbnailSpriteUrl(entry.id)} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 object-contain [image-rendering:pixelated]" />
@@ -30,14 +32,8 @@ function PokemonRow({ name, entry, meta, action }) {
 
 const usePoolIndex = (pool) => useMemo(() => new Map(pool.map((entry) => [entry.name, entry])), [pool]);
 
-function Empty({ icon: Icon, children }) {
-  return (
-    <div className="flex flex-col items-center gap-3 py-10 text-center">
-      <Icon className="h-7 w-7 text-umber" aria-hidden="true" />
-      <p className="max-w-sm italic text-ink-soft">{children}</p>
-    </div>
-  );
-}
+// "Explorar a Pokédex": o endereço sem ?conta fecha as configurações e abre a grade.
+const EXPLORE = { href: sectionHref(DEFAULT_SECTION) };
 
 /** Favoritos da conta, do mais recente ao mais antigo: abrir a ficha ou remover. */
 export const FavoritesPanel = memo(function FavoritesPanel({ collections, pool }) {
@@ -51,7 +47,7 @@ export const FavoritesPanel = memo(function FavoritesPanel({ collections, pool }
     <div>
       <ErrorNote>{error}</ErrorNote>
       {favorites.length === 0 ? (
-        <Empty icon={Heart}>Nenhum favorito ainda. Use o coração na ficha de um Pokémon para guardar aqui.</Empty>
+        <EmptyState copy="favorites" className="py-10" action={EXPLORE} />
       ) : (
         <>
           <p className="mb-3 text-sm text-ink-soft">{favorites.length} Pokémon</p>
@@ -102,7 +98,7 @@ export const HistoryPanel = memo(function HistoryPanel({ collections, pool }) {
     <div>
       <ErrorNote>{error}</ErrorNote>
       {history.length === 0 ? (
-        <Empty icon={History}>O histórico está vazio. As fichas que você abrir aparecem aqui.</Empty>
+        <EmptyState copy="history" className="py-10" action={EXPLORE} />
       ) : (
         <>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

@@ -212,7 +212,7 @@ export default function TeamManagerModal({ open, onClose, session, team = [], on
                   maxLength={MAX_NAME_LENGTH}
                   placeholder={team.length ? 'Nome do time' : 'Adicione Pokémon ao time primeiro'}
                   disabled={!team.length}
-                  className="h-11 min-w-0 flex-1 rounded-[3px] border-[1.5px] border-ink bg-paper px-3 font-reading text-[15px] text-ink transition-colors placeholder:italic disabled:cursor-not-allowed disabled:opacity-60"
+                  className="h-11 min-w-0 flex-1 rounded-sm border-[1.5px] border-ink bg-paper px-3 font-reading text-[15px] text-ink transition-colors placeholder:italic disabled:cursor-not-allowed disabled:opacity-60"
                 />
                 <button
                   type="submit"

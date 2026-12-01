@@ -21,12 +21,17 @@ function CardHeart({ active }) {
 const VARIANTS = {
   // No topo do card da Pokédex, por cima do botão que abre a ficha.
   card: {
-    className: 'group/fav h-10 w-10 rounded-[3px]',
+    className: 'group/fav h-10 w-10 rounded-sm',
+    Icon: CardHeart,
+  },
+  // Na barra de topo da ficha no celular: alvo de toque de 44 × 44, sem contorno.
+  bar: {
+    className: 'group/fav h-11 w-11 rounded-sm hover:bg-ink/[0.06]',
     Icon: CardHeart,
   },
   // No cabeçalho da ficha, ao lado de shiny e cry: retângulo de contorno, como as outras ações.
   header: {
-    className: 'group/fav h-9 w-9 rounded-[3px] border-[1.5px] border-ink/60 hover:border-ink hover:bg-paper-2',
+    className: 'group/fav h-9 w-9 rounded-sm border-[1.5px] border-ink/60 hover:border-ink hover:bg-paper-2',
     Icon: CardHeart,
   },
 };

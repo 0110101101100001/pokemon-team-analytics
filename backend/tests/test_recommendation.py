@@ -66,6 +66,9 @@ def test_recommend_suggests_teammates_outside_the_team(client, auth_header, offl
     suggested = [body["recommended"]["name"], *(alt["name"] for alt in body["alternatives"])]
     assert suggested
     assert not {"Great Tusk", "Kingambit"} & set(suggested)
+    # O time offline é todo Ground: os outros 17 tipos ficam faltando e entram na nota de cobertura.
+    assert len(body["missing_types"]) == 17
+    assert "Ground" not in body["missing_types"]
 
 
 def test_recommend_unknown_tier_returns_404(client, auth_header, offline_pokeapi):
@@ -75,3 +78,12 @@ def test_recommend_unknown_tier_returns_404(client, auth_header, offline_pokeapi
         headers=auth_header,
     )
     assert response.status_code == 404
+
+
+def test_recommend_returns_502_when_pokeapi_types_are_unavailable(client, auth_header, offline_pokeapi, monkeypatch):
+    async def no_types(_client):
+        return []
+
+    monkeypatch.setattr(recommendation_service, "initialize_type_system", no_types)
+    response = client.post("/api/recommend", json={"team": ["Great Tusk"], "tier": "gen9ou"}, headers=auth_header)
+    assert response.status_code == 502

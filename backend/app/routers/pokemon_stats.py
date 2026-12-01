@@ -16,7 +16,7 @@ from app.services.smogon_repository import latest_date, month_of, month_start, r
 
 router = APIRouter(tags=["Pokemon Stats"], dependencies=[Depends(limit_public)])
 
-_supabase: Client = None  # type: ignore
+_supabase: Optional[Client] = None
 
 _NAMES_CACHE_TTL_S = 600
 _STATS_COLUMNS = (
@@ -88,7 +88,6 @@ async def get_pokemon_stats(
     sb = _get_supabase()
     name_key = name.strip().lower()
 
-    # Se não houver data, busca a mais recente para este Pokémon/tier
     if date is None:
         latest = (
             sb.table(SMOGON_STATS_TABLE)
@@ -110,7 +109,6 @@ async def get_pokemon_stats(
             )
         date = month_of(rows[0]["date_month"])
 
-    # Consulta os dados completos
     response = (
         sb.table(SMOGON_STATS_TABLE)
         .select(_STATS_COLUMNS)
@@ -132,7 +130,6 @@ async def get_pokemon_stats(
         )
 
     row = rows[0]
-
     return PokemonStatsResponse(
         name=row.get("name", name),
         tier=row.get("tier", tier),

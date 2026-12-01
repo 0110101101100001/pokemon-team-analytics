@@ -367,3 +367,20 @@ export function applyRegionalLine(layout, speciesByName, region) {
     edges: layout.edges.map((edge) => ({ ...edge, outOfLine: !inLine.get(edge.to) })),
   };
 }
+
+/**
+ * Região da linha de uma espécie que só existe a partir de uma forma regional (Perrserker ← Meowth de Galar,
+ * Obstagoon, Sirfetch'd, Clodsire, Sneasler…): a ficha dela abre na linha dessa região, não na base. Sobe pelos
+ * antecessores até achar um com variante regional da geração da espécie. Null para as demais espécies.
+ */
+export function inferredRegion(layout, speciesByName, speciesName) {
+  const byId = new Map(layout.nodes.map((node) => [node.id, node]));
+  const node = byId.get(speciesName);
+  const generation = speciesGeneration(speciesByName?.get(speciesName));
+  if (!node || !generation) return null;
+  for (let parent = byId.get(node.parentId); parent; parent = byId.get(parent.parentId)) {
+    const region = regionsOf(speciesByName.get(parent.id)).find((candidate) => REGIONS[candidate].generation === generation);
+    if (region) return region;
+  }
+  return null;
+}

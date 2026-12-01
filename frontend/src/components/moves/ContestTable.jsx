@@ -28,7 +28,7 @@ function CategoryLabel({ category }) {
   if (!meta) return '—';
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold" title={meta.game}>
-      <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px]" style={{ backgroundColor: meta.color }} />
+      <span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: meta.color }} />
       {meta.label}
     </span>
   );
@@ -84,7 +84,7 @@ const ContestRow = memo(function ContestRow({ move, open, onToggle, onSelectMove
               onClick={() => onToggle(move.slug)}
               aria-expanded={open}
               aria-controls={panelId}
-              className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-[3px] border-[1.5px] border-ink/50 px-2 py-0.5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+              className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm border-[1.5px] border-ink/50 px-2 py-0.5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
             >
               Combos <span className="font-mono tabular-nums text-umber">{comboCount}</span>
               <ChevronDown className={`h-3.5 w-3.5 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -109,11 +109,11 @@ const ContestRow = memo(function ContestRow({ move, open, onToggle, onSelectMove
  * Golpes nos Contests: categoria, apelo e jam com o efeito (3ª geração e ORAS), o efeito no Super Contest (4ª geração)
  * e, recolhidos, os combos. O nome abre os detalhes do golpe.
  */
-function ContestTable({ moves, openMove, onToggleMove, onSelectMove }) {
+function ContestTable({ moves, openMove, onToggleMove, onSelectMove, onClearFilters }) {
   const batch = useIncrementalList(moves, BATCH_SIZE);
 
   if (moves.length === 0) {
-    return <EmptyState title="nenhum golpe com esses filtros" hint="Ajuste a busca, o tipo ou a categoria do Contest." />;
+    return <EmptyState copy="contest" action={onClearFilters && { onClick: onClearFilters }} />;
   }
 
   return (

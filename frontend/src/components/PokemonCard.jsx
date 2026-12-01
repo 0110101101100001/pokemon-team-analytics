@@ -1,22 +1,21 @@
-import { memo, useState } from 'react';
-import { TypeStamp, TYPE_INK } from './PokemonTypeBadge';
+import { memo, useLayoutEffect, useRef, useState } from 'react';
+import { Check } from 'lucide-react';
+import { TypeStamp } from './PokemonTypeBadge';
 import FavoriteButton from './FavoriteButton';
 import CompareCardButton from './CompareCardButton';
+import DexRegisterButton from './DexRegisterButton';
 import { thumbnailSpriteUrl } from '../services/api';
+import { useSpriteSource } from '../hooks/useSpriteSource';
+import { cachedSpriteBounds, measureSpriteBounds, spriteScale } from '../utils/spriteFit';
+import { blobStyle } from '../utils/blob';
 
-/** Selo dos Pokémon com estatísticas de uso na Smogon; a legenda fica no cabeçalho da Pokédex. */
-export function SmogonSeal() {
-  return <span className="type-stamp shrink-0 font-bold text-smogon">Smogon</span>;
-}
-
-// Mancha atrás do sprite: a tinta do tipo diluída no papel, numa cor sólida (sem gradiente). Uma por tipo.
-// A base é --sprite-blot quando o tema define (Aggron, Ninetales Shiny, Staraptor, Maushold); nos outros, a superfície.
-const blotStyles = new Map();
-function blotStyleFor(type) {
-  let style = blotStyles.get(type);
+// Tinta da segunda passada da impressão fora de registro (hover do card, index.css): o token do tipo no tema.
+const risoStyles = new Map();
+function risoStyleFor(type) {
+  let style = risoStyles.get(type);
   if (!style) {
-    style = { backgroundColor: `color-mix(in srgb, ${(TYPE_INK[type] ?? TYPE_INK.normal).border} 30%, var(--sprite-blot, var(--surface)))` };
-    blotStyles.set(type, style);
+    style = { '--riso': `var(--type-${type})` };
+    risoStyles.set(type, style);
   }
   return style;
 }
@@ -29,9 +28,9 @@ const LAZY_LOADING = { loading: 'lazy' };
  * Sprite da PokéAPI em 128px; se faltar (algumas formas não têm), um sinal de interrogação a tinta sobre a mancha.
  * `priority`: card visível na abertura, carregado sem esperar o lazy loading.
  */
-function CardSprite({ src, priority }) {
-  const [failed, setFailed] = useState(false);
-  if (failed) return <span aria-hidden="true" className="font-serif text-5xl font-bold text-ink/45">?</span>;
+function CardSprite({ src: requested, priority }) {
+  const [src, onError] = useSpriteSource(requested);
+  if (!src) return <MissingSprite />;
   return (
     <img
       src={src}
@@ -40,9 +39,58 @@ function CardSprite({ src, priority }) {
       height={128}
       {...(priority ? PRIORITY_LOADING : LAZY_LOADING)}
       decoding="async"
-      onError={() => setFailed(true)}
-      className="h-32 w-32 object-contain [image-rendering:pixelated]"
+      onError={onError}
+      className="card-sprite h-24 w-24 object-contain [image-rendering:pixelated] sm:h-32 sm:w-32"
     />
+  );
+}
+
+const MissingSprite = () => <span aria-hidden="true" className="font-serif text-5xl font-bold text-ink/45">?</span>;
+
+// Mancha do card no desktop (lg): 80% da área do sprite (112px), proporção 1,1.
+const DESKTOP_BLOB = { w: 99, h: 90 };
+
+/**
+ * Sprite do card no desktop: recortado nos pixels opacos; os pequenos crescem em múltiplo inteiro e os grandes cabem
+ * na mancha (spriteFit.js), sem igualar o tamanho de todos. O recorte é uma janela (overflow hidden) sobre a imagem original, deslocada;
+ * a caixa de cada URL é medida uma vez por sessão. `blob`: a área onde o sprite tem de caber (a lista usa uma menor). Enquanto a medida não sai a imagem fica invisível, e se o canvas
+ * não puder ler os pixels, o sprite aparece como no tablet.
+ */
+export function FittedSprite({ src: requested, priority = false, blob = DESKTOP_BLOB }) {
+  const [src, onError] = useSpriteSource(requested);
+  const [box, setBox] = useState(() => cachedSpriteBounds(requested));
+  const imageRef = useRef(null);
+  const measure = () => {
+    const image = imageRef.current;
+    if (image?.complete && image.naturalWidth) setBox(measureSpriteBounds(image));
+  };
+  useLayoutEffect(() => {
+    if (box === undefined) measure();
+  });
+
+  if (!src) return <MissingSprite />;
+  if (box === null) return <CardSprite src={src} priority={priority} />;
+  const scale = box ? spriteScale(box, blob) : 1;
+  return (
+    <span
+      className="card-sprite relative block overflow-hidden"
+      style={box ? { width: box.w * scale, height: box.h * scale } : { width: blob.h, height: blob.h }}
+    >
+      <img
+        ref={imageRef}
+        src={src}
+        alt=""
+        crossOrigin="anonymous"
+        {...(priority ? PRIORITY_LOADING : LAZY_LOADING)}
+        decoding="async"
+        onLoad={measure}
+        onError={onError}
+        className="absolute max-w-none [image-rendering:pixelated]"
+        style={box
+          ? { left: -box.x * scale, top: -box.y * scale, width: box.width * scale, height: box.height * scale }
+          : { inset: 0, width: '100%', height: '100%', opacity: 0 }}
+      />
+    </span>
   );
 }
 
@@ -56,18 +104,24 @@ function PokemonCard({
   index,
   priority = false,
   isSelected,
-  hasSmogonData = false,
+  registered = null,
+  desktop = false,
+  selecting = false,
   isFavorite = false,
   isCompared = false,
   compareFull = false,
   onSelect,
   onToggleFavorite,
   onToggleCompare,
+  onToggleRegistered,
 }) {
   const name = displayName(pokemon);
+  // Com o modo Pokédex ligado (`registered` booleano), quem não está registrado aparece a lápis.
+  const sketched = registered === false;
+  const compareDisabled = compareFull && !isCompared;
 
   return (
-    <article data-selected={isSelected} data-card-index={index} className="print-card select-none p-4">
+    <article data-selected={isSelected} data-sketched={sketched || undefined} data-card-index={index} className="print-card select-none p-2 sm:p-4 lg:p-3">
       {/*
         O card inteiro abre a ficha por este botão, esticado sobre ele. Favorito e comparar ficam acima (z-20) como irmãos,
         e não dentro: controle interativo aninhado em outro é HTML inválido e confunde leitores de tela.
@@ -76,38 +130,74 @@ function PokemonCard({
         type="button"
         onClick={() => onSelect(pokemon)}
         aria-pressed={isSelected}
-        aria-label={`Abrir a ficha de ${name}`}
+        aria-label={`Abrir a ficha de ${name}${sketched ? ' (fora da sua dex)' : ''}`}
         // O foco por teclado aparece como contorno do card inteiro (.print-card:has(> button:focus-visible), index.css).
-        className="absolute inset-0 z-10 cursor-pointer rounded-[4px] focus:outline-none"
+        className="absolute inset-0 z-10 cursor-pointer rounded-md focus:outline-none"
       />
 
+      {/*
+        Seleção para comparar no toque (modo ligado pela toolbar): uma caixa de 44px no canto, por cima do card.
+        No resto do tempo o card só tem Nº, ♡, sprite, nome e tipos; a balança aparece no hover e no foco (.card-compare).
+      */}
+      {selecting && onToggleCompare && (
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={isCompared}
+          aria-label={`Comparar ${name}`}
+          disabled={compareDisabled}
+          onClick={() => onToggleCompare(pokemon)}
+          className="absolute left-0 top-0 z-30 flex h-11 w-11 cursor-pointer items-center justify-center rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus)] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <span className={`flex h-6 w-6 items-center justify-center rounded-sm border-2 border-ink ${isCompared ? 'bg-accent-fill text-accent-on' : 'bg-surface'}`}>
+            {isCompared && <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" />}
+          </span>
+        </button>
+      )}
+
       {/* Linha de cima com 40px: as áreas de toque dos botões (40 × 40) entram sem mudar a altura do card. */}
-      <div className="-mx-1.5 -mt-1.5 flex h-10 items-center justify-between gap-1 pl-1.5">
-        {/* Sem quebra: com o selo e os dois botões de 40px, a linha fica justa nos cards mais estreitos. */}
-        <span className="whitespace-nowrap font-mono text-xs font-bold text-ink tabular-nums">
+      <div className="-mx-1 -mt-1 flex h-11 items-center justify-between gap-1 pl-1.5 sm:-mx-1.5 sm:-mt-1.5 sm:h-10">
+        <span className={`whitespace-nowrap font-mono text-[10px] font-bold text-ink tabular-nums sm:text-xs ${selecting ? 'invisible' : ''}`}>
           Nº {String(number).padStart(4, '0')}
         </span>
         <div className="flex items-center">
-          {hasSmogonData && <SmogonSeal />}
-          {onToggleCompare && (
-            <CompareCardButton className="relative z-20" name={pokemon} label={name} active={isCompared} full={compareFull} onToggle={onToggleCompare} />
+          {onToggleCompare && !selecting && (
+            <CompareCardButton className="card-compare relative z-20 max-sm:hidden" name={pokemon} label={name} active={isCompared} full={compareFull} onToggle={onToggleCompare} />
           )}
           {onToggleFavorite && (
-            <FavoriteButton className="relative z-20" name={pokemon} label={name} active={isFavorite} onToggle={onToggleFavorite} />
+            <FavoriteButton className="relative z-20 max-sm:h-11 max-sm:w-11" name={pokemon} label={name} active={isFavorite} onToggle={onToggleFavorite} />
           )}
         </div>
       </div>
 
-      <div className="relative isolate my-1 flex h-[150px] items-center justify-center">
-        <span aria-hidden="true" className="print-blot absolute -z-10 h-[80%] aspect-[1.1]" style={blotStyleFor(types[0] ?? 'normal')} />
-        <CardSprite src={thumbnailSpriteUrl(id ?? number)} priority={priority} />
+      {/*
+        z-20 sobre o botão esticado do card, para o botão da dex ser clicável (o isolate da mancha prende o z-index aqui
+        dentro); pointer-events-none deixa o clique no sprite passar para o botão que abre a ficha.
+      */}
+      <div className="pointer-events-none relative isolate z-20 my-1 flex h-[104px] items-center justify-center sm:h-[150px] lg:my-0.5 lg:h-[112px]" style={risoStyleFor(types[0] ?? 'normal')}>
+        <span aria-hidden="true" className="blob absolute -z-10 h-[80%] aspect-[1.1]" style={blobStyle(id ?? number, types[0])} />
+        {desktop
+          ? <FittedSprite src={thumbnailSpriteUrl(id ?? number)} priority={priority} />
+          : <CardSprite src={thumbnailSpriteUrl(id ?? number)} priority={priority} />}
+        {onToggleRegistered && registered !== null && (
+          <DexRegisterButton
+            className="pointer-events-auto absolute -bottom-1 -right-1.5"
+            name={pokemon}
+            label={name}
+            active={registered}
+            onToggle={onToggleRegistered}
+          />
+        )}
       </div>
 
-      {/* Nomes longos de formas ("tauros paldea blaze breed") quebram entre palavras, nunca são cortados. */}
-      <h3 className="break-words text-center font-serif text-lg font-bold capitalize leading-snug text-ink sm:text-xl">
+      {/*
+        Nomes longos de formas ("tauros paldea blaze breed"): no celular, até duas linhas com reticências; no tablet
+        quebram entre palavras; no desktop, uma linha com reticências (o nome inteiro fica no rótulo do botão e na ficha).
+      */}
+      <h3 className="break-words text-center font-serif text-[15px] font-bold capitalize leading-tight text-ink max-sm:line-clamp-2 sm:text-xl sm:leading-snug lg:truncate lg:text-lg lg:leading-snug">
         {name}
       </h3>
-      <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
+      <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1 sm:mt-2.5 sm:gap-1.5 lg:mt-1.5 lg:gap-1">
         {types.map((type) => (
           <TypeStamp key={type} type={type} />
         ))}

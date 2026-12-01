@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import DefenseCalculator from '../components/types/DefenseCalculator';
 import TypeMatrix from '../components/types/TypeMatrix';
 import TypePanel from '../components/types/TypePanel';
-import SectionHeading, { HEADING_PILL_CLASS } from '../components/layout/SectionHeading';
+import SectionHeading from '../components/layout/SectionHeading';
 import { isTypeName } from '../data/typeChart';
 import { useHashRoute } from '../hooks/useHashPath';
 import { formatHash, navigateHash, parseHash } from '../navigation/hashRoute';
@@ -57,21 +57,21 @@ export default function TypesSection({ onShowPokemon }) {
   }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <SectionHeading
         title="Tabela de tipos"
         subtitle="Quanto dano cada tipo de ataque causa em cada tipo, na geração atual (com Fairy)."
-        aside={<span className={HEADING_PILL_CLASS}>Toque num tipo para ver o resumo</span>}
+        hint="Toque num tipo para ver o resumo"
       />
 
       <section aria-labelledby="tipos-matriz" className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
           <h3 id="tipos-matriz" className="section-title !mb-0">Matriz de efetividade</h3>
           <ul className="flex flex-wrap gap-x-3 gap-y-1 font-reading text-xs text-ink-soft" aria-label="Legenda da matriz">
-            <li className="flex items-center gap-1.5"><span className="type-cell inline-flex h-5 w-6 items-center justify-center rounded-[2px] font-mono font-bold" data-value="2">2</span>super efetivo</li>
-            <li className="flex items-center gap-1.5"><span className="type-cell inline-flex h-5 w-6 items-center justify-center rounded-[2px] font-mono font-bold" data-value="0.5">½</span>pouco efetivo</li>
-            <li className="flex items-center gap-1.5"><span className="type-cell inline-flex h-5 w-6 items-center justify-center rounded-[2px] font-mono font-bold" data-value="0">0</span>sem efeito</li>
-            <li className="flex items-center gap-1.5"><span className="inline-flex h-5 w-6 rounded-[2px] border border-line" />vazio: normal (1×)</li>
+            <li className="flex items-center gap-1.5"><span className="type-cell inline-flex h-5 w-6 items-center justify-center rounded-sm font-mono font-bold" data-value="2">2</span>super efetivo</li>
+            <li className="flex items-center gap-1.5"><span className="type-cell inline-flex h-5 w-6 items-center justify-center rounded-sm font-mono font-bold" data-value="0.5">½</span>pouco efetivo</li>
+            <li className="flex items-center gap-1.5"><span className="type-cell inline-flex h-5 w-6 items-center justify-center rounded-sm font-mono font-bold" data-value="0">0</span>sem efeito</li>
+            <li className="flex items-center gap-1.5"><span className="inline-flex h-5 w-6 rounded-sm border border-line" />vazio: normal (1×)</li>
           </ul>
         </div>
         <TypeMatrix selected={selected} onSelectType={selectType} />

@@ -56,7 +56,7 @@ function TypePanel({ type, onSelect, onShowPokemon }) {
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-3">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-brown">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-brown">
                 <Swords className="h-3.5 w-3.5" aria-hidden="true" />
                 No ataque
               </p>
@@ -65,7 +65,7 @@ function TypePanel({ type, onSelect, onShowPokemon }) {
               <Group label="Não afeta" multiplier="0×" types={offense.noEffect} onSelect={onSelect} />
             </div>
             <div className="space-y-3">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-brown">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold text-brown">
                 <Shield className="h-3.5 w-3.5" aria-hidden="true" />
                 Na defesa
               </p>

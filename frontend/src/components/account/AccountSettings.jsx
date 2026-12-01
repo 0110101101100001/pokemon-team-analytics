@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  BookMarked, Database, Heart, History, Palette, ShieldCheck, SlidersHorizontal, Swords, UserRound, X,
+  BookCheck, BookMarked, Database, Heart, History, Palette, ShieldCheck, SlidersHorizontal, Swords, UserRound, X,
 } from 'lucide-react';
 import ProfilePanel from '../profile/ProfilePanel';
 import SavedTeamsPanel from './SavedTeamsPanel';
@@ -10,13 +10,15 @@ import AppearancePanel from './AppearancePanel';
 import PreferencesPanel from './PreferencesPanel';
 import SecurityPanel from './SecurityPanel';
 import DataPanel from './DataPanel';
+import DexPanel from './DexPanel';
 import { FavoritesPanel, HistoryPanel } from './CollectionPanels';
-import { useModalBehavior } from '../../hooks/useModalBehavior';
+import { trapFocus, useModalBehavior } from '../../hooks/useModalBehavior';
 import { ACCOUNT_TABS } from './accountTabs';
 
 const TAB_ICONS = {
   perfil: UserRound,
   favoritos: Heart,
+  dex: BookCheck,
   historico: History,
   times: Swords,
   builds: BookMarked,
@@ -25,24 +27,6 @@ const TAB_ICONS = {
   seguranca: ShieldCheck,
   dados: Database,
 };
-
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])';
-
-// Tab e Shift+Tab giram dentro do diálogo.
-function trapFocus(event, container) {
-  if (event.key !== 'Tab' || !container) return;
-  const items = [...container.querySelectorAll(FOCUSABLE)].filter((node) => node.offsetParent !== null);
-  if (!items.length) return;
-  const first = items[0];
-  const last = items.at(-1);
-  if (event.shiftKey && document.activeElement === first) {
-    event.preventDefault();
-    last.focus();
-  } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault();
-    first.focus();
-  }
-}
 
 /**
  * Configurações da conta: Perfil, Favoritos, Histórico, Times e Builds salvos, Preferências, Aparência, Segurança e
@@ -103,7 +87,7 @@ export default function AccountSettings({
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[3px] border-[1.5px] border-ink/60 text-ink transition-colors hover:bg-ink/5"
+            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink/60 text-ink transition-colors hover:bg-ink/5"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -123,7 +107,7 @@ export default function AccountSettings({
                 return (
                   <Fragment key={id}>
                     {group && (
-                      <span aria-hidden="true" className="hidden px-5 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-[0.08em] text-brown md:block">
+                      <span aria-hidden="true" className="hidden px-5 pb-1 pt-4 text-xs font-semibold text-brown md:block">
                         {group}
                       </span>
                     )}
@@ -162,6 +146,7 @@ export default function AccountSettings({
           >
             {tab === 'perfil' && <ProfilePanel account={account} favorites={collections.favorites} {...profile} />}
             {tab === 'favoritos' && <FavoritesPanel collections={collections} pool={profile.pool} />}
+            {tab === 'dex' && <DexPanel pool={profile.pool} />}
             {tab === 'historico' && <HistoryPanel collections={collections} pool={profile.pool} />}
             {tab === 'times' && <SavedTeamsPanel {...teams} />}
             {tab === 'builds' && <MyBuilds userId={profile.userId} pool={profile.pool} />}

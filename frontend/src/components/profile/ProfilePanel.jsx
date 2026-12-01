@@ -16,7 +16,7 @@ const GENERATIONS = Array.from({ length: 9 }, (_, index) => index + 1);
 const PAGE_SIZE = 18;
 const MISSING = <span aria-hidden="true" className="font-serif text-2xl font-black text-umber">?</span>;
 const ICON_BUTTON =
-  'inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[3px] border-[1.5px] border-ink/60 text-ink transition-colors hover:bg-ink/5 disabled:cursor-default disabled:opacity-30';
+  'inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink/60 text-ink transition-colors hover:bg-ink/5 disabled:cursor-default disabled:opacity-30';
 
 const SAVE_STATUS = {
   saving: { icon: <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />, text: 'Salvando...', className: 'text-ink-soft' },
@@ -24,11 +24,10 @@ const SAVE_STATUS = {
   error: { icon: <TriangleAlert className="h-4 w-4" aria-hidden="true" />, text: 'Não foi possível salvar; voltamos ao anterior.', className: 'text-danger' },
 };
 
-/** Nome e tipos do escolhido, pela PokéAPI (com cache); até chegar, ou se ela falhar, valem os do índice local. */
 /** Arte oficial ou sprite 2D: o estilo do ícone em todo o site (header, menu da conta e aqui). */
 function IconStylePicker({ value, onChange }) {
   return (
-    <div role="group" aria-label="Estilo do ícone" className="mt-2 inline-flex overflow-hidden rounded-[3px] border-[1.5px] border-ink/60">
+    <div role="group" aria-label="Estilo do ícone" className="mt-2 inline-flex overflow-hidden rounded-sm border-[1.5px] border-ink/60">
       {PROFILE_ICON_STYLES.map((option) => {
         const selected = option.value === value;
         return (
@@ -49,6 +48,7 @@ function IconStylePicker({ value, onChange }) {
   );
 }
 
+/** Nome e tipos do escolhido, pela PokéAPI (com cache); até chegar, ou se ela falhar, valem os do índice local. */
 function useProfileDetail(id, entry) {
   const [detail, setDetail] = useState(null);
 
@@ -115,7 +115,7 @@ const Option = memo(function Option({ entry, selected, onChoose }) {
         type="button"
         aria-pressed={selected}
         onClick={() => onChoose(entry.id)}
-        className={`flex w-full cursor-pointer flex-col items-center rounded-[3px] border-[1.5px] px-1 pb-1.5 pt-1 transition-colors ${
+        className={`flex w-full cursor-pointer flex-col items-center rounded-sm border-[1.5px] px-1 pb-1.5 pt-1 transition-colors ${
           selected ? 'border-accent-text bg-accent/10' : 'border-ink/20 hover:border-ink/70'
         }`}
       >
@@ -217,7 +217,7 @@ function ProfilePanel({
               setFavoritesFirst((current) => !current);
               setPage(0);
             }}
-            className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[3px] border-[1.5px] px-3 text-sm transition-colors ${
+            className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] px-3 text-sm transition-colors ${
               favoritesFirst ? 'border-accent-text bg-accent/15 font-semibold text-ink' : 'border-ink/25 text-ink-soft hover:border-ink/60 hover:text-ink'
             }`}
           >

@@ -31,7 +31,7 @@ describe('Content-Security-Policy do netlify.toml', () => {
 
   it('libera os domínios de imagem, som e dados que o código usa', () => {
     expect(directive('img-src')).toEqual(expect.arrayContaining([origin(SPRITES_BASE), origin(trainerSpriteUrl('red'))]));
-    const cries = read('../components/PokemonCry.jsx').match(/CRIES_BASE = '([^']+)'/)[1];
+    const cries = read('../hooks/useCryPlayer.js').match(/CRIES_BASE = '([^']+)'/)[1];
     expect(directive('media-src')).toContain(origin(cries));
     const pokeApi = read('../services/api.js').match(/POKEAPI_BASE = '([^']+)'/)[1];
     expect(directive('connect-src')).toContain(origin(pokeApi));

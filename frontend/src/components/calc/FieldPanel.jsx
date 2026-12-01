@@ -38,7 +38,7 @@ function Chip({ pressed, onToggle, title, flashing = '', children }) {
       aria-pressed={pressed}
       onClick={onToggle}
       title={title}
-      className={`h-7 cursor-pointer rounded-[3px] border px-2.5 font-serif text-[11px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${flashing} ${
+      className={`h-7 cursor-pointer rounded-sm border px-2.5 font-serif text-[11px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${flashing} ${
         pressed ? 'border-vermilion bg-vermilion text-paper' : 'border-umber/25 bg-paper/70 text-umber hover:border-umber/50'
       }`}
     >
@@ -58,7 +58,7 @@ function TurnsSelect({ label, turns, pressed = false, onChange }) {
       onChange={(e) => onChange(Number(e.target.value))}
       aria-label={`Turnos restantes de ${label}`}
       title="Turnos que faltam, contando este"
-      className={`shrink-0 cursor-pointer rounded-[3px] font-mono text-[11px] font-bold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+      className={`shrink-0 cursor-pointer rounded-sm font-mono text-[11px] font-bold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
         pressed ? 'h-7 border border-vermilion bg-paper px-0.5 text-vermilion-deep' : 'h-5 bg-transparent text-umber'
       }`}
     >
@@ -70,7 +70,7 @@ function TurnsSelect({ label, turns, pressed = false, onChange }) {
 
 function SideConditions({ index, title, conditions, timed, flash, onChange }) {
   return (
-    <fieldset className="min-w-0 rounded-[4px] border border-sepia/25 p-2">
+    <fieldset className="min-w-0 rounded-md border border-sepia/25 p-2">
       <legend className="px-1 font-hand text-base leading-none text-sepia">{title}</legend>
       <div className="flex flex-wrap gap-1">
         {SIDE_TOGGLES.map(({ key, label }) => (
@@ -103,26 +103,26 @@ function SideConditions({ index, title, conditions, timed, flash, onChange }) {
         )}
         <label
           key={flashKey(flash, `${index}:spikes`)}
-          className={`flex h-7 items-center gap-1 rounded-[3px] border border-umber/25 bg-paper/70 pl-2.5 pr-1 font-serif text-[11px] font-semibold text-umber ${flashClass(flash, `${index}:spikes`)}`}
+          className={`flex h-7 items-center gap-1 rounded-sm border border-umber/25 bg-paper/70 pl-2.5 pr-1 font-serif text-[11px] font-semibold text-umber ${flashClass(flash, `${index}:spikes`)}`}
         >
           Spikes
           <select
             value={conditions.spikes}
             onChange={(e) => onChange({ spikes: Number(e.target.value) })}
-            className="h-5 cursor-pointer rounded-[3px] bg-transparent font-mono text-[11px] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+            className="h-5 cursor-pointer rounded-sm bg-transparent font-mono text-[11px] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
           >
             {[0, 1, 2, 3].map((layers) => <option key={layers} value={layers}>{layers}</option>)}
           </select>
         </label>
         <label
           key={flashKey(flash, `${index}:toxicSpikes`)}
-          className={`flex h-7 items-center gap-1 rounded-[3px] border border-umber/25 bg-paper/70 pl-2.5 pr-1 font-serif text-[11px] font-semibold text-umber ${flashClass(flash, `${index}:toxicSpikes`)}`}
+          className={`flex h-7 items-center gap-1 rounded-sm border border-umber/25 bg-paper/70 pl-2.5 pr-1 font-serif text-[11px] font-semibold text-umber ${flashClass(flash, `${index}:toxicSpikes`)}`}
         >
           Toxic Spikes
           <select
             value={conditions.toxicSpikes}
             onChange={(e) => onChange({ toxicSpikes: Number(e.target.value) })}
-            className="h-5 cursor-pointer rounded-[3px] bg-transparent font-mono text-[11px] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+            className="h-5 cursor-pointer rounded-sm bg-transparent font-mono text-[11px] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
           >
             {[0, 1, 2].map((layers) => <option key={layers} value={layers}>{layers}</option>)}
           </select>
@@ -148,7 +148,7 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
       <h3 className="font-hand text-xl leading-none text-sepia">campo de batalha</h3>
 
       <div className="grid grid-cols-2 gap-2">
-        <div key={flashKey(flash, 'weather')} className={`min-w-0 rounded-[3px] ${flashClass(flash, 'weather')}`}>
+        <div key={flashKey(flash, 'weather')} className={`min-w-0 rounded-sm ${flashClass(flash, 'weather')}`}>
           <div className="mb-0.5 flex h-5 items-end justify-between gap-1">
             <span className="font-hand text-base leading-none text-umber">clima</span>
             <TurnsSelect label="clima" turns={turnsLeft(timed, 'weather')} onChange={setTurns('weather')} />
@@ -158,7 +158,7 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
             {WEATHERS.map((weather) => <option key={weather.value} value={weather.value}>{weather.label}</option>)}
           </select>
         </div>
-        <div key={flashKey(flash, 'terrain')} className={`min-w-0 rounded-[3px] ${flashClass(flash, 'terrain')}`}>
+        <div key={flashKey(flash, 'terrain')} className={`min-w-0 rounded-sm ${flashClass(flash, 'terrain')}`}>
           <div className="mb-0.5 flex h-5 items-end justify-between gap-1">
             <span className="font-hand text-base leading-none text-umber">terreno</span>
             <TurnsSelect label="terreno" turns={turnsLeft(timed, 'terrain')} onChange={setTurns('terrain')} />

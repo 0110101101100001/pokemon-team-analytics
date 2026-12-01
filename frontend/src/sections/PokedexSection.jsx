@@ -1,16 +1,17 @@
-import { memo, useMemo } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import { Loader2, TriangleAlert } from 'lucide-react';
 import CollectionTabs, { CollectionNotice } from '../components/CollectionTabs';
 import { BrushUnderline } from '../components/InkDecor';
 import FiltersBar, { ActiveFilters, AdvancedFilters } from '../components/FiltersBar';
 import PokemonGrid from '../components/PokemonGrid';
-import { SmogonSeal } from '../components/PokemonCard';
 import HeaderToolbar, { ToolbarRow } from '../components/layout/HeaderToolbar';
 import SectionHeading, { ResultCount } from '../components/layout/SectionHeading';
 import { useHeaderCollapsed } from '../components/layout/headerContext';
 import { buildRegionalEntries, useRegionalDex } from '../hooks/useRegionalDex';
 import { useBaseStats, viewNeedsStats } from '../hooks/usePokedexView';
 import { sortEntries } from '../utils/pokedexView';
+import { MAX_TYPE_FILTERS, typeFilterCount } from '../utils/filters';
+import { setRegistered, usePreferences } from '../preferences/usePreferences';
 
 const REGIONAL_NOTICES = {
   loading: { icon: Loader2, iconClass: 'animate-spin', text: 'Folheando a Pokédex regional...' },
@@ -27,16 +28,6 @@ function RegionalNotice({ status }) {
   );
 }
 
-/** Legenda do selo dos cards: sem ela, a falta do selo parece dado faltando. */
-function SmogonLegend() {
-  return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-      <SmogonSeal />
-      marca quem tem estatísticas de uso na Smogon
-    </span>
-  );
-}
-
 /** Seletor das dexes de um jogo que tem mais de uma (Kalos em três partes, DLCs de Galar e Paldea). */
 function DexAreaTabs({ dexes, value, onChange }) {
   return (
@@ -50,7 +41,7 @@ function DexAreaTabs({ dexes, value, onChange }) {
             role="tab"
             aria-selected={selected}
             onClick={() => onChange(dex.slug)}
-            className={`relative h-9 cursor-pointer rounded-[2px] px-3 font-reading text-[15px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+            className={`relative h-9 cursor-pointer rounded-sm px-3 font-reading text-[15px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
               selected ? 'font-semibold text-ink' : 'text-ink-soft hover:text-ink'
             }`}
           >
@@ -69,23 +60,39 @@ function PokedexSection({
   eggGroupNames,
   collections,
   selectedName,
-  hasSmogonDataMap,
   pokedexView,
   onSelect,
   onToggleFavorite,
   comparedSet,
   onToggleCompare,
+  compareSelecting = false,
+  onToggleCompareSelecting,
   onLogin,
 }) {
   const collapsed = useHeaderCollapsed();
   const { scope, game, dex, collection, searchTerm, applyFilters, suggestFor } = pokedex;
+  // A barra de busca guarda o texto digitado; limpar pelo estado vazio a remonta já sem ele.
+  const [searchBarKey, setSearchBarKey] = useState(0);
+  const { clearFilters, setSearchTerm } = pokedex;
+  const clearSearch = useCallback(() => {
+    clearFilters();
+    setSearchTerm('');
+    setSearchBarKey((key) => key + 1);
+  }, [clearFilters, setSearchTerm]);
+  const { setCollection } = pokedex;
+  const showAll = useCallback(() => setCollection('all'), [setCollection]);
   const isRegional = scope === 'regional';
   const regional = useRegionalDex(isRegional ? dex.slug : null);
 
+  const preferences = usePreferences();
+  // Preferência da conta: sem formas, a grade (e as coleções sobre ela) fica só com as espécies.
+  const showForms = preferences.values.show_forms;
   const scopedList = useMemo(() => {
-    if (!isRegional) return pokemonList;
-    return regional.numbers ? buildRegionalEntries(pokemonList, regional.numbers, game.region) : [];
-  }, [isRegional, pokemonList, regional.numbers, game.region]);
+    const list = isRegional
+      ? (regional.numbers ? buildRegionalEntries(pokemonList, regional.numbers, game.region) : [])
+      : pokemonList;
+    return showForms ? list : list.filter((entry) => !entry.isForm);
+  }, [isRegional, pokemonList, regional.numbers, game.region, showForms]);
 
   // Favoritos e histórico são listas de nomes; na grade viram as mesmas entradas da Pokédex,
   // na ordem da coleção (mais recentes primeiro). A busca e os filtros valem sobre a coleção.
@@ -108,6 +115,15 @@ function PokedexSection({
   );
 
   const speciesCount = useMemo(() => pokemonList.filter((p) => !p.isForm).length, [pokemonList]);
+  const dexMode = Boolean(preferences.userId) && preferences.values.dex_mode;
+  const registered = useMemo(
+    () => (dexMode ? new Set(preferences.values.dex_registered) : null),
+    [dexMode, preferences.values.dex_registered],
+  );
+  const registeredCount = useMemo(
+    () => (registered ? pokemonList.reduce((total, entry) => total + (registered.has(entry.name) ? 1 : 0), 0) : 0),
+    [registered, pokemonList],
+  );
   const collectionCounts = useMemo(
     () => ({ favorites: collections.favorites.length, history: collections.history.length }),
     [collections.favorites, collections.history],
@@ -122,10 +138,11 @@ function PokedexSection({
     && pokedex.activeFilters.length === 0 && sort === 'number';
 
   return (
-    <div className="space-y-4 font-reading sm:space-y-5">
+    <div className="space-y-2 font-reading sm:space-y-5 lg:space-y-4">
       <HeaderToolbar>
         <ToolbarRow>
           <FiltersBar
+            key={searchBarKey}
             initialQuery={searchTerm}
             onSearchChange={pokedex.setSearchTerm}
             onAddFilter={pokedex.addFilter}
@@ -141,12 +158,31 @@ function PokedexSection({
             view={view}
             onViewChange={setView}
             compact={collapsed}
+            typesFull={typeFilterCount(pokedex.activeFilters) >= MAX_TYPE_FILTERS}
+            activeFilters={pokedex.activeFilters}
+            onRemoveFilter={pokedex.removeFilter}
+            onClearFilters={pokedex.clearFilters}
+            eggGroups={eggGroupNames}
+            compareSelecting={compareSelecting}
+            onToggleCompareSelecting={onToggleCompareSelecting}
           />
         </ToolbarRow>
-        {pokedex.advancedOpen && <AdvancedFilters eggGroups={eggGroupNames} onAddFilter={pokedex.addFilter} />}
+        {pokedex.advancedOpen && (
+          <AdvancedFilters
+            eggGroups={eggGroupNames}
+            onAddFilter={pokedex.addFilter}
+            activeFilters={pokedex.activeFilters}
+            onRemoveFilter={pokedex.removeFilter}
+          />
+        )}
       </HeaderToolbar>
 
-      <ActiveFilters activeFilters={pokedex.activeFilters} filterStatus={pokedex.filterStatus} onRemoveFilter={pokedex.removeFilter} />
+      <ActiveFilters
+        activeFilters={pokedex.activeFilters}
+        filterStatus={pokedex.filterStatus}
+        onRemoveFilter={pokedex.removeFilter}
+        onClear={pokedex.clearFilters}
+      />
 
       {isRegional && game.dexes.length > 1 && (
         <DexAreaTabs dexes={game.dexes} value={dex.slug} onChange={pokedex.selectDex} />
@@ -155,17 +191,36 @@ function PokedexSection({
       <SectionHeading
         rule={!showGenerations}
         wideSubtitle
+        asideBesideTitle
         title={isRegional ? 'Registro Regional' : 'Registro Nacional'}
         subtitle={(
           <>
-            <ResultCount count={count} singular="Pokémon encontrado" plural="Pokémon encontrados" query={searchTerm} />
-            <span className="text-brown/80">
-              {' · '}
-              {isRegional
-                ? `numeração regional, ${scopedList.length} entradas`
-                : `${speciesCount} espécies e ${pokemonList.length - speciesCount} formas até a 9ª geração`}
+            {/* Celular: o contador numa linha só. */}
+            <span className="flex min-w-0 items-center gap-1.5 sm:hidden">
+              <span className="min-w-0 truncate">
+                <span className="font-mono font-semibold tabular-nums text-ink">{count}</span> Pokémon
+                <span className="text-brown">
+                  {isRegional
+                    ? ` · ${scopedList.length} entradas regionais`
+                    : ` · ${speciesCount} espécies · ${pokemonList.length - speciesCount} formas`}
+                </span>
+              </span>
             </span>
-            <span className="mt-1.5 block text-brown/80"><SmogonLegend /></span>
+            <span className="max-sm:hidden">
+              <ResultCount count={count} singular="Pokémon encontrado" plural="Pokémon encontrados" query={searchTerm} />
+              <span className="text-brown">
+                {' · '}
+                {isRegional
+                  ? `numeração regional, ${scopedList.length} entradas`
+                  : `${speciesCount} espécies e ${pokemonList.length - speciesCount} formas até a 9ª geração`}
+              </span>
+            </span>
+            {registered && (
+              <span className="mt-1 block text-brown">
+                Minha dex: <span className="font-mono font-semibold tabular-nums text-ink">{registeredCount}</span> de{' '}
+                <span className="font-mono tabular-nums">{pokemonList.length}</span> registrados
+              </span>
+            )}
           </>
         )}
         aside={(
@@ -182,7 +237,14 @@ function PokedexSection({
       {regionalPending ? (
         <RegionalNotice status={regional.status} />
       ) : collectionBlocked ? (
-        <CollectionNotice view={collection} status={collections.status} isEmpty={baseList.length === 0} onLogin={onLogin} />
+        <CollectionNotice
+          view={collection}
+          status={collections.status}
+          isEmpty={baseList.length === 0}
+          onLogin={onLogin}
+          onExplore={showAll}
+          onRetry={collections.retry}
+        />
       ) : (
         <PokemonGrid
           // Grade e Lista têm alturas de linha diferentes: trocar de modo remonta a grade com as medidas certas.
@@ -193,12 +255,15 @@ function PokedexSection({
           baseStats={baseStats}
           selectedName={selectedName}
           onSelect={onSelect}
-          hasSmogonDataMap={hasSmogonDataMap}
           favorites={collections.favoriteSet}
           onToggleFavorite={onToggleFavorite}
           comparedSet={comparedSet}
           onToggleCompare={onToggleCompare}
+          selecting={compareSelecting}
           suggestion={suggestion}
+          onClearSearch={clearSearch}
+          registered={registered}
+          onToggleRegistered={setRegistered}
         />
       )}
     </div>

@@ -20,7 +20,7 @@ function CompareCardButton({ name, label, active, full, onToggle, className = ''
       aria-pressed={active}
       aria-label={active ? `Tirar ${label} da comparação` : `Comparar ${label}`}
       title={disabled ? 'A comparação já tem 4 Pokémon' : active ? 'Na comparação: toque para tirar' : 'Comparar'}
-      className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[3px] transition-[color,opacity,background-color] focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:!opacity-40 ${
+      className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-[color,opacity,background-color] focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:!opacity-40 ${
         active ? 'bg-paint-cobalt/15 text-paint-cobalt' : 'text-ink opacity-70 hover:text-paint-cobalt hover:opacity-100'
       } ${className}`}
     >

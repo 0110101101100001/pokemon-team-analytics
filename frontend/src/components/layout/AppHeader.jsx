@@ -21,16 +21,15 @@ const EASE = 'transition-[padding,margin,width,height,max-height,opacity,font-si
   recolhido, e sempre no celular, a logo reduzida (emblema + "Smearglepedia", arquivo 3x de 300 × 64).
   As duas ficam montadas e já baixadas, sobrepostas, e trocam por opacidade em 200ms; a inativa leva aria-hidden e
   alt vazio (e `invisible`). As imagens são definidas pela altura; a caixa repete a largura só para animar a troca.
-  Logo completa com 96px de altura onde cabe: de lg a xl o menu desce para a linha de baixo, e marca, menu e
-  botões cabem numa linha a partir de 1440px; de 1340 a 1439px ela fica com 64px e de 1280 a 1339px, com 52px.
-  Logo reduzida: 64px de altura (300px) onde o topo é mais alto que isso; 52px onde o topo também tem 52px
-  (de 640 a 1023px e de 1280 a 1339px), para o header recolhido nunca ficar mais alto que o do topo. No celular,
-  clamp(36px, 10vw, 64px) de altura: 41px numa tela de 412px, ao lado do avatar e do Sobre só com ícone.
+  Do lg em diante a barra de cima tem ~72px: logo completa com 64px de altura (52px de 1280 a 1339px, onde a linha
+  é mais apertada; de lg a xl o menu desce para a linha de baixo). Recolhido, a logo reduzida com 48px e a barra com
+  ~56px. No tablet (640 a 1023px), 52px nas duas. No celular, clamp(36px, 10vw, 40px) de altura, no máximo a do
+  avatar ao lado (o Sobre vai para a barra de baixo).
 */
-const PHONE_LOGO = 'h-[clamp(36px,10vw,64px)] w-[calc(clamp(36px,10vw,64px)*4.6875)]';
+const PHONE_LOGO = 'h-[clamp(36px,10vw,40px)] w-[calc(clamp(36px,10vw,40px)*4.6875)]';
 const BOX = {
-  collapsed: `${PHONE_LOGO} sm:h-[52px] sm:w-[244px] lg:h-16 lg:w-[300px] xl:h-[52px] xl:w-[244px] min-[1340px]:h-16 min-[1340px]:w-[300px]`,
-  open: `${PHONE_LOGO} sm:h-[52px] sm:w-[202px] lg:h-24 lg:w-[372px] xl:h-[52px] xl:w-[202px] min-[1340px]:h-16 min-[1340px]:w-[248px] min-[1440px]:h-24 min-[1440px]:w-[372px]`,
+  collapsed: `${PHONE_LOGO} sm:h-[52px] sm:w-[244px] lg:h-12 lg:w-[225px]`,
+  open: `${PHONE_LOGO} sm:h-[52px] sm:w-[202px] lg:h-16 lg:w-[248px] xl:h-[52px] xl:w-[202px] min-[1340px]:h-16 min-[1340px]:w-[248px]`,
 };
 const SHOWN = 'visible opacity-100 scale-100';
 const HIDDEN = 'invisible opacity-0 scale-95';
@@ -97,9 +96,12 @@ function BrandMark({ collapsed }) {
 }
 
 /**
- * Header fixo pintado a nanquim: marca, abas das seções e as ações passadas em `children` na primeira faixa;
- * logo abaixo, em toda a largura, a zona de controle da seção ativa. Os filtros não moram aqui: `toolbarRef`
- * expõe um espaço vazio que a seção preenche com <HeaderToolbar>; se a seção não tem filtros, o espaço some.
+ * Header fixo pintado a nanquim: marca, abas das seções e as ações passadas em `children` na barra de cima; logo
+ * abaixo, em toda a largura, a zona de controle da seção ativa. Os filtros não moram aqui: `toolbarRef` expõe um
+ * espaço vazio que a seção preenche com <HeaderToolbar>; se a seção não tem filtros, o espaço some.
+ * Do lg em diante só a barra de cima é papel escuro (com a borda rasgada embaixo) e os filtros ficam numa toolbar
+ * clara (.header-tools); abaixo do lg o papel cobre as duas, como antes. Para isso a barra só é `relative` no lg:
+ * abaixo dele a textura, os respingos e a borda rasgada se posicionam pelo <header> inteiro.
  *
  * Canto direito: o cartão da conta (avatar, nome, entrar ou sair) e Sobre. De xl em diante o grupo reserva sempre 261px e o que passa disso
  * avança sobre a folga até o menu, que assim fica no mesmo lugar com ou sem conta. O grupo tem de caber em 270px até
@@ -125,7 +127,8 @@ function AppHeader({
   }, [onCloseAccount]);
 
   return (
-    <header ref={headerRef} className="header-paper sticky top-0 z-40 bg-header text-header-ink">
+    <header ref={headerRef} className="header-paper sticky top-0 z-40 bg-header text-header-ink lg:bg-transparent">
+      <div className="lg:relative lg:isolate lg:z-10">
       <div aria-hidden="true" className="header-texture pointer-events-none absolute inset-0 -z-10" />
       {/* Respingos no creme da logo, só nas bordas livres: nunca atrás da logo, de texto ou da busca. Somem no celular. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden md:block">
@@ -134,18 +137,20 @@ function AppHeader({
         <PaintSpeckle variant={2} className="absolute right-0 top-[18%] h-8 w-8 translate-x-1/3 -rotate-12 opacity-40" />
         <PaintSpeckle variant={1} className="absolute -bottom-1 right-0 h-7 w-7 translate-x-1/3 rotate-45 opacity-30" />
       </div>
-      <div className={`relative mx-auto max-w-[1700px] px-4 sm:px-6 lg:px-8 ${EASE} ${collapsed ? 'py-1' : 'py-2 sm:py-3 lg:py-1'}`}>
+      <div className={`page-container relative ${EASE} ${collapsed ? 'py-1' : 'py-1.5 sm:py-3 lg:py-1'}`}>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3 xl:flex-nowrap xl:gap-x-3 min-[1536px]:gap-x-6">
-          <h1 className="order-1 m-0 min-w-0 sm:shrink-0">
+          <h1 className="relative order-1 m-0 min-w-0 sm:shrink-0">
             <a
               href={sectionHref(DEFAULT_SECTION)}
-              className="block rounded-sketch focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-pistachio/70"
+              // No celular a logo tem 36–40px: a camada invisível (after) leva o alvo de toque a 44px.
+              className="relative block rounded-sketch after:absolute after:inset-x-0 after:-inset-y-1 after:z-10 after:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-pistachio/70 sm:after:hidden"
             >
               <BrandMark collapsed={collapsed} />
             </a>
           </h1>
 
-          <SectionTabs activeId={activeId} compact={collapsed} className="order-3 w-full xl:order-2 xl:w-auto xl:flex-1" />
+          {/* No celular a navegação fica na barra de baixo (MobileNav); aqui em cima só a marca e a conta. */}
+          <SectionTabs activeId={activeId} compact={collapsed} className="order-3 w-full max-sm:hidden xl:order-2 xl:w-auto xl:flex-1" />
 
           <div className="order-2 ml-auto flex shrink-0 items-center justify-end gap-1 sm:gap-2 xl:order-3 xl:ml-0 xl:w-[261px] xl:gap-1.5 min-[1700px]:gap-2">
             {/* Logado: só o avatar, que abre o menu da conta. Visitante: o cartão com o convite e o botão Entrar. */}
@@ -171,19 +176,27 @@ function AppHeader({
                 buttonRef={avatarRef}
               />
             )}
-            {children}
+            {/* O Sobre vai para o "Mais" da barra de baixo no celular. */}
+            <span className="hidden sm:contents">{children}</span>
           </div>
         </div>
 
-        {/* flow-root: a margem da faixa fica aqui dentro, e as pinceladas nunca sobem até a logo e o menu. */}
-        <div className="relative flow-root">
-          <span aria-hidden="true" className="header-brush header-brush-left" />
-          <span aria-hidden="true" className="header-brush header-brush-right" />
-          <div ref={toolbarRef} className="mt-2 w-full empty:hidden sm:mt-3" />
-        </div>
+      </div>
+      <InkEdge className="absolute left-0 top-full -mt-px" />
       </div>
 
-      <InkEdge className="absolute left-0 top-full -mt-px" />
+      {/* Toolbar da seção: some inteira quando a seção não tem filtros. */}
+      <div className="header-tools has-[[data-toolbar-slot]:empty]:hidden">
+        {/* Abaixo do lg o respiro de baixo já vem da barra de cima (o papel é um só); no lg a toolbar tem o seu. */}
+        <div className="page-container lg:pb-2">
+          {/* flow-root: a margem da faixa fica aqui dentro, e as pinceladas nunca sobem até a logo e o menu. */}
+          <div className="relative flow-root">
+            <span aria-hidden="true" className="header-brush header-brush-left" />
+            <span aria-hidden="true" className="header-brush header-brush-right" />
+            <div ref={toolbarRef} data-toolbar-slot className="mt-1 w-full empty:hidden sm:mt-3 lg:mt-0" />
+          </div>
+        </div>
+      </div>
 
       {accountTab && profileUser && (
         <Suspense fallback={null}>

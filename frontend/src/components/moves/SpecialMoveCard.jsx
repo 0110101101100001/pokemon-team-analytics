@@ -3,7 +3,7 @@ import PokemonTypeBadge from '../PokemonTypeBadge';
 import { thumbnailSpriteUrl } from '../../services/api';
 import { formatSlug } from '../../utils/filters';
 
-const LABEL = 'block text-[10px] font-semibold uppercase text-umber';
+const LABEL = 'block text-xs font-semibold text-umber';
 
 /**
  * Card de um golpe especial (Z, Max ou G-Max): nome, tipo, os dados em `facts` ([rótulo, valor]), efeito e,
@@ -12,7 +12,7 @@ const LABEL = 'block text-[10px] font-semibold uppercase text-umber';
 function SpecialMoveCard({ name, type, badge, facts = [], effect, users = [], onSelectPokemon }) {
   const shownFacts = facts.filter(([, value]) => value != null && value !== '');
   return (
-    <article className="flex flex-col gap-2.5 rounded-[4px] border border-ink/12 bg-paper p-3.5">
+    <article className="flex flex-col gap-2.5 rounded-md border border-ink/12 bg-paper p-3.5">
       <header className="flex flex-wrap items-center gap-2">
         <h4 className="font-serif text-base font-black tracking-tight text-ink">{name}</h4>
         <PokemonTypeBadge type={type} />
@@ -24,7 +24,7 @@ function SpecialMoveCard({ name, type, badge, facts = [], effect, users = [], on
       {shownFacts.length > 0 && (
         <dl className="grid grid-cols-2 gap-1.5">
           {shownFacts.map(([label, value]) => (
-            <div key={label} className="min-w-0 rounded-[4px] border border-ink/10 bg-paper/80 px-2 py-1.5">
+            <div key={label} className="min-w-0 rounded-md border border-ink/10 bg-paper/80 px-2 py-1.5">
               <dt className={LABEL}>{label}</dt>
               <dd className="truncate text-xs font-bold text-ink" title={String(value)}>{value}</dd>
             </div>
@@ -41,7 +41,7 @@ function SpecialMoveCard({ name, type, badge, facts = [], effect, users = [], on
                 onClick={() => onSelectPokemon(entry.name)}
                 title={formatSlug(entry.name)}
                 aria-label={`Abrir a ficha de ${formatSlug(entry.name)}`}
-                className="cursor-pointer rounded-[3px] border border-umber/25 bg-paper transition-colors hover:border-umber/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                className="cursor-pointer rounded-sm border border-umber/25 bg-paper transition-colors hover:border-umber/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
               >
                 <img src={thumbnailSpriteUrl(entry.id)} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 object-contain [image-rendering:pixelated]" />
               </button>

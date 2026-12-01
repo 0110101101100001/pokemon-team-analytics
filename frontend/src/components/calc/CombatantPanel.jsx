@@ -64,7 +64,7 @@ function BoostStepper({ stat, value, onChange }) {
   const tone = value > 0 ? 'border-good/60 bg-good/10 text-good' : value < 0 ? 'border-danger/50 bg-danger/5 text-danger' : 'border-umber/25 bg-paper/80 text-smeargle-text';
   return (
     <div className="min-w-0" role="group" aria-label={`Estágio de ${label}`}>
-      <span className="mb-0.5 block text-center text-[10px] font-bold uppercase tracking-wider text-umber">{label}</span>
+      <span className="mb-0.5 block text-center text-xs font-bold text-umber">{label}</span>
       <div className={`flex h-8 items-stretch overflow-hidden rounded-sketch border ${tone}`}>
         <button type="button" onClick={() => onChange(value - 1)} disabled={value <= -MAX_STAGE} aria-label={`Diminuir ${label}`} className={STEP_BUTTON}>
           <Minus className="h-3 w-3" aria-hidden="true" />
@@ -149,7 +149,7 @@ function CombatantPanel({ caption, title, pickerPlaceholder, side, battle, forms
                   <PokemonTypeBadge key={type} type={type} className={side.tera && side.tera !== 'stellar' ? 'line-through opacity-50' : ''} />
                 ))}
                 {side.tera && (
-                  <span className="inline-flex items-center gap-1 rounded-[3px] border border-[#BFA2F2]/70 bg-[#BFA2F2]/20 py-0.5 pl-1.5 pr-2 text-[10px] font-bold uppercase tracking-wider text-paint-magenta">
+                  <span className="inline-flex items-center gap-1 rounded-sm border border-[#BFA2F2]/70 bg-[#BFA2F2]/20 py-0.5 pl-1.5 pr-2 text-xs font-bold text-paint-magenta">
                     <Gem className="h-3 w-3" aria-hidden="true" />
                     Tera {formatSlug(side.tera)}
                   </span>
@@ -157,7 +157,7 @@ function CombatantPanel({ caption, title, pickerPlaceholder, side, battle, forms
                 {AIRBORNE_LABELS[airborne] && (
                   <span
                     title="No ar: imune a golpes Ground e fora dos efeitos de terreno e Spikes"
-                    className="inline-flex items-center gap-1 rounded-[3px] border border-[#8FB8C9]/70 bg-[#8FB8C9]/20 py-0.5 pl-1.5 pr-2 text-[10px] font-bold uppercase tracking-wider text-ink-soft"
+                    className="inline-flex items-center gap-1 rounded-sm border border-[#8FB8C9]/70 bg-[#8FB8C9]/20 py-0.5 pl-1.5 pr-2 text-xs font-bold text-ink-soft"
                   >
                     <Feather className="h-3 w-3" aria-hidden="true" />
                     No ar · {AIRBORNE_LABELS[airborne]}
@@ -239,7 +239,7 @@ function CombatantPanel({ caption, title, pickerPlaceholder, side, battle, forms
                 aria-pressed={Boolean(side.dynamax)}
                 onClick={() => onChange(toggleDynamax(side, stats.hp))}
                 title="PS dobrados por 3 turnos; os golpes viram Max e os de status, Max Guard"
-                className={`h-7 cursor-pointer rounded-[3px] border px-2.5 font-serif text-[11px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+                className={`h-7 cursor-pointer rounded-sm border px-2.5 font-serif text-[11px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
                   side.dynamax ? 'border-vermilion bg-vermilion text-paper' : 'border-umber/25 bg-paper/70 text-umber hover:border-umber/50'
                 }`}
               >
@@ -293,7 +293,7 @@ function CombatantPanel({ caption, title, pickerPlaceholder, side, battle, forms
           </div>
 
           {/* Estágios começam fechados; o resumo mostra os que estão ativos. */}
-          <details className="group rounded-[4px] border border-sepia/30 bg-page/50">
+          <details className="group rounded-md border border-sepia/30 bg-page/50">
             <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
               <span id={stagesId} className="font-hand text-lg leading-none text-sepia">estágios</span>
               <span className="ml-auto truncate font-mono text-xs tabular-nums text-umber">{boostSummary(boosts)}</span>
@@ -309,7 +309,7 @@ function CombatantPanel({ caption, title, pickerPlaceholder, side, battle, forms
                 <button
                   type="button"
                   onClick={() => onChange({ boosts: NO_BOOSTS })}
-                  className="mt-1.5 inline-flex cursor-pointer items-center gap-1 rounded-[3px] px-2 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                  className="mt-1.5 inline-flex cursor-pointer items-center gap-1 rounded-sm px-2 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />
                   zerar
@@ -318,7 +318,7 @@ function CombatantPanel({ caption, title, pickerPlaceholder, side, battle, forms
             </div>
           </details>
 
-          <details className="group rounded-[4px] border border-sepia/30 bg-page/50">
+          <details className="group rounded-md border border-sepia/30 bg-page/50">
             <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
               <span className="font-hand text-lg leading-none text-sepia">natureza, EVs e IVs</span>
               <span className="ml-auto truncate font-mono text-xs tabular-nums text-umber">

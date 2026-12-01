@@ -51,11 +51,11 @@ const MoveRow = memo(function MoveRow({ move, open, onToggle, onSelectMove, entr
  * Todos os golpes, no desenho da tabela de TMs. O nome abre os detalhes do golpe e o botão "Pokémon"
  * abre, logo abaixo da linha, quem o aprende. `moves`: [{ slug, type, damageClass, power, accuracy, pp }].
  */
-function MoveTable({ moves, openMove, onToggleMove, onSelectMove, entryByName, onSelectPokemon }) {
+function MoveTable({ moves, openMove, onToggleMove, onSelectMove, entryByName, onSelectPokemon, onClearFilters }) {
   const batch = useIncrementalList(moves, BATCH_SIZE);
 
   if (moves.length === 0) {
-    return <EmptyState title="nenhum golpe com esses filtros" hint="Ajuste a busca, o tipo ou a categoria." />;
+    return <EmptyState copy="moves" action={onClearFilters && { onClick: onClearFilters }} />;
   }
 
   return (

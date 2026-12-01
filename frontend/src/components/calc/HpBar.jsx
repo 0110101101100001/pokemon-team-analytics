@@ -12,7 +12,7 @@ function HpBar({ current, max, preview, onChange }) {
   const full = current === max;
 
   return (
-    <div className="rounded-[4px] border border-sepia/30 bg-page/50 px-3 py-2">
+    <div className="rounded-md border border-sepia/30 bg-page/50 px-3 py-2">
       <div className="flex items-center gap-2">
         <span className="font-hand text-lg leading-none text-sepia">PS</span>
         <label className="flex items-center gap-1 font-mono text-[13px] tabular-nums text-ink">
@@ -34,7 +34,7 @@ function HpBar({ current, max, preview, onChange }) {
           onClick={() => onChange(max)}
           disabled={full}
           title="Voltar aos PS cheios"
-          className="inline-flex cursor-pointer items-center gap-1 rounded-[3px] px-1.5 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10 disabled:cursor-default disabled:opacity-40"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-sm px-1.5 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10 disabled:cursor-default disabled:opacity-40"
         >
           <RotateCcw className="h-3 w-3" aria-hidden="true" />
           cheio

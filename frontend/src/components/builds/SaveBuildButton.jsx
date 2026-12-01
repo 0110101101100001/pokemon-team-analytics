@@ -50,7 +50,7 @@ function SaveBuildDialog({ build, userId, onClose, notify }) {
         onSubmit={save}
         className="relative w-full max-w-sm paper-card p-5 font-reading shadow-panel animate-bubble-pop motion-reduce:animate-none"
       >
-        <button type="button" onClick={onClose} aria-label="Fechar" className="absolute right-3 top-3 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[3px] text-ink-soft hover:bg-ink/10 hover:text-ink">
+        <button type="button" onClick={onClose} aria-label="Fechar" className="absolute right-3 top-3 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-sm text-ink-soft hover:bg-ink/10 hover:text-ink">
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
         <h2 id={`${ids}-titulo`} className="pr-10 font-serif text-xl font-black text-ink">Salvar build</h2>

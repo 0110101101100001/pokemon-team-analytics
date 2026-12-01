@@ -8,8 +8,8 @@ import { FORMAT_BUILD_TIERS } from '../preferences/preferences';
 import SaveBuildButton from './builds/SaveBuildButton';
 import { parseShowdown } from '../utils/builds';
 
-const FIELD = 'h-9 cursor-pointer rounded-[3px] border-[1.5px] border-ink bg-paper px-3 font-reading text-sm font-medium text-ink';
-const LINK = 'rounded text-left font-semibold text-ink underline decoration-dotted decoration-umber/50 underline-offset-4 cursor-pointer hover:text-olive-ink hover:decoration-olive-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
+const FIELD = 'h-9 cursor-pointer rounded-sm border-[1.5px] border-ink bg-paper px-3 font-reading text-sm font-medium text-ink';
+const LINK = 'rounded-md text-left font-semibold text-ink underline decoration-dotted decoration-umber/50 underline-offset-4 cursor-pointer hover:text-olive-ink hover:decoration-olive-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
 const COPY_FEEDBACK_MS = 1800;
 
 /** Alternativas de um campo separadas por "/"; cada uma abre o modal de detalhes se `onSelect` existir. */
@@ -46,7 +46,7 @@ function ItemIcon({ name }) {
 function Field({ label, children }) {
   return (
     <div className="flex items-baseline gap-2 text-xs">
-      <dt className="w-20 shrink-0 text-[10px] font-semibold uppercase tracking-wider text-umber">{label}</dt>
+      <dt className="w-20 shrink-0 text-xs font-semibold text-umber">{label}</dt>
       <dd className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">{children}</dd>
     </div>
   );
@@ -70,14 +70,14 @@ const BuildCard = memo(function BuildCard({ pokemonName, set, onOpenItem, onOpen
   const getBuild = useCallback(() => parseShowdown(toShowdownText(pokemonName, set))[0]?.build ?? null, [pokemonName, set]);
 
   return (
-    <article className="flex flex-col gap-3 rounded-[4px] border border-ink/10 bg-paper/80 p-3.5">
+    <article className="flex flex-col gap-3 rounded-md border border-ink/10 bg-paper/80 p-3.5">
       <header className="flex items-start justify-between gap-2">
         <h4 className="min-w-0 break-words font-serif text-base font-black leading-tight text-ink">{set.name}</h4>
         <button
           type="button"
           onClick={handleCopy}
           title="Copiar no formato do Pokémon Showdown"
-          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[3px] border border-ink/20 bg-paper px-2.5 text-[11px] font-bold text-umber transition-colors hover:border-olive/70 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border border-ink/20 bg-paper px-2.5 text-[11px] font-bold text-umber transition-colors hover:border-olive/70 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
           <CopyIcon className="h-3.5 w-3.5" aria-hidden="true" />
           <span aria-live="polite">
@@ -110,7 +110,7 @@ const BuildCard = memo(function BuildCard({ pokemonName, set, onOpenItem, onOpen
         )}
       </dl>
 
-      <ol className="space-y-1 rounded-[4px] bg-page/70 p-2.5 text-xs">
+      <ol className="space-y-1 rounded-md bg-page/70 p-2.5 text-xs">
         {set.moves.map((slot, index) => (
           <li key={slot.join('|')} className="flex items-baseline gap-2">
             <span className="w-3 shrink-0 text-right font-mono text-[10px] text-umber">{index + 1}</span>
@@ -163,7 +163,7 @@ function PokemonBuilds({ variety, pokemonLabel, onOpenItem, onOpenAbility, onOpe
   const { smogonName, tiers } = state.data;
   if (tiers.length === 0) {
     return (
-      <p className="rounded-[4px] border border-ink/10 bg-paper/80 p-4 text-center text-xs text-umber">
+      <p className="rounded-md border border-ink/10 bg-paper/80 p-4 text-center text-xs text-umber">
         {isForm
           ? `A Smogon não tem builds para ${pokemonLabel}. As da forma base não valem para esta forma.`
           : `A Smogon não tem builds de Geração 9 para ${pokemonLabel}.`}
@@ -180,7 +180,7 @@ function PokemonBuilds({ variety, pokemonLabel, onOpenItem, onOpenAbility, onOpe
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-umber">
+        <label className="flex items-center gap-2 text-xs font-bold text-umber">
           Formato
           <select value={current.tier} onChange={(e) => setTier(e.target.value)} className={FIELD}>
             {tiers.map((entry) => (

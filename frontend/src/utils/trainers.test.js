@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MIXED_TYPE, battleGroupsOf, battleLabel, hasTeamVariants, battleTabsOf, teamVariantsOf, createNameMatcher, gamesOf, groupTrainers, matchingBattles, moveSlug, resolveTrainerPokemon,
+  MIXED_TYPE, battleGroupsOf, battleEntriesOf, hasTeamVariants, teamVariantsOf, createNameMatcher, gamesOf, groupTrainers, matchingBattles, moveSlug, resolveTrainerPokemon,
   trainerMemberSet, trainerSpriteUrl, gameLabelsOf, gameListOf, regionGeneration, regionsOf, unknownTrainerValues,
 } from './trainers';
 
@@ -28,6 +28,7 @@ const ROWS = [
 
 const trainers = groupTrainers(ROWS);
 const bySlug = (slug) => trainers.find((trainer) => trainer.slug === slug);
+const labels = (trainer) => battleEntriesOf(trainer.battles).map((entry) => entry.label);
 
 describe('groupTrainers', () => {
   it('junta as batalhas do mesmo treinador e ordena pelo caminho dos jogos', () => {
@@ -84,24 +85,24 @@ describe('detalhes', () => {
     expect(trainerSpriteUrl('nemona-s')).toBe('https://play.pokemonshowdown.com/sprites/trainers/nemona-s.png');
   });
 
-  it('rotula a batalha com a etapa, sem o jogo nem a variante do time', () => {
-    expect(battleLabel(bySlug('blue').battles[0])).toBe('batalha');
+  it('rotula a batalha pelo grupo, sem o jogo, o papel nem a variante do time', () => {
+    expect(labels(bySlug('blue'))).toEqual(['Batalha']);
     const [steven] = groupTrainers([
       row({ trainer_slug: 'steven', trainer_name: 'Steven', games_label: 'Emerald', role: 'Former Champion', battle_stage: 'Post-Game' }),
     ]);
-    expect(battleLabel(steven.battles[0])).toBe('pós-jogo');
+    expect(battleEntriesOf(steven.battles)).toMatchObject([{ label: 'Pós-jogo', grupo: 'pos-jogo', tipo: 'pos-jogo' }]);
   });
 
   it('marca a batalha em dupla', () => {
     const [wally] = groupTrainers([
       row({ trainer_slug: 'wally', trainer_name: 'Wally', games_label: 'Omega Ruby / Alpha Sapphire', role: 'Rival', battle_stage: 'Post-Game', multi_battle: true }),
     ]);
-    expect(battleLabel(wally.battles[0])).toBe('batalha em dupla · pós-jogo');
+    expect(battleEntriesOf(wally.battles)).toMatchObject([{ label: 'Dupla · pós-jogo', grupo: 'pos-jogo', tipo: 'dupla' }]);
     const [gladion] = groupTrainers([1, 4].map((order) => row({
       trainer_slug: 'gladion', trainer_name: 'Gladion', games_label: 'Sun / Moon', role: 'Rival', order: order,
       card_id: `gladion-${order}`, multi_battle: order === 4,
     })));
-    expect(gladion.battles.map(battleLabel)).toEqual(['1ª batalha', '4ª batalha em dupla']);
+    expect(labels(gladion)).toEqual(['1ª batalha', 'Dupla · 4ª batalha']);
   });
 });
 
@@ -149,7 +150,7 @@ describe('variantes do time', () => {
   });
 
   it('faz uma aba por batalha, com as variantes do time dentro dela', () => {
-    const tabs = battleTabsOf(gary.battles);
+    const tabs = battleEntriesOf(gary.battles);
     expect(tabs.map((tab) => tab.label)).toEqual(['1ª batalha', '2ª batalha']);
     expect(tabs.map((tab) => tab.variants.map((battle) => battle.teamVariant))).toEqual([
       ['Bulbasaur', 'Charmander', 'Squirtle'],
@@ -168,21 +169,21 @@ describe('variantes do time', () => {
       })),
       row({ card_id: 'y-lab', trainer_slug: 'blue', trainer_name: 'Blue', role: 'Rival', location: 'Route 22', games_label: 'Yellow', order: 2 }),
     ]);
-    const tabs = battleTabsOf(blue.battles);
+    const tabs = battleEntriesOf(blue.battles.filter((battle) => battle.gameList.includes('Yellow')));
+    expect(battleEntriesOf(blue.battles.filter((battle) => battle.gameList.includes('Red')))).toMatchObject([{ label: 'Batalha' }]);
     expect(tabs.map((tab) => [tab.label, hasTeamVariants(tab) ? tab.variants.map((battle) => battle.teamVariant) : []])).toEqual([
-      ['batalha', ['Bulbasaur', 'Squirtle']],
       ['1ª batalha', ['Flareon', 'Jolteon']],
       ['2ª batalha', []],
     ]);
   });
 
-  it('separa pelo local confrontos com o mesmo rótulo', () => {
+  it('numera confrontos do mesmo grupo e deixa o local fora do rótulo', () => {
     const [arven] = groupTrainers(['Asado Desert', 'Casseroya Lake'].map((location) => row({
       card_id: location, trainer_slug: 'arven', trainer_name: 'Arven', generation: 9, games_label: 'Scarlet / Violet', role: 'Rival', location: location,
     })));
-    expect(battleTabsOf(arven.battles).map((tab) => tab.label)).toEqual([
-      'batalha · Asado Desert',
-      'batalha · Casseroya Lake',
+    expect(battleEntriesOf(arven.battles).map(({ label, local }) => [label, local])).toEqual([
+      ['1ª batalha', 'Asado Desert'],
+      ['2ª batalha', 'Casseroya Lake'],
     ]);
   });
 
@@ -191,7 +192,7 @@ describe('variantes do time', () => {
       card_id: `rematch-${order}`, trainer_slug: 'barry', trainer_name: 'Barry', generation: 4, games_label: 'Diamond / Pearl',
       battle_stage: 'Rematch', role: 'Rival', location: 'Fight Area', order: order,
     })));
-    expect(battleTabsOf(barry.battles).map((tab) => tab.label)).toEqual(['revanche · 1ª', 'revanche · 2ª']);
+    expect(labels(barry)).toEqual(['1ª revanche', '2ª revanche']);
   });
 });
 
@@ -214,7 +215,7 @@ describe('jogos na ficha do treinador', () => {
     const [cheren] = groupTrainers(['Black 2 / White 2', 'Black 2 / White 2 – Challenge Mode'].map((label) => row({
       card_id: label, trainer_slug: 'cheren', trainer_name: 'Cheren', generation: 5, games_label: label, games_json: ['Black 2', 'White 2'],
     })));
-    expect(battleTabsOf(cheren.battles).map((tab) => tab.label)).toEqual(['batalha', 'Challenge Mode']);
+    expect(battleEntriesOf(cheren.battles).map(({ label, local }) => [label, local])).toEqual([['Batalha', null], ['Challenge Mode', 'Challenge Mode']]);
   });
 });
 
@@ -232,13 +233,13 @@ describe('ordem das batalhas na ficha', () => {
     marnieRow('third', 'Main Story', 'Champion Cup', 3),
   ]);
 
-  it('segue etapa e ordem na história, não o papel', () => {
+  it('agrupa em principais e revanches, na ordem da história, sem o papel', () => {
     expect(marnie.battles.map((battle) => battle.id)).toEqual([
       'first', 'second', 'third', 'rematch', 'champion-tournaments', 'star-tournament-rematch',
     ]);
-    expect(marnie.battles.map(battleLabel)).toEqual([
-      '1ª batalha', '2ª batalha', 'batalha',
-      'revanche', 'revanche', 'revanche',
+    expect(battleEntriesOf(marnie.battles).map(({ grupo, label }) => [grupo, label])).toEqual([
+      ['principal', '1ª batalha'], ['principal', '2ª batalha'], ['principal', '3ª batalha'],
+      ['revanche', '1ª revanche'], ['revanche', '2ª revanche'], ['revanche', '3ª revanche'],
     ]);
   });
 });

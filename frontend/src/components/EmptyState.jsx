@@ -1,25 +1,75 @@
-import { thumbnailSpriteUrl } from '../services/api';
+import { memo, useState } from 'react';
+import { SPRITES_BASE, spriteRawUrl } from '../services/sprites';
+import { stateCopy } from '../copy/states';
 
 const SMEARGLE_ID = 235;
+const SHOWDOWN_GIF = `${SPRITES_BASE}/pokemon/other/showdown/${SMEARGLE_ID}.gif`;
+const STATIC_SPRITE = `${SPRITES_BASE}/pokemon/${SMEARGLE_ID}.png`;
+// Altura-alvo do Smeargle: a escala é o maior múltiplo inteiro do tamanho natural que não passa dela (mínimo 1×).
+const TARGET_HEIGHT = 112;
+
+const prefersReducedMotion = () =>
+  document.documentElement.classList.contains('reduce-motion')
+  || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+// Ordem de tentativa: o GIF do Showdown (o sprite parado com movimento reduzido), cada um pela CDN e pelo GitHub.
+const sourcesFor = (reduced) => (reduced ? [STATIC_SPRITE] : [SHOWDOWN_GIF, STATIC_SPRITE])
+  .flatMap((url) => [url, spriteRawUrl(url)]);
 
 /**
- * Lista sem resultado: o sprite do Smeargle em sépia, parado, como uma ilustração impressa na folha,
- * com o recado escrito à mão e, se houver, uma linha de ajuda embaixo.
+ * A ilustração de todos os estados: só o Smeargle animado, sem filtro nem transparência, em escala inteira e
+ * pixelado. A área tem altura fixa enquanto o GIF carrega, e a imagem só aparece já no tamanho final. Decorativo.
  */
-export default function EmptyState({ title, hint, className = '' }) {
+function Illustration() {
+  const [sources] = useState(() => sourcesFor(prefersReducedMotion()));
+  const [index, setIndex] = useState(0);
+  const [size, setSize] = useState(null);
+  const onLoad = (event) => {
+    const { naturalWidth: width, naturalHeight: height } = event.currentTarget;
+    const scale = Math.max(1, Math.floor(TARGET_HEIGHT / height));
+    setSize({ width: width * scale, height: height * scale });
+  };
+  if (index >= sources.length) return <div aria-hidden="true" className="h-[128px]" />;
   return (
-    <div role="status" className={`col-span-full flex flex-col items-center justify-center py-16 text-center ${className}`}>
+    <div aria-hidden="true" className="flex min-h-[128px] items-center justify-center">
       <img
-        src={thumbnailSpriteUrl(SMEARGLE_ID)}
+        key={sources[index]}
+        src={sources[index]}
         alt=""
-        width={72}
-        height={72}
-        loading="lazy"
+        aria-hidden="true"
         decoding="async"
-        className="h-[72px] w-[72px] object-contain opacity-75 [filter:grayscale(1)_sepia(0.6)_contrast(1.15)] [image-rendering:pixelated]"
+        onLoad={onLoad}
+        onError={() => {
+          setSize(null);
+          setIndex((value) => value + 1);
+        }}
+        className="max-w-none [image-rendering:pixelated]"
+        style={size ?? { visibility: 'hidden' }}
       />
-      <p className="mt-2 font-hand text-2xl leading-tight text-umber">{title}</p>
-      {hint && <p className="mt-1 max-w-sm font-reading text-sm text-ink-soft">{hint}</p>}
     </div>
   );
 }
+
+/**
+ * Estado sem conteúdo: lista vazia, busca sem resultado, falha de rede, página inexistente. Os textos vêm de
+ * copy/states.js pela chave `copy` (`values` preenche os marcadores); a ilustração é a mesma em todos.
+ * `action`: { onClick } ou { href }, com o rótulo do próprio estado; sem `action` (ou sem rótulo), sem botão.
+ * `role`: 'status' (vazio) ou 'alert' (erro). `children` entra depois do botão (a busca da 404).
+ */
+function EmptyState({ copy = 'pokedexSearch', values, action, role = 'status', className = 'py-16', children }) {
+  const text = stateCopy(copy, values);
+  const label = action?.label ?? text.action;
+  return (
+    <div role={role} className={`col-span-full flex flex-col items-center justify-center text-center ${className}`}>
+      <Illustration />
+      <p className="mt-4 font-serif text-xl font-bold leading-tight text-ink">{text.title}</p>
+      {text.description && <p className="mt-1.5 max-w-sm font-reading text-sm text-ink-soft">{text.description}</p>}
+      {action && label && (action.href
+        ? <a href={action.href} className="btn-action mt-5">{label}</a>
+        : <button type="button" onClick={action.onClick} className="btn-action mt-5">{label}</button>)}
+      {children}
+    </div>
+  );
+}
+
+export default memo(EmptyState);

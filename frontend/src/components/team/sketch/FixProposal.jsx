@@ -18,7 +18,7 @@ function FixProposal({ result, members, onApply, onSeeOptions, onClose }) {
 
   if (!result.option) {
     return (
-      <div role="status" className="flex items-start gap-2 rounded-[4px] border border-danger/30 bg-danger/5 p-2.5 font-reading text-xs text-smeargle-text">
+      <div role="status" className="flex items-start gap-2 rounded-md border border-danger/30 bg-danger/5 p-2.5 font-reading text-xs text-smeargle-text">
         <Wand2 className="mt-0.5 h-4 w-4 shrink-0 text-vermilion-deep" aria-hidden="true" />
         <div className="flex-1 space-y-1.5">
           <p>{result.reason}</p>
@@ -36,7 +36,7 @@ function FixProposal({ result, members, onApply, onSeeOptions, onClose }) {
   const { target, option, slotIndex } = result;
   const others = option.fixed.filter((threat) => threat.name !== target.name).slice(0, 3).map((threat) => threat.name);
   return (
-    <div role="status" className="flex items-start gap-2 rounded-[4px] border border-olive/45 bg-olive/10 p-2.5 font-reading text-xs text-smeargle-text">
+    <div role="status" className="flex items-start gap-2 rounded-md border border-olive/45 bg-olive/10 p-2.5 font-reading text-xs text-smeargle-text">
       <Wand2 className="mt-0.5 h-4 w-4 shrink-0 text-olive-ink" aria-hidden="true" />
       <div className="flex-1 space-y-1.5">
         <p>

@@ -1,10 +1,11 @@
 import { useId } from 'react';
 import { Check, Loader2, TriangleAlert } from 'lucide-react';
+import BrushLoader from '../BrushLoader';
 
 // Peças das abas das Configurações da conta, no mesmo traço do resto do modal.
 
 export const SMALL_BUTTON =
-  'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-60';
+  'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm px-3 py-1.5 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-60';
 
 export function PanelSection({ title, description, children, className = '' }) {
   const id = useId();
@@ -19,10 +20,7 @@ export function PanelSection({ title, description, children, className = '' }) {
 
 export function Loading({ children = 'Molhando o pincel...' }) {
   return (
-    <p className="flex items-center justify-center gap-2 py-10 italic text-umber">
-      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-      {children}
-    </p>
+    <BrushLoader label={children} className="py-10" />
   );
 }
 
@@ -91,7 +89,7 @@ export function ChoiceGroup({ label, options, value, onChange }) {
               tabIndex={checked ? 0 : -1}
               data-value={String(option.value)}
               onClick={() => onChange(option.value)}
-              className={`min-h-9 cursor-pointer rounded-[3px] border-[1.5px] px-3 text-sm transition-colors ${
+              className={`min-h-9 cursor-pointer rounded-sm border-[1.5px] px-3 text-sm transition-colors ${
                 checked ? 'border-accent-text bg-accent/15 font-semibold text-ink' : 'border-ink/25 text-ink-soft hover:border-ink/60 hover:text-ink'
               }`}
             >

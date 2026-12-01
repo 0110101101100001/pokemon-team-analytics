@@ -5,7 +5,7 @@ import { formatSlug } from '../../utils/filters';
 import { berryCategoryLabel, berryFlavors, firmnessLabel } from '../../utils/itemData';
 import EmptyState from '../EmptyState';
 
-const LABEL = 'block text-[10px] font-semibold uppercase text-umber';
+const LABEL = 'block text-xs font-semibold text-umber';
 // O sabor mais forte de qualquer Berry é 40.
 const FLAVOR_MAX = 40;
 
@@ -72,9 +72,9 @@ function BerryCard({ berry, onSelect }) {
 }
 
 /** Grade das Berries: categoria, sabores, Natural Gift, firmeza e crescimento. O toque abre o efeito em batalha. */
-function BerryGrid({ berries, onSelect }) {
+function BerryGrid({ berries, onSelect, onClearFilters }) {
   if (berries.length === 0) {
-    return <EmptyState title="nenhuma Berry com esses filtros" hint="Ajuste a busca, a função ou o tipo do Natural Gift." />;
+    return <EmptyState copy="berries" action={onClearFilters && { onClick: onClearFilters }} />;
   }
   return (
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

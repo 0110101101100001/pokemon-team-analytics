@@ -51,13 +51,13 @@ const MachineRow = memo(function MachineRow({
  * Lista de TMs, HMs e TRs de um jogo. `machines`: [{ code, move, type, damageClass, power, accuracy }].
  * O botão "Pokémon" abre quem aprende o golpe por máquina naquele jogo; some nos jogos sem esses dados na PokéAPI.
  */
-function MachineTable({ machines, gameId, gameLabel, openCode, onToggle, onSelectMove, entryByName, onSelectPokemon }) {
+function MachineTable({ machines, gameId, gameLabel, openCode, onToggle, onSelectMove, entryByName, onSelectPokemon, onClearFilters }) {
   const withLearners = hasMachineLearners(gameId);
   const loadLearners = useCallback((move) => fetchMachineLearners(gameId, move), [gameId]);
   const columns = withLearners ? 7 : 6;
 
   if (machines.length === 0) {
-    return <EmptyState title="nenhuma TM com esses filtros" hint="Ajuste a busca, o jogo ou o tipo do golpe." />;
+    return <EmptyState copy="machines" action={onClearFilters && { onClick: onClearFilters }} />;
   }
 
   return (

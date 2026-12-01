@@ -50,7 +50,7 @@ function SketchPlanForm({ plan, onChange, seed, pool, onRun, running, disabled }
         )}
         <ul className="flex flex-wrap items-center gap-1.5" aria-label="Pokémon fixos do rascunho">
           {seed.map((pokemon) => (
-            <li key={pokemon.id} className="flex items-center gap-1 rounded-[3px] border border-umber/25 bg-paper py-0.5 pl-0.5 pr-2.5 font-reading text-xs font-semibold text-smeargle-text">
+            <li key={pokemon.id} className="flex items-center gap-1 rounded-sm border border-umber/25 bg-paper py-0.5 pl-0.5 pr-2.5 font-reading text-xs font-semibold text-smeargle-text">
               <MiniSprite pokemon={pokemon} />
               {formatSlug(pokemon.name)}
             </li>
@@ -75,9 +75,9 @@ function SketchPlanForm({ plan, onChange, seed, pool, onRun, running, disabled }
               aria-pressed={plan.archetype === option.key}
               title={option.description}
               onClick={() => onChange({ archetype: option.key })}
-              className={`cursor-pointer rounded-[3px] border px-3 py-1.5 text-xs font-semibold transition-[background-color,border-color,box-shadow] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+              className={`cursor-pointer rounded-sm border px-3 py-1.5 text-xs font-semibold transition-[background-color,border-color,box-shadow] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
                 plan.archetype === option.key
-                  ? 'border-vermilion bg-vermilion text-paper shadow-[2px_2px_0_color-mix(in_srgb,var(--shadow-base)_25%,transparent)]'
+                  ? 'border-vermilion bg-vermilion text-paper shadow-hard-sm'
                   : 'border-ink/20 bg-paper text-smeargle-text hover:border-ink/45'
               }`}
             >
@@ -105,7 +105,7 @@ function SketchPlanForm({ plan, onChange, seed, pool, onRun, running, disabled }
                   type="button"
                   onClick={() => unban(pokemon.name)}
                   aria-label={`Voltar a usar ${formatSlug(pokemon.name)}`}
-                  className="flex cursor-pointer items-center gap-1 rounded-[3px] border border-paint-magenta/30 bg-paint-magenta/5 py-0.5 pl-0.5 pr-2 font-reading text-xs text-smeargle-text transition-colors hover:bg-paint-magenta/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                  className="flex cursor-pointer items-center gap-1 rounded-sm border border-paint-magenta/30 bg-paint-magenta/5 py-0.5 pl-0.5 pr-2 font-reading text-xs text-smeargle-text transition-colors hover:bg-paint-magenta/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
                 >
                   <MiniSprite pokemon={pokemon} faded />
                   <span className="line-through decoration-paint-magenta/60">{formatSlug(pokemon.name)}</span>

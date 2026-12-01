@@ -49,7 +49,7 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
   }, [index, onChange]);
 
   return (
-    <li className="rounded-[4px] border border-sepia/25 bg-paper/60 p-2">
+    <li className="rounded-md border border-sepia/25 bg-paper/60 p-2">
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <SuggestField
@@ -86,7 +86,7 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
             <span className="font-mono tabular-nums">· poder {move.power ?? 'variável'}</span>
           )}
           {canPowerUp(move) && (
-            <span role="group" aria-label={`Golpe ${index + 1} como Z, Max${gmaxMove ? ' ou G-Max' : ''}`} className="inline-flex overflow-hidden rounded-[3px] border-[1.5px] border-ink/60">
+            <span role="group" aria-label={`Golpe ${index + 1} como Z, Max${gmaxMove ? ' ou G-Max' : ''}`} className="inline-flex overflow-hidden rounded-sm border-[1.5px] border-ink/60">
               {modes.map(([option, label]) => (
                 <button
                   key={option || 'normal'}
@@ -110,7 +110,7 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
                 value={outcomes.some(([value]) => value === slot.outcome) ? slot.outcome : outcomes[0][0]}
                 onChange={(e) => patch({ outcome: e.target.value })}
                 aria-label={`Sorteio do golpe ${index + 1}`}
-                className="h-7 max-w-full cursor-pointer rounded-[3px] border-[1.5px] border-ink bg-paper px-1 font-reading text-xs text-ink"
+                className="h-7 max-w-full cursor-pointer rounded-sm border-[1.5px] border-ink bg-paper px-1 font-reading text-xs text-ink"
               >
                 {outcomes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
@@ -123,7 +123,7 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
                 value={slot.hits}
                 onChange={(e) => patch({ hits: Number(e.target.value) })}
                 aria-label={`Acertos do golpe ${index + 1}`}
-                className="h-7 cursor-pointer rounded-[3px] border-[1.5px] border-ink bg-paper px-1 font-mono text-xs tabular-nums text-ink"
+                className="h-7 cursor-pointer rounded-sm border-[1.5px] border-ink bg-paper px-1 font-mono text-xs tabular-nums text-ink"
               >
                 {hitRange(move).map((hits) => <option key={hits} value={hits}>{hits}×</option>)}
               </select>

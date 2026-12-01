@@ -1,4 +1,5 @@
 import datetime
+import logging
 import os
 import re
 import sys
@@ -9,7 +10,9 @@ import requests
 from dotenv import load_dotenv
 from supabase import Client, create_client
 
-# Carrega o .env da raiz do backend (subindo 2 níveis a partir de scrapers/)
+logger = logging.getLogger(__name__)
+
+# Roda também fora do servidor (python -m app.scrapers.update_smogon), então lê o .env do backend por conta própria.
 env_path = Path(__file__).resolve().parents[2] / ".env"
 load_dotenv(dotenv_path=env_path)
 
@@ -21,10 +24,23 @@ if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
 
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
-# Seções exatas do arquivo de moveset do Smogon
 SECTIONS = ["Abilities", "Items", "Spreads", "Moves", "Tera Types", "Teammates", "Checks and Counters"]
-# Metadados que sempre vêm logo após o nome do Pokémon
-METADATA_KEYS = ("Raw count:", "Avg. weight:", "Viability Ceiling:")
+# Metadados que sempre vêm logo após o nome do Pokémon: campo e conversão de cada um.
+METADATA = {
+    "Raw count": ("raw_count", int),
+    "Avg. weight": ("avg_weight", float),
+    "Viability Ceiling": ("viability_ceiling", int),
+}
+METADATA_KEYS = tuple(f"{label}:" for label in METADATA)
+# Seções no formato "<nome> <pct>%". Spreads aceita natures com '/', ex.: Jolly:0/252/4/0/0/252.
+PERCENT_SECTIONS = {
+    "Abilities": "abilities",
+    "Items": "items",
+    "Moves": "moves",
+    "Tera Types": "tera_types",
+    "Teammates": "teammates",
+    "Spreads": "spreads",
+}
 
 # Tiers da Geração 9 processados por padrão (os mesmos do seletor competitivo do frontend).
 DEFAULT_TIERS_GEN9: List[str] = [
@@ -76,14 +92,11 @@ def parse_moveset_stats(file_content: str) -> list:
     Isso garante que apenas o nome oficial do Pokémon entre em pokemon_name e que
     itens/habilidades/movimentos/spreads/counters fiquem agrupados no mesmo dicionário.
     """
-    raw_lines = file_content.splitlines()
-    # Normaliza: remove bordas '|' e espaços, descarta linhas em branco e separadores visuais
     lines = []
-    for line in raw_lines:
-        s = line.strip("|").strip()
-        if _is_border(s):
-            continue
-        lines.append(s)
+    for raw in file_content.splitlines():
+        s = raw.strip("|").strip()
+        if not _is_border(s):
+            lines.append(s)
 
     parsed_data = []
     current = None
@@ -94,7 +107,6 @@ def parse_moveset_stats(file_content: str) -> list:
     while i < n:
         line = lines[i]
 
-        # Lookahead: próximo conteúdo não-bordas
         j = i + 1
         while j < n and _is_border(lines[j]):
             j += 1
@@ -109,7 +121,6 @@ def parse_moveset_stats(file_content: str) -> list:
         )
 
         if is_pokemon_name:
-            # Fecha o bloco anterior (se houver) e inicia um novo
             if current is not None and current["name"]:
                 parsed_data.append(current)
             current = _new_poke(line)
@@ -121,62 +132,31 @@ def parse_moveset_stats(file_content: str) -> list:
             i += 1
             continue
 
-        # --- Metadados do Pokémon ---
-        if line.startswith("Raw count:"):
+        if line.startswith(METADATA_KEYS):
+            label, value = line.split(":", 1)
+            field, cast = METADATA[label]
             try:
-                current["raw_count"] = int(line.split(":", 1)[1].strip())
+                current[field] = cast(value.strip())
             except ValueError:
-                pass
-            i += 1
-            continue
-        elif line.startswith("Avg. weight:"):
-            try:
-                current["avg_weight"] = float(line.split(":", 1)[1].strip())
-            except ValueError:
-                pass
-            i += 1
-            continue
-        elif line.startswith("Viability Ceiling:"):
-            try:
-                current["viability_ceiling"] = int(line.split(":", 1)[1].strip())
-            except ValueError:
-                pass
+                pass  # Valor malformado mantém o padrão de _new_poke.
             i += 1
             continue
 
-        # --- Títulos de seção ---
         if line in SECTIONS:
             current_section = line
             i += 1
             continue
 
-        # --- Conteúdo das seções (chave-valor com %) ---
-        if current_section in ["Abilities", "Items", "Moves", "Tera Types", "Teammates"]:
+        if current_section in PERCENT_SECTIONS:
             match = re.match(r"(.+?)\s+([\d\.]+)%", line)
             if match:
-                name, pct = match.groups()
-                target = {
-                    "Abilities": current["abilities"],
-                    "Items": current["items"],
-                    "Moves": current["moves"],
-                    "Tera Types": current["tera_types"],
-                    "Teammates": current["teammates"],
-                }[current_section]
-                target[name.strip()] = float(pct)
+                key, pct = match.groups()
+                current[PERCENT_SECTIONS[current_section]][key.strip()] = float(pct)
             i += 1
             continue
 
-        # --- Spreads (aceita natures com '/', ex: Jolly:0/252/4/0/0/252) ---
-        elif current_section == "Spreads":
-            match = re.match(r"(.+?)\s+([\d\.]+)%", line)
-            if match:
-                spread, pct = match.groups()
-                current["spreads"][spread.strip()] = float(pct)
-            i += 1
-            continue
-
-        # --- Checks and Counters (com linha de KO/switch na sequência) ---
-        elif current_section == "Checks and Counters":
+        # Cada counter vem seguido de uma linha "(x% KOed / y% switched out)".
+        if current_section == "Checks and Counters":
             counter_match = re.match(r"(.+?)\s+([\d\.]+)\s+\(([\d\.]+)[±]([\d\.]+)\)", line)
             if counter_match:
                 c_name, score, _mean, _err = counter_match.groups()
@@ -202,7 +182,6 @@ def parse_moveset_stats(file_content: str) -> list:
 
         i += 1
 
-    # Último bloco
     if current is not None and current["name"]:
         parsed_data.append(current)
 
@@ -267,45 +246,47 @@ def run_sync(
         url_general = f"https://www.smogon.com/stats/{date}/{tier_file}.txt"
         url_moveset = f"https://www.smogon.com/stats/{date}/moveset/{tier_file}.txt"
 
-        print(f"\n=== Processando tier: {tier_base} ===")
-        print(f"Baixando estatísticas gerais de: {url_general}...")
+        logger.info("Smogon %s: baixando %s e %s", tier_base, url_general, url_moveset)
         resp_general = requests.get(url_general, timeout=REQUEST_TIMEOUT_S)
-
-        print(f"Baixando movesets de: {url_moveset}...")
         resp_moveset = requests.get(url_moveset, timeout=REQUEST_TIMEOUT_S)
 
         if resp_moveset.status_code != 200:
-            msg = f"Erro ao baixar o moveset de {tier_base}: Status {resp_moveset.status_code}. Pulando tier..."
-            print(msg)
+            msg = f"Moveset de {tier_base} indisponível (HTTP {resp_moveset.status_code}); tier pulado."
+            logger.warning(msg)
             results["errors"].append({tier_base: msg})
             continue
 
         moveset_data = parse_moveset_stats(resp_moveset.text)
-        general_data = parse_general_stats(resp_general.text) if resp_general.status_code == 200 else {}
+        if resp_general.status_code == 200:
+            general_data = parse_general_stats(resp_general.text)
+        else:
+            logger.warning(
+                "Uso geral de %s indisponível (HTTP %s); usage_percent fica vazio.",
+                tier_base, resp_general.status_code,
+            )
+            general_data = {}
 
-        print(f"Processados {len(moveset_data)} Pokémons de {tier_base}. Enviando ao Supabase...")
-
-        # Limpa a tabela do tier/mês antes de reenviar (evita registros lixo anteriores)
+        # Apaga o tier/mês antes do upsert para não sobrar Pokémon que saiu do arquivo da Smogon.
         supabase.table("smogon_stats").delete().eq("tier", tier_base).eq("date_month", f"{date}-01").execute()
 
         payloads = [
             {
                 "name": poke["name"],
-                "tier": tier_base,          # campo `format` da tabela (nome real da coluna: tier)
-                "date_month": f"{date}-01",  # date (dia 1); a coluna antiga `date` sai na fase B
+                "tier": tier_base,
+                "date_month": f"{date}-01",
                 "raw_count": poke["raw_count"],
                 "usage_percent": general_data.get(poke["name"], {}).get("usage_percentage"),
                 "abilities": poke["abilities"],
                 "items": poke["items"],
                 "spreads": poke["spreads"],
                 "moves": poke["moves"],
+                "tera_types": poke["tera_types"],
                 "teammates": poke["teammates"],
                 "checks_and_counters": poke["checks_and_counters"],
             }
             for poke in moveset_data
         ]
 
-        # Upsert em lotes usando a restrição de conflito única: (name, tier, date_month)
         for start in range(0, len(payloads), UPSERT_BATCH_SIZE):
             supabase.table("smogon_stats").upsert(
                 payloads[start:start + UPSERT_BATCH_SIZE], on_conflict="name,tier,date_month"
@@ -317,14 +298,18 @@ def run_sync(
             "pokemons": count,
         })
         results["total_pokemons"] += count
-        print(f"Tier {tier_base} sincronizado com sucesso!")
+        logger.info("Smogon %s: %d Pokémon gravados", tier_base, count)
 
-    print("\nBanco de dados sincronizado com sucesso para todos os tiers!")
+    logger.info(
+        "Sincronização da Smogon (%s): %d tiers, %d Pokémon, %d erros",
+        date, len(results["tiers_processados"]), results["total_pokemons"], len(results["errors"]),
+    )
     return results
 
 
 if __name__ == "__main__":
     # Uso: python -m app.scrapers.update_smogon [AAAA-MM]
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     summary = run_sync(date=sys.argv[1] if len(sys.argv) > 1 else None)
-    # Código de saída != 0 para o agendador (Render Cron Job) marcar a execução como falhada.
+    # Código de saída != 0 para quem agendou a execução marcá-la como falhada.
     sys.exit(1 if summary["errors"] or not summary["tiers_processados"] else 0)

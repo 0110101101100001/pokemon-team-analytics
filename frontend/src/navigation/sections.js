@@ -14,7 +14,7 @@ export const SECTIONS = [
     label: 'Tipos',
     shortLabel: 'Tipos',
     icon: Grid3x3,
-    pigment: '#9CC5A1',
+    pigment: '#93AEE6',
     title: 'Tabela de tipos',
     description: 'Tabela de tipos Pokémon interativa: matriz 18×18 de efetividade, resumo de cada tipo e calculadora de defesa para tipo duplo.',
   },

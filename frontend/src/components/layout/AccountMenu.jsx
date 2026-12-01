@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useId, useRef, useState } from 'react';
-import { BookMarked, Loader2, LogOut, Palette, Swords, UserRound } from 'lucide-react';
+import { BookMarked, ChevronDown, Loader2, LogOut, Palette, Swords, UserRound } from 'lucide-react';
 import ProfilePhoto from '../profile/ProfilePhoto';
 
 // Itens do menu da conta, na ordem: cada um abre o modal das configurações numa aba (ids de account/accountTabs.js).
@@ -11,7 +11,7 @@ const TAB_ITEMS = [
 ];
 
 const ITEM_CLASS =
-  'flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-[3px] px-3 text-left font-reading text-[15px] text-ink transition-colors hover:bg-ink/[0.07] focus:outline-none focus-visible:bg-ink/[0.07] focus-visible:ring-2 focus-visible:ring-accent-text disabled:cursor-wait disabled:opacity-60';
+  'flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-sm px-3 text-left font-reading text-[15px] text-ink transition-colors hover:bg-ink/[0.07] focus:outline-none focus-visible:bg-ink/[0.07] focus-visible:ring-2 focus-visible:ring-accent-text disabled:cursor-wait disabled:opacity-60';
 
 /**
  * Menu da conta no header (logado): só o avatar, que abre um menu ancorado à direita com o nome e o e-mail,
@@ -103,12 +103,16 @@ function AccountMenu({ profileId, iconStyle, account, compact, onOpenAccount, on
         aria-expanded={open}
         aria-controls={open ? `${ids}-menu` : undefined}
         aria-label={`Menu da conta de ${account.name}`}
-        title={account.name}
+        title="Conta"
         data-compact={compact ? '' : undefined}
         className="profile-avatar account-avatar account-menu-avatar"
       >
         <ProfilePhoto id={profileId} initial={account.initial} iconStyle={iconStyle} />
       </button>
+      {/* Indício de que o avatar abre um menu: um ▾ no canto, fora do círculo (o recorte dele o cortaria). */}
+      <span aria-hidden="true" className="account-menu-caret">
+        <ChevronDown className={`h-3 w-3 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} strokeWidth={3} />
+      </span>
 
       {open && (
         <div
@@ -116,7 +120,7 @@ function AccountMenu({ profileId, iconStyle, account, compact, onOpenAccount, on
           role="menu"
           aria-label="Conta"
           onKeyDown={onMenuKeyDown}
-          className="absolute right-0 top-[calc(100%+8px)] z-50 w-[min(18rem,calc(100vw-1.5rem))] rounded-[6px] border-[1.5px] border-ink bg-surface p-1.5 text-ink shadow-panel animate-fade-in motion-reduce:animate-none"
+          className="absolute right-0 top-[calc(100%+8px)] z-50 w-[min(18rem,calc(100vw-1.5rem))] rounded-md border-[1.5px] border-ink bg-surface p-1.5 text-ink shadow-panel animate-fade-in motion-reduce:animate-none"
         >
           <div role="none" className="flex items-center gap-2.5 px-2 pb-2 pt-1">
             <span className="profile-avatar !h-9 !w-9 shrink-0" aria-hidden="true">

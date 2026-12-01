@@ -15,10 +15,12 @@ from app.services.ml_recommendation_service import (
     build_composite_recommendations,
 )
 from app.services.pokeapi_service import (
+    PokeAPIUnavailable,
     fetch_many_pokemon_data,
     get_pokemon_types_from_pokeapi,
     analyze_team_damage_profile,
     initialize_type_system,
+    missing_team_types,
 )
 from app.services.tier_model import load_tier_model
 
@@ -32,6 +34,7 @@ async def build_recommendation(
     tier = request.tier or DEFAULT_TIER
     team = [t.strip() for t in request.team if t.strip()]
     team_lower = {t.lower() for t in team}
+    limit = max(request.limit or 5, 1)
 
     logger.info(
         "Iniciando recomendação ML | tier=%s | time=%s", tier, team
@@ -43,15 +46,13 @@ async def build_recommendation(
         all_types = await initialize_type_system(client)
 
         if not all_types:
-            raise ValueError(
-                "Não foi possível carregar os tipos oficiais da PokeAPI."
-            )
+            raise PokeAPIUnavailable("Não foi possível carregar os tipos oficiais da PokeAPI.")
 
         affinity_results = get_affinity_recommendations(
             team=team,
             similarity_matrix=model.similarity_matrix,
             usage_map=model.usage_map,
-            top_k=max(request.limit or 5, 1) * 4,
+            top_k=limit * 4,
         )
 
         if not affinity_results:
@@ -61,12 +62,12 @@ async def build_recommendation(
             ]
             affinity_results = [
                 {"name": name, "affinity_score": 0.0, "synergy_with": ""}
-                for name in fallback_names[: max(request.limit or 5, 1) * 4]
+                for name in fallback_names[: limit * 4]
             ]
 
         team_pokeapi_data = await fetch_many_pokemon_data(team)
         team_analysis = analyze_team_damage_profile(team_pokeapi_data, all_types)
-        missing_types = team_analysis.get("missing", [])
+        missing_types = missing_team_types(team_pokeapi_data)
 
         logger.info(
             "Tipos faltando: %s | Candidatos de afinidade: %d",
@@ -78,12 +79,11 @@ async def build_recommendation(
         candidate_pokeapi_data = await fetch_many_pokemon_data(candidate_names)
 
         composite = build_composite_recommendations(
-            team=team,
             affinity_results=affinity_results,
             usage_map=model.usage_map,
             pokeapi_data_map=candidate_pokeapi_data,
             missing_types=missing_types,
-            top_k=max(request.limit or 5, 1),
+            top_k=limit,
         )
 
     recommendations: List[PokemonRecommendation] = []

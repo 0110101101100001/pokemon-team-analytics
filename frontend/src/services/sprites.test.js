@@ -43,8 +43,16 @@ describe('heroSpriteSources', () => {
   });
 
   it('sem os campos da PokéAPI, monta as URLs pelo número', () => {
-    expect(heroSpriteSources({ id: 1 }, { style: '3d-animated' })).toEqual([
+    expect(heroSpriteSources({ id: 1 }, { style: '3d-animated' }).filter((url) => url.startsWith(CDN))).toEqual([
       `${CDN}/other/showdown/1.gif`, `${CDN}/other/official-artwork/1.png`, `${CDN}/1.png`,
+    ]);
+  });
+
+  it('se a CDN recusar (limite do jsDelivr), tenta o mesmo sprite no GitHub antes de mudar de estilo', () => {
+    const sources = heroSpriteSources(pikachu, { style: '2d-animated', shiny: true });
+    expect(sources.slice(0, 2)).toEqual([
+      `${CDN}/versions/generation-v/black-white/animated/shiny/25.gif`,
+      `${RAW}/versions/generation-v/black-white/animated/shiny/25.gif`,
     ]);
   });
 

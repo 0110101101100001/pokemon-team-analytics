@@ -11,9 +11,30 @@ POKEAPI_POKEMON_BASE_URL = "https://pokeapi.co/api/v2/pokemon"
 POKEAPI_TYPE_BASE_URL = "https://pokeapi.co/api/v2/type"
 
 _POKEAPI_SEMAPHORE = asyncio.Semaphore(10)
-_POKEAPI_POKEMON_CACHE: Dict[str, Optional[Dict[str, Any]]] = {}
+_POKEAPI_POKEMON_CACHE: Dict[str, Dict[str, Any]] = {}
 _TYPE_NAMES_CACHE: Optional[List[str]] = None
 _DAMAGE_RELATIONS_CACHE: Dict[str, Dict[str, Any]] = {}
+_RELATION_KEYS = (
+    "double_damage_from",
+    "double_damage_to",
+    "half_damage_from",
+    "half_damage_to",
+    "no_damage_from",
+    "no_damage_to",
+)
+
+
+# /type também lista "unknown", "shadow" e "stellar", que não são tipos de Pokémon.
+POKEMON_TYPES = (
+    "Normal", "Fire", "Water", "Electric", "Grass", "Ice", "Fighting", "Poison", "Ground",
+    "Flying", "Psychic", "Bug", "Rock", "Ghost", "Dragon", "Dark", "Steel", "Fairy",
+)
+NOT_FOUND_ERROR = "Pokémon não encontrado na PokéAPI."
+UNAVAILABLE_ERROR = "PokéAPI indisponível no momento."
+
+
+class PokeAPIUnavailable(Exception):
+    """A PokéAPI não respondeu com dados que a recomendação não pode dispensar (os tipos)."""
 
 
 def normalize_for_pokeapi(name: str) -> str:
@@ -25,9 +46,12 @@ def normalize_for_pokeapi(name: str) -> str:
     return name
 
 
-async def fetch_pokemon_data(
-    client: httpx.AsyncClient, name: str
-) -> Optional[Dict[str, Any]]:
+def _failure(message: str) -> Dict[str, Any]:
+    return {"types": [], "base_stats": None, "sprite_url": None, "pokeapi_error": message}
+
+
+async def fetch_pokemon_data(client: httpx.AsyncClient, name: str) -> Dict[str, Any]:
+    """Tipos, atributos base e sprite; numa falha, ``pokeapi_error`` diz o motivo e o resto vem vazio."""
     normalized = normalize_for_pokeapi(name)
 
     if normalized in _POKEAPI_POKEMON_CACHE:
@@ -40,8 +64,9 @@ async def fetch_pokemon_data(
 
             if resp.status_code == 404:
                 logger.warning("PokeAPI 404 para '%s' (normalizado: '%s')", name, normalized)
-                _POKEAPI_POKEMON_CACHE[normalized] = None
-                return None
+                # Só o 404 é definitivo; falhas de rede ou 5xx não entram no cache e são tentadas de novo.
+                _POKEAPI_POKEMON_CACHE[normalized] = _failure(NOT_FOUND_ERROR)
+                return _POKEAPI_POKEMON_CACHE[normalized]
 
             resp.raise_for_status()
             data = resp.json()
@@ -70,49 +95,17 @@ async def fetch_pokemon_data(
             _POKEAPI_POKEMON_CACHE[normalized] = result
             return result
 
-        except httpx.HTTPStatusError as exc:
-            logger.warning(
-                "PokeAPI HTTP error para '%s': %s",
-                name,
-                exc.response.status_code if exc.response else "unknown",
-            )
-        except httpx.RequestError as exc:
-            logger.warning(
-                "PokeAPI request error para '%s': %s",
-                name,
-                exc,
-            )
-        except Exception as exc:
-            logger.warning(
-                "PokeAPI erro inesperado para '%s': %s",
-                name,
-                exc,
-            )
-
-    _POKEAPI_POKEMON_CACHE[normalized] = None
-    return None
+        except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+            logger.warning("PokeAPI falhou para '%s': %r", name, exc)
+            return _failure(UNAVAILABLE_ERROR)
 
 
-async def fetch_many_pokemon_data(
-    names: List[str],
-) -> Dict[str, Optional[Dict[str, Any]]]:
-    results: Dict[str, Optional[Dict[str, Any]]] = {}
+async def fetch_many_pokemon_data(names: List[str]) -> Dict[str, Dict[str, Any]]:
     unique_names = list(dict.fromkeys(names))
 
     async with httpx.AsyncClient() as client:
-        tasks = [
-            fetch_pokemon_data(client, name) for name in unique_names
-        ]
-        fetched = await asyncio.gather(*tasks, return_exceptions=True)
-
-    for name, result in zip(unique_names, fetched):
-        if isinstance(result, Exception):
-            logger.error("Exceção ao buscar '%s' na PokeAPI: %s", name, result)
-            results[name] = None
-        else:
-            results[name] = result
-
-    return results
+        fetched = await asyncio.gather(*(fetch_pokemon_data(client, name) for name in unique_names))
+    return dict(zip(unique_names, fetched))
 
 
 async def fetch_all_type_names(
@@ -128,13 +121,11 @@ async def fetch_all_type_names(
             resp = await client.get(POKEAPI_TYPE_BASE_URL, timeout=10.0)
             resp.raise_for_status()
             data = resp.json()
-            type_names = [
-                entry["name"] for entry in data.get("results", [])
-            ]
+            type_names = [entry["name"] for entry in data.get("results", [])]
             _TYPE_NAMES_CACHE = type_names
             return type_names
-        except Exception as exc:
-            logger.error("Erro ao buscar tipos na PokeAPI /type: %s", exc)
+        except (httpx.HTTPError, ValueError, KeyError) as exc:
+            logger.error("Erro ao buscar tipos na PokeAPI /type: %r", exc)
             return []
 
 
@@ -152,35 +143,14 @@ async def fetch_damage_relations(
             data = resp.json()
 
             damage_relations = data.get("damage_relations", {})
-
             result = {
-                "double_damage_from": [
-                    entry["name"] for entry in damage_relations.get("double_damage_from", [])
-                ],
-                "double_damage_to": [
-                    entry["name"] for entry in damage_relations.get("double_damage_to", [])
-                ],
-                "half_damage_from": [
-                    entry["name"] for entry in damage_relations.get("half_damage_from", [])
-                ],
-                "half_damage_to": [
-                    entry["name"] for entry in damage_relations.get("half_damage_to", [])
-                ],
-                "no_damage_from": [
-                    entry["name"] for entry in damage_relations.get("no_damage_from", [])
-                ],
-                "no_damage_to": [
-                    entry["name"] for entry in damage_relations.get("no_damage_to", [])
-                ],
+                key: [entry["name"] for entry in damage_relations.get(key, [])]
+                for key in _RELATION_KEYS
             }
-
             _DAMAGE_RELATIONS_CACHE[type_name] = result
             return result
-
-        except Exception as exc:
-            logger.error(
-                "Erro ao buscar damage_relations do tipo '%s': %s", type_name, exc
-            )
+        except (httpx.HTTPError, ValueError, KeyError) as exc:
+            logger.error("Erro ao buscar damage_relations do tipo '%s': %r", type_name, exc)
             return {}
 
 
@@ -193,10 +163,7 @@ async def initialize_type_system(
         logger.warning("Não foi possível carregar tipos da PokeAPI.")
         return []
 
-    tasks = [
-        fetch_damage_relations(client, type_name) for type_name in all_types
-    ]
-    await asyncio.gather(*tasks, return_exceptions=True)
+    await asyncio.gather(*(fetch_damage_relations(client, type_name) for type_name in all_types))
 
     logger.info(
         "Sistema de tipos inicializado: %d tipos carregados da PokeAPI.",
@@ -205,12 +172,8 @@ async def initialize_type_system(
     return all_types
 
 
-def get_all_type_names() -> Optional[List[str]]:
-    return _TYPE_NAMES_CACHE
 
 
-def get_damage_relations(type_name: str) -> Dict[str, Any]:
-    return _DAMAGE_RELATIONS_CACHE.get(type_name, {})
 
 
 def get_pokemon_types_from_pokeapi(
@@ -221,20 +184,12 @@ def get_pokemon_types_from_pokeapi(
     return pokeapi_data.get("types", []) or []
 
 
-def analyze_team_types_from_data(
-    team_pokeapi_data: Dict[str, Optional[Dict[str, Any]]],
-    all_types: List[str],
-) -> Dict[str, Any]:
-    covered: set = set()
-    for name, data in team_pokeapi_data.items():
-        for t in get_pokemon_types_from_pokeapi(data):
-            covered.add(t)
 
-    missing = [t for t in all_types if t not in covered]
-    return {
-        "covered": sorted(covered),
-        "missing": missing,
-    }
+
+def missing_team_types(team_pokeapi_data: Dict[str, Optional[Dict[str, Any]]]) -> List[str]:
+    """Tipos que nenhum membro do time tem, na ordem oficial."""
+    present = {t for data in team_pokeapi_data.values() for t in get_pokemon_types_from_pokeapi(data)}
+    return [t for t in POKEMON_TYPES if t not in present]
 
 
 def analyze_team_damage_profile(

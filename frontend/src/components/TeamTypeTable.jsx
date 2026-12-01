@@ -14,7 +14,7 @@ const MULTIPLIER_STYLE = {
 };
 
 const CELL = 'h-8 px-1 text-center tabular-nums';
-const HEAD = 'px-1.5 pb-2 text-[10px] font-semibold uppercase tracking-wider text-smeargle-textDim/80';
+const HEAD = 'px-1.5 pb-2 text-xs font-semibold text-smeargle-textDim/80';
 
 function buildRows(team) {
   return TYPE_NAMES.map((type) => {
@@ -41,7 +41,7 @@ function TeamTypeTable({ team }) {
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-[4px] border border-umber/20 bg-paper/70">
+      <div className="overflow-x-auto rounded-md border border-umber/20 bg-paper/70">
         <table className="w-full border-collapse font-reading text-xs text-smeargle-text">
           <thead>
             <tr className="border-b border-umber/20">

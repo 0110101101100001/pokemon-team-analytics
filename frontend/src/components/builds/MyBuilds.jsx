@@ -2,6 +2,9 @@ import { memo, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import {
   Calculator, Check, ClipboardCopy, FileInput, Loader2, Pencil, Search, Trash2, TriangleAlert, X,
 } from 'lucide-react';
+import BrushLoader from '../BrushLoader';
+import EmptyState from '../EmptyState';
+import { CALCULATOR_HREF } from '../../navigation/sections';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import { useAppActions } from './appActions';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
@@ -19,13 +22,13 @@ import MOVE_LIST from '../../data/moves.json';
 const MOVE_TYPE = new Map(MOVE_LIST.map(([slug, type]) => [slug, type]));
 const SEARCH_DELAY_MS = 250;
 const SMALL_BUTTON =
-  'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[3px] px-2.5 py-1 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm px-2.5 py-1 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50';
 
 function MoveChip({ name }) {
   const type = MOVE_TYPE.get(toPokeApiSlug(name));
   return (
     <li
-      className="rounded-[2px] border border-line bg-surface px-1.5 py-0.5 text-xs text-ink"
+      className="rounded-sm border border-line bg-surface px-1.5 py-0.5 text-xs text-ink"
       // A faixa à esquerda leva a cor do tipo (tokens --type-* de index.css); sem tipo conhecido, só a borda.
       style={type ? { boxShadow: `inset 3px 0 0 var(--type-${type})` } : undefined}
       title={type ? `${name} (${type})` : name}
@@ -222,7 +225,7 @@ function ImportForm({ userId, onImported, onClose }) {
         rows={8}
         spellCheck={false}
         placeholder={'Smeargle @ Focus Sash\nAbility: Own Tempo\nLevel: 50\nTera Type: Ghost\nEVs: 252 HP / 4 Def / 252 Spe\nJolly Nature\n- Spore\n- Fake Out\n- Follow Me\n- Wide Guard'}
-        className="w-full rounded-[3px] border-[1.5px] border-line-strong bg-paper p-2 font-mono text-xs text-ink"
+        className="w-full rounded-sm border-[1.5px] border-line-strong bg-paper p-2 font-mono text-xs text-ink"
       />
       {parsed.length > 0 && (
         <div className="mt-2 text-sm" aria-live="polite">
@@ -333,21 +336,13 @@ function MyBuilds({ userId, pool }) {
 
       <div className="mt-3">
         {state.status === 'loading' ? (
-          <p className="flex items-center justify-center gap-2 py-8 italic text-umber">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            Carregando builds...
-          </p>
+          <BrushLoader label="Carregando builds..." className="py-8" />
         ) : state.status === 'error' ? (
-          <p role="alert" className="py-6 text-center text-danger">Não foi possível carregar suas builds agora.</p>
+          <EmptyState copy="networkError" role="alert" className="py-8" action={{ onClick: () => setReload((value) => value + 1) }} />
         ) : state.rows.length === 0 ? (
-          <div className="py-8 text-center">
-            <p className="italic text-ink-soft">{filtering ? 'Nenhuma build com esse filtro.' : 'Nenhuma build salva ainda'}</p>
-            {!filtering && (
-              <p className="mt-1 text-sm text-umber">
-                Use “Salvar build” na Calculadora, no Team Builder ou nas builds da Smogon na ficha de um Pokémon, ou importe do Showdown.
-              </p>
-            )}
-          </div>
+          filtering
+            ? <EmptyState copy="buildsFiltered" className="py-8" />
+            : <EmptyState copy="builds" className="py-8" action={{ href: CALCULATOR_HREF }} />
         ) : (
           <>
             <ul className="grid gap-2.5">

@@ -1,5 +1,5 @@
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, NotebookPen, Search, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Loader2, NotebookPen, Scale, Search, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
 import GameOptions from './GameOptions';
 import { BrushUnderline } from './InkDecor';
 import {
@@ -11,8 +11,10 @@ import { FIXED_FILTERS, GENERATIONS, createFilter, eggGroupLabel, filterKey, for
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { SORTS } from '../utils/pokedexView';
 import ViewToggle from './layout/ViewToggle';
+import BottomSheet from './layout/BottomSheet';
 
 // No celular os selects de filtro dividem a linha em três (6 colunas, 2 cada); do sm em diante, uma coluna cada.
+// Numa linha só (xl), todos os selects com a mesma largura: os sublinhados ficam do mesmo tamanho.
 const NARROW = 'col-span-2 sm:col-span-1 xl:w-40 xl:shrink-0';
 
 const SEARCH_DEBOUNCE_MS = 150;
@@ -98,6 +100,131 @@ const SuggestInput = memo(function SuggestInput({ id, label, placeholder, loadOp
   );
 });
 
+/**
+ * Geração (ou o jogo da Pokédex regional) e Tipo: os mesmos selects na barra do header (sm+) e no sheet de filtros do
+ * celular. `itemClassName` vai em cada um.
+ */
+function ScopeSelects({ regional, gameId, onGameChange, onAddFilter, typesFull, itemClassName }) {
+  const handleSelect = useCallback((type) => (e) => {
+    if (e.target.value) onAddFilter(createFilter(type, e.target.value));
+    e.target.value = '';
+  }, [onAddFilter]);
+  const handleGame = useCallback((e) => onGameChange(e.target.value), [onGameChange]);
+
+  return (
+    <>
+      {regional ? (
+        <HeaderSelect label="Jogo da Pokédex regional" value={gameId} onChange={handleGame} className={itemClassName}>
+          <GameOptions games={GAMES} />
+        </HeaderSelect>
+      ) : (
+        <HeaderSelect label="Filtrar por geração" placeholder="Geração" onChange={handleSelect('generation')} className={itemClassName}>
+          {GENERATIONS.map((gen) => (
+            <option key={gen.value} value={gen.value} className={OPTION_CLASS}>{gen.label}</option>
+          ))}
+        </HeaderSelect>
+      )}
+
+      {/* Com dois tipos escolhidos o select trava: para trocar, tira-se um nos filtros ativos. */}
+      <HeaderSelect
+        label={typesFull ? 'Filtrar por tipo (já há dois tipos; tire um nos filtros ativos para trocar)' : 'Filtrar por tipo'}
+        placeholder={typesFull ? 'Tipos: 2 de 2' : 'Tipo'}
+        onChange={handleSelect('type')}
+        disabled={typesFull}
+        className={itemClassName}
+      >
+        {TYPE_NAMES.map((type) => (
+          <option key={type} value={type} data-type={type} className={OPTION_CLASS}>{formatSlug(type)}</option>
+        ))}
+      </HeaderSelect>
+    </>
+  );
+}
+
+/**
+ * Filtros do celular em bottom sheet, nas cores do header: Geração (ou jogo) e Tipo, os filtros avançados e os
+ * filtros ativos, com Limpar e Aplicar. Os filtros valem na hora, como na barra; Aplicar só fecha o sheet.
+ */
+function FiltersSheet({ onClose, regional, gameId, onGameChange, onAddFilter, typesFull, eggGroups, activeFilters, onRemoveFilter, onClearFilters }) {
+  const firstRef = useRef(null);
+  return (
+    <BottomSheet label="Filtros" onClose={onClose} initialFocusRef={firstRef} className="bg-header text-header-ink">
+      <div className="px-4 pb-2">
+        <h2 ref={firstRef} tabIndex={-1} className="mb-2 font-serif text-lg font-bold focus:outline-none">Filtros</h2>
+        <div className="grid grid-cols-2 gap-2">
+          <ScopeSelects regional={regional} gameId={gameId} onGameChange={onGameChange} onAddFilter={onAddFilter} typesFull={typesFull} itemClassName="" />
+        </div>
+        <AdvancedFiltersComponent eggGroups={eggGroups} onAddFilter={onAddFilter} activeFilters={activeFilters} onRemoveFilter={onRemoveFilter} />
+
+        {activeFilters.length > 0 && (
+          <ul aria-label="Filtros ativos" className="mt-3 flex flex-wrap gap-1.5">
+            {activeFilters.map((filter) => {
+              const key = filterKey(filter);
+              return (
+                <li key={key}>
+                  <button
+                    type="button"
+                    onClick={() => onRemoveFilter(key)}
+                    aria-label={`Remover ${filter.label}`}
+                    className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] border-header-ink/55 bg-header-solid px-3 font-reading text-sm text-header-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-pistachio/70"
+                  >
+                    {filter.label}
+                    <X className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        <div className="mt-4 flex gap-2">
+          <button type="button" onClick={onClearFilters} disabled={activeFilters.length === 0} className={`${HEADER_BUTTON_CLASS} flex-1 disabled:cursor-not-allowed disabled:opacity-50`}>
+            Limpar
+          </button>
+          <button type="button" onClick={onClose} className={`${HEADER_BUTTON_CLASS} flex-1 border-paint-pistachio font-semibold`}>
+            Aplicar
+          </button>
+        </div>
+      </div>
+    </BottomSheet>
+  );
+}
+
+const isTypingTarget = (element) =>
+  element instanceof HTMLElement && (element.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName));
+
+/**
+ * Atalho "/": põe o foco na busca da Pokédex. Ignorado com modificadores, enquanto se digita em outro campo e com um
+ * diálogo aberto (ficha, configurações, sheet), para a tecla continuar escrevendo onde a pessoa está.
+ */
+function useSlashFocus(inputRef) {
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+      if (isTypingTarget(event.target) || document.querySelector('[aria-modal="true"]')) return;
+      const input = inputRef.current;
+      if (!input || !input.offsetParent) return;
+      event.preventDefault();
+      input.focus();
+      input.select();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [inputRef]);
+}
+
+/** Dica do atalho dentro da busca, só no desktop e com o campo vazio e fora de foco. */
+function SlashHint() {
+  return (
+    <kbd
+      aria-hidden="true"
+      className="pointer-events-none absolute right-1.5 top-1/2 hidden h-6 min-w-6 -translate-y-1/2 items-center justify-center rounded-sm border border-[color:var(--kbd-border)] px-1.5 font-mono text-xs leading-none text-[color:var(--kbd-text)] lg:inline-flex lg:peer-focus:hidden"
+    >
+      /
+    </kbd>
+  );
+}
+
 function FiltersBar({
   initialQuery = '',
   onSearchChange,
@@ -114,7 +241,15 @@ function FiltersBar({
   view,
   onViewChange,
   compact = false,
+  typesFull = false,
+  activeFilters = [],
+  onRemoveFilter,
+  onClearFilters,
+  eggGroups = [],
+  compareSelecting = false,
+  onToggleCompareSelecting,
 }) {
+  const [sheetOpen, setSheetOpen] = useState(false);
   // A barra é desmontada ao sair da aba Pokédex; `initialQuery` devolve o texto da busca na volta.
   const [query, setQuery] = useState(initialQuery);
   // O campo responde a cada tecla; a lista só é refiltrada quando a digitação pausa.
@@ -124,59 +259,70 @@ function FiltersBar({
 
   const handleSearch = useCallback((e) => setQuery(e.target.value), []);
 
-  const handleSelect = useCallback((type) => (e) => {
-    if (e.target.value) onAddFilter(createFilter(type, e.target.value));
-    e.target.value = '';
-  }, [onAddFilter]);
-
-  const handleGame = useCallback((e) => onGameChange(e.target.value), [onGameChange]);
   const handleSort = useCallback((e) => onSortChange(e.target.value), [onSortChange]);
+  const searchRef = useRef(null);
+  useSlashFocus(searchRef);
 
-  // Até xl: recorte e busca numa linha e, na de baixo, Geração, Tipo, Avançados, Ordenar e Grade/Lista, para a busca
+  // Celular: recorte e busca numa linha e, na de baixo, Filtros (o sheet com Geração, Tipo e os avançados), Ordenar
+  // e Grade/Lista. De sm a xl: recorte e busca numa linha e, na de baixo, Geração, Tipo, Avançados, Ordenar e Grade/Lista, para a busca
   // nunca ficar espremida. No celular essa segunda linha se recolhe ao rolar (`compact`), a não ser que os filtros
   // avançados estejam abertos. xl+ (1280px): tudo numa linha só; abaixo disso a busca ficaria espremida (os wrappers viram `contents` e somem do layout).
   const filtersHidden = compact && !advancedOpen;
   const regional = scope === 'regional';
 
   return (
-    <div className="flex w-full flex-col xl:flex-row xl:items-center xl:gap-2">
+    <div className="flex w-full flex-col xl:flex-row xl:items-center xl:gap-4">
       <div className="flex items-center gap-1.5 sm:gap-2 xl:contents">
         <HeaderSegmented label="Recorte da Pokédex" options={SCOPES} value={scope} onChange={onScopeChange} className="shrink-0" />
-        <label className="relative w-full min-w-0 xl:flex-1">
+        <label className="relative w-full min-w-0 xl:max-w-[520px] xl:flex-[1_1_360px]">
           <Search className="absolute left-1 top-1/2 -translate-y-1/2 w-4 h-4 text-header-ink/85" aria-hidden="true" />
           <input
+            ref={searchRef}
             type="search"
-            className={TEXT_INPUT_CLASS}
+            aria-keyshortcuts="/"
+            className={`${TEXT_INPUT_CLASS} peer lg:pr-9`}
             placeholder={regional ? 'Nome ou número regional...' : 'Nome ou número (ex.: 25)...'}
             aria-label={`Pesquisar Pokémon por nome ou número da Pokédex ${regional ? 'regional' : 'nacional'}`}
             value={query}
             onChange={handleSearch}
           />
+          {!query && <SlashHint />}
         </label>
       </div>
 
       <div
-        className={`grid grid-cols-6 gap-1.5 transition-[max-height,opacity,margin] duration-200 motion-reduce:transition-none max-sm:overflow-hidden sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_minmax(0,1fr)_auto] sm:gap-2 sm:max-xl:mt-2 xl:contents ${
+        className={`flex items-center gap-1.5 transition-[max-height,opacity,margin] sm:grid duration-200 motion-reduce:transition-none max-sm:overflow-hidden sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_minmax(0,1fr)_auto_auto] sm:gap-2 sm:max-xl:mt-2 xl:ml-auto xl:flex xl:gap-3 ${
           filtersHidden ? 'max-sm:invisible max-sm:mt-0 max-sm:max-h-0 max-sm:opacity-0' : 'max-sm:mt-1.5 max-sm:max-h-[5.25rem]'
         }`}
       >
-      {regional ? (
-        <HeaderSelect label="Jogo da Pokédex regional" value={gameId} onChange={handleGame} className={NARROW}>
-          <GameOptions games={GAMES} />
-        </HeaderSelect>
-      ) : (
-        <HeaderSelect label="Filtrar por geração" placeholder="Geração" onChange={handleSelect('generation')} className={NARROW}>
-          {GENERATIONS.map((gen) => (
-            <option key={gen.value} value={gen.value} className={OPTION_CLASS}>{gen.label}</option>
-          ))}
-        </HeaderSelect>
-      )}
+      <ScopeSelects
+        regional={regional}
+        gameId={gameId}
+        onGameChange={onGameChange}
+        onAddFilter={onAddFilter}
+        typesFull={typesFull}
+        itemClassName={`max-sm:hidden ${NARROW}`}
+      />
 
-      <HeaderSelect label="Filtrar por tipo" placeholder="Tipo" onChange={handleSelect('type')} className={NARROW}>
-        {TYPE_NAMES.map((type) => (
-          <option key={type} value={type} data-type={type} className={OPTION_CLASS}>{formatSlug(type)}</option>
-        ))}
-      </HeaderSelect>
+      <button
+        type="button"
+        onClick={(event) => {
+          event.currentTarget.focus();
+          setSheetOpen(true);
+        }}
+        aria-haspopup="dialog"
+        aria-expanded={sheetOpen}
+        aria-label={activeFilters.length ? `Filtros (${activeFilters.length} ativos)` : 'Filtros'}
+        className={`${HEADER_BUTTON_CLASS} shrink-0 px-3 sm:hidden`}
+      >
+        <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+        Filtros
+        {activeFilters.length > 0 && (
+          <span className="rounded-full bg-[color:var(--header-accent-text,var(--paint-pistachio))] px-1.5 font-mono text-[11px] font-bold tabular-nums text-header">
+            {activeFilters.length}
+          </span>
+        )}
+      </button>
 
       <button
         type="button"
@@ -184,7 +330,7 @@ function FiltersBar({
         aria-expanded={advancedOpen}
         aria-controls="advanced-filters"
         aria-label={advancedCount > 0 ? `Filtros avançados (${advancedCount} ativos)` : 'Filtros avançados'}
-        className={`${HEADER_BUTTON_CLASS} col-span-2 px-2 sm:col-span-1 sm:px-3 xl:shrink-0 ${advancedOpen ? 'border-paint-pistachio' : ''}`}
+        className={`${HEADER_BUTTON_CLASS} col-span-2 px-2 max-sm:hidden sm:col-span-1 sm:px-3 xl:shrink-0 ${advancedOpen ? 'border-paint-pistachio' : ''}`}
       >
         <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
         Avançados
@@ -197,15 +343,43 @@ function FiltersBar({
         <BrushUnderline color="var(--header-underline)" active={advancedOpen} className="inset-x-3 bottom-1 h-[4px] w-[calc(100%-1.5rem)]" />
       </button>
 
-      <HeaderSelect label="Ordenar Pokémon" value={sort} onChange={handleSort} className="col-span-4 sm:col-span-1 xl:w-44 xl:shrink-0">
+      <HeaderSelect label="Ordenar Pokémon" value={sort} onChange={handleSort} className="min-w-0 flex-1 sm:col-span-1 xl:w-40 xl:flex-none">
         {SORTS.map((option) => (
           <option key={option.value} value={option.value} className={OPTION_CLASS}>
             {option.value === 'number' ? 'Ordenar: Nº' : option.label}
           </option>
         ))}
       </HeaderSelect>
-      <ViewToggle value={view} onChange={onViewChange} className="col-span-2 sm:col-span-1" />
+      <ViewToggle value={view} onChange={onViewChange} className="max-sm:w-[5.5rem] sm:col-span-1" />
+      {/* Só em telas de toque (.touch-only): liga o modo de seleção para comparar; com mouse, a balança do card basta. */}
+      {onToggleCompareSelecting && (
+        <button
+          type="button"
+          onClick={onToggleCompareSelecting}
+          aria-pressed={compareSelecting}
+          aria-label="Comparar"
+          title="Comparar: marcar Pokémon"
+          className={`touch-only ${HEADER_BUTTON_CLASS} w-11 shrink-0 px-0 ${compareSelecting ? 'border-paint-pistachio' : ''}`}
+        >
+          <Scale className="h-4 w-4" aria-hidden="true" />
+        </button>
+      )}
       </div>
+
+      {sheetOpen && (
+        <FiltersSheet
+          onClose={() => setSheetOpen(false)}
+          regional={regional}
+          gameId={gameId}
+          onGameChange={onGameChange}
+          onAddFilter={onAddFilter}
+          typesFull={typesFull}
+          eggGroups={eggGroups}
+          activeFilters={activeFilters}
+          onRemoveFilter={onRemoveFilter}
+          onClearFilters={onClearFilters}
+        />
+      )}
     </div>
   );
 }
@@ -218,13 +392,29 @@ const FIXED_SELECTS = [
   { type: 'gmax', label: 'Filtrar por Gigantamax', placeholder: 'Gigantamax' },
 ];
 
-function AdvancedFiltersComponent({ eggGroups, onAddFilter }) {
+// O filtro de builds é um interruptor: o mesmo botão liga e desliga.
+const BUILDS_FILTER = createFilter('builds', 'with');
+const BUILDS_KEY = filterKey(BUILDS_FILTER);
+
+function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], onRemoveFilter }) {
   const handleSelect = useCallback((type) => (e) => {
     if (e.target.value) onAddFilter(createFilter(type, e.target.value));
     e.target.value = '';
   }, [onAddFilter]);
   const handleEggGroup = handleSelect('eggGroup');
-  const addBuilds = useCallback(() => onAddFilter(createFilter('builds', 'with')), [onAddFilter]);
+  const buildsOn = activeFilters.some((filter) => filterKey(filter) === BUILDS_KEY);
+  // Estatísticas Smogon: Todos (sem filtro), Com ou Sem; o select mostra o filtro ativo.
+  const smogonFilter = activeFilters.find((filter) => filter.type === 'smogon');
+  const smogonValue = smogonFilter?.value ?? '';
+  const handleSmogon = useCallback((e) => {
+    const { value } = e.target;
+    if (value) onAddFilter(createFilter('smogon', value));
+    else if (smogonFilter) onRemoveFilter?.(filterKey(smogonFilter));
+  }, [onAddFilter, onRemoveFilter, smogonFilter]);
+  const toggleBuilds = useCallback(
+    () => (buildsOn ? onRemoveFilter?.(BUILDS_KEY) : onAddFilter(BUILDS_FILTER)),
+    [buildsOn, onAddFilter, onRemoveFilter],
+  );
 
   const addAbility = useCallback((slug) => onAddFilter(createFilter('ability', slug)), [onAddFilter]);
   const addMove = useCallback((slug) => onAddFilter(createFilter('move', slug)), [onAddFilter]);
@@ -253,7 +443,13 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter }) {
         </HeaderSelect>
       </div>
 
-      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:mt-2 sm:grid-cols-3 sm:gap-2 lg:grid-cols-5">
+      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:mt-2 sm:grid-cols-3 sm:gap-2 lg:grid-cols-6">
+        <HeaderSelect label="Estatísticas de uso na Smogon" value={smogonValue} onChange={handleSmogon} className="">
+          <option value="" className={OPTION_CLASS}>Smogon: Todos</option>
+          {FIXED_FILTERS.smogon.map(({ value, option }) => (
+            <option key={value} value={value} className={OPTION_CLASS}>Smogon: {option}</option>
+          ))}
+        </HeaderSelect>
         {FIXED_SELECTS.map(({ type, label, placeholder }) => (
           <HeaderSelect key={type} label={label} placeholder={placeholder} onChange={handleSelect(type)} className="">
             {FIXED_FILTERS[type].map(({ value, option }) => (
@@ -263,11 +459,13 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter }) {
         ))}
         <button
           type="button"
-          onClick={addBuilds}
-          className={`${HEADER_BUTTON_CLASS} col-span-2 lg:col-span-1`}
+          onClick={toggleBuilds}
+          aria-pressed={buildsOn}
+          className={`${HEADER_BUTTON_CLASS} ${buildsOn ? 'border-paint-pistachio font-semibold' : ''}`}
         >
           <NotebookPen className="w-4 h-4 shrink-0" aria-hidden="true" />
           Com build da Smogon
+          <BrushUnderline color="var(--header-underline)" active={buildsOn} className="inset-x-3 bottom-1 h-[4px] w-[calc(100%-1.5rem)]" />
         </button>
       </div>
 
@@ -283,12 +481,16 @@ const FILTER_STATUS_ICON = {
   error: <TriangleAlert className="w-3 h-3 text-danger" aria-label="falha ao carregar; filtro ignorado" />,
 };
 
-function ActiveFiltersComponent({ activeFilters, filterStatus, onRemoveFilter }) {
+/**
+ * Filtros ativos em chips ("Fogo ✕"), só quando há algum, e "Limpar tudo" no fim (`onClear`). No celular da Pokédex o
+ * limpar fica no sheet de filtros; `clearOnPhone` mostra o botão também ali (Treinadores, que não tem o sheet igual).
+ */
+function ActiveFiltersComponent({ activeFilters, filterStatus, onRemoveFilter, onClear, clearOnPhone = false }) {
   if (activeFilters.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="mr-1 font-reading text-sm italic text-ink-soft">Filtros ativos:</span>
+    <div aria-label="Filtros ativos" role="group" className="flex items-center gap-2 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none] sm:flex-wrap [&::-webkit-scrollbar]:hidden">
+      <span className="mr-1 font-reading text-sm italic text-ink-soft max-sm:hidden">Filtros ativos:</span>
       {activeFilters.map((filter) => {
         const key = filterKey(filter);
         const status = filterStatus[key];
@@ -297,7 +499,7 @@ function ActiveFiltersComponent({ activeFilters, filterStatus, onRemoveFilter })
           <div
             key={key}
             title={failed ? 'Não foi possível carregar este filtro; está sendo ignorado.' : undefined}
-            className={`flex items-center gap-1.5 rounded-[2px] border-[1.5px] py-0.5 pl-2.5 pr-0.5 font-reading text-sm ${
+            className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border-[1.5px] py-0.5 pl-2.5 pr-0.5 font-reading text-sm max-sm:py-0 ${
               failed ? 'border-danger/60 text-danger' : 'border-ink/70 text-ink'
             }`}
           >
@@ -307,13 +509,22 @@ function ActiveFiltersComponent({ activeFilters, filterStatus, onRemoveFilter })
               type="button"
               onClick={() => onRemoveFilter(key)}
               aria-label={`Remover ${filter.label}`}
-              className="inline-flex items-center justify-center w-5 h-5 rounded-[2px] text-umber transition-colors cursor-pointer hover:bg-ink-soft/15 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+              className="inline-flex h-5 w-5 items-center justify-center rounded-sm text-umber max-sm:h-11 max-sm:w-9 transition-colors cursor-pointer hover:bg-ink-soft/15 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
             >
               <X className="w-3 h-3" strokeWidth={2.5} aria-hidden="true" />
             </button>
           </div>
         );
       })}
+      {onClear && (
+        <button
+          type="button"
+          onClick={onClear}
+          className={`ml-1 shrink-0 cursor-pointer whitespace-nowrap font-reading text-sm italic text-ink-soft underline decoration-ink-soft/40 underline-offset-2 hover:text-ink hover:decoration-vermilion focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${clearOnPhone ? 'max-sm:min-h-11' : 'max-sm:hidden'}`}
+        >
+          Limpar tudo
+        </button>
+      )}
     </div>
   );
 }

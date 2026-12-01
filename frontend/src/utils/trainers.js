@@ -281,33 +281,61 @@ export function createNameMatcher(query) {
   return (trainer) => matches(trainer.name);
 }
 
-function sequenceLabel({ sequence, multiBattle }) {
-  const kind = multiBattle ? 'batalha em dupla' : 'batalha';
-  if (sequence) return `${sequence}ª ${kind}`;
-  return multiBattle ? kind : null;
-}
-
 const isChallengeMode = (games) => /[–-]\s*Challenge Mode$/.test(games);
 
-/**
- * Rótulo de uma batalha na ficha, sem o jogo (ele já está escolhido no filtro): qual confronto ela é quando o
- * treinador enfrenta o jogador várias vezes no mesmo jogo (e se é em dupla), etapa (revanche, pós-jogo) e o
- * Challenge Mode de Black 2 / White 2. A variante do time fica de fora: ela tem seletor próprio.
- */
-export function battleLabel(battle) {
-  const parts = [sequenceLabel(battle), battle.stage.label, isChallengeMode(battle.games) && 'Challenge Mode'].filter(Boolean);
-  return parts.length ? parts.join(' · ') : 'batalha';
-}
+// Grupos de batalha da ficha, na ordem em que aparecem. Uma etapa nova na tabela conta como principal.
+export const BATTLE_GROUPS = [
+  { id: 'principal', title: 'Batalhas principais' },
+  { id: 'revanche', title: 'Revanches' },
+  { id: 'pos-jogo', title: 'Pós-jogo' },
+];
+const GROUP_OF_STAGE = new Map([[STAGES.Rematch, 'revanche'], [STAGES['Post-Game'], 'pos-jogo']]);
+
+// Rótulo da batalha pelo grupo: com uma só no grupo, o nome do grupo; com várias, a posição (ordem da história quando
+// o confronto se repete, como os rivais; senão, a posição no grupo).
+const SINGLE_LABEL = { principal: 'Batalha', revanche: 'Revanche', 'pos-jogo': 'Pós-jogo' };
+const numberedLabel = { principal: (n) => `${n}ª batalha`, revanche: (n) => `${n}ª revanche`, 'pos-jogo': (n) => `Pós-jogo ${n}` };
+const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 
 /**
- * Abas de batalha da ficha, na ordem do treinador. Rótulos repetidos ganham o local (os confrontos da Arven),
- * depois a ordem (as duas revanches do Barry na Fight Area) e, por último, o rótulo do jogo.
+ * Batalhas da ficha do treinador (de um jogo): uma entrada por confronto, com as linhas de times diferentes (inicial do
+ * jogador) em `variants`. Cada entrada traz { key, ordem, tipo, grupo, label, local, variants }:
+ * - tipo: 'principal' | 'dupla' | 'revanche' | 'pos-jogo' (dupla vale em qualquer grupo);
+ * - label: curto e em português ("1ª batalha", "Revanche", "Dupla · pós-jogo"), nunca com o papel;
+ * - local: o lugar no original ("Battle Court – After League Card"), mais "Challenge Mode" quando for o caso.
+ * A ordem é a dos grupos (principais, revanches, pós-jogo) e, dentro deles, a do treinador.
  */
-export function battleTabsOf(battles) {
-  const tabs = groupByBattle(battles).map((group) => ({ ...group, label: battleLabel(group.variants[0]) }));
-  const byLocation = disambiguate(tabs, ({ variants: [first] }) => first.location);
-  const byOrder = disambiguate(byLocation, ({ variants: [first] }) => `${first.order}ª`);
-  return disambiguate(byOrder, ({ variants: [first] }) => first.games);
+export function battleEntriesOf(battles) {
+  const confrontos = groupByBattle(battles).map(({ key, variants }) => {
+    const [first] = variants;
+    return { key, variants, first, grupo: GROUP_OF_STAGE.get(first.stage) ?? 'principal', challenge: isChallengeMode(first.games) };
+  });
+  return BATTLE_GROUPS.flatMap(({ id: grupo }) => {
+    const inGroup = confrontos.filter((entry) => entry.grupo === grupo);
+    const numbered = inGroup.filter((entry) => !entry.challenge);
+    return inGroup.map(({ key, variants, first, challenge }) => {
+      const position = numbered.findIndex((entry) => entry.key === key) + 1;
+      const ordem = first.sequence ?? position;
+      const base = challenge ? 'Challenge Mode' : numbered.length > 1 || first.sequence ? numberedLabel[grupo](ordem) : SINGLE_LABEL[grupo];
+      return {
+        key,
+        ordem,
+        grupo,
+        tipo: first.multiBattle ? 'dupla' : grupo,
+        label: first.multiBattle ? `Dupla · ${lowerFirst(base)}` : base,
+        local: [first.location, challenge && 'Challenge Mode'].filter(Boolean).join(' · ') || null,
+        variants,
+      };
+    });
+  });
+}
+
+/** Posição da batalha no caminho, quando o papel tem uma ("3º ginásio", "2º da Elite 4"). */
+export function positionLabel(battle) {
+  // Só batalha de ginásio da história tem insígnia; no PWT a ordem é só para ordenar.
+  if (battle.role === 'Gym Leader') return battle.badge ? `${battle.order}º ginásio` : null;
+  if (battle.role === 'Elite Four') return `${battle.order}º da Elite 4`;
+  return null;
 }
 
 // Na calculadora a revanche vem antes do pós-jogo.

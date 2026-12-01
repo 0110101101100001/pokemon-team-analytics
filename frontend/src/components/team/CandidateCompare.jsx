@@ -2,7 +2,7 @@ import { memo, useCallback, useMemo, useState } from 'react';
 import { Crown, Plus, TriangleAlert, X } from 'lucide-react';
 import PokemonPicker from '../battle/PokemonPicker';
 import PokemonTypeBadge from '../PokemonTypeBadge';
-import SmeargleLoader from '../SmeargleLoader';
+import BrushLoader from '../BrushLoader';
 import { Delta } from './sketch/SwapOptionRow';
 import { STATUS } from './sketch/threatStatus';
 import { useSketchData } from '../../hooks/useSketchData';
@@ -48,7 +48,7 @@ function ThreatSprites({ threats, statusOf = (threat) => threat.status }) {
 function Row({ label, children }) {
   return (
     <div className="space-y-1 border-t border-ink/10 pt-2">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-brown">{label}</p>
+      <p className="text-xs font-semibold text-brown">{label}</p>
       {children}
     </div>
   );
@@ -75,7 +75,7 @@ function CandidateColumn({ option, best, showBest, onRemove, onPlace }) {
           type="button"
           onClick={() => onRemove(pokemon.name)}
           aria-label={`Tirar ${name} da comparação`}
-          className="-m-1 cursor-pointer rounded-[3px] p-1.5 text-umber/70 transition-colors hover:bg-umber/10 hover:text-umber focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          className="-m-1 cursor-pointer rounded-sm p-1.5 text-umber/70 transition-colors hover:bg-umber/10 hover:text-umber focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -95,7 +95,7 @@ function CandidateColumn({ option, best, showBest, onRemove, onPlace }) {
             </div>
             <div className="flex flex-col items-end gap-1 text-[11px]">
               {best && showBest && (
-                <span className="inline-flex items-center gap-1 rounded-[3px] bg-olive-deep px-2 py-0.5 font-semibold text-paper">
+                <span className="inline-flex items-center gap-1 rounded-sm bg-olive-deep px-2 py-0.5 font-semibold text-paper">
                   <Crown className="h-3 w-3" aria-hidden="true" />
                   melhor nota
                 </span>
@@ -236,7 +236,7 @@ function CandidateCompare({ team, pool, onPlace }) {
           Adicione de 2 a 3 candidatos para ver qual fecha melhor o time.
         </p>
       ) : metaStatus === 'loading' || data.status === 'loading' ? (
-        <SmeargleLoader label="Carregando os dados da Smogon..." className="py-8" />
+        <BrushLoader label="Carregando os dados da Smogon..." className="py-8" />
       ) : metaStatus === 'unavailable' ? (
         <p className="py-6 text-center font-reading text-sm italic text-smeargle-textDim/80">
           O {tierLabel} não tem dados da Smogon agora. Escolha outro tier ou tente de novo em instantes.

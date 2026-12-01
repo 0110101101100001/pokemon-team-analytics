@@ -27,7 +27,7 @@ const ERROR_MESSAGES = {
 };
 
 const describeError = (error) =>
-  ERROR_MESSAGES[error?.code] ?? error?.message ?? 'Algo deu errado. Tente novamente.';
+  ERROR_MESSAGES[error?.code] ?? error?.message ?? 'Não foi possível falar com o servidor de login. Confira a conexão e tente de novo.';
 
 const FIELD_CLASS =
   'paper-field h-11 pl-10 pr-3 placeholder:text-umber/70';
@@ -45,11 +45,11 @@ const Field = forwardRef(function Field({ id, label, icon: Icon, ...inputProps }
 });
 
 /**
- * Entrar, criar conta e recuperar a senha. Fica montado mesmo fechado: é ele quem ouve as mudanças de sessão.
- * Quando a página abre pelo link de "Esqueci minha senha", pede para abrir (`onRequestOpen`) já em "Nova senha".
+ * Entrar, criar conta e recuperar a senha. Só é montado aberto; a sessão é ouvida no App (useAuthSession), que abre
+ * o modal em "Nova senha" (`recovery`) quando a página chega pelo link de "Esqueci minha senha".
  */
-export default function AuthModal({ open, onClose, onAuthChange, onRequestOpen }) {
-  const [mode, setMode] = useState('login');
+export default function AuthModal({ recovery = false, onClose }) {
+  const [mode, setMode] = useState(recovery ? 'recovery' : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
@@ -60,53 +60,25 @@ export default function AuthModal({ open, onClose, onAuthChange, onRequestOpen }
   const emailRef = useRef(null);
   const ids = useId();
 
-  const onAuthChangeRef = useRef(onAuthChange);
   const onCloseRef = useRef(onClose);
-  const onRequestOpenRef = useRef(onRequestOpen);
-  const recovering = useRef(false);
-  onAuthChangeRef.current = onAuthChange;
   onCloseRef.current = onClose;
-  onRequestOpenRef.current = onRequestOpen;
+
+  // Já aberto em Entrar, o link de recuperação troca o modo.
+  useEffect(() => {
+    if (!recovery) return;
+    setMode('recovery');
+    setError(null);
+    setNotice(null);
+  }, [recovery]);
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      onAuthChangeRef.current?.(session, event);
-      // O link de recuperação entra com uma sessão: em vez de fechar, o modal abre pedindo a senha nova.
-      // O auth-js avisa com PASSWORD_RECOVERY; consumeRecoveryLink cobre o aviso que sai antes da inscrição.
-      if (session && (event === 'PASSWORD_RECOVERY' || supabase.auth.consumeRecoveryLink())) {
-        recovering.current = true;
-        setMode('recovery');
-        setError(null);
-        setNotice(null);
-        onRequestOpenRef.current?.();
-        return;
-      }
-      if (event === 'SIGNED_IN' && !recovering.current) onCloseRef.current?.();
-    });
-    return () => data.subscription.unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    if (!open) return undefined;
     // O cliente de login só é baixado quando precisa: abrir o modal já adianta o download.
     supabase.auth.preload();
     emailRef.current?.focus();
     const handleKey = (e) => e.key === 'Escape' && onCloseRef.current?.();
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [open]);
-
-  useEffect(() => {
-    if (open) return;
-    setPassword('');
-    setConfirmation('');
-    setError(null);
-    setNotice(null);
-    setStatus('idle');
-    // Fechar no meio da recuperação desiste dela; a próxima abertura volta ao login.
-    recovering.current = false;
-    setMode((current) => (TABBED.has(current) ? current : 'login'));
-  }, [open]);
+  }, []);
 
   const switchMode = useCallback((next) => {
     setMode(next);
@@ -132,7 +104,6 @@ export default function AuthModal({ open, onClose, onAuthChange, onRequestOpen }
         setError(describeError(updateError));
         return;
       }
-      recovering.current = false;
       onCloseRef.current?.();
       return;
     }
@@ -163,8 +134,6 @@ export default function AuthModal({ open, onClose, onAuthChange, onRequestOpen }
       setNotice('Conta criada. Verifique seu email para confirmar o cadastro.');
     }
   }, [email, password, confirmation, mode, remember, switchMode]);
-
-  if (!open) return null;
 
   const copy = MODES[mode];
   const loading = status === 'loading';
@@ -207,7 +176,7 @@ export default function AuthModal({ open, onClose, onAuthChange, onRequestOpen }
                 role="tab"
                 aria-selected={mode === key}
                 onClick={() => switchMode(key)}
-                className={`relative z-10 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors duration-300 ${mode === key ? 'text-paper' : 'text-umber/75 hover:text-umber'}`}
+                className={`relative z-10 py-1.5 text-xs font-semibold transition-colors duration-300 ${mode === key ? 'text-paper' : 'text-umber/75 hover:text-umber'}`}
               >
                 {key === 'login' ? 'Entrar' : 'Cadastro'}
               </button>

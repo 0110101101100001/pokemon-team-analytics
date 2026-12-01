@@ -76,6 +76,15 @@ function PreferencesPanel() {
         </div>
       </PanelSection>
 
+      <PanelSection title="Pokédex">
+        <Toggle
+          label="Mostrar formas alternativas"
+          description="Desligado, a Pokédex mostra só as 1025 espécies, sem formas regionais e alternativas. Elas continuam na ficha de cada Pokémon."
+          checked={values.show_forms}
+          onChange={(show_forms) => save({ show_forms })}
+        />
+      </PanelSection>
+
       <PanelSection title="Navegação">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>

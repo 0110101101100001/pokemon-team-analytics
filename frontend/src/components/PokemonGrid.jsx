@@ -2,7 +2,8 @@ import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncE
 import { measureElement } from '@tanstack/react-virtual';
 import PokemonCard from './PokemonCard';
 import PokemonListRow, { LIST_ROW_HEIGHT } from './PokemonListRow';
-import GenerationBar, { GENERATION_BAR_HEIGHT } from './GenerationBar';
+import GenerationNav, { GENERATION_SECTIONS, jumpBarHeight } from './GenerationNav';
+import GenerationPlate from './GenerationPlate';
 import { COMPARE_LIMIT } from '../utils/compare';
 import { formatSlug } from '../utils/filters';
 import { statsOf } from '../utils/pokedexView';
@@ -10,17 +11,27 @@ import EmptyState from './EmptyState';
 import { useWindowRows } from '../hooks/useWindowRows';
 import { getHeaderHeight, useHeaderHeight } from './layout/headerHeight';
 
-// Os breakpoints do Tailwind (sm, md, lg, xl): de 1 a 5 colunas.
-const COLUMN_QUERIES = [['(min-width: 1280px)', 5], ['(min-width: 1024px)', 4], ['(min-width: 768px)', 3], ['(min-width: 640px)', 2]];
+// Até o lg, colunas fixas por breakpoint (md, e 360px: no celular duas colunas, uma abaixo de 360px). Do lg em diante
+// (DESKTOP) o número sai da largura da grade, como um repeat(auto-fill, minmax(210px, 1fr)) com 16px de vão: 5 colunas
+// a 1280px, 6 a 1600px, 7 a partir de 1920px (o contêiner para em 1680px). A conta fica no JS porque a grade é
+// virtualizada em linhas e precisa saber quantos cards vão em cada uma.
+const DESKTOP = 0;
+export const DESKTOP_QUERY = '(min-width: 1024px)';
+const COLUMN_QUERIES = [[DESKTOP_QUERY, DESKTOP], ['(min-width: 768px)', 3], ['(min-width: 360px)', 2]];
+const CARD_MIN_WIDTH = 210;
+const CARD_GAP = 16;
+const columnsForWidth = (width) => Math.max(1, Math.floor((width + CARD_GAP) / (CARD_MIN_WIDTH + CARD_GAP)));
 // Os primeiros cards aparecem logo na abertura: os sprites deles não esperam o lazy loading.
-const PRIORITY_CARDS = 10;
+export const PRIORITY_CARDS = 10;
 // Folga entre o header (e a barra de gerações, quando aparece) e a linha de destino de um salto.
 const JUMP_GAP = 8;
 const OVERSCAN_ROWS = 3;
 // Altura estimada de uma linha ainda não medida: o card da grade ou a linha da lista.
-const ESTIMATE = { grid: 340, list: LIST_ROW_HEIGHT };
+const ESTIMATE = { grid: 300, list: LIST_ROW_HEIGHT };
 // No salto pelo índice, quantas telas antes do alvo a rolagem passa a ser suave.
 const SMOOTH_SCREENS = 2;
+// Duração da transição do header ao recolher (AppHeader), mais uma folga.
+const HEADER_SETTLE_MS = 260;
 
 function readColumns() {
   if (typeof window === 'undefined' || !window.matchMedia) return 1;
@@ -33,7 +44,21 @@ function subscribeColumns(onChange) {
   return () => lists.forEach((list) => list.removeEventListener('change', onChange));
 }
 
-const useGridColumns = () => useSyncExternalStore(subscribeColumns, readColumns, () => 1);
+/** Colunas da grade: pelo breakpoint até o lg; dali em diante (`desktop`), pela largura medida de `ref`. */
+function useGridColumns(ref) {
+  const byQuery = useSyncExternalStore(subscribeColumns, readColumns, () => 1);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node || byQuery !== DESKTOP) return undefined;
+    setWidth(node.clientWidth);
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref, byQuery]);
+  if (byQuery !== DESKTOP) return { columns: byQuery, desktop: false };
+  return { columns: width > 0 ? columnsForWidth(width) : 5, desktop: true };
+}
 
 /**
  * Distância do topo da grade ao topo do documento. Muda quando o header recolhe ou quando
@@ -71,37 +96,69 @@ function generationStarts(list) {
   return starts.length > 1 ? starts : null;
 }
 
-/** Geração do card `index`: a do último começo de geração antes dele (as formas ficam com a espécie). */
-function generationAt(starts, index) {
-  let generation = starts[0].generation;
-  for (const start of starts) {
-    if (start.index > index) break;
-    generation = start.generation;
-  }
-  return generation;
+const REGION_OF = new Map(GENERATION_SECTIONS.map(({ generation, name }) => [generation, name]));
+// Altura estimada da placa de geração ainda não medida: compacta no celular, ~130px com as silhuetas.
+const plateEstimate = () => (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 639px)').matches ? 52 : 136);
+
+/**
+ * Linhas da grade virtualizada. Na ordem nacional (`starts`), a lista é separada por região como em Rumo à Liga: cada
+ * geração abre com uma linha de título ("Kanto") e os cards dela começam numa linha nova. Sem `starts`, só cards.
+ * Cada linha: { kind: 'heading' | 'cards', generation, first, end, closes } (cards de `first` até `end`, sem incluir;
+ * `closes`: última linha de uma região seguida de outra, que leva o espaço entre as regiões).
+ */
+function buildRows(list, columns, starts) {
+  const total = list.length;
+  const segments = starts
+    ? starts.map((start, i) => ({ generation: start.generation, from: i === 0 ? 0 : start.index, to: starts[i + 1]?.index ?? total }))
+    : [{ generation: null, from: 0, to: total }];
+  const rows = [];
+  segments.forEach(({ generation, from, to }, segment) => {
+    if (generation) {
+      // A faixa de números e a contagem da placa: as espécies do trecho (as formas ficam com a espécie).
+      const numbers = list.slice(from, to).filter((entry) => !entry.isForm).map((entry) => entry.number);
+      rows.push({
+        kind: 'heading', generation, first: from, end: from,
+        plate: { low: Math.min(...numbers), high: Math.max(...numbers), count: to - from },
+      });
+    }
+    for (let first = from; first < to; first += columns) {
+      const end = Math.min(first + columns, to);
+      rows.push({ kind: 'cards', generation, first, end, closes: end === to && segment < segments.length - 1 });
+    }
+  });
+  return rows;
 }
 
-function emptyHint(suggestion) {
-  if (suggestion) return `Quis dizer: ${formatSlug(suggestion)}?`;
-  return 'Tente ajustar os filtros de busca ou limpe a pesquisa.';
+/** Linha de cada card: rowOf[índice do card] = índice da linha. */
+function cardRows(rows, total) {
+  const rowOf = new Int32Array(total);
+  rows.forEach((row, index) => {
+    for (let card = row.first; card < row.end; card += 1) rowOf[card] = index;
+  });
+  return rowOf;
 }
+
 
 function PokemonGrid({
   pokemonList,
   selectedName,
   onSelect,
-  hasSmogonDataMap = {},
   favorites,
   onToggleFavorite,
   comparedSet,
   onToggleCompare,
   suggestion = null,
+  onClearSearch,
+  selecting = false,
   view = 'grid',
   showGenerations = false,
   baseStats = null,
+  registered = null,
+  onToggleRegistered,
 }) {
   const compareFull = (comparedSet?.size ?? 0) >= COMPARE_LIMIT;
-  const gridColumns = useGridColumns();
+  const sectionRef = useRef(null);
+  const { columns: gridColumns, desktop } = useGridColumns(sectionRef);
   const list = view === 'list';
   const columns = list ? 1 : gridColumns;
   const listRef = useRef(null);
@@ -113,9 +170,14 @@ function PokemonGrid({
   const anchorRef = useRef(0);
 
   const total = pokemonList.length;
-  const rowCount = Math.ceil(total / columns);
   const starts = useMemo(() => (showGenerations ? generationStarts(pokemonList) : null), [showGenerations, pokemonList]);
-  const barHeight = starts ? GENERATION_BAR_HEIGHT : 0;
+  const rows = useMemo(() => buildRows(pokemonList, columns, starts), [pokemonList, columns, starts]);
+  const rowOf = useMemo(() => cardRows(rows, total), [rows, total]);
+  const rowsRef = useRef(rows);
+  rowsRef.current = rows;
+  const startOf = useMemo(() => new Map((starts ?? []).map((start) => [start.generation, start.index])), [starts]);
+  const availableGenerations = useMemo(() => new Set(startOf.keys()), [startOf]);
+  const barHeight = starts ? jumpBarHeight() : 0;
   // O destino de um salto para logo abaixo do header e da barra de gerações (as alturas mudam ao recolher).
   const scrollPaddingStart = useHeaderHeight() + barHeight + JUMP_GAP;
 
@@ -123,14 +185,16 @@ function PokemonGrid({
   // rolagem (a grade é virtualizada, então não há marcadores montados para um IntersectionObserver observar).
   // O estado só muda quando a geração muda.
   const [currentGeneration, setCurrentGeneration] = useState(1);
-  const startsRef = useRef(starts);
-  startsRef.current = starts;
   const barHeightRef = useRef(barHeight);
   barHeightRef.current = barHeight;
 
   // Opções estáveis: a lib refaz as medidas de todas as linhas quando getItemKey muda de referência.
-  const getItemKey = useCallback((row) => pokemonList[row * columns]?.name ?? row, [pokemonList, columns]);
-  const estimateSize = useCallback(() => rowHeightRef.current, []);
+  const getItemKey = useCallback((index) => {
+    const row = rows[index];
+    if (!row) return index;
+    return row.kind === 'heading' ? `geracao-${row.generation}` : pokemonList[row.first]?.name ?? index;
+  }, [rows, pokemonList]);
+  const estimateSize = useCallback((index) => (rowsRef.current[index]?.kind === 'heading' ? plateEstimate() : rowHeightRef.current), []);
   // Ao montar uma linha, a lib a mede com getBoundingClientRect, que força o layout da página inteira a cada
   // linha nova e trava a rolagem no celular. Na montagem vale a altura já conhecida; o ResizeObserver
   // entrega a medida real logo depois do layout, sem forçá-lo.
@@ -140,12 +204,13 @@ function PokemonGrid({
       return instance.itemSizeCache.get(key) ?? rowHeightRef.current;
     }
     const height = measureElement(element, entry, instance);
-    if (height > 0) rowHeightRef.current = height;
+    // Só as linhas de cards servem de estimativa para as outras; o título tem a sua.
+    if (height > 0 && element.dataset.kind === 'cards') rowHeightRef.current = height;
     return height;
   }, []);
 
   const virtualizer = useWindowRows({
-    count: rowCount,
+    count: rows.length,
     estimateSize,
     overscan: OVERSCAN_ROWS,
     scrollMargin,
@@ -153,12 +218,12 @@ function PokemonGrid({
     getItemKey,
     measureElement: measureRow,
     onChange: (instance) => {
-      if (instance.range) anchorRef.current = instance.range.startIndex * columns;
-      const currentStarts = startsRef.current;
-      if (!currentStarts) return;
+      const currentRows = rowsRef.current;
+      if (instance.range) anchorRef.current = currentRows[instance.range.startIndex]?.first ?? 0;
+      if (!barHeightRef.current) return;
       const offset = (instance.scrollOffset ?? 0) + getHeaderHeight() + barHeightRef.current + JUMP_GAP + 2;
       const row = instance.getVirtualItemForOffset(offset)?.index ?? 0;
-      setCurrentGeneration(generationAt(currentStarts, row * columns));
+      setCurrentGeneration(currentRows[row]?.generation ?? 1);
     },
   });
 
@@ -173,20 +238,27 @@ function PokemonGrid({
     if (lastColumns.current === columns) return;
     lastColumns.current = columns;
     if (window.scrollY > scrollMargin) {
-      virtualizer.scrollToIndex(Math.floor(anchorRef.current / columns), { align: 'start' });
+      virtualizer.scrollToIndex(rowOf[anchorRef.current] ?? 0, { align: 'start' });
     }
-  }, [columns, scrollMargin, virtualizer]);
+  }, [columns, scrollMargin, virtualizer, rowOf]);
 
   // Salto pelo índice: rola até a linha do card e, quando a rolagem termina, acerta a posição (as linhas
   // medidas no caminho podem ter outra altura) e põe o foco no card. Longe do alvo (no celular, a Pokédex tem
   // centenas de milhares de pixels), pula direto para perto dele e só as últimas telas rolam suave.
+  // O salto para o primeiro Pokémon de uma geração para no título da região, logo acima dele.
   const jumpTo = useCallback((index) => {
-    const row = Math.floor(index / columns);
+    let row = rowOf[index] ?? 0;
+    if (rows[row - 1]?.kind === 'heading' && rows[row].first === index) row -= 1;
     const [top] = virtualizer.getOffsetForIndex(row, 'start') ?? [0];
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const settle = () => {
       jumpingRef.current = false;
       virtualizer.scrollToIndex(row, { align: 'start' });
+      // No celular o header ainda está recolhendo (200ms) quando a rolagem termina: com a altura nova, acerta de novo.
+      const headerHeight = getHeaderHeight();
+      setTimeout(() => {
+        if (getHeaderHeight() !== headerHeight) virtualizer.scrollToIndex(row, { align: 'start' });
+      }, HEADER_SETTLE_MS);
       // A linha do card só é montada depois que a grade reage à rolagem: tenta por alguns quadros.
       let frames = 0;
       const focusCard = () => {
@@ -213,30 +285,68 @@ function PokemonGrid({
     jumpingRef.current = true;
     window.addEventListener('scrollend', done, { once: true });
     window.scrollTo({ top, behavior: 'smooth' });
-  }, [columns, virtualizer]);
+  }, [rows, rowOf, virtualizer]);
+
+  const selectGeneration = useCallback((generation) => jumpTo(startOf.get(generation)), [jumpTo, startOf]);
 
   const gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
 
   return (
-    <section className="w-full">
-      {starts && <GenerationBar starts={starts} current={currentGeneration} onJump={jumpTo} />}
+    <section ref={sectionRef} className="w-full">
+      {starts && (
+        <GenerationNav
+          available={availableGenerations}
+          current={currentGeneration}
+          onSelect={selectGeneration}
+        />
+      )}
 
       {total === 0 ? (
-        <EmptyState className="py-24" title="nenhum Pokémon encontrado" hint={emptyHint(suggestion)} />
+        <EmptyState
+          className="py-24"
+          copy={suggestion ? 'pokedexSuggestion' : 'pokedexSearch'}
+          values={suggestion ? { sugestao: formatSlug(suggestion) } : undefined}
+          action={onClearSearch ? { onClick: onClearSearch } : undefined}
+        />
       ) : (
         // Só as linhas perto da tela ficam montadas; o contêiner tem a altura da grade inteira.
         <div ref={listRef} className="relative [overflow-anchor:none]" style={{ height: virtualizer.getTotalSize() }}>
-          {virtualizer.getVirtualItems().map((row) => {
-            const first = row.index * columns;
+          {virtualizer.getVirtualItems().map((item) => {
+            const row = rows[item.index];
+            const position = { transform: `translateY(${item.start - scrollMargin}px)` };
+            if (row.kind === 'heading') {
+              return (
+                // Sem espaço em cima: ele fica na última linha da região anterior, e o salto para a região para no título.
+                <div
+                  key={item.key}
+                  ref={virtualizer.measureElement}
+                  data-index={item.index}
+                  data-kind="heading"
+                  className="absolute inset-x-0 top-0 pb-4 sm:pb-5"
+                  style={position}
+                >
+                  <GenerationPlate
+                    generation={row.generation}
+                    region={REGION_OF.get(row.generation)}
+                    first={row.plate.low}
+                    last={row.plate.high}
+                    count={row.plate.count}
+                  />
+                </div>
+              );
+            }
+            const first = row.first;
             return (
               <div
-                key={row.key}
+                key={item.key}
                 ref={virtualizer.measureElement}
-                data-index={row.index}
-                className={`absolute inset-x-0 top-0 grid ${list ? 'pb-2' : 'gap-4 pb-4 lg:gap-5 lg:pb-5'}`}
-                style={{ gridTemplateColumns, transform: `translateY(${row.start - scrollMargin}px)` }}
+                data-index={item.index}
+                data-kind="cards"
+                // A última linha de cada região leva o espaço até a próxima, como entre as regiões de Rumo à Liga.
+                className={`absolute inset-x-0 top-0 grid ${list ? 'pb-2' : 'gap-3 pb-3 sm:gap-4 sm:pb-4'} ${row.closes ? '!pb-8 sm:!pb-10' : ''}`}
+                style={{ gridTemplateColumns, ...position }}
               >
-                {pokemonList.slice(first, first + columns).map(({ name, id, number, types }, offset) => (list ? (
+                {pokemonList.slice(first, row.end).map(({ name, id, number, types }, offset) => (list ? (
                   <PokemonListRow
                     key={name}
                     index={first + offset}
@@ -245,14 +355,17 @@ function PokemonGrid({
                     number={number}
                     types={types}
                     stats={statsOf(baseStats, id)}
+                    desktop={desktop}
                     isSelected={selectedName === name}
-                    hasSmogonData={!!hasSmogonDataMap[name]}
+                    registered={registered ? registered.has(name) : null}
+                    onToggleRegistered={onToggleRegistered}
                     isFavorite={favorites?.has(name) ?? false}
                     onSelect={onSelect}
                     onToggleFavorite={onToggleFavorite}
                     isCompared={comparedSet?.has(name) ?? false}
                     compareFull={compareFull}
                     onToggleCompare={onToggleCompare}
+                    selecting={selecting}
                   />
                 ) : (
                   <PokemonCard
@@ -263,14 +376,17 @@ function PokemonGrid({
                     id={id}
                     number={number}
                     types={types}
+                    desktop={desktop}
                     isSelected={selectedName === name}
-                    hasSmogonData={!!hasSmogonDataMap[name]}
+                    registered={registered ? registered.has(name) : null}
+                    onToggleRegistered={onToggleRegistered}
                     isFavorite={favorites?.has(name) ?? false}
                     onSelect={onSelect}
                     onToggleFavorite={onToggleFavorite}
                     isCompared={comparedSet?.has(name) ?? false}
                     compareFull={compareFull}
                     onToggleCompare={onToggleCompare}
+                    selecting={selecting}
                   />
                 )))}
               </div>

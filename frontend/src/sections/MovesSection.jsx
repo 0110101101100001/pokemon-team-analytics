@@ -8,7 +8,8 @@ import { BrushUnderline } from '../components/InkDecor';
 import { DAMAGE_CLASS_LABELS } from '../components/moves/moveTableStyles';
 import { HeaderSearch, HeaderSelect, OPTION_CLASS } from '../components/layout/HeaderControls';
 import HeaderToolbar, { ToolbarRow } from '../components/layout/HeaderToolbar';
-import SectionHeading, { HEADING_PILL_CLASS, ResultCount } from '../components/layout/SectionHeading';
+import MobileFilters from '../components/layout/MobileFilters';
+import SectionHeading, { ResultCount } from '../components/layout/SectionHeading';
 import MOVE_LIST from '../data/moves.json';
 import { TYPE_NAMES, movePowerOf } from '../services/api';
 import { formatSlug } from '../utils/filters';
@@ -39,7 +40,7 @@ function KindTabs({ value, onChange }) {
             role="tab"
             aria-selected={selected}
             onClick={() => onChange(kind.value)}
-            className={`relative h-9 cursor-pointer rounded-[2px] px-3 font-reading text-[15px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+            className={`relative h-9 cursor-pointer rounded-sm px-3 font-reading text-[15px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
               selected ? 'font-semibold text-ink' : 'text-ink-soft hover:text-ink'
             }`}
           >
@@ -90,12 +91,16 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
 
   const count = contest ? contestMoves.length : special ? specialCount : moves.length;
 
-  return (
-    <div className="space-y-6">
-      <HeaderToolbar>
-        <ToolbarRow rowFrom="lg">
-          <HeaderSearch label="Pesquisar golpe por nome" placeholder="Nome do golpe..." value={query} onChange={handleQuery} />
-          <div className="grid grid-cols-2 gap-1.5 sm:gap-2 lg:contents">
+  // Os mesmos selects na barra (sm+) e no sheet de filtros do celular.
+  const categoryFilter = contest ? contestCategory : damageClass;
+  const filterCount = (moveType ? 1 : 0) + (categoryFilter ? 1 : 0);
+  const clearFilters = () => {
+    setMoveType('');
+    setContestCategory('');
+    setDamageClass('');
+  };
+  const filterControls = (
+    <>
             <HeaderSelect label="Filtrar por tipo do golpe" value={moveType} onChange={(e) => setMoveType(e.target.value)} className="lg:w-44 lg:shrink-0">
               <option value="" className={OPTION_CLASS}>Todos os tipos</option>
               {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type} className={OPTION_CLASS}>{formatSlug(type)}</option>)}
@@ -116,18 +121,25 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
                 ))}
               </HeaderSelect>
             )}
+    </>
+  );
+
+  return (
+    <div className="space-y-4 sm:space-y-6">
+      <HeaderToolbar>
+        <ToolbarRow rowFrom="lg">
+          <div className="flex gap-1.5 lg:contents">
+            <HeaderSearch label="Pesquisar golpe por nome" placeholder="Nome do golpe..." value={query} onChange={handleQuery} />
+            <MobileFilters count={filterCount} onClear={clearFilters}>{filterControls}</MobileFilters>
           </div>
+          <div className="grid grid-cols-2 gap-1.5 max-sm:hidden sm:gap-2 lg:contents">{filterControls}</div>
         </ToolbarRow>
       </HeaderToolbar>
 
       <SectionHeading
         title="Movimentos"
         subtitle={<ResultCount count={count} singular="golpe" plural="golpes" query={deferredQuery} />}
-        aside={(
-          <span className={HEADING_PILL_CLASS}>
-            {contest ? 'Toque em “Combos” para ver os encadeamentos' : 'Toque em “Pokémon” para ver quem aprende'}
-          </span>
-        )}
+        hint={contest ? 'Toque em “Combos” para ver os encadeamentos' : 'Toque em “Pokémon” para ver quem aprende'}
       />
 
       <KindTabs value={kind} onChange={setKind} />
@@ -136,9 +148,9 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
         <p className="font-reading text-sm italic text-brown">* Toque no nome do golpe para ver mais informações.</p>
       )}
 
-      {contest && <ContestTable moves={contestMoves} openMove={openMove} onToggleMove={toggleMove} onSelectMove={setDetail} />}
+      {contest && <ContestTable moves={contestMoves} openMove={openMove} onToggleMove={toggleMove} onSelectMove={setDetail} onClearFilters={clearFilters} />}
       {special && (
-        <SpecialMoves kind={kind} filters={specialFilters} entryByName={entryByName} onSelectPokemon={onSelectPokemon} />
+        <SpecialMoves kind={kind} filters={specialFilters} entryByName={entryByName} onSelectPokemon={onSelectPokemon} onClearFilters={clearFilters} />
       )}
       {kind === 'learnable' && (
         <MoveTable
@@ -148,6 +160,7 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
           onSelectMove={setDetail}
           entryByName={entryByName}
           onSelectPokemon={onSelectPokemon}
+          onClearFilters={clearFilters}
         />
       )}
 

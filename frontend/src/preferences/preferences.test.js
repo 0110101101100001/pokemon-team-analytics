@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_PREFERENCES, createPreferencesStore, normalizeDisplayName } from './preferences';
+import { DEFAULT_PREFERENCES, DEX_MAX, createPreferencesStore, normalizeDisplayName, toggleRegistered } from './preferences';
 
 function fakeRoot() {
   const classes = new Set();
@@ -87,5 +87,20 @@ describe('normalizeDisplayName', () => {
     expect(normalizeDisplayName('  Mestre   Kaique ')).toBe('Mestre Kaique');
     expect(normalizeDisplayName('   ')).toBeNull();
     expect(normalizeDisplayName('x'.repeat(50))).toHaveLength(40);
+  });
+});
+
+describe('modo Pokédex', () => {
+  it('registra no fim e tira sem mexer na ordem dos outros', () => {
+    expect(toggleRegistered(['pikachu'], 'eevee', true)).toEqual(['pikachu', 'eevee']);
+    expect(toggleRegistered(['pikachu', 'eevee', 'mew'], 'eevee', false)).toEqual(['pikachu', 'mew']);
+  });
+
+  it('não muda nada quando já está no estado pedido, sem nome ou com a dex cheia', () => {
+    expect(toggleRegistered(['pikachu'], 'pikachu', true)).toBeNull();
+    expect(toggleRegistered(['pikachu'], 'eevee', false)).toBeNull();
+    expect(toggleRegistered([], '', true)).toBeNull();
+    const full = Array.from({ length: DEX_MAX }, (_, index) => `p${index}`);
+    expect(toggleRegistered(full, 'mew', true)).toBeNull();
   });
 });

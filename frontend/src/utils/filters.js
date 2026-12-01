@@ -141,10 +141,28 @@ export const FIXED_FILTERS = {
     { value: 'common', label: 'Comuns', option: 'Comuns (nem lendário nem mítico)' },
   ],
   builds: [{ value: 'with', label: 'Com build da Smogon', option: 'Com build da Smogon' }],
+  // Estatísticas de uso na Smogon (o indicador saiu dos cards): Todos é não ter o filtro.
+  smogon: [
+    { value: 'with', label: 'Com estatísticas Smogon', option: 'Com' },
+    { value: 'without', label: 'Sem estatísticas Smogon', option: 'Sem' },
+  ],
 };
 
 // Tipos em que só um valor faz sentido por vez: escolher "Sem Mega" substitui "Com Mega".
-export const SINGLE_VALUE_FILTERS = new Set(['mega', 'gmax', 'builds']);
+export const SINGLE_VALUE_FILTERS = new Set(['mega', 'gmax', 'builds', 'smogon']);
+// Um Pokémon tem no máximo dois tipos e o filtro exige todos: um terceiro tipo só esvaziaria a grade.
+export const MAX_TYPE_FILTERS = 2;
+
+export const typeFilterCount = (filters) => filters.reduce((count, filter) => count + (filter.type === 'type' ? 1 : 0), 0);
+
+/** Os filtros ativos com `filter` acrescentado; devolve `filters` sem mudança se ele já está ou não cabe. */
+export function withFilter(filters, filter) {
+  const key = filterKey(filter);
+  if (filters.some((f) => filterKey(f) === key)) return filters;
+  if (filter.type === 'type' && typeFilterCount(filters) >= MAX_TYPE_FILTERS) return filters;
+  const kept = SINGLE_VALUE_FILTERS.has(filter.type) ? filters.filter((f) => f.type !== filter.type) : filters;
+  return [...kept, filter];
+}
 
 /** Cria o objeto de filtro com a etiqueta da pílula. */
 export function createFilter(type, value) {

@@ -9,11 +9,11 @@ export const toStoredPokemon = ({ id, name, number, species, types, set }) => ({
 /** Time do builder → coluna `pokemons` (no máximo 6). */
 export const toStoredTeam = (team) => team.slice(0, TEAM_SIZE).map(toStoredPokemon);
 
-/** Mensagem de erro de salvar ou apagar um time, para a pessoa ler. */
+/** Mensagem de erro de salvar, carregar ou apagar um time, para a pessoa ler. */
 export const describeSavedTeamError = (error) =>
   error?.code === '42501' || error?.code === 'PGRST301'
     ? 'Sessão expirada ou sem permissão. Entre novamente.'
-    : error?.message ?? 'Algo deu errado. Tente novamente.';
+    : error?.message ?? 'O servidor não respondeu. Confira a conexão e tente de novo.';
 
 /**
  * Time salvo (coluna `pokemons` de teams) → time do Team Builder: cada Pokémon volta a ser a entrada da grade

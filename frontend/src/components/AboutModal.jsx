@@ -32,8 +32,8 @@ const SOURCES = [
   { name: 'Pokémon Showdown', role: 'sprites animados e de treinadores', url: 'https://pokemonshowdown.com' },
 ];
 
-const LINK = 'rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
-const TERM = 'text-[10px] font-bold uppercase tracking-wider text-umber';
+const LINK = 'rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
+const TERM = 'text-xs font-bold text-umber';
 
 function ExternalAnchor({ href, className = '', children }) {
   return (

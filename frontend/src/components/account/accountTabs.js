@@ -5,6 +5,7 @@
 export const ACCOUNT_TABS = [
   { id: 'perfil', label: 'Perfil' },
   { id: 'favoritos', label: 'Favoritos', group: 'Coleção' },
+  { id: 'dex', label: 'Minha dex', short: 'Dex' },
   { id: 'historico', label: 'Histórico' },
   { id: 'times', label: 'Times salvos', short: 'Times' },
   { id: 'builds', label: 'Builds salvas', short: 'Builds' },

@@ -1,8 +1,8 @@
 import { memo, useMemo } from 'react';
 import { SPECIES_STAT_MAX, captureDifficulty, formGenerationLabel, speciesFacts } from '../utils/speciesInfo';
 
-const LABEL = 'block text-[10px] font-semibold uppercase text-umber';
-const TILE = 'rounded-[4px] border border-ink/10 bg-paper/80 p-2.5';
+const LABEL = 'block text-xs font-semibold text-umber';
+const TILE = 'rounded-md border border-ink/10 bg-paper/80 p-2.5';
 const VALUE = 'text-xs font-bold text-ink';
 
 const formatXp = (xp) => xp.toLocaleString('pt-BR');
@@ -87,7 +87,7 @@ function SpeciesFacts({ species, formName, formLabel, gridGeneration, isAlternat
               <FactTile label="Cor">
                 <span className="inline-flex items-center gap-1.5">
                   {facts.color.hex && (
-                    <span aria-hidden="true" className="h-3 w-3 rounded-[2px] border border-ink/40" style={{ backgroundColor: facts.color.hex }} />
+                    <span aria-hidden="true" className="h-3 w-3 rounded-sm border border-ink/40" style={{ backgroundColor: facts.color.hex }} />
                   )}
                   {facts.color.label}
                 </span>

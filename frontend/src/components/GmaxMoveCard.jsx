@@ -2,12 +2,12 @@ import { memo } from 'react';
 import PokemonTypeBadge from './PokemonTypeBadge';
 import { capitalize } from '../utils/typeColors';
 
-const LABEL = 'block text-[10px] font-semibold uppercase text-umber';
+const LABEL = 'block text-xs font-semibold text-umber';
 
 /** O golpe exclusivo da forma Gigantamax: tipo, quando entra em jogo, poder e efeito. */
 function GmaxMoveCard({ move, formLabel }) {
   return (
-    <article className="space-y-3 rounded-[4px] border border-ink/12 bg-paper p-4">
+    <article className="space-y-3 rounded-md border border-ink/12 bg-paper p-4">
       <header className="flex flex-wrap items-center gap-2">
         <h4 className="font-serif text-lg font-black tracking-tight text-ink">{move.name}</h4>
         <PokemonTypeBadge type={move.type} />
@@ -17,13 +17,13 @@ function GmaxMoveCard({ move, formLabel }) {
       <p className="font-reading text-[15px] text-ink">{move.effect}</p>
 
       <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <div className="rounded-[4px] border border-ink/10 bg-paper/80 p-2.5">
+        <div className="rounded-md border border-ink/10 bg-paper/80 p-2.5">
           <dt className={LABEL}>Quando entra</dt>
           <dd className="text-xs font-bold text-ink">
             {formLabel} usa um golpe de dano do tipo {capitalize(move.type)}: ele vira {move.name} no lugar do golpe Max.
           </dd>
         </div>
-        <div className="rounded-[4px] border border-ink/10 bg-paper/80 p-2.5">
+        <div className="rounded-md border border-ink/10 bg-paper/80 p-2.5">
           <dt className={LABEL}>Poder</dt>
           <dd className="text-xs font-bold text-ink">
             {move.power ? `${move.power}, fixo` : 'O mesmo do golpe Max: depende do poder do golpe base'}

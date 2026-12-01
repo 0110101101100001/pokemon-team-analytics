@@ -7,7 +7,7 @@ import TrainerTeamPicker from '../components/calc/TrainerTeamPicker';
 import {
   MAX_RESERVES, createField, createSide, resolveSlot, sideFromPokemon, sideFromTeam, swapIn,
 } from '../components/calc/calcState';
-import SectionHeading, { HEADING_PILL_CLASS } from '../components/layout/SectionHeading';
+import SectionHeading from '../components/layout/SectionHeading';
 import { fetchCombatData, useBattleForms, useFormBattleData } from '../hooks/usePokemonBattleData';
 import { useSavedTeams } from '../hooks/useSavedTeams';
 import { formTypes } from '../data/formItems';
@@ -531,7 +531,7 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
       <SectionHeading
         title="Conta de Batalha"
         subtitle="Simulador de dano e projeção de turno"
-        aside={<span className={HEADING_PILL_CLASS}>Fórmula da Gen 5+ · batalhas simples</span>}
+        hint="Fórmula da Gen 5+ · batalhas simples"
       />
 
       <BattleScoreboard fighters={fighters} />

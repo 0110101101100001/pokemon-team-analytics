@@ -1,5 +1,6 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { Loader2, Search, TriangleAlert } from 'lucide-react';
+import { Search, TriangleAlert } from 'lucide-react';
+import BrushLoader from '../BrushLoader';
 import { MemberShortcut, SelectField, SourcePanel } from './SourcePanel';
 import { fetchTrainersWithTeams } from '../../services/trainers';
 import { loadBattleData, moveSummaryOf } from '../../utils/battleData';
@@ -57,7 +58,7 @@ function TrainerSearch({ trainers, onPick }) {
                 <button
                   type="button"
                   onClick={() => pick(trainer)}
-                  className="block w-full cursor-pointer truncate rounded-[4px] border border-umber/15 bg-paper/70 px-2.5 py-1.5 text-left transition-colors hover:border-smeargle-olive hover:bg-smeargle-olive/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                  className="block w-full cursor-pointer truncate rounded-md border border-umber/15 bg-paper/70 px-2.5 py-1.5 text-left transition-colors hover:border-smeargle-olive hover:bg-smeargle-olive/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
                 >
                   <span className="font-reading text-sm font-semibold text-smeargle-text">{trainer.name}</span>
                 </button>
@@ -156,10 +157,7 @@ function TrainerTeamPicker({ pool, activeMember, initialBattleId = null, onPick 
   return (
     <SourcePanel title="time de um treinador" selected={trainer && battle ? [trainer.name, stageName(battle)?.toLowerCase()].filter(Boolean).join(' · ') : trainer?.name} defaultOpen={Boolean(initialBattleId)} onOpen={load}>
       {state.status === 'loading' && (
-        <p className="flex items-center gap-2 py-2 font-reading text-sm italic text-umber">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          Chamando os treinadores...
-        </p>
+        <BrushLoader label="Chamando os treinadores..." className="items-start py-2" />
       )}
 
       {state.status === 'error' && (

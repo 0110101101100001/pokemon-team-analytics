@@ -23,7 +23,7 @@ export function SourcePanel({ title, selected, defaultOpen = false, onOpen, chil
   return (
     <details
       open={defaultOpen || undefined}
-      className="group mt-2 rounded-[4px] border border-sepia/30 bg-page/50"
+      className="group mt-2 rounded-md border border-sepia/30 bg-page/50"
       onToggle={(e) => e.currentTarget.open && onOpen?.()}
     >
       <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
@@ -44,7 +44,7 @@ export function MemberShortcut({ spriteId, label, caption, active, onClick }) {
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={`flex cursor-pointer flex-col items-center rounded-[3px] border bg-paper px-1 pb-0.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+      className={`flex cursor-pointer flex-col items-center rounded-sm border bg-paper px-1 pb-0.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
         active ? 'border-vermilion ring-1 ring-vermilion' : 'border-umber/25 hover:border-umber/60'
       }`}
     >

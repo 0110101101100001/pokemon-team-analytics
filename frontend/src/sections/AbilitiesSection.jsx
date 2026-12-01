@@ -3,7 +3,8 @@ import AbilityTable from '../components/abilities/AbilityTable';
 import MoveAbilityModal from '../components/MoveAbilityModal';
 import { HeaderSearch, HeaderSelect, OPTION_CLASS } from '../components/layout/HeaderControls';
 import HeaderToolbar, { ToolbarRow } from '../components/layout/HeaderToolbar';
-import SectionHeading, { HEADING_PILL_CLASS, ResultCount } from '../components/layout/SectionHeading';
+import MobileFilters from '../components/layout/MobileFilters';
+import SectionHeading, { ResultCount } from '../components/layout/SectionHeading';
 import ABILITY_LIST from '../data/abilities.json';
 import { fetchPokemonList } from '../services/api';
 import { GENERATIONS } from '../utils/filters';
@@ -54,24 +55,31 @@ export default function AbilitiesSection({ entryByName, onSelectPokemon }) {
 
   const count = abilities.length;
 
+  const generationSelect = (
+    <HeaderSelect label="Filtrar por geração da habilidade" value={generation} onChange={(e) => setGeneration(e.target.value)} className="lg:w-52 lg:shrink-0">
+      <option value="" className={OPTION_CLASS}>Todas as gerações</option>
+      {GENERATIONS.filter((gen) => Number(gen.value) >= 3).map((gen) => (
+        <option key={gen.value} value={gen.value} className={OPTION_CLASS}>{gen.label}</option>
+      ))}
+    </HeaderSelect>
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <HeaderToolbar>
         <ToolbarRow rowFrom="lg">
-          <HeaderSearch label="Pesquisar habilidade por nome" placeholder="Nome da habilidade..." value={query} onChange={handleQuery} />
-          <HeaderSelect label="Filtrar por geração da habilidade" value={generation} onChange={(e) => setGeneration(e.target.value)} className="lg:w-52 lg:shrink-0">
-            <option value="" className={OPTION_CLASS}>Todas as gerações</option>
-            {GENERATIONS.filter((gen) => Number(gen.value) >= 3).map((gen) => (
-              <option key={gen.value} value={gen.value} className={OPTION_CLASS}>{gen.label}</option>
-            ))}
-          </HeaderSelect>
+          <div className="flex gap-1.5 lg:contents">
+            <HeaderSearch label="Pesquisar habilidade por nome" placeholder="Nome da habilidade..." value={query} onChange={handleQuery} />
+            <MobileFilters count={generation ? 1 : 0} onClear={() => setGeneration('')}>{generationSelect}</MobileFilters>
+          </div>
+          <div className="max-sm:hidden lg:contents">{generationSelect}</div>
         </ToolbarRow>
       </HeaderToolbar>
 
       <SectionHeading
         title="Habilidades"
         subtitle={<ResultCount count={count} singular="habilidade" plural="habilidades" query={deferredQuery} />}
-        aside={<span className={HEADING_PILL_CLASS}>Toque em “Pokémon” para ver quem tem</span>}
+        hint="Toque em “Pokémon” para ver quem tem"
       />
 
       <p className="font-reading text-sm italic text-brown">* Toque no nome da habilidade para ver mais informações.</p>

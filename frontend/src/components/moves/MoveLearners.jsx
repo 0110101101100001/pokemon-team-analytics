@@ -82,7 +82,7 @@ const LearnerButton = memo(function LearnerButton({ learner, onSelect }) {
       <button
         type="button"
         onClick={() => onSelect(name)}
-        className="flex w-full cursor-pointer items-center gap-2 rounded-[3px] border border-ink/20 bg-paper px-2 py-1 text-left transition-colors hover:border-ink/60 hover:bg-paper-2/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+        className="flex w-full cursor-pointer items-center gap-2 rounded-sm border border-ink/20 bg-paper px-2 py-1 text-left transition-colors hover:border-ink/60 hover:bg-paper-2/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
       >
         <img
           src={thumbnailSpriteUrl(id)}
@@ -131,7 +131,7 @@ function MethodFilter({ value, onChange }) {
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(option.value)}
-            className={`h-8 cursor-pointer rounded-[2px] border-[1.5px] px-2.5 font-reading text-[13px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+            className={`h-8 cursor-pointer rounded-sm border-[1.5px] px-2.5 font-reading text-[13px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
               selected ? 'border-vermilion font-semibold text-vermilion' : 'border-ink/40 text-ink hover:border-ink'
             }`}
           >

@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import SketchCard from './SketchCard';
 import SketchPlanForm from './SketchPlanForm';
-import SmeargleLoader from '../SmeargleLoader';
+import BrushLoader from '../BrushLoader';
 import { useSketchData } from '../../hooks/useSketchData';
 import { useSmogonMeta } from '../../hooks/useSmogonMeta';
 import { insertSavedTeam } from '../../services/userData';
@@ -218,7 +218,7 @@ function SketchPanel({ team, pool, session, onLoadTeam }) {
       />
 
       {confirming && (
-        <div role="alertdialog" aria-label="Descartar edições" className="flex flex-wrap items-center gap-2 rounded-[4px] border border-danger/35 bg-danger/5 p-3 font-reading text-sm text-smeargle-text">
+        <div role="alertdialog" aria-label="Descartar edições" className="flex flex-wrap items-center gap-2 rounded-md border border-danger/35 bg-danger/5 p-3 font-reading text-sm text-smeargle-text">
           <p className="flex-1">
             Você editou {editedCount === 1 ? '1 esboço' : `${editedCount} esboços`}. Gerar de novo descarta {editedCount === 1 ? 'essa edição' : 'essas edições'}.
           </p>
@@ -228,7 +228,7 @@ function SketchPanel({ team, pool, session, onLoadTeam }) {
       )}
 
       {metaStatus === 'loading' || data.status === 'loading' ? (
-        <SmeargleLoader label="Carregando os dados da Smogon..." className="py-8" />
+        <BrushLoader label="Carregando os dados da Smogon..." className="py-8" />
       ) : metaStatus === 'unavailable' ? (
         <Message>
           O {tierLabelOf(plan.tier)} não tem dados da Smogon no mês mais recente (ou eles não puderam ser carregados agora).
@@ -237,7 +237,7 @@ function SketchPanel({ team, pool, session, onLoadTeam }) {
       ) : data.status === 'error' ? (
         <Message>Não foi possível carregar as builds e os atributos usados no esboço. Tente de novo em instantes.</Message>
       ) : result.status === 'running' ? (
-        <SmeargleLoader label="Esboçando e testando contra o meta..." className="py-8" />
+        <BrushLoader label="Esboçando e testando contra o meta..." className="py-8" />
       ) : result.status === 'done' ? (
         cards.length === 0 ? (
           <Message>
@@ -250,7 +250,7 @@ function SketchPanel({ team, pool, session, onLoadTeam }) {
               <span>calculado em {result.ms} ms</span>
             </p>
             {stale && (
-              <div role="status" className="flex flex-wrap items-center gap-2 rounded-[4px] border border-paint-magenta/35 bg-paint-magenta/5 p-3 font-reading text-sm text-smeargle-text">
+              <div role="status" className="flex flex-wrap items-center gap-2 rounded-md border border-paint-magenta/35 bg-paint-magenta/5 p-3 font-reading text-sm text-smeargle-text">
                 <p className="min-w-0 flex-1">
                   O time do builder mudou. Atualize os esboços para trocar o rascunho antigo pelo novo e manter o resto.
                 </p>
@@ -261,7 +261,7 @@ function SketchPanel({ team, pool, session, onLoadTeam }) {
               </div>
             )}
             {reseedNotice && (
-              <p role="status" className="rounded-[4px] border border-danger/30 bg-danger/5 p-2.5 font-reading text-xs text-smeargle-text">{reseedNotice}</p>
+              <p role="status" className="rounded-md border border-danger/30 bg-danger/5 p-2.5 font-reading text-xs text-smeargle-text">{reseedNotice}</p>
             )}
             <ol className="grid gap-3">
               {cards.map((card, index) => (

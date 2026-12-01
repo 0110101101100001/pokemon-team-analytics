@@ -67,7 +67,7 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
                 disabled={disabled || taken}
                 title={taken ? `${name} já está no time` : `Adicionar ${name}`}
                 aria-label={taken ? `${name} já está no time` : `Adicionar ${name} ao time`}
-                className="flex w-[4.5rem] cursor-pointer flex-col items-center rounded-[4px] border border-transparent px-1 py-1 transition-colors hover:border-smeargle-olive/50 hover:bg-smeargle-olive/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-transparent disabled:hover:bg-transparent"
+                className="flex w-[4.5rem] cursor-pointer flex-col items-center rounded-md border border-transparent px-1 py-1 transition-colors hover:border-smeargle-olive/50 hover:bg-smeargle-olive/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-transparent disabled:hover:bg-transparent"
               >
                 <img src={thumbnailSpriteUrl(entry.id)} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 object-contain" />
                 <span className="w-full truncate text-center font-serif text-[11px] font-semibold text-smeargle-text">{name}</span>
@@ -86,7 +86,7 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
         onClick={toggleOpen}
         aria-expanded={open}
         aria-controls={panelId}
-        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
       >
         <span className="font-hand text-xl leading-none text-umber">dos favoritos e vistos</span>
         <ChevronDown
@@ -108,7 +108,7 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
               role="tab"
               aria-selected={selected}
               onClick={() => setSource(key)}
-              className={`relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[2px] px-3 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+              className={`relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-sm px-3 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
                 selected ? 'font-semibold text-ink' : 'text-ink-soft hover:text-ink'
               }`}
             >

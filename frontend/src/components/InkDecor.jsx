@@ -1,25 +1,5 @@
 import { memo } from 'react';
 
-/** Mancha de pincel decorativa. Posicione com `className` (absolute + coordenadas). */
-// As cores chegam como tokens (var(--...)): por isso vão em `style`, porque o atributo fill não lê variáveis CSS.
-export const InkSplatter = memo(function InkSplatter({ className = '', color = 'var(--splat-accent)' }) {
-  return (
-    // overflow-anchor: none: uma mancha presa ao fim da página não pode servir de âncora de rolagem,
-    // senão a página rola para acompanhá-la cada vez que a grade cresce.
-    <svg aria-hidden="true" viewBox="0 0 200 200" className={`pointer-events-none select-none [overflow-anchor:none] ${className}`}>
-      <g style={{ fill: color }}>
-      <path
-        d="M98 22c22-8 48 2 60 22s30 28 20 52-22 46-50 54-54 2-70-14S26 106 28 80s12-44 38-50 24 0 32-8z"
-      />
-      <circle cx="172" cy="38" r="7" />
-      <circle cx="28" cy="162" r="5" />
-      <circle cx="184" cy="150" r="3" />
-      <circle cx="60" cy="18" r="2.5" />
-      </g>
-    </svg>
-  );
-});
-
 /**
  * Borda inferior do header: a pincelada grossa que termina em franja de cerdas, com escorridos e respingos.
  * O desenho é um ladrilho que se repete na horizontal sem esticar (index.css, .ink-brush-edge).
@@ -129,6 +109,25 @@ export const InkMarker = memo(function InkMarker({ className = '' }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 12 10" className={className}>
       <path fill="currentColor" d="M1 2.5C4 1.6 8 1.4 11 2.2c.9.3 1 1.2.4 1.9L7 9.4c-.6.7-1.5.7-2-.1L.6 4.2C.1 3.5.3 2.7 1 2.5z" />
+    </svg>
+  );
+});
+
+/*
+  Marca do Smeargle: a cauda-pincel que ele usa para assinar. Um traço só, que engrossa e termina na ponta carregada
+  de tinta. É a assinatura do site: favicon (public/favicon.svg), rodapé e estados vazios usam este mesmo desenho.
+*/
+export const SMEARGLE_MARK_PATHS = {
+  stroke: 'M3.2 17.4C9 11.6 15.6 9.1 22.4 10.4c6.2 1.2 11.2 5 17.4 5.2 4.4.1 8.1-1.8 10.4-5.1.5-.7 1.6-.3 1.4.6-1.1 5.1-5.6 8.7-11.1 9.2-7.1.6-12.6-3.3-18.6-4.4-6.1-1.1-11.7.6-17.2 3.4-1.1.6-2.1-.9-1.5-1.9z',
+  tip: 'M49.6 12.2c.9-4 4.2-8.3 8.6-9.6 3.4-1 6 .9 5.4 4.2-.7 3.9-4.8 7-9.2 7.2-2.3.1-4.1-.5-4.8-1.8z',
+};
+
+/** `tipColor={null}` desenha só o traço, sem a ponta carregada de tinta. */
+export const SmeargleMark = memo(function SmeargleMark({ className = '', color = 'currentColor', tipColor = 'var(--accent)' }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 66 22" className={`pointer-events-none select-none ${className}`}>
+      <path style={{ fill: color }} d={SMEARGLE_MARK_PATHS.stroke} />
+      {tipColor && <path style={{ fill: tipColor }} d={SMEARGLE_MARK_PATHS.tip} />}
     </svg>
   );
 });

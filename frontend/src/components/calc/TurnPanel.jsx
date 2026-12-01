@@ -152,7 +152,7 @@ function TurnPanel({ sides, picks, incoming, trapped, error, turn, history, name
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-[3px] px-2 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-sm px-2 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
             recomeçar

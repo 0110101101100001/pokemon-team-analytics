@@ -1,11 +1,13 @@
 import { memo, useCallback, useEffect, useState } from 'react';
-import { BookOpen, Loader2, PenLine, Plus, Trash2, TriangleAlert } from 'lucide-react';
+import BrushLoader from '../BrushLoader';
+import EmptyState from '../EmptyState';
+import { Loader2, PenLine, Trash2, TriangleAlert } from 'lucide-react';
 import TeamSprites from '../team/TeamSprites';
 import { deleteSavedTeam, fetchSavedTeams } from '../../services/userData';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
 const SMALL_BUTTON =
-  'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-60';
+  'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm px-3 py-1.5 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-60';
 
 const SavedTeam = memo(function SavedTeam({ team, onOpen, onDelete }) {
   const [confirming, setConfirming] = useState(false);
@@ -94,12 +96,7 @@ function SavedTeamsPanel({ userId, onOpenTeam, onCreateTeam }) {
   }, []);
 
   if (state.status === 'loading') {
-    return (
-      <p className="flex items-center justify-center gap-2 py-10 italic text-umber">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-        Molhando o pincel...
-      </p>
-    );
+    return <BrushLoader label="Molhando o pincel..." className="py-10" />;
   }
 
   return (
@@ -112,14 +109,7 @@ function SavedTeamsPanel({ userId, onOpenTeam, onCreateTeam }) {
       )}
       {state.teams.length === 0 ? (
         state.status === 'ready' && (
-          <div className="flex flex-col items-center gap-3 py-10 text-center">
-            <BookOpen className="h-7 w-7 text-umber" aria-hidden="true" />
-            <p className="italic text-ink-soft">Você ainda não salvou nenhum time.</p>
-            <button type="button" onClick={onCreateTeam} className="btn-action">
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Criar um time
-            </button>
-          </div>
+          <EmptyState copy="teams" className="py-10" action={{ onClick: onCreateTeam }} />
         )
       ) : (
         <ul className="space-y-2.5">

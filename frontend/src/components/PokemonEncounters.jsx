@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useState } from 'react';
 import { ChevronDown, MapPin } from 'lucide-react';
 import { fetchPokemonEncounters } from '../services/api';
 import { groupEncountersByVersion } from '../utils/encounters';
+import BrushLoader from './BrushLoader';
 
 const RARITY_STYLES = {
   guaranteed: 'bg-ink text-page border-ink',
@@ -13,7 +14,7 @@ const RARITY_STYLES = {
 
 const EncounterLocation = memo(function EncounterLocation({ location }) {
   return (
-    <li className="p-2.5 rounded-[4px] bg-page/60 border border-ink/10 space-y-1.5">
+    <li className="p-2.5 rounded-md bg-page/60 border border-ink/10 space-y-1.5">
       <div className="flex items-start justify-between gap-2">
         <span className="text-xs font-bold text-ink leading-snug">{location.name}</span>
         {location.levelRange && (
@@ -21,7 +22,7 @@ const EncounterLocation = memo(function EncounterLocation({ location }) {
         )}
       </div>
       {location.exclusiveTo && (
-        <span className="inline-block px-1.5 py-px rounded bg-paper border border-ink/15 text-[9px] font-bold uppercase tracking-wider text-umber">
+        <span className="inline-block px-1.5 py-px rounded-md bg-paper border border-ink/15 text-[11px] font-bold text-umber">
           Só em {location.exclusiveTo.join(', ')}
         </span>
       )}
@@ -45,7 +46,7 @@ const EncounterGroup = memo(function EncounterGroup({ group, open, onToggle }) {
   const panelId = `encounters-${group.key}`;
 
   return (
-    <div className="rounded-[4px] border border-ink/15 bg-paper overflow-hidden">
+    <div className="rounded-md border border-ink/15 bg-paper overflow-hidden">
       <button
         type="button"
         onClick={() => onToggle(group.key)}
@@ -55,7 +56,7 @@ const EncounterGroup = memo(function EncounterGroup({ group, open, onToggle }) {
       >
         <span className="text-xs font-bold text-ink">{group.label}</span>
         <span className="flex items-center gap-2 shrink-0">
-          <span className="text-[10px] font-semibold text-umber uppercase tracking-wider">
+          <span className="text-xs font-semibold text-umber">
             {count} {count === 1 ? 'local' : 'locais'}
           </span>
           <ChevronDown className={`w-4 h-4 text-umber transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
@@ -80,13 +81,13 @@ function PokemonEncounters({ pokemonId }) {
     if (!pokemonId) return;
     let active = true;
     setState({ status: 'loading', groups: [] });
+    // Todas as rotas começam fechadas, também ao trocar de Pokémon.
+    setOpenKey(null);
 
     fetchPokemonEncounters(pokemonId)
       .then((data) => {
         if (!active) return;
-        const groups = groupEncountersByVersion(data);
-        setState({ status: 'ready', groups });
-        setOpenKey(groups[0]?.key ?? null);
+        setState({ status: 'ready', groups: groupEncountersByVersion(data) });
       })
       .catch(() => { if (active) setState({ status: 'error', groups: [] }); });
 
@@ -105,14 +106,14 @@ function PokemonEncounters({ pokemonId }) {
           <h3 className="font-serif text-base font-bold tracking-tight text-ink">Rotas de Encontro</h3>
         </div>
         {status === 'ready' && groups.length > 0 && (
-          <span className="rounded-[3px] border border-ink/60 bg-olive-deep px-2.5 py-1 text-[10px] font-bold text-accent-on shadow-[2px_2px_0_color-mix(in_srgb,var(--shadow-base)_20%,transparent)]">
+          <span className="rounded-sm border border-ink/60 bg-olive-deep px-2.5 py-1 text-[10px] font-bold text-accent-on shadow-hard-sm">
             {groups.length} {groups.length === 1 ? 'jogo' : 'jogos'}
           </span>
         )}
       </div>
 
       {status === 'loading' && (
-        <p className="text-xs text-umber font-medium animate-pulse">Consultando o mapa de campo...</p>
+        <BrushLoader label="Consultando o mapa de campo..." className="items-start" />
       )}
       {status === 'error' && (
         <p className="text-xs text-umber">Não foi possível carregar os locais de encontro.</p>

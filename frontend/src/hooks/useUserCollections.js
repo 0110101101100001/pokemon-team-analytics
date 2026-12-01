@@ -18,6 +18,9 @@ export function useUserCollections(session) {
   const [history, setHistory] = useState(EMPTY);
   const [status, setStatus] = useState(userId ? 'loading' : 'signed-out');
   const [error, setError] = useState(null);
+  // Sobe a cada "Tentar de novo" depois de uma falha: refaz a carga.
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((value) => value + 1), []);
 
   const favoritesRef = useRef(favorites);
   favoritesRef.current = favorites;
@@ -45,7 +48,7 @@ export function useUserCollections(session) {
         if (active) setStatus('error');
       });
     return () => { active = false; };
-  }, [userId]);
+  }, [userId, attempt]);
 
   const toggleFavorite = useCallback(async (name) => {
     if (!userId) return;
@@ -90,7 +93,7 @@ export function useUserCollections(session) {
 
   // Objeto estável entre renderizações: o header (memo) recebe a coleção inteira para as Configurações da conta.
   return useMemo(
-    () => ({ status, error, favorites, favoriteSet, history, toggleFavorite, recordView, clearHistory }),
-    [status, error, favorites, favoriteSet, history, toggleFavorite, recordView, clearHistory],
+    () => ({ status, error, favorites, favoriteSet, history, toggleFavorite, recordView, clearHistory, retry }),
+    [status, error, favorites, favoriteSet, history, toggleFavorite, recordView, clearHistory, retry],
   );
 }

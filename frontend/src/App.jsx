@@ -1,17 +1,21 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import AuthModal from "./components/AuthModal";
 import AuthButton from "./components/AuthButton";
 import AboutButton from "./components/AboutButton";
 import BackToTopButton from "./components/BackToTopButton";
+import Colophon from "./components/layout/Colophon";
+import MobileNav from "./components/layout/MobileNav";
 import CompareTray from "./components/compare/CompareTray";
+import CompareSelectionBar from "./components/compare/CompareSelectionBar";
 import Toast from "./components/Toast";
+import BlobDefs from "./components/BlobDefs";
 import AppHeader from "./components/layout/AppHeader";
 import SmeargleLoader from "./components/SmeargleLoader";
+import BrushLoader from "./components/BrushLoader";
 import PokemonSheet, { loadPokemonDrawer } from "./components/PokemonSheet";
 import { HeaderContext } from "./components/layout/headerContext";
-import { InkSplatter } from "./components/InkDecor";
 import PokedexSection from "./sections/PokedexSection";
-import { DEFAULT_SECTION, sectionFromPath, sectionHref } from "./navigation/sections";
+import { DESKTOP_QUERY, PRIORITY_CARDS } from "./components/PokemonGrid";
+import { DEFAULT_SECTION, SECTIONS, sectionFromPath, sectionHref } from "./navigation/sections";
 import { useHashOverlay, useHashRoute } from "./hooks/useHashPath";
 import { formatHash, navigateHash, parseHash } from "./navigation/hashRoute";
 import { isAccountTab } from "./components/account/accountTabs";
@@ -21,54 +25,72 @@ import { isFutureBuild } from "./utils/builds";
 import { usePokedexFilters } from "./hooks/usePokedexFilters";
 import { usePokedexView } from "./hooks/usePokedexView";
 import { useScrollCollapsed } from "./hooks/useScrollCollapsed";
+import { useAuthSession } from "./hooks/useAuthSession";
 import { useUserCollections } from "./hooks/useUserCollections";
 import { useTheme } from "./theme/useTheme";
 import { usePreferences, usePreferencesSession } from "./preferences/usePreferences";
 import {
-  fetchEggGroupIndex, fetchPokemonList, fetchSpeciesList, fetchTypeIndex,
+  fetchEggGroupIndex, fetchPokemonDetail, fetchPokemonList, fetchPokemonSpecies, fetchSpeciesList, fetchTypeIndex,
+  thumbnailSpriteUrl,
 } from "./services/api";
-import { fetchSmogonNames } from "./services/smogonMeta";
+import { preloadImages, withTimeout } from "./utils/bootPreload";
 import { buildPokedexEntries } from "./utils/pokedex";
-import { buildSmogonBadgeMap } from "./utils/smogon";
 import { COMPARE_LIMIT, toggleCompared } from "./utils/compare";
 import { createFilter, filterKey, formatSlug } from "./utils/filters";
 import { createBattleSet } from "./utils/stats";
-import { TEAM_SIZE, speciesOf, teamSlotFor } from "./utils/teamScore";
+import { TEAM_SIZE, speciesOf, teamSlotFor } from "./utils/teamSlots";
 
-// A Pokédex é a tela de entrada; as outras seções só são baixadas quando a aba é aberta.
-const MovesSection = lazy(() => import("./sections/MovesSection"));
-const AbilitiesSection = lazy(() => import("./sections/AbilitiesSection"));
-const ItemsSection = lazy(() => import("./sections/ItemsSection"));
-const TrainersSection = lazy(() => import("./sections/TrainersSection"));
-const TeamBuilderSection = lazy(() => import("./sections/TeamBuilderSection"));
-const DamageCalculatorSection = lazy(() => import("./sections/DamageCalculatorSection"));
-const TypesSection = lazy(() => import("./sections/TypesSection"));
+// A Pokédex é a tela de entrada; as outras seções só são baixadas quando a aba é aberta (ou quando o site abre
+// direto nelas: aí o pacote vem antes de a tela de carregamento sair).
+const SECTION_LOADERS = {
+  moves: () => import("./sections/MovesSection"),
+  abilities: () => import("./sections/AbilitiesSection"),
+  items: () => import("./sections/ItemsSection"),
+  trainers: () => import("./sections/TrainersSection"),
+  teamBuilder: () => import("./sections/TeamBuilderSection"),
+  damageCalculator: () => import("./sections/DamageCalculatorSection"),
+  types: () => import("./sections/TypesSection"),
+};
+const MovesSection = lazy(SECTION_LOADERS.moves);
+const AbilitiesSection = lazy(SECTION_LOADERS.abilities);
+const ItemsSection = lazy(SECTION_LOADERS.items);
+const TrainersSection = lazy(SECTION_LOADERS.trainers);
+const TeamBuilderSection = lazy(SECTION_LOADERS.teamBuilder);
+const DamageCalculatorSection = lazy(SECTION_LOADERS.damageCalculator);
+const TypesSection = lazy(SECTION_LOADERS.types);
+const NotFoundSection = lazy(() => import("./sections/NotFoundSection"));
 // O "Sobre" e a ficha (em PokemonSheet) só abrem por ação do usuário: ficam fora do pacote inicial.
 const AboutModal = lazy(() => import("./components/AboutModal"));
+const AuthModal = lazy(() => import("./components/AuthModal"));
 const CompareModal = lazy(() => import("./components/compare/CompareModal"));
 
 const APP_NAME = "Smearglepedia";
 const POKEMON_PARAM = "pokemon";
 // Configurações da conta abertas, e em qual aba: `?conta=perfil|times|aparencia`.
 const ACCOUNT_PARAM = "conta";
+// Tetos da abertura: quanto a sessão e as preferências da conta podem segurar a tela de carregamento, e quanto o
+// resto (pacote da seção, fontes, primeiros sprites) pode esperar depois disso.
+const AUTH_WAIT_MS = 4000;
+const ASSETS_WAIT_MS = 2500;
 
 function SectionFallback() {
-  return <SmeargleLoader label="Molhando o pincel..." className="py-24" />;
+  return <BrushLoader label="Molhando o pincel..." className="py-24" />;
 }
 
 export default function App() {
   const [pokemonList, setPokemonList] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [dataReady, setDataReady] = useState(false);
+  const [booted, setBooted] = useState(false);
+  const [authTimedOut, setAuthTimedOut] = useState(false);
   const [eggGroupNames, setEggGroupNames] = useState([]);
-  const [hasSmogonDataMap, setHasSmogonDataMap] = useState({});
-  const [session, setSession] = useState(null);
   // A sessão inicial chega pelo primeiro evento de login (INITIAL_SESSION); até lá o tema não é tocado.
-  const [authReady, setAuthReady] = useState(false);
-  const [authOpen, setAuthOpen] = useState(false);
+  const { session, ready: authReady, open: authOpen, recovery: authRecovery, openAuth, closeAuth } = useAuthSession();
   const [aboutOpen, setAboutOpen] = useState(false);
   const [team, setTeam] = useState([]);
   const [compared, setCompared] = useState([]);
   const [compareOpen, setCompareOpen] = useState(false);
+  // Modo de seleção para comparar nas telas de toque (sem hover, a balança do card fica escondida).
+  const [compareSelecting, setCompareSelecting] = useState(false);
   const [toast, setToast] = useState(null);
   // Build escolhida em "Minhas builds" que a calculadora ainda vai montar ({ id, build }).
   const [pendingBuild, setPendingBuild] = useState(null);
@@ -81,6 +103,8 @@ export default function App() {
 
   const route = useHashRoute();
   const section = sectionFromPath(route.segments[0]);
+  // Um primeiro segmento que não é de nenhuma seção abre a 404 (o header segue marcando a Pokédex).
+  const notFound = Boolean(route.segments[0]) && !SECTIONS.some((candidate) => candidate.path === route.segments[0]);
   // Página inicial da conta: só quando o site abriu sem seção no endereço, e uma vez por carregamento.
   const openedWithoutSection = useRef(!parseHash(window.location.hash).segments[0]);
   // A ficha aberta mora no endereço (`?pokemon=garchomp`): o link abre a ficha e o botão voltar a fecha.
@@ -96,20 +120,10 @@ export default function App() {
   const pokedexView = usePokedexView(route, section.id === "pokedex");
   const collapsed = useScrollCollapsed();
 
-  const markSmogonData = useCallback((name) => {
-    setHasSmogonDataMap((prev) => (prev[name] ? prev : { ...prev, [name]: true }));
-  }, []);
-
   useEffect(() => {
     let active = true;
     // Espécies base + formas regionais/alternativas; Megas e Gigantamax ficam no drawer.
     // /pokemon?limit=2000 já traz todas as varieties numa só requisição (evita 1025 requisições a /pokemon-species).
-    // A lista da Smogon vem do Supabase: não bloqueia a grade e, se falhar,
-    // o selo continua sendo marcado pelo drawer como antes.
-    const smogonNames = fetchSmogonNames().catch((err) => {
-      console.warn("Selo Smogon indisponível:", err);
-      return [];
-    });
 
     Promise.all([fetchPokemonList(), fetchSpeciesList(), fetchTypeIndex(), fetchEggGroupIndex()])
       .then(([pokemon, species, typeIndex, eggGroups]) => {
@@ -120,15 +134,14 @@ export default function App() {
         // Com a grade pronta, a ficha é baixada em segundo plano: o primeiro clique já abre na hora.
         (window.requestIdleCallback ?? setTimeout)(() => loadPokemonDrawer().catch(() => {}));
 
-        smogonNames.then((names) => {
-          if (!active || names.length === 0) return;
-          const badges = buildSmogonBadgeMap(entries, names);
-          setHasSmogonDataMap((prev) => ({ ...badges, ...prev }));
-        });
       })
       .catch((err) => console.error("Erro ao carregar lista:", err))
-      .finally(() => active && setLoading(false));
-    return () => { active = false; };
+      .finally(() => active && setDataReady(true));
+    const authTimer = setTimeout(() => setAuthTimedOut(true), AUTH_WAIT_MS);
+    return () => {
+      active = false;
+      clearTimeout(authTimer);
+    };
   }, []);
 
   // Cada aba abre do topo e pinta o fundo com a sua tinta.
@@ -139,9 +152,9 @@ export default function App() {
 
   // A guia do navegador leva o nome da ficha aberta ou da aba; a aba com descrição própria troca a meta description.
   useEffect(() => {
-    const page = selectedPokemon ? formatSlug(selectedPokemon) : section.title ?? section.label;
+    const page = selectedPokemon ? formatSlug(selectedPokemon) : notFound ? "Página não encontrada" : section.title ?? section.label;
     document.title = `${page} · ${APP_NAME}`;
-  }, [section, selectedPokemon]);
+  }, [section, selectedPokemon, notFound]);
 
   const defaultDescription = useRef(null);
   useEffect(() => {
@@ -198,10 +211,18 @@ export default function App() {
     navigateHash(sectionHref(DEFAULT_SECTION));
   }, [pokedexFilters, addPokedexFilter, removePokedexFilter, setCollection]);
 
+  // Atalho de busca da 404: o texto vai para a busca da Pokédex, em Todos os Pokémon.
+  const { setSearchTerm: setPokedexSearch } = pokedex;
+  const searchPokedex = useCallback((term) => {
+    setPokedexSearch(term);
+    setCollection("all");
+    navigateHash(sectionHref(DEFAULT_SECTION));
+  }, [setPokedexSearch, setCollection]);
+
   // Sem login, o coração leva ao cadastro em vez de falhar em silêncio.
   const handleToggleFavorite = useCallback(
-    (name) => (session ? toggleFavorite(name) : setAuthOpen(true)),
-    [session, toggleFavorite],
+    (name) => (session ? toggleFavorite(name) : openAuth()),
+    [session, toggleFavorite, openAuth],
   );
 
   const notify = useCallback((message, { tone = "success", action = null } = {}) => {
@@ -233,10 +254,28 @@ export default function App() {
       navigateHash(formatHash([home], parseHash(window.location.hash).params), { replace: true });
     }
   }, [preferences.status, preferences.values.home_section]);
-  const handleAuthChange = useCallback((nextSession) => {
-    setSession(nextSession);
-    setAuthReady(true);
-  }, []);
+  // A tela de carregamento só sai com a primeira tela pronta: a sessão e as preferências da conta (formas, modo
+  // Pokédex, página inicial) já aplicadas, o pacote da seção aberta, as fontes e os sprites dos primeiros cards.
+  const userId = session?.user?.id ?? null;
+  const accountSettled = authReady && (!userId || (preferences.userId === userId && preferences.status !== "loading"));
+  useEffect(() => {
+    if (booted || !dataReady || !(accountSettled || authTimedOut)) return undefined;
+    let active = true;
+    const { segments, params } = parseHash(window.location.hash);
+    const firstSection = sectionFromPath(segments[0] ?? (preferences.status === "ready" ? preferences.values.home_section : undefined));
+    const tasks = [document.fonts?.ready, SECTION_LOADERS[firstSection.id]?.()];
+    const sheetName = params.get(POKEMON_PARAM)?.toLowerCase().trim();
+    // Aberto direto numa ficha: o pacote dela e os dados do Pokémon (as mesmas requisições em cache que ela faz).
+    if (sheetName) tasks.push(loadPokemonDrawer(), fetchPokemonDetail(sheetName), fetchPokemonSpecies(sheetName));
+    else if (firstSection.id === DEFAULT_SECTION.id && pokedexView.sort === "number" && pokedex.collection === "all") {
+      // O sprite recortado do desktop e o da Lista leem os pixels (CORS): o pré-carregamento usa o mesmo modo.
+      const crossOrigin = pokedexView.view === "list" || window.matchMedia?.(DESKTOP_QUERY).matches ? "anonymous" : null;
+      const first = pokemonList.filter((entry) => preferences.values.show_forms || !entry.isForm).slice(0, PRIORITY_CARDS).map((entry) => thumbnailSpriteUrl(entry.id));
+      tasks.push(preloadImages(first, { crossOrigin }));
+    }
+    withTimeout(Promise.allSettled(tasks), ASSETS_WAIT_MS).then(() => active && setBooted(true));
+    return () => { active = false; };
+  }, [booted, dataReady, accountSettled, authTimedOut, preferences, pokedexView, pokedex.collection, pokemonList]);
 
   // O botão da ficha alterna: a entrada da grade entra no time com um set vazio (como pelo Team Builder) ou,
   // se a espécie já está no time, sai dele. Um aviso confirma o que aconteceu.
@@ -286,9 +325,16 @@ export default function App() {
     setCompareOpen(false);
   }, []);
   const closeCompare = useCallback(() => setCompareOpen(false), []);
+  const toggleCompareSelecting = useCallback(() => setCompareSelecting((on) => !on), []);
+  const confirmCompareSelection = useCallback(() => {
+    setCompareSelecting(false);
+    setCompareOpen(true);
+  }, []);
+  const cancelCompareSelection = useCallback(() => {
+    setCompareSelecting(false);
+    setCompared([]);
+  }, []);
 
-  const openAuth = useCallback(() => setAuthOpen(true), []);
-  const closeAuth = useCallback(() => setAuthOpen(false), []);
   const openAbout = useCallback(() => setAboutOpen(true), []);
   const closeAbout = useCallback(() => setAboutOpen(false), []);
   const appActions = useMemo(
@@ -296,7 +342,7 @@ export default function App() {
     [session, openAuth, notify, openBuildInCalculator],
   );
 
-  if (loading) {
+  if (!booted) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <SmeargleLoader label="Preparando a tinta..." />
@@ -305,6 +351,7 @@ export default function App() {
   }
 
   const renderSection = () => {
+    if (notFound) return <NotFoundSection onSearch={searchPokedex} />;
     switch (section.id) {
       case "moves":
         return <MovesSection entryByName={entryByName} onSelectPokemon={handleSelect} />;
@@ -346,12 +393,13 @@ export default function App() {
             eggGroupNames={eggGroupNames}
             collections={collections}
             selectedName={selectedPokemon}
-            hasSmogonDataMap={hasSmogonDataMap}
             pokedexView={pokedexView}
             onSelect={handleSelect}
             onToggleFavorite={handleToggleFavorite}
             comparedSet={comparedSet}
             onToggleCompare={toggleCompare}
+            compareSelecting={compareSelecting}
+            onToggleCompareSelecting={toggleCompareSelecting}
             onLogin={openAuth}
           />
         );
@@ -362,7 +410,12 @@ export default function App() {
     <AppActionsContext.Provider value={appActions}>
     <HeaderContext.Provider value={headerContext}>
       <div className="relative min-h-screen">
-        <AuthModal open={authOpen} onClose={closeAuth} onAuthChange={handleAuthChange} onRequestOpen={openAuth} />
+        <BlobDefs />
+        {authOpen && (
+          <Suspense fallback={null}>
+            <AuthModal recovery={authRecovery} onClose={closeAuth} />
+          </Suspense>
+        )}
         {aboutOpen && (
           <Suspense fallback={null}>
             <AboutModal onClose={closeAbout} />
@@ -385,22 +438,24 @@ export default function App() {
           <AboutButton onClick={openAbout} />
         </AppHeader>
 
-        <main className="relative max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-16">
-          {/* Manchas de tinta nas margens, no accent e no secondary do tema, com pouca opacidade. */}
-          <InkSplatter className="hidden md:block absolute -left-24 top-[22rem] w-44 h-44 -rotate-12" color="var(--splat-accent)" />
-          <InkSplatter className="hidden md:block absolute -right-16 top-[max(14rem,38%)] w-32 h-32 rotate-45" color="var(--splat-secondary)" />
-          <InkSplatter className="hidden md:block absolute -left-14 top-[max(34rem,62%)] w-24 h-24 rotate-[100deg]" color="var(--splat-secondary)" />
-          <InkSplatter className="hidden md:block absolute right-0 top-[max(28rem,72%)] w-28 h-28 rotate-[160deg]" color="var(--splat-accent)" />
-          <InkSplatter className="hidden md:block absolute -right-10 top-[max(38rem,92%)] w-20 h-20 -rotate-[30deg]" color="var(--splat-secondary)" />
-
-          <div key={section.id} className="relative animate-section-in motion-reduce:animate-none">
+        {/*
+          Sem manchas soltas nas margens: elas eram cortadas pelos cards e criavam rolagem horizontal a 1280px.
+          O único padrão de fundo é a trama de pontos da página (body), repetida e atrás de tudo.
+        */}
+        <main className="page-container relative pt-4 pb-16 sm:pt-10 lg:pt-5">
+          <div key={notFound ? "not-found" : section.id} className="relative animate-section-in motion-reduce:animate-none">
             <Suspense fallback={<SectionFallback />}>{renderSection()}</Suspense>
           </div>
         </main>
 
+        <Colophon onOpenAbout={openAbout} />
+        <MobileNav activeId={section.id} onOpenAbout={openAbout} />
         <BackToTopButton />
         <Toast toast={toast} onDismiss={dismissToast} />
-        {!compareOpen && (
+        {compareSelecting && section.id === "pokedex" && !compareOpen && (
+          <CompareSelectionBar count={compared.length} onCompare={confirmCompareSelection} onCancel={cancelCompareSelection} />
+        )}
+        {!compareOpen && !(compareSelecting && section.id === "pokedex") && (
           <CompareTray names={compared} entryByName={entryByName} onRemove={removeCompared} onOpen={openCompare} />
         )}
         {compareOpen && (
@@ -422,7 +477,6 @@ export default function App() {
           <PokemonSheet
             pokemonName={selectedPokemon}
             onClose={handleCloseModal}
-            onSmogonDataFound={markSmogonData}
             favorites={collections.favoriteSet}
             gridEntries={entryByName}
             onToggleFavorite={handleToggleFavorite}

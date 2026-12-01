@@ -26,7 +26,7 @@ const names = (threats) => {
 function SwapOptionRow({ option, onSwap, actionLabel = 'Trocar' }) {
   const { pokemon, delta, fixed, worsened, rolesGained, rolesLost } = option;
   return (
-    <li className="flex items-start gap-2.5 rounded-[4px] border border-umber/15 bg-paper p-2">
+    <li className="flex items-start gap-2.5 rounded-md border border-umber/15 bg-paper p-2">
       <img src={thumbnailSpriteUrl(pokemon.id)} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 shrink-0 object-contain" />
       <div className="min-w-0 flex-1 space-y-0.5 text-[11px] leading-snug">
         <p className="flex flex-wrap items-center gap-1">

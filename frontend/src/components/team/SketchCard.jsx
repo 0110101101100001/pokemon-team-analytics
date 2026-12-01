@@ -62,7 +62,7 @@ function ScoreBadge({ value, caption, title }) {
   return (
     <span className="flex flex-col items-center rounded-sketch bg-umber px-2.5 py-1 text-paper" title={title}>
       <span className="font-mono text-xl font-bold leading-none tabular-nums">{value}</span>
-      <span className="text-[9px] uppercase tracking-wider">{caption}</span>
+      <span className="text-[11px]">{caption}</span>
     </span>
   );
 }
@@ -122,7 +122,7 @@ function GauntletGrid({ threats, changed }) {
 }
 
 // Pílula de função: altura fixa, rótulo da função e quem cobre em tom mais leve.
-const rolePill = 'inline-flex h-6 items-center gap-1.5 rounded-[3px] border px-2.5 text-[11px] leading-none tracking-[0.01em]';
+const rolePill = 'inline-flex h-6 items-center gap-1.5 rounded-sm border px-2.5 text-[11px] leading-none tracking-[0.01em]';
 const roleName = 'font-semibold';
 
 function RoleChecklist({ checklist, coveredBy }) {
@@ -138,7 +138,7 @@ function RoleChecklist({ checklist, coveredBy }) {
           </li>
         ) : (
           <li key={role} className={`${rolePill} border-dashed border-danger/55 bg-danger/[0.06] text-danger`}>
-            <span className="text-[10px] uppercase tracking-wider opacity-80">falta</span>
+            <span className="text-xs opacity-80">falta</span>
             <span className={roleName}>{ROLE_LABELS[role]}</span>
           </li>
         );
@@ -243,7 +243,7 @@ function SketchCard({
         <div className="min-w-0">
           <h3 className="flex flex-wrap items-center gap-x-1.5 font-serif text-base font-bold leading-tight text-smeargle-text">
             {evaluation.title} <span className="font-sans text-xs font-semibold text-smeargle-textDim/70">#{index + 1}</span>
-            {edited && <span className="rounded-[3px] bg-paint-ochre/20 px-2 py-0.5 font-hand text-sm font-normal leading-4 text-ochre-deep">editado</span>}
+            {edited && <span className="rounded-sm bg-paint-ochre/20 px-2 py-0.5 font-hand text-sm font-normal leading-4 text-ochre-deep">editado</span>}
           </h3>
           {evaluation.fit.averageSpeed != null && (
             <p className="text-[11px] text-smeargle-textDim">velocidade base média {Math.round(evaluation.fit.averageSpeed)}</p>
@@ -312,7 +312,7 @@ function SketchCard({
           />
         </div>
       )}
-      {notice && <p role="status" className="mt-2 rounded-[4px] border border-danger/30 bg-danger/5 p-2.5 font-reading text-xs text-smeargle-text">{notice}</p>}
+      {notice && <p role="status" className="mt-2 rounded-md border border-danger/30 bg-danger/5 p-2.5 font-reading text-xs text-smeargle-text">{notice}</p>}
 
       <div className="mt-3 space-y-3">
         <div className="space-y-1">

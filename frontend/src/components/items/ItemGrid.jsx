@@ -94,12 +94,12 @@ const ItemRow = memo(function ItemRow({ item, effect, onSelect }) {
 /**
  * Itens em Grade (cards) ou Lista (linhas), em lotes: os próximos só são montados quando o fim da lista se aproxima.
  */
-function ItemGrid({ items, onSelect, view = 'grid' }) {
+function ItemGrid({ items, onSelect, view = 'grid', onClearFilters }) {
   const batch = useIncrementalList(items, BATCH_SIZE);
   const effects = useItemEffects(view === 'list');
 
   if (items.length === 0) {
-    return <EmptyState title="nenhum item com esses filtros" hint="Ajuste a busca, o grupo ou a categoria." />;
+    return <EmptyState copy="items" action={onClearFilters && { onClick: onClearFilters }} />;
   }
 
   return (

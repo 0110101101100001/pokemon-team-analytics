@@ -5,8 +5,9 @@ import {
 } from 'lucide-react';
 import { fetchPokemonSpecies, thumbnailSpriteUrl } from '../services/api';
 import {
-  REGIONS, applyRegionalLine, detectRegion, layoutEvolutionChain, withEvolutionConditions,
+  REGIONS, applyRegionalLine, detectRegion, inferredRegion, layoutEvolutionChain, withEvolutionConditions,
 } from '../utils/evolution';
+import BrushLoader from './BrushLoader';
 
 const BADGE_ICONS = {
   level: TrendingUp,
@@ -95,14 +96,14 @@ const SpeciesNode = memo(function SpeciesNode({ node, current, onSelect }) {
     <Tag
       {...interactive}
       className={`group absolute flex flex-col items-center transition-opacity ${node.outOfLine ? 'opacity-40 grayscale' : ''} ${
-        interactive ? 'cursor-pointer rounded-[3px] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt' : ''
+        interactive ? 'cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt' : ''
       }`}
       style={{ left: nodeX(node.stage), top: nodeY(node.row), width: NODE_W }}
       title={node.outOfLine ? 'Não faz parte desta linha evolutiva' : undefined}
     >
       <div
-        className={`relative flex items-center justify-center rounded-[3px] bg-paper border-2 transition-[box-shadow,transform] ${ring} ${
-          interactive ? 'group-hover:-translate-x-px group-hover:-translate-y-px group-hover:border-ink group-hover:shadow-[2px_2px_0_var(--shadow-hard)] motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0' : ''
+        className={`relative flex items-center justify-center rounded-sm bg-paper border-2 transition-[box-shadow,transform] ${ring} ${
+          interactive ? 'group-hover:-translate-x-px group-hover:-translate-y-px group-hover:border-ink group-hover:shadow-hard-sm motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0' : ''
         }`}
         style={{ width: SPRITE_R * 2, height: SPRITE_R * 2 }}
       >
@@ -115,7 +116,7 @@ const SpeciesNode = memo(function SpeciesNode({ node, current, onSelect }) {
           className="object-contain md:drop-shadow-sm"
         />
         {regional && (
-          <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-1.5 rounded-[3px] bg-olive-deep text-[8px] font-bold uppercase tracking-wider text-page shadow-2xs">
+          <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-1.5 rounded-sm bg-olive-deep text-xs font-bold text-page shadow-2xs">
             {node.regionLabel}
           </span>
         )}
@@ -155,9 +156,14 @@ function useChainSpecies(baseLayout) {
 
 function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, onSelectPokemon }) {
   const uid = useId();
-  const region = detectRegion(currentForm);
   const baseLayout = useMemo(() => layoutEvolutionChain(chain), [chain]);
   const speciesByName = useChainSpecies(baseLayout);
+  // A região vem da forma aberta (meowth-galar) ou, para espécies que só nascem de uma forma regional (perrserker),
+  // da linha a que elas pertencem.
+  const region = useMemo(
+    () => detectRegion(currentForm) ?? (speciesByName ? inferredRegion(baseLayout, speciesByName, currentSpecies) : null),
+    [currentForm, speciesByName, baseLayout, currentSpecies],
+  );
   // As condições dependem só da forma aberta; ficam certas antes mesmo de as espécies chegarem.
   const conditioned = useMemo(
     () => withEvolutionConditions(baseLayout, { region, form: currentForm }),
@@ -181,11 +187,7 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, onSe
   const handleSelect = onSelectPokemon ? selectNode : undefined;
 
   if (region && !speciesByName) {
-    return (
-      <p className="py-6 text-center font-hand text-lg text-umber animate-pulse">
-        traçando a linha de {REGIONS[region].label}...
-      </p>
-    );
+    return <BrushLoader label={`Traçando a linha de ${REGIONS[region].label}...`} className="py-6" />;
   }
 
   const hasOutOfLine = layout.nodes.some((n) => n.outOfLine);
@@ -219,7 +221,7 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, onSe
         {Array.from({ length: layout.stageCount }, (_, stage) => (
           <span
             key={stage}
-            className="absolute top-0 text-center text-[9px] font-bold uppercase tracking-[0.18em] text-umber/80"
+            className="absolute top-0 text-center text-[11px] font-bold text-umber/80"
             style={{ left: nodeX(stage), width: NODE_W }}
           >
             {STAGE_LABELS[stage] ?? `${stage}ª evolução`}
@@ -289,13 +291,13 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, onSe
         <p className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-umber">
           {region && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-[3px] border-2 border-dashed border-olive-deep/70" aria-hidden="true" />
+              <span className="w-3 h-3 rounded-sm border-2 border-dashed border-olive-deep/70" aria-hidden="true" />
               Linha evolutiva de {REGIONS[region].label}
             </span>
           )}
           {hasOutOfLine && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-[3px] bg-brown/25" aria-hidden="true" />
+              <span className="w-3 h-3 rounded-sm bg-brown/25" aria-hidden="true" />
               {region ? 'esmaecido: não pertence a esta variante' : 'esmaecido: só uma forma regional evolui para esta espécie'}
             </span>
           )}

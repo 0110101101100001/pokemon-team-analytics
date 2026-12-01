@@ -5,11 +5,12 @@ import { fetchGenderlessSpecies, thumbnailSpriteUrl } from '../services/api';
 import { breedingPartners, genderRatio, hatchInfo } from '../utils/breeding';
 import { eggGroupLabel, formatSlug } from '../utils/filters';
 
-const LABEL = 'block text-[10px] font-semibold uppercase text-umber';
-const TILE = 'rounded-[4px] border border-ink/10 bg-paper/80 p-2.5';
+const LABEL = 'block text-xs font-semibold text-umber';
+const TILE = 'rounded-md border border-ink/10 bg-paper/80 p-2.5';
 const NOTE = 'font-reading text-sm italic text-ink-soft';
-const MALE = '#4F6D8A';
-const FEMALE = '#9E3D64';
+// Tokens de themes.css: o azul e o magenta misturados à tinta do tema, com 4,5:1 nos cards de todos os temas.
+const MALE = 'var(--gender-male)';
+const FEMALE = 'var(--gender-female)';
 
 const percent = (value) => `${value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
 const eggGroupsOf = (species) => (species.egg_groups ?? []).map((group) => group.name);
@@ -85,7 +86,7 @@ function PartnerGroup({ group, partners, onSelectPokemon }) {
                   type="button"
                   onClick={() => onSelectPokemon(entry.name)}
                   aria-label={`Abrir a ficha de ${name}`}
-                  className="group/sprite relative flex w-full cursor-pointer justify-center overflow-hidden rounded-[3px] border border-umber/20 bg-paper transition-colors hover:border-umber/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                  className="group/sprite relative flex w-full cursor-pointer justify-center overflow-hidden rounded-sm border border-umber/20 bg-paper transition-colors hover:border-umber/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
                 >
                   <img src={thumbnailSpriteUrl(entry.id)} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-14 w-14 object-contain [image-rendering:pixelated]" />
                   {/* O nome aparece dentro do quadro no hover e no foco pelo teclado (a rolagem da grade não o corta); nome longo quebra a linha. */}
@@ -140,7 +141,7 @@ function PartnerSearch({ value, onChange }) {
           type="button"
           onClick={() => onChange('')}
           aria-label="Limpar a busca"
-          className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[3px] text-umber transition-colors hover:bg-umber/10 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-umber transition-colors hover:bg-umber/10 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -203,7 +204,7 @@ function BreedingPartners({ species, entries, onSelectPokemon }) {
   const [opened, setOpened] = useState(false);
   return (
     <details
-      className="group rounded-[4px] border border-ink/12 bg-paper"
+      className="group rounded-md border border-ink/12 bg-paper"
       onToggle={(e) => e.currentTarget.open && setOpened(true)}
     >
       <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">

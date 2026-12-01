@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchPokemonIdsLearningMove, fetchPokemonIdsWithAbility } from '../services/api';
 import { DEFAULT_GAME_ID, gameById } from '../data/games';
-import { FIXED_FILTERS, SINGLE_VALUE_FILTERS, createFiltersMatcher, filterKey, filterPokedex } from '../utils/filters';
+import { FIXED_FILTERS, createFiltersMatcher, filterKey, filterPokedex, withFilter } from '../utils/filters';
 import { createSearch, createSearchIndex, loadFuzzySearch, suggestName } from '../utils/search';
 import { fetchPokemonIdsWithBuilds } from '../utils/smogonSets';
+import { fetchSmogonNames } from '../services/smogonMeta';
+import { buildSmogonBadgeMap } from '../utils/smogon';
 
 // Filtros resolvidos sob demanda: cada um devolve o Set de ids de Pokémon que o cumprem.
 // Recebem o valor do filtro e as entradas da grade.
@@ -11,6 +13,11 @@ const REMOTE_FILTERS = {
   ability: fetchPokemonIdsWithAbility,
   move: fetchPokemonIdsLearningMove,
   builds: (_value, entries) => fetchPokemonIdsWithBuilds(entries),
+  // Com ou sem estatísticas de uso: a mesma lista de nomes da Smogon que marcava os cards.
+  smogon: (value, entries) => fetchSmogonNames().then((names) => {
+    const withStats = buildSmogonBadgeMap(entries, names);
+    return new Set(entries.filter((entry) => Boolean(withStats[entry.name]) === (value === 'with')).map((entry) => entry.id));
+  }),
 };
 const ADVANCED_TYPES = new Set(['ability', 'move', 'eggGroup', ...Object.keys(FIXED_FILTERS)]);
 
@@ -37,11 +44,7 @@ export function usePokedexFilters(pokemonList) {
 
   const addFilter = useCallback((filter) => {
     const key = filterKey(filter);
-    setActiveFilters((prev) => {
-      if (prev.some((f) => filterKey(f) === key)) return prev;
-      const kept = SINGLE_VALUE_FILTERS.has(filter.type) ? prev.filter((f) => f.type !== filter.type) : prev;
-      return [...kept, filter];
-    });
+    setActiveFilters((prev) => withFilter(prev, filter));
 
     const resolve = REMOTE_FILTERS[filter.type];
     if (!resolve) return;
@@ -54,6 +57,8 @@ export function usePokedexFilters(pokemonList) {
   const removeFilter = useCallback((key) => {
     setActiveFilters((prev) => prev.filter((f) => filterKey(f) !== key));
   }, []);
+
+  const clearFilters = useCallback(() => setActiveFilters([]), []);
 
   const toggleAdvanced = useCallback(() => setAdvancedOpen((open) => !open), []);
 
@@ -118,6 +123,7 @@ export function usePokedexFilters(pokemonList) {
       activeFilters,
       addFilter,
       removeFilter,
+      clearFilters,
       filterStatus,
       applyFilters,
       suggestFor,
@@ -134,7 +140,7 @@ export function usePokedexFilters(pokemonList) {
       selectDex: setDexSlug,
     };
   }, [
-    searchTerm, activeFilters, addFilter, removeFilter, filterStatus, applyFilters, suggestFor,
+    searchTerm, activeFilters, addFilter, removeFilter, clearFilters, filterStatus, applyFilters, suggestFor,
     advancedOpen, advancedCount, toggleAdvanced, collection, scope, gameId, dexSlug, selectGame,
   ]);
 }

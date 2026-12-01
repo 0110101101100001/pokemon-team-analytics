@@ -28,6 +28,8 @@ export const FONT_SCALES = [
   { value: 'larger', label: 'Maior', percent: 125 },
 ];
 export const DISPLAY_NAME_MAX = 40;
+// Teto de user_settings_dex_registered_size (migrações user_settings_sketch_mode e user_settings_dex_mode).
+export const DEX_MAX = 2000;
 
 export const DEFAULT_PREFERENCES = Object.freeze({
   display_name: null,
@@ -39,6 +41,11 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   home_section: 'pokedex',
   reduce_motion: false,
   font_scale: 'normal',
+  // Modo Pokédex: os nomes da grade que a pessoa registrou na própria dex (o resto aparece a lápis na grade).
+  dex_mode: false,
+  dex_registered: Object.freeze([]),
+  // Desligada, a Pokédex mostra só as 1025 espécies (sem formas regionais e alternativas).
+  show_forms: true,
 });
 
 const withDefaults = (row) => {
@@ -51,6 +58,17 @@ const withDefaults = (row) => {
 export function normalizeDisplayName(value) {
   const trimmed = String(value ?? '').trim().replace(/\s+/g, ' ');
   return trimmed ? trimmed.slice(0, DISPLAY_NAME_MAX) : null;
+}
+
+/**
+ * Registra ou tira um Pokémon da dex. Devolve a lista nova, ou null quando nada muda (registrar quem já está, tirar
+ * quem não está, ou registrar com a dex cheia).
+ */
+export function toggleRegistered(registered, name, on) {
+  const has = registered.includes(name);
+  if (!name || on === has) return null;
+  if (!on) return registered.filter((entry) => entry !== name);
+  return registered.length >= DEX_MAX ? null : [...registered, name];
 }
 
 /**

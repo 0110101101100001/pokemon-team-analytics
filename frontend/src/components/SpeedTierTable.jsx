@@ -1,6 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Gauge, Wind } from 'lucide-react';
-import SmeargleLoader from './SmeargleLoader';
+import BrushLoader from './BrushLoader';
 import { thumbnailSpriteUrl } from '../services/api';
 import { fetchSmogonNames, fetchTopUsage } from '../services/smogonMeta';
 import { baseStatsOf, loadBattleData } from '../utils/battleData';
@@ -10,9 +10,9 @@ import {
   INVESTMENTS, SPEED_TIER_SIZE, boostedSpeed, buildSpeedTiers, placeSpeed, speedStat, tierLevel, topSpread,
 } from '../utils/speedTiers';
 
-const LABEL = 'font-reading text-xs font-semibold uppercase tracking-wider text-ink-soft';
+const LABEL = 'font-reading text-xs font-semibold text-ink-soft';
 const FIELD = 'paper-field h-9 cursor-pointer pl-2.5 pr-7 font-reading text-sm';
-const TOGGLE = 'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[3px] border-[1.5px] px-3 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
+const TOGGLE = 'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] px-3 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
 const TOGGLE_ON = 'border-vermilion font-semibold text-vermilion';
 const TOGGLE_OFF = 'border-ink/40 font-medium text-ink hover:border-ink';
 
@@ -74,7 +74,7 @@ function MetaRow({ tier, position, onSelect }) {
       <button
         type="button"
         onClick={() => onSelect(tier.entryName)}
-        className="flex min-w-0 cursor-pointer items-center gap-1.5 rounded-[2px] text-left transition-colors hover:bg-olive/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+        className="flex min-w-0 cursor-pointer items-center gap-1.5 rounded-sm text-left transition-colors hover:bg-olive/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
       >
         <img src={thumbnailSpriteUrl(tier.id)} alt="" width={32} height={32} loading="lazy" decoding="async" className="h-8 w-8 shrink-0 object-contain [image-rendering:pixelated]" />
         <span className="truncate font-reading text-sm text-ink" title={name}>{name}</span>
@@ -89,7 +89,7 @@ function MetaRow({ tier, position, onSelect }) {
 }
 
 const OwnRow = ({ rowRef, name, id, speed }) => (
-  <li ref={rowRef} className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-2 rounded-[3px] border-[1.5px] border-vermilion bg-vermilion/10 px-2 py-1">
+  <li ref={rowRef} className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-2 rounded-sm border-[1.5px] border-vermilion bg-vermilion/10 px-2 py-1">
     <span aria-hidden="true" className="font-serif text-sm font-black text-vermilion">▶</span>
     <span className="flex min-w-0 items-center gap-1.5">
       <img src={thumbnailSpriteUrl(id)} alt="" width={32} height={32} className="h-8 w-8 shrink-0 object-contain [image-rendering:pixelated]" />
@@ -138,7 +138,7 @@ function SpeedTierTable({ tier, pokemonName, pokemonId, baseSpeed, ownSpreads, e
   const ownRow = <OwnRow key="own" rowRef={ownRef} name={ownName} id={pokemonId} speed={speed} />;
 
   return (
-    <section className="space-y-3 rounded-[4px] border border-ink/12 bg-paper p-4">
+    <section className="space-y-3 rounded-md border border-ink/12 bg-paper p-4">
       <header className="space-y-1">
         <h4 className="flex items-center gap-2 font-reading text-sm font-bold text-ink">
           <Gauge className="h-4 w-4 text-olive-ink" aria-hidden="true" /> Velocidade no meta
@@ -164,7 +164,7 @@ function SpeedTierTable({ tier, pokemonName, pokemonId, baseSpeed, ownSpreads, e
         </div>
       </div>
 
-      {status === 'loading' && <SmeargleLoader label="Cronometrando o meta..." className="py-6" />}
+      {status === 'loading' && <BrushLoader label="Cronometrando o meta..." className="py-6" />}
       {status === 'error' && (
         <p className="text-center font-reading text-sm italic text-vermilion-deep">Não foi possível carregar o meta deste tier agora.</p>
       )}

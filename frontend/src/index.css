@@ -73,6 +73,11 @@
     --paint-cobalt: var(--focus);
     --paint-magenta: var(--magenta);
     --paint-ochre: var(--secondary-icon);
+    /* Duas elevações de sombra dura e dois raios para o site inteiro (tailwind: shadow-hard-sm/md, rounded-sm/md). */
+    --shadow-hard-sm: 2px 2px 0 var(--shadow-hard);
+    --shadow-hard-md: 4px 4px 0 var(--shadow-hard);
+    --radius-sm: 3px;
+    --radius-md: 4px;
     /* Fibra do papel: ruído fractal em tons de sépia, bem fraco. */
     --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
@@ -170,7 +175,7 @@
     width: 1rem;
     height: 1rem;
     border: 1.5px solid var(--ink);
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
     background-color: var(--paper);
   }
 
@@ -236,7 +241,7 @@
 
   ::-webkit-scrollbar-thumb {
     background: color-mix(in srgb, var(--ink-soft) 35%, transparent);
-    border-radius: 4px;
+    border-radius: var(--radius-md);
   }
 
   ::-webkit-scrollbar-thumb:hover {
@@ -250,7 +255,7 @@
     No hover sobem para cima e para a esquerda e a sombra cresce; ao apertar, assentam no papel.
   */
   .btn-action {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded-[3px] border-[1.5px] border-ink bg-accent-fill px-5 font-reading text-[15px] font-semibold leading-none text-accent-on shadow-[3px_3px_0_var(--shadow-hard)] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:-translate-x-px hover:-translate-y-px hover:bg-[var(--accent-fill-hover)] hover:shadow-[4px_4px_0_var(--shadow-hard)] active:translate-x-px active:translate-y-px active:shadow-[1px_1px_0_var(--shadow-hard)] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0;
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-sm border-[1.5px] border-ink bg-accent-fill px-5 font-reading text-[15px] font-semibold leading-none text-accent-on shadow-hard-sm transition-[transform,box-shadow,background-color] duration-150 ease-out hover:-translate-x-px hover:-translate-y-px hover:bg-[var(--accent-fill-hover)] hover:shadow-hard-md active:translate-x-px active:translate-y-px active:shadow-hard-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0;
   }
 
   .btn-action > svg {
@@ -258,7 +263,7 @@
   }
 
   .btn-outline {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[3px] border-[1.5px] border-ink bg-paper px-4 py-2 font-reading text-[15px] font-medium text-ink shadow-[3px_3px_0_var(--shadow-hard)] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:-translate-x-px hover:-translate-y-px hover:bg-paper-2 hover:shadow-[4px_4px_0_var(--shadow-hard)] active:translate-x-px active:translate-y-px active:shadow-[1px_1px_0_var(--shadow-hard)] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border-[1.5px] border-ink bg-paper px-4 py-2 font-reading text-[15px] font-medium text-ink shadow-hard-sm transition-[transform,box-shadow,background-color] duration-150 ease-out hover:-translate-x-px hover:-translate-y-px hover:bg-paper-2 hover:shadow-hard-md active:translate-x-px active:translate-y-px active:shadow-hard-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0;
   }
 
   /* Título de bloco: o ponto é uma gota de tinta. */
@@ -309,11 +314,11 @@
   .paper-card {
     position: relative;
     border: 1.5px solid var(--ink);
-    border-radius: 4px;
+    border-radius: var(--radius-md);
     background-color: var(--surface);
     background-image: var(--paper-grain);
     background-size: 220px 220px;
-    box-shadow: 3px 3px 0 var(--shadow-hard);
+    box-shadow: var(--shadow-hard-md);
   }
 
   /* Sublinhado de marcador sob uma anotação, no secondary do tema (a cor não cabe num data URI fixo). */
@@ -339,7 +344,7 @@
   }
 
   .paper-field {
-    @apply h-10 w-full rounded-[3px] border-[1.5px] border-ink bg-paper px-3 font-reading text-[15px] text-ink transition-colors placeholder:italic disabled:cursor-not-allowed disabled:opacity-60;
+    @apply h-10 w-full rounded-sm border-[1.5px] border-ink bg-paper px-3 font-reading text-[15px] text-ink transition-colors placeholder:italic disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .paper-label {
@@ -366,7 +371,7 @@
 
   /* Selo de tinta: anel com contorno a tinta e sombra de impressão, para ícones e números de destaque. */
   .ink-stamp {
-    @apply inline-flex items-center justify-center rounded-full border-[1.5px] border-ink bg-paper text-ink shadow-[2px_2px_0_var(--shadow-hard)];
+    @apply inline-flex items-center justify-center rounded-full border-[1.5px] border-ink bg-paper text-ink shadow-hard-sm;
   }
 }
 
@@ -394,6 +399,63 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0h6c2 0 3 1 4 1.5S13 2 13 3s-2 1-2 2 3 1 3 2-3 1-4 1.5S8 10 6 10H0z'/%3E%3C/svg%3E") right / 14px 100% no-repeat;
     border-radius: 0.35rem 0 0 0.3rem;
     transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /*
+    Alvos de toque de 44px no celular sem mudar o desenho: uma camada invisível em volta do botão recebe o toque.
+    (O avatar não entra: o recorte circular dele cortaria a camada.)
+  */
+  @media (max-width: 639px) {
+    .account-action {
+      position: relative;
+    }
+
+    .account-action::after {
+      content: '';
+      position: absolute;
+      z-index: 10;
+      inset: -8px;
+    }
+  }
+
+  /* Cards no celular: chips de tipo menores, para o nome e os tipos caberem em duas colunas. */
+  @media (max-width: 639px) {
+    .print-card .type-chip {
+      padding: 0.25rem 0.35rem;
+      font-size: 0.6rem;
+    }
+  }
+
+  /* Toque (sem hover): o card responde ao dedo com uma leve escala e a borda na cor de destaque. */
+  @media (hover: none) {
+    .print-card:has(> button:active) {
+      transform: scale(0.98);
+      border-color: var(--accent);
+    }
+  }
+
+  @media (hover: none) and (prefers-reduced-motion: reduce) {
+    .print-card:has(> button:active) {
+      transform: none;
+    }
+  }
+
+  /*
+    Barra de navegação do celular (MobileNav): some enquanto um campo de texto está em foco, para não ficar por cima
+    do teclado virtual.
+  */
+  :root:has(input:is([type='search'], [type='text'], [type='email'], [type='password'], :not([type])):focus) .mobile-nav {
+    display: none;
+  }
+
+  /* Pincel seco (atributos base da ficha): a ponta se abre em cerdas de comprimentos diferentes, onde a tinta acabou. */
+  .brush-bar-dry {
+    -webkit-mask:
+      linear-gradient(#000, #000) left / calc(100% - 13px) 100% no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0h11v1.6H6v.5h8v1.5H6v.5h3v1.6H6v.5h7v1.5H6v.5h2V10H0z'/%3E%3C/svg%3E") right / 14px 100% no-repeat;
+    mask:
+      linear-gradient(#000, #000) left / calc(100% - 13px) 100% no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0h11v1.6H6v.5h8v1.5H6v.5h3v1.6H6v.5h7v1.5H6v.5h2V10H0z'/%3E%3C/svg%3E") right / 14px 100% no-repeat;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -434,8 +496,10 @@
     pointer-events: none;
   }
 
+  /* --header-fibers (themes.css): opacidade das fibras; menor onde elas tiravam contraste do texto (Wailord). */
   .header-texture::before {
     background: url('./assets/header/paper-fibers.svg') 0 0 / 467px 331px;
+    opacity: var(--header-fibers, 1);
   }
 
   .header-texture::after {
@@ -603,7 +667,7 @@
     box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--accent);
   }
 
-  /* "Sobre": link de texto no header, sem caixa; o sublinhado aparece no hover e o foco usa o mesmo anel dos botões. */
+  /* "Sobre": link de texto no header, sem caixa; o sublinhado aparece no hover e o foco usa o anel do header. */
   .header-text-link {
     display: inline-flex;
     flex-shrink: 0;
@@ -611,7 +675,7 @@
     gap: 6px;
     min-height: 40px;
     padding: 0 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-md);
     background: none;
     color: var(--header-ink);
     font-family: 'Newsreader', Georgia, serif;
@@ -630,7 +694,7 @@
   }
 
   .header-text-link:focus-visible {
-    outline: 2px solid var(--header-underline);
+    outline: 2px solid var(--header-ink);
     outline-offset: 2px;
   }
 
@@ -642,6 +706,27 @@
 
   .account-avatar.account-menu-avatar[aria-expanded='true'] {
     border-color: var(--accent);
+  }
+
+  .account-avatar.account-menu-avatar:hover {
+    border-color: var(--header-underline);
+  }
+
+  /* ▾ do menu da conta: um selo pequeno no canto de baixo do avatar, nas cores do header. */
+  .account-menu-caret {
+    position: absolute;
+    right: -3px;
+    bottom: -2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--header-ink);
+    border-radius: 50%;
+    background-color: var(--header-solid);
+    color: var(--header-ink);
+    pointer-events: none;
   }
 
   .account-avatar.account-menu-avatar:focus-visible {
@@ -882,7 +967,8 @@
     z-index: -1;
     pointer-events: none;
     background-color: var(--header-ink);
-    opacity: 0.05;
+    /* --header-menu-stroke (themes.css): menor onde a faixa clara tirava contraste das abas (Wailord). */
+    opacity: var(--header-menu-stroke, 0.05);
     -webkit-mask: url('./assets/header/menu-stroke.svg') 0 0 / 100% 100% no-repeat;
     mask: url('./assets/header/menu-stroke.svg') 0 0 / 100% 100% no-repeat;
   }
@@ -962,11 +1048,11 @@
   .print-card {
     position: relative;
     border: 1.5px solid var(--ink);
-    border-radius: 4px;
+    border-radius: var(--radius-md);
     background-color: var(--surface);
     background-image: var(--paper-grain);
     background-size: 220px 220px;
-    box-shadow: 3px 3px 0 var(--shadow-hard);
+    box-shadow: var(--shadow-hard-md);
     transition: transform 0.18s ease-out, box-shadow 0.18s ease-out, border-color 0.18s ease-out;
   }
 
@@ -975,7 +1061,7 @@
   .print-card:has(> button:focus-visible) {
     transform: translateY(-2px);
     border-color: var(--accent);
-    box-shadow: 4px 5px 0 var(--shadow-hard);
+    box-shadow: var(--shadow-hard-md);
   }
 
   /* Foco por teclado no botão que abre a ficha (esticado sobre o card): o contorno vai no card inteiro. */
@@ -997,16 +1083,52 @@
   }
 
   .print-card[data-selected='true'] {
-    box-shadow: 3px 3px 0 var(--accent);
+    box-shadow: 4px 4px 0 var(--accent);
   }
 
   .print-card[data-selected='true']:hover {
-    box-shadow: 5px 5px 0 var(--accent);
+    box-shadow: 4px 4px 0 var(--accent);
   }
 
   /* Mancha de tinta atrás do sprite: sólida, com cantos desiguais. */
   .print-blot {
     border-radius: 58% 42% 55% 45% / 46% 60% 40% 54%;
+  }
+
+  /*
+    Impressão fora de registro: no hover, o sprite ganha a passada da tinta do tipo deslocada, como uma risografia em
+    que a segunda cor escorregou. É uma sombra do próprio sprite (drop-shadow), sem imagem a mais. Só nos cards da grade.
+  */
+  .print-card:not(.list-row) .card-sprite {
+    transition: filter 0.18s ease-out;
+  }
+
+  .print-card:not(.list-row):hover .card-sprite,
+  .print-card:not(.list-row):has(> button:focus-visible) .card-sprite {
+    filter: drop-shadow(5px 4px 0 color-mix(in srgb, var(--riso, var(--accent)) 80%, transparent));
+  }
+
+  /*
+    Modo Pokédex (Configurações da conta → Minha dex): Pokémon que a conta ainda não registrou. O sprite vira grafite e
+    a mancha vira o contorno a lápis de onde a tinta vai entrar; ao registrar, o card volta a ser impresso. Só filtro e
+    borda: nada de imagem nova na grade.
+  */
+  [data-sketched='true'] .card-sprite {
+    filter: grayscale(1) contrast(1.45) brightness(1.06);
+    opacity: 0.62;
+    transition: filter 0.3s ease-out, opacity 0.3s ease-out;
+  }
+
+  [data-sketched='true'] .print-blot {
+    background-color: transparent !important;
+    border: 1.5px dashed color-mix(in srgb, var(--ink) 38%, transparent);
+  }
+
+  /* No hover o card a lápis ganha um pouco de cor, como uma prévia da tinta. */
+  .print-card[data-sketched='true']:hover .card-sprite,
+  .print-card[data-sketched='true']:has(> button:focus-visible) .card-sprite {
+    filter: grayscale(0.55) contrast(1.2);
+    opacity: 0.85;
   }
 
   /*
@@ -1017,7 +1139,7 @@
     display: inline-flex;
     align-items: center;
     padding: 0.32rem 0.45rem;
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
     background-color: var(--chip-bg, var(--ink-soft));
     color: var(--chip-text, var(--fixed-light));
     /* Nos temas escuros, um fio claro separa do fundo os tipos escuros (Dark, Ghost). */
@@ -1138,7 +1260,7 @@
     align-items: center;
     padding: 0.3rem 0.45rem;
     border: 1.5px solid currentColor;
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-size: 0.68rem;
     font-weight: 600;
@@ -1175,5 +1297,311 @@
     .type-cell {
       transition: none;
     }
+  }
+}
+
+/*
+  Contêiner da página: header, filtros, título, barra de gerações e conteúdo usam as mesmas bordas. No celular e no
+  tablet o recuo é o de antes (16 e 24px); do lg em diante ele acompanha a tela, de 16 a 48px.
+*/
+@layer components {
+  .page-container {
+    margin-inline: auto;
+    max-width: 1680px;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .page-container {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .page-container {
+      padding-inline: clamp(16px, 3vw, 48px);
+    }
+  }
+
+  /*
+    Barra de gerações no desktop: o fundo vai de uma borda à outra da tela e o conteúdo fica nas bordas do contêiner.
+    O fundo é um border-image com outset: pinta fora da caixa sem criar rolagem horizontal (é só tinta, não conteúdo).
+    Fixada sob o header, ganha uma sombra curta, também de ponta a ponta.
+  */
+  @media (min-width: 1024px) {
+    .generation-bar {
+      border-image: linear-gradient(to top, var(--border) 1px, var(--bar-bg) 1px) fill 0 / 0 / 0 100vmax;
+    }
+
+    .generation-bar::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      height: 10px;
+      pointer-events: none;
+      opacity: 0;
+      border-image: linear-gradient(color-mix(in srgb, var(--ink) 14%, transparent), transparent) fill 0 / 0 / 0 100vmax;
+      transition: opacity 0.15s ease-out;
+    }
+
+    .generation-bar[data-stuck]::after {
+      opacity: 1;
+    }
+  }
+}
+
+/* Card da Pokédex no desktop: chips de tipo um pouco menores, para o card compacto (~240px de altura). */
+@layer components {
+  @media (min-width: 1024px) {
+    .print-card .type-chip {
+      padding: 0.28rem 0.4rem;
+      font-size: 0.62rem;
+    }
+  }
+}
+
+/*
+  Header no desktop (lg+): a barra de cima é o papel escuro e a zona de filtros vira uma toolbar clara logo abaixo,
+  sobre var(--surface), com os mesmos controles. Os controles do header leem os tokens --header-*: na toolbar eles
+  passam a ser os da superfície, e os campos, os selects e os botões mudam de cor sem mudar de markup. No celular e no
+  tablet a toolbar continua dentro do papel escuro, como antes.
+*/
+@layer components {
+  @media (min-width: 1024px) {
+    .header-tools {
+      --header: var(--surface);
+      --header-ink: var(--ink);
+      --header-solid: var(--surface-2);
+      --header-underline: var(--accent);
+      --header-accent-text: var(--accent-text);
+      --header-placeholder: var(--muted);
+      /* Os derivados do --header-ink são calculados no :root: aqui precisam ser refeitos com a tinta da superfície. */
+      --field-border: color-mix(in srgb, var(--ink) 70%, transparent);
+      --control-border: color-mix(in srgb, var(--ink) 70%, transparent);
+      --kbd-text: var(--ink);
+      --kbd-border: color-mix(in srgb, var(--ink) 70%, transparent);
+      position: relative;
+      color: var(--ink);
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      /* A borda rasgada da barra de cima (18px) passa por cima do topo da toolbar. */
+      padding-top: 18px;
+    }
+
+    /* Os campos eram escuros no papel do header; na toolbar seguem o esquema do tema. */
+    .header-tools :is(input, select) {
+      color-scheme: inherit;
+    }
+
+    .header-tools .header-brush {
+      display: none;
+    }
+  }
+
+  /* No header o --accent pode ser a própria cor do papel (Serperior): o foco usa a cor do texto do header. */
+  .header-paper :focus-visible {
+    --tw-ring-color: var(--header-ink) !important;
+  }
+
+  /*
+    Menu "Referência": o papel da página com o grão e uma borda rasgada pequena embaixo, o mesmo recorte da borda do
+    header (ink-edge.svg) em escala menor.
+  */
+  .reference-panel {
+    border-bottom-width: 0;
+    background-color: var(--surface);
+    background-image: var(--paper-grain);
+    background-size: 220px 220px;
+    /* drop-shadow, e não box-shadow: a sombra acompanha o rasgo de baixo. */
+    filter: drop-shadow(4px 4px 0 var(--shadow-hard));
+  }
+
+  .reference-panel::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 9px;
+    pointer-events: none;
+    background: inherit;
+    filter: none;
+    -webkit-mask: url('./assets/header/ink-edge.svg') 0 0 / 460px 9px repeat-x;
+    mask: url('./assets/header/ink-edge.svg') 0 0 / 460px 9px repeat-x;
+  }
+
+  /* Avatar da conta no header: anel no --accent e uma sombra leve. */
+  :where(.header-paper) .account-avatar {
+    border-color: var(--accent);
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--shadow-base) 35%, transparent);
+  }
+}
+
+/*
+  Mancha do Pokémon (utils/blob.js): uma das 12 formas (clip-path para os clipPath do root, BlobDefs), com giro e escala
+  do id. A cor é a dominante do sprite a 26% sobre a superfície (ou --sprite-blot), empurrada para a tinta do tema no
+  quanto o script de cores calculou para o modo (claro/escuro), para a mancha aparecer e o sprite se destacar dela.
+  Como aquarela seca: o pigmento se junta na borda (o fundo do .blob, um pouco mais escuro, aparece só como contorno
+  em volta do ::before, a mesma forma levemente menor) e o centro fica mais claro. As gotas soltas saem mais escuras.
+*/
+@layer components {
+  .blob {
+    --blob-base: color-mix(in srgb, var(--blob-dom, var(--type-normal)) 26%, var(--sprite-blot, var(--surface)));
+    --blob-shift: calc(var(--blob-shift-l, 0) * (1 - var(--is-dark, 0)) + var(--blob-shift-d, 0) * var(--is-dark, 0));
+    --blob-fill: color-mix(in srgb, var(--ink) calc(var(--blob-shift) * 1%), var(--blob-base));
+    display: block;
+    background-color: color-mix(in srgb, var(--ink) 9%, var(--blob-fill));
+  }
+
+  .blob::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    clip-path: inherit;
+    transform: translate(0.4%, 0.6%) scale(0.955);
+    background:
+      radial-gradient(ellipse 36% 32% at 45% 42%, color-mix(in srgb, var(--sprite-blot, var(--surface)) 35%, transparent), transparent),
+      var(--blob-fill);
+  }
+
+  /* Modo Pokédex: quem ainda não foi registrado fica com a mancha a lápis, quase apagada. */
+  [data-sketched='true'] .blob {
+    background-color: color-mix(in srgb, var(--ink) 8%, transparent) !important;
+  }
+
+  [data-sketched='true'] .blob::before {
+    display: none;
+  }
+}
+
+/*
+  Comparar no card e na linha da lista: com mouse, a balança só aparece no hover e no foco (e fica à vista quando o
+  Pokémon já está na comparação); no toque ela some, e a comparação passa pelo botão do header e pelo modo de seleção
+  da toolbar. Abaixo do sm (celular, mesmo com hover) o próprio botão leva max-sm:hidden.
+*/
+@layer components {
+  @media (hover: hover) {
+    .print-card .card-compare:not([aria-pressed='true']) {
+      opacity: 0;
+    }
+
+    .print-card:hover .card-compare,
+    .print-card:focus-within .card-compare {
+      opacity: 1;
+    }
+  }
+
+  @media (hover: none) {
+    .card-compare {
+      display: none;
+    }
+  }
+}
+
+/* Controles só para telas de toque (sem hover), como o modo de seleção para comparar. */
+@layer components {
+  .touch-only {
+    display: none !important;
+  }
+
+  @media (hover: none) {
+    .touch-only {
+      display: inline-flex !important;
+    }
+  }
+}
+
+/*
+  Placa de abertura das gerações (GenerationPlate): silhuetas dos iniciais em tinta e a pincelada de baixo no --accent.
+  A silhueta é o sprite da PokéAPI como máscara (mask-image), pintado com --ink a 16%, em 1× (96px) e pixelado.
+*/
+@layer components {
+  .plate-silhouette {
+    display: block;
+    width: 96px;
+    height: 96px;
+    margin-left: -18px;
+    background-color: var(--ink);
+    opacity: 0.16;
+    image-rendering: pixelated;
+    -webkit-mask: var(--silhouette) center / 96px 96px no-repeat;
+    mask: var(--silhouette) center / 96px 96px no-repeat;
+  }
+
+  .plate-brush {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 7px;
+    background-color: var(--accent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6c40-3 90-4 150-3s120 2 180 0 140-3 200-1c40 1 60 2 66 3-6 2-40 3-90 3l-190 1-170-1C80 8 20 8 2 6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6c40-3 90-4 150-3s120 2 180 0 140-3 200-1c40 1 60 2 66 3-6 2-40 3-90 3l-190 1-170-1C80 8 20 8 2 6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  }
+}
+
+/*
+  Carregamentos (BrushLoader, SmeargleSway). A pincelada tem pathLength 100: o traço entra pela esquerda, completa e
+  sai pela direita. Com movimento reduzido (sistema ou conta) os dois ficam parados: a pincelada inteira, o Smeargle reto.
+*/
+@layer components {
+  .brush-loader-stroke {
+    stroke: var(--accent);
+    stroke-dasharray: 100 100;
+    animation: brushDraw 1.6s cubic-bezier(0.55, 0, 0.35, 1) infinite;
+  }
+
+  .smeargle-sway {
+    transform-origin: 50% 85%;
+    animation: smeargleSway 0.9s steps(1, end) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .brush-loader-stroke,
+    .smeargle-sway {
+      animation: none;
+    }
+  }
+
+  html.reduce-motion .brush-loader-stroke,
+  html.reduce-motion .smeargle-sway {
+    animation: none !important;
+  }
+}
+
+@keyframes brushDraw {
+  0% { stroke-dashoffset: 100; }
+  55% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -100; }
+}
+
+/* Dois quadros: inclinado para um lado, depois para o outro. */
+@keyframes smeargleSway {
+  0% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+/*
+  Carimbo de borracha (RubberStamp): borda de 2px na cor de destaque, texto na versão dela com contraste (--accent-text),
+  serifa em negrito. A borda irregular vem do filtro "stamp-rough" (BlobDefs), só em até 7 carimbos por tela.
+*/
+@layer components {
+  .rubber-stamp {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.45rem;
+    border: 2px solid var(--accent);
+    border-radius: 3px 5px 3px 6px;
+    color: var(--accent-text);
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transform: rotate(var(--stamp-rotate, 0deg));
+  }
+
+  .rubber-stamp[data-rough] {
+    filter: url(#stamp-rough);
   }
 }

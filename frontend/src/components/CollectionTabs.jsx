@@ -1,5 +1,7 @@
 import { memo } from 'react';
-import { BookOpen, Heart, History, Loader2, LogIn, Trash2, TriangleAlert } from 'lucide-react';
+import { BookOpen, Heart, History, LogIn, Trash2, TriangleAlert } from 'lucide-react';
+import EmptyState from './EmptyState';
+import BrushLoader from './BrushLoader';
 
 export const COLLECTIONS = {
   all: { label: 'Todos', icon: BookOpen },
@@ -10,22 +12,22 @@ export const COLLECTIONS = {
 const NOTICES = {
   favorites: {
     signedOut: 'Entre na sua conta para guardar seus Pokémon favoritos.',
-    empty: 'Você ainda não favoritou nenhum Pokémon. Toque no coração de um card para começar.',
   },
   history: {
     signedOut: 'Entre na sua conta para ver os Pokémon que você visitou.',
-    empty: 'Seu histórico está vazio. As fichas que você abrir aparecem aqui.',
   },
 };
 
 /**
  * Seletor entre a Pokédex completa, os favoritos e o histórico do usuário: pílulas compactas, na linha do contador.
  * Mesma troca de coleção de antes (o estado vive em usePokedexFilters); só o desenho mudou.
+ * No celular, ao lado do título, cada pílula vira só o ícone (44 × 44); o nome e a contagem ficam para leitores de
+ * tela e no title.
  */
 function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error }) {
   return (
-    <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1.5">
-      <div role="tablist" aria-label="Coleções" className="inline-flex flex-wrap gap-1.5">
+    <div className="flex items-center justify-end gap-x-1.5 gap-y-1.5 sm:flex-wrap sm:gap-x-2">
+      <div role="tablist" aria-label="Coleções" className="inline-flex shrink-0 gap-1.5 sm:flex-wrap">
         {Object.entries(COLLECTIONS).map(([key, { label, icon: Icon }]) => {
           const selected = view === key;
           return (
@@ -35,16 +37,17 @@ function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error
               role="tab"
               aria-selected={selected}
               onClick={() => onChange(key)}
-              className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] px-3 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
+              title={counts[key] > 0 ? `${label} (${counts[key]})` : label}
+              className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-[1.5px] font-reading text-sm sm:h-8 sm:w-auto sm:px-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
                 selected
                   ? 'border-accent-text bg-accent/15 font-semibold text-ink'
-                  : 'border-line-strong/60 text-ink-soft hover:border-ink hover:text-ink'
+                  : 'border-line-strong text-ink-soft hover:border-ink hover:text-ink'
               }`}
             >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              {label}
+              <Icon className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+              <span className="max-sm:sr-only">{label}</span>
               {counts[key] > 0 && (
-                <span className="font-mono text-[11px] tabular-nums text-ink-soft">{counts[key]}</span>
+                <span className="font-mono text-[11px] tabular-nums text-ink-soft max-sm:sr-only">{counts[key]}</span>
               )}
             </button>
           );
@@ -55,10 +58,12 @@ function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error
         <button
           type="button"
           onClick={onClearHistory}
-          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-2.5 font-reading text-sm font-medium text-vermilion-deep transition-colors hover:bg-vermilion-deep/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          aria-label="Limpar histórico"
+          title="Limpar histórico"
+          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-reading text-sm font-medium text-vermilion-deep sm:h-8 sm:w-auto sm:px-2.5 transition-colors hover:bg-vermilion-deep/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
-          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-          Limpar histórico
+          <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+          <span className="max-sm:sr-only">Limpar histórico</span>
         </button>
       )}
 
@@ -74,11 +79,17 @@ function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error
 
 /**
  * Estado de uma coleção que impede mostrar a grade (sem login, carregando, falha ou vazia).
- * Devolve null quando há Pokémon para listar.
+ * Devolve null quando há Pokémon para listar. Vazia e com falha usam o EmptyState (ir à Pokédex, tentar de novo).
  */
-function CollectionNoticeComponent({ view, status, isEmpty, onLogin }) {
+function CollectionNoticeComponent({ view, status, isEmpty, onLogin, onExplore, onRetry }) {
   const notices = NOTICES[view];
   if (!notices) return null;
+  if (status === 'error') {
+    return <EmptyState copy="networkError" role="alert" action={onRetry ? { onClick: onRetry } : undefined} />;
+  }
+  if (status === 'ready' && isEmpty) {
+    return <EmptyState copy={view} action={onExplore ? { onClick: onExplore } : undefined} />;
+  }
 
   let content = null;
   if (status === 'signed-out') {
@@ -92,16 +103,7 @@ function CollectionNoticeComponent({ view, status, isEmpty, onLogin }) {
       </>
     );
   } else if (status === 'loading') {
-    content = (
-      <p className="inline-flex items-center gap-2">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-        Molhando o pincel...
-      </p>
-    );
-  } else if (status === 'error') {
-    content = <p className="text-vermilion-deep">Não foi possível carregar seus dados agora. Tente de novo em instantes.</p>;
-  } else if (isEmpty) {
-    content = <p>{notices.empty}</p>;
+    content = <BrushLoader label="Molhando o pincel..." />;
   }
   if (!content) return null;
 

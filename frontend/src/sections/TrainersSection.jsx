@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import LoadError from '../components/LoadError';
 import { ActiveFilters } from '../components/FiltersBar';
-import JumpIndex, { scrollToElement } from '../components/JumpIndex';
-import SmeargleLoader from '../components/SmeargleLoader';
+import GenerationNav, { jumpBarHeight, scrollToElement } from '../components/GenerationNav';
+import BrushLoader from '../components/BrushLoader';
 import TrainerCard from '../components/trainers/TrainerCard';
 import TrainerModal from '../components/trainers/TrainerModal';
 import { HeaderSearch, HeaderSelect, OPTION_CLASS } from '../components/layout/HeaderControls';
 import HeaderToolbar from '../components/layout/HeaderToolbar';
-import SectionHeading, { HEADING_PILL_CLASS, ResultCount } from '../components/layout/SectionHeading';
+import MobileFilters from '../components/layout/MobileFilters';
+import SectionHeading, { ResultCount } from '../components/layout/SectionHeading';
 import { TYPE_NAMES } from '../services/api';
 import { fetchTrainers } from '../services/trainers';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
+import { getHeaderHeight } from '../components/layout/headerHeight';
 import { useHashOverlay, useHashRoute } from '../hooks/useHashPath';
-import { formatHash } from '../navigation/hashRoute';
+import { formatHash, navigateHash } from '../navigation/hashRoute';
 import { trainerHref } from '../navigation/sections';
 import { formatSlug } from '../utils/filters';
 import { usePreferences } from '../preferences/usePreferences';
@@ -40,6 +42,37 @@ const filterSelects = (games, roles) => [
 ];
 
 const HEADING_TITLE = 'Rumo à Liga';
+// Folga entre a barra de gerações e o começo da região, no salto e na conta da região "atual".
+const JUMP_GAP = 12;
+
+/**
+ * Posição, em `keys`, da última região cujo começo já passou sob o header e a barra de gerações. São poucas seções
+ * (uma por região): medir na rolagem, uma vez por quadro, sai barato.
+ */
+function useCurrentRegion(keys, refs) {
+  const [current, setCurrent] = useState(0);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = getHeaderHeight() + jumpBarHeight() + JUMP_GAP + 2;
+      let position = 0;
+      keys.forEach((key, index) => {
+        const node = refs.current.get(key);
+        if (node && node.getBoundingClientRect().top <= line) position = index;
+      });
+      setCurrent(position);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [keys, refs]);
+  return Math.min(current, Math.max(0, keys.length - 1));
+}
 
 function useTrainers() {
   const [state, setState] = useState({ status: 'loading', trainers: [] });
@@ -87,15 +120,26 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
   // Cada treinador entra na região da primeira batalha que passou nos filtros.
   const byRegion = useMemo(() => regionsOf(visible.map(({ battles }) => battles[0]))
     .map((region) => ({ region, entries: visible.filter(({ battles }) => battles[0].region === region) })), [visible]);
-  // As regiões seguem a ordem das gerações: Kanto é a 1ª, Hisui a 8ª, Paldea e Kitakami a 9ª.
-  const jumpItems = useMemo(
-    () => byRegion.map(({ region, entries }) => ({
-      key: region, generation: regionGeneration(region) ?? entries[0].battles[0].generation, region,
-    })),
+  // A lista é por região, na ordem das gerações (Kanto é a 1ª; Galar e Hisui, a 8ª; Paldea e Kitakami, a 9ª). Na barra
+  // de gerações, cada geração rola até a primeira região dela. Região fora da tabela usa a geração da batalha.
+  const regionGenerations = useMemo(
+    () => byRegion.map(({ region, entries }) => regionGeneration(region) ?? entries[0].battles[0].generation),
     [byRegion],
   );
+  const availableGenerations = useMemo(() => new Set(regionGenerations), [regionGenerations]);
+  const regionKeys = useMemo(() => byRegion.map(({ region }) => region), [byRegion]);
   const regionRefs = useRef(new Map());
-  const jumpToRegion = useCallback((region) => scrollToElement(regionRefs.current.get(region)), []);
+  const jumpToGeneration = useCallback((generation) => {
+    const region = regionKeys[regionGenerations.indexOf(generation)];
+    scrollToElement(regionRefs.current.get(region));
+  }, [regionKeys, regionGenerations]);
+  const currentRegion = useCurrentRegion(regionKeys, regionRefs);
+  // Como na Pokédex: com busca ou filtro, a lista sai da ordem natural e a barra some.
+  const showGenerations = !debouncedQuery.trim() && FILTER_GROUPS.every((group) => filters[group].length === 0)
+    && byRegion.length > 1;
+
+  // Anterior e Próximo da ficha percorrem a lista como está na tela (regiões em ordem, com busca e filtros).
+  const ordered = useMemo(() => byRegion.flatMap(({ entries }) => entries.map(({ trainer }) => trainer)), [byRegion]);
 
   const activeFilters = useMemo(() => FILTER_GROUPS.flatMap((group) =>
     filters[group].map((value) => ({ type: group, value, label: labels[group].get(value) ?? value }))), [filters, labels]);
@@ -125,6 +169,14 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
   }, [openedSlug, trainers, visible]);
   const trainerOverlay = useHashOverlay(Boolean(opened));
   const openTrainer = useCallback((slug) => trainerOverlay.open(trainerHref(slug)), [trainerOverlay]);
+  // Trocar de treinador com a ficha aberta não empilha histórico: voltar fecha a ficha.
+  const navigateTrainer = useCallback((slug) => navigateHash(trainerHref(slug), { replace: true }), []);
+  const neighbors = useMemo(() => {
+    const index = opened ? ordered.indexOf(opened.trainer) : -1;
+    if (index === -1 || ordered.length < 2) return { previous: null, next: null };
+    const pick = (trainer) => (trainer ? { slug: trainer.slug, name: trainer.name } : null);
+    return { previous: pick(ordered[index - 1]), next: pick(ordered[index + 1]) };
+  }, [opened, ordered]);
   const closeTrainer = useCallback(
     () => trainerOverlay.close(formatHash(route.segments.slice(0, 1))),
     [trainerOverlay, route],
@@ -132,17 +184,9 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
 
   const count = visible.length;
 
-  return (
-    <div className="space-y-6">
-      <HeaderToolbar>
-        <div className="flex w-full flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-2">
-          <HeaderSearch
-            label="Pesquisar treinador pelo nome"
-            placeholder="Nome do treinador..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2 lg:contents">
+  // Os mesmos selects na barra (sm+) e no sheet de filtros do celular.
+  const filterControls = (
+    <>
             {selects.map(({ group, placeholder, options }) => (
               <HeaderSelect
                 key={group}
@@ -156,7 +200,23 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
                 ))}
               </HeaderSelect>
             ))}
+    </>
+  );
+
+  return (
+    <div className="space-y-4 sm:space-y-6">
+      <HeaderToolbar>
+        <div className="flex w-full flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-2">
+          <div className="flex gap-1.5 lg:contents">
+            <HeaderSearch
+              label="Pesquisar treinador pelo nome"
+              placeholder="Nome do treinador..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <MobileFilters count={activeFilters.length} onClear={() => setFilters(EMPTY_FILTERS)}>{filterControls}</MobileFilters>
           </div>
+          <div className="grid grid-cols-2 gap-1.5 max-sm:hidden sm:grid-cols-4 sm:gap-2 lg:contents">{filterControls}</div>
         </div>
       </HeaderToolbar>
 
@@ -167,45 +227,50 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
             Líderes, Elite 4 e campeões · <ResultCount count={count} singular="treinador" plural="treinadores" query={debouncedQuery} />
           </>
         ) : 'Líderes, Elite 4 e campeões de cada região'}
-        aside={<span className={HEADING_PILL_CLASS}>Toque em um card para ver os times</span>}
+        hint="Toque em um card para ver os times"
+        rule={!showGenerations}
       />
 
       {activeFilters.length > 0 && (
         <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <ActiveFilters activeFilters={activeFilters} filterStatus={NO_STATUS} onRemoveFilter={removeFilter} />
-            <button
-              type="button"
-              onClick={() => setFilters(EMPTY_FILTERS)}
-              className="cursor-pointer font-reading text-sm italic text-ink-soft underline decoration-ink-soft/40 underline-offset-2 hover:decoration-vermilion focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
-            >
-              limpar filtros
-            </button>
-          </div>
+          <ActiveFilters
+            activeFilters={activeFilters}
+            filterStatus={NO_STATUS}
+            onRemoveFilter={removeFilter}
+            onClear={() => setFilters(EMPTY_FILTERS)}
+            clearOnPhone
+          />
           <p className="font-reading text-sm italic text-brown">
             Opções do mesmo filtro se somam (ou); filtros diferentes valem juntos na mesma batalha.
           </p>
         </div>
       )}
 
-      {status === 'loading' && <SmeargleLoader label="Chamando os treinadores..." className="py-16" />}
+      {status === 'loading' && <BrushLoader label="Chamando os treinadores..." className="py-16" />}
 
       {status === 'error' && (
-        <LoadError message="Não foi possível carregar os treinadores." onRetry={retry} />
+        <LoadError onRetry={retry} />
       )}
 
       {status === 'ready' && count === 0 && (
-        <EmptyState title="nenhum treinador com esses filtros" hint="Ajuste a busca ou tire algum filtro." />
+        <EmptyState copy="league" action={{ onClick: () => setFilters(EMPTY_FILTERS) }} />
       )}
 
-      {jumpItems.length > 1 && <JumpIndex label="Ir para a região" items={jumpItems} onJump={jumpToRegion} />}
+      {showGenerations && (
+        <GenerationNav
+          available={availableGenerations}
+          current={regionGenerations[currentRegion]}
+          currentName={regionKeys[currentRegion]}
+          onSelect={jumpToGeneration}
+        />
+      )}
 
       {byRegion.map(({ region, entries }) => (
         <section
           key={region}
           aria-label={region}
           ref={(node) => { if (node) regionRefs.current.set(region, node); else regionRefs.current.delete(region); }}
-          className="scroll-mt-40"
+          style={{ scrollMarginTop: `calc(var(--app-header-h, 160px) + ${jumpBarHeight() + JUMP_GAP}px)` }}
         >
           <h3 className="section-title">{region}</h3>
           <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -218,12 +283,14 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
 
       {opened && (
         <TrainerModal
-          key={opened.trainer.slug}
           trainer={opened.trainer}
           initialBattleId={opened.battleId}
           entryByName={entryByName}
           onSelectPokemon={onSelectPokemon}
           onClose={closeTrainer}
+          previous={neighbors.previous}
+          next={neighbors.next}
+          onNavigate={navigateTrainer}
         />
       )}
     </div>
