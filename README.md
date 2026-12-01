@@ -1,8 +1,8 @@
 # Smearglepedia
 
-Pokédex com dados competitivos da Smogon, fichas de campo e um team builder.
+Pokédex com dados de uso da Smogon, ficha de cada Pokémon, montagem de times e calculadora de dano.
 
-**Produção:** [smearglepediaa.netlify.app](https://smearglepediaa.netlify.app) · API: [pokemon-team-analytics.onrender.com](https://pokemon-team-analytics.onrender.com/docs)
+Produção: [smearglepediaa.netlify.app](https://smearglepediaa.netlify.app). API: [pokemon-team-analytics.onrender.com](https://pokemon-team-analytics.onrender.com/docs).
 
 ![Tela inicial da Smearglepedia](img.png)
 
@@ -13,45 +13,82 @@ Pokédex com dados competitivos da Smogon, fichas de campo e um team builder.
 | Frontend | SPA em React 18 + Vite + Tailwind | Netlify |
 | Backend | FastAPI (Python 3.13) | Render |
 | Banco de dados e autenticação | Supabase (Postgres + Auth) | Supabase |
-| Dados de Pokémon | PokéAPI, consultada direto pelo navegador | — |
-| Dados competitivos | Estatísticas mensais da Smogon, importadas para a tabela `smogon_stats` | — |
+| Dados de Pokémon | PokéAPI, consultada pelo navegador, e índices estáticos gerados a partir dela | — |
+| Dados competitivos | Estatísticas mensais da Smogon na tabela `smogon_stats` | — |
 
-O frontend busca na PokéAPI os dados de espécies, golpes e habilidades, e no backend as estatísticas da Smogon. O login e os times salvos usam o Supabase direto, com a chave anon. O frontend monta o cliente só com `@supabase/auth-js` e `@supabase/postgrest-js` (`services/supabase.js`), sem o `supabase-js` completo: storage, realtime e functions não são usados e deixavam o pacote inicial cerca de 100 KB maior. O backend valida o JWT do Supabase nas rotas protegidas (só sessões de usuário, com `aud`/`role` = `authenticated`; HS256 ou as chaves novas pelo JWKS) e é o único que usa a service role. A sincronização aceita só o token do workflow, com `role` = `smogon-sync`.
+O navegador lê da PokéAPI os detalhes de espécies, golpes e habilidades e guarda as respostas por 24 horas no IndexedDB. A lista da Pokédex, os tipos e os grupos de ovos vêm de um índice estático (`frontend/src/data/pokedex-index.json`), e os dados maiores (builds, quem aprende cada golpe, efeitos de itens) ficam em `frontend/public/data/`, baixados por arquivo quando a tela precisa.
 
-## Funcionalidades
+O login, as preferências e os times salvos usam o Supabase direto, com a chave anon. O cliente é montado só com `@supabase/auth-js` e `@supabase/postgrest-js` (`services/supabase.js`), e o `auth-js` só é baixado quando há sessão salva ou alguém vai entrar. O backend valida o JWT do Supabase nas rotas protegidas (só sessões de usuário, com `aud`/`role` = `authenticated`; HS256 ou as chaves novas pelo JWKS) e é o único que usa a service role. A sincronização aceita só o token do workflow, com `role` = `smogon-sync`.
 
-- **Pokédex:** 1025 espécies e 133 formas regionais e alternativas, com filtros por geração, tipo, habilidade, golpe e grupo de ovos.
-  - A grade monta 24 cards por vez e carrega o próximo lote ao rolar.
-  - A busca por nome ou número só refiltra quando a digitação pausa (debounce de 250 ms).
-- **Ficha de campo:**
-  - status base, fraquezas e resistências, árvore evolutiva, locais de encontro e cry;
-  - formas alternativas e versão shiny;
-  - painel competitivo da Smogon por tier e learnset por geração.
-- **Modais de habilidades e golpes:** abrem ao clicar na ficha, no painel Smogon ou nas tabelas de movimentos e habilidades.
-  - Mostram tipo, categoria, poder, precisão, PP, alvo e o efeito em batalha.
-  - Os textos vêm da PokéAPI em pt-BR quando existem e caem para o inglês, com aviso, quando não há tradução. Hoje a PokéAPI tem pouca tradução em português.
-- **Itens:** itens em grade ou lista (a lista mostra o efeito de cada um), TMs por jogo com quem aprende, Megas e Primais, e Berries.
-- **Tipos** (`#/tipos`): tabela de tipos da geração atual. Matriz 18×18 (linhas = atacante, colunas = defensor) com símbolos além da cor, cabeçalhos fixos, destaque de linha e coluna e navegação por setas; resumo de cada tipo (ataque e defesa) com atalho para a Pokédex filtrada; calculadora de defesa para tipo duplo, com os tipos no endereço (`?t1=fire&t2=flying`). A tabela fica em `frontend/src/data/typeChart.js`, a fonte única usada também pela ficha, pelo Team Builder, pelo esboço e pela calculadora.
-- **Navegação:** do celular em diante, Movimentos, Habilidades, Itens e Tipos ficam no menu "Referência" do header; no celular, a grade de ícones mostra todas as abas.
-- **Team Builder:** time de até 6 Pokémon. As abas da análise ficam em dois grupos: Analisar (cobertura dos golpes e fraquezas) e Montar (sugestões, comparar e esboço).
-  - Sugestões: o melhor próximo Pokémon para a vaga seguinte, por cobertura de tipos, sinergia e pelo meta do OU.
-  - Comparar: na dúvida entre 2 ou 3 Pokémon para uma vaga (nova ou no lugar de alguém), cada candidato entra no time com o set mais usado do tier e passa pelo teste do meta; o lado a lado mostra a nota, as ameaças que ele resolve, piora e deixa sem resposta, as brechas de tipo e as funções.
-  - Esboço: monta times inteiros para um plano (tier de singles, estilo como Balance, Chuva ou Trick Room, Pokémon proibidos e limite de tipos repetidos). Cada time cobre as funções do estilo (Hazards, Hazard Control, Pivot…), vem com sets completos (item, habilidade, Tera, EVs e golpes das builds da Smogon) e leva uma nota do teste do meta: cada membro duela com as 20 ameaças mais usadas do tier (com Stealth Rock na entrada, prioridade, a versão boostada pelo setup e a com Tera), a nota premia ter mais de uma resposta sólida e desconta quem carrega o time sozinho ou é 4x fraco a Rock sem Boots. O card explica as duas notas e mostra quem responde a cada ameaça.
-  - Esboço editável: cada card aceita fixar membros, trocar um membro vendo antes o efeito de cada opção nas notas (teste do meta, encaixe e ameaças resolvidas ou pioradas), corrigir a pior ameaça com uma troca que não baixa o teste do meta, regenerar o resto mantendo os fixos e desfazer qualquer edição.
-  - O esboço começa do zero com o time vazio (pelos Pokémon mais usados do tier), fica guardado no navegador (plano e cards voltam ao trocar de aba ou recarregar), pode ser salvo em Meus times sem trocar o time do builder e, quando o time do builder muda, é atualizado com o rascunho novo sem perder o resto.
-  - Habilidade e Tera no set de cada Pokémon, usados também pela calculadora de dano.
-  - Exportação do time para o Pokémon Showdown.
-  - Mostra a tabela de fraquezas e cobertura do time.
-  - Times salvos na conta do usuário.
-- **Liga:** líderes de ginásio, Elite 4, campeões, rivais, equipes vilãs e as facções de Hisui, de Kanto a Kitakami, lidos da tabela `PokemonTrainers`.
-  - Cada card junta as batalhas do treinador; a ficha mostra o time de cada batalha e abre o confronto na calculadora de dano.
-  - Os cards seguem a ordem do jogo dentro de cada região: líderes, Elite 4, campeão, rivais e depois as equipes vilãs, com o chefe antes dos subordinados. O mapa de papéis fica em `frontend/src/utils/trainers.js`; um papel que não estiver nele vai para o fim da lista.
-- **Links diretos:** a ficha de um Pokémon e a de um treinador têm endereço próprio, que pode ser compartilhado.
-  - `#/pokedex?pokemon=garchomp` abre a ficha do Garchomp; o parâmetro funciona em qualquer aba.
-  - `#/treinadores/giovanni` abre o Giovanni na Liga.
-  - Aberta por clique, a ficha ganha uma entrada no histórico e o botão voltar a fecha. Trocar de Pokémon dentro dela (evolução, forma) não cria entradas novas.
-- **Prévia do link:** `frontend/public/og.png` (1200×630) e as tags Open Graph do `index.html` dão imagem e descrição ao link no WhatsApp, Discord e redes sociais.
-- **Mobile:** em telas pequenas, blur, sombras longas, a inclinação 3D dos cards e o embed do mascote ficam desligados.
+## O que o site faz
+
+### Pokédex
+
+As 1025 espécies e 133 formas regionais e alternativas, em grade ou lista, com filtros por geração, tipo, habilidade, golpe, grupo de ovos e Mega Evolução, além de ordenação por atributo. A busca aceita nome ou número, tolera erros de digitação e espera 150 ms sem digitação para filtrar. A grade é virtualizada: só as linhas perto da tela ficam montadas.
+
+Há também as Pokédex regionais de cada jogo, favoritos e histórico (com conta) e a comparação de até 4 Pokémon lado a lado.
+
+### Ficha do Pokémon
+
+A ficha tem quatro abas:
+
+- Resumo: atributos base, habilidades, criação, altura e peso com a escala ao lado de um humano, dados da espécie, fraquezas e resistências, evolução e onde encontrar.
+- Competitivo: uso na Smogon por tier (spreads, habilidades, itens e golpes mais usados) e a tabela de velocidade do tier.
+- Movimentos: golpes por geração e por forma de aprender.
+- Builds: as builds da Smogon, com cópia no formato do Showdown.
+
+A ficha também troca de forma, mostra a versão shiny, toca o cry e abre os sprites de cada jogo.
+
+### Referência
+
+Movimentos, Habilidades, Itens e Tipos ficam no menu "Referência" do header.
+
+- Movimentos: todos os golpes, com Dynamax/G-Max, golpes Z e Contests, e quem aprende cada um.
+- Habilidades: efeito de cada uma e quem pode ter.
+- Itens: itens em grade ou lista com o efeito, TMs por jogo com quem aprende, Megas e Primais, e Berries.
+- Tipos (`#/tipos`): a matriz 18×18 da geração atual (linhas = atacante, colunas = defensor), o resumo de cada tipo com atalho para a Pokédex filtrada e uma calculadora de defesa para tipo duplo, com os tipos no endereço (`?t1=fire&t2=flying`).
+
+A tabela de tipos fica em `frontend/src/data/typeChart.js` e é a mesma usada pela ficha, pelo Team Builder e pela calculadora.
+
+Os textos de golpes e habilidades vêm da PokéAPI em pt-BR quando existem e caem para o inglês, com aviso, quando não há tradução.
+
+### Liga
+
+Líderes de ginásio, Elite 4, campeões, rivais, equipes vilãs e as facções de Hisui, de Kanto a Kitakami, lidos da tabela `PokemonTrainers`. Cada card junta as batalhas do treinador; a ficha dele mostra o time de cada batalha e abre o confronto na calculadora.
+
+Dentro de cada região, os cards seguem a ordem do jogo: líderes, Elite 4, campeão, rivais e as equipes vilãs, com o chefe antes dos subordinados. O mapa de papéis fica em `frontend/src/utils/trainers.js`; um papel fora dele vai para o fim da lista.
+
+### Times
+
+Time de até 6 Pokémon, com set completo (item, habilidade, natureza, EVs, IVs, Tera e golpes), exportação para o Showdown e times salvos na conta. A análise tem cinco abas:
+
+- Cobertura e Fraquezas: a cobertura dos golpes e a tabela de fraquezas do time.
+- Sugestões: o melhor próximo Pokémon para a vaga seguinte, por cobertura de tipos, sinergia e o meta do tier.
+- Comparar: 2 ou 3 candidatos para uma vaga, cada um com o set mais usado do tier, comparados pelo teste do meta, pelas ameaças que resolvem ou pioram, pelas brechas de tipo e pelas funções.
+- Esboço: monta times inteiros para um plano (tier de singles, estilo como Balance, Chuva ou Trick Room, Pokémon proibidos e limite de tipos repetidos).
+
+Cada esboço cobre as funções do estilo (Hazards, Hazard Control, Pivot…), vem com sets das builds da Smogon e recebe a nota do teste do meta. Nesse teste, cada membro enfrenta as 20 ameaças mais usadas do tier, com Stealth Rock na entrada, prioridade, a versão com setup e a com Tera. A nota sobe quando há mais de uma resposta para cada ameaça e cai quando um membro carrega o time sozinho ou é 4× fraco a Rock sem Heavy-Duty Boots.
+
+O esboço pode ser editado (fixar membros, trocar um vendo o efeito nas notas, corrigir a pior ameaça, regenerar o resto e desfazer), fica guardado no navegador e pode ser salvo em Meus times sem trocar o time em montagem.
+
+### Calculadora de dano
+
+Dano em batalhas simples pela fórmula da Gen 5+, com simulação de turnos, trocas, clima, terreno, salas, hazards, telas, Tera, golpes Z e Dynamax. Os lados podem vir de um time salvo ou do time de uma batalha da Liga.
+
+### Conta
+
+Com login, o site guarda favoritos, histórico, times, builds e preferências: formato e nível padrão, estilo do sprite da ficha, página inicial, mostrar ou não as formas alternativas na Pokédex, animações reduzidas e tamanho do texto. São 16 temas de cor, cada um com o logo próprio. O modo Pokédex adiciona aos cards um botão para registrar o Pokémon na sua dex e mostra o progresso por geração.
+
+### Endereços
+
+A ficha de um Pokémon e a de um treinador têm endereço próprio:
+
+- `#/pokedex?pokemon=garchomp` abre a ficha do Garchomp; o parâmetro funciona em qualquer aba.
+- `#/treinadores/giovanni` abre o Giovanni na Liga.
+
+Aberta por clique, a ficha entra no histórico do navegador e o botão voltar a fecha. Trocar de Pokémon dentro dela (evolução, forma) não cria entradas novas. Um endereço que não existe mostra a página 404 com busca.
+
+`frontend/public/og.png` (1200×630) e as tags Open Graph do `index.html` dão imagem e descrição ao link no WhatsApp, Discord e redes sociais.
 
 ## Rodando localmente
 
@@ -69,7 +106,7 @@ npm install
 npm run dev
 ```
 
-O `docker-compose.yml` sobe só o backend. Em desenvolvimento `VITE_API_URL` fica vazio e o Vite redireciona `/api` para `http://localhost:8000`.
+O `docker-compose.yml` sobe só o backend. Em desenvolvimento, `VITE_API_URL` fica vazio e o Vite redireciona `/api` para `http://localhost:8000`.
 
 Sem Docker, o backend roda a partir de `backend/` com `pip install -r requirements.txt` e `uvicorn app.main:app --reload --port 8000`.
 
@@ -84,7 +121,7 @@ Backend (`backend/.env`, ou Environment no Render):
 | `SUPABASE_JWT_SECRET` | sim | valida os tokens enviados pelo frontend |
 | `ALLOWED_ORIGINS` | não | origens CORS separadas por vírgula; por padrão `http://localhost:5173` |
 | `DEFAULT_TIER` | não | por padrão `gen9ou` |
-| `SMOGON_BADGE_TIERS` | não | tiers considerados para o selo "Smogon" na grade |
+| `SMOGON_BADGE_TIERS` | não | tiers que entram em `/api/smogon/names` |
 
 Frontend (`frontend/.env`, ou Environment variables no Netlify):
 
@@ -94,13 +131,13 @@ Frontend (`frontend/.env`, ou Environment variables no Netlify):
 | `VITE_SUPABASE_URL` | |
 | `VITE_SUPABASE_ANON_KEY` | chave anon, nunca a service role |
 
-As `VITE_*` são embutidas no bundle durante o build. Depois de alterá-las no Netlify, é preciso fazer um novo deploy.
+As `VITE_*` entram no bundle durante o build: depois de alterá-las no Netlify, é preciso um novo deploy.
 
 ## Deploy
 
-**Frontend (Netlify).** O `netlify.toml` na raiz define `base = "frontend"`, o build, a pasta `dist`, os headers de cache e o fallback de SPA. Basta conectar o repositório e definir as três `VITE_*`.
+Frontend (Netlify): o `netlify.toml` na raiz define `base = "frontend"`, o build, a pasta `dist`, os headers de cache e segurança e o fallback de SPA. Conecte o repositório e defina as três `VITE_*`.
 
-**Backend (Render).** Web Service com Root Directory `backend`:
+Backend (Render): Web Service com Root Directory `backend`.
 
 - Build: `pip install -r requirements.txt`
 - Start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
@@ -108,7 +145,7 @@ As `VITE_*` são embutidas no bundle durante o build. Depois de alterá-las no N
 
 `ALLOWED_ORIGINS` precisa incluir `https://smearglepediaa.netlify.app`, sem barra no final.
 
-No plano gratuito o Render suspende o serviço após 15 minutos sem tráfego, e a primeira requisição seguinte demora para responder. Por isso as leituras da Smogon (selo da grade, ficha, meta do team builder) vão direto ao Supabase, liberadas pela política `smogon_stats_public_read` (os treinadores, pela `pokemon_trainers_public_read`); o backend fica com a recomendação e a sincronização. O Supabase gratuito também pausa projetos inativos.
+No plano gratuito, o Render suspende o serviço após 15 minutos sem tráfego e a primeira requisição seguinte demora. Por isso as leituras da Smogon (ficha, meta do Team Builder) vão direto ao Supabase, liberadas pela política `smogon_stats_public_read`, e as dos treinadores pela `pokemon_trainers_public_read`. O backend fica com a recomendação e a sincronização. O Supabase gratuito também pausa projetos inativos; veja as tarefas agendadas abaixo.
 
 ### CI
 
@@ -117,12 +154,14 @@ No plano gratuito o Render suspende o serviço após 15 minutos sem tráfego, e 
 - frontend: `npm run lint`, `npm test` e `npm run build`;
 - backend: `ruff check .`, `pytest` (Supabase falso em memória, sem rede) e `pip-audit` nas dependências.
 
-O `npm test` inclui `trainers-data.test.js`, que lê a tabela `PokemonTrainers` e falha se aparecer uma região, papel, etapa, mecânica ou jogo que o frontend não conhece. Ele lê com a chave anon, como o site, e usa os secrets `SUPABASE_URL` e `SUPABASE_ANON_KEY` (a mesma `VITE_SUPABASE_ANON_KEY` do Netlify). A `SUPABASE_KEY` é a service role, usada só pelo backup: nas tabelas do site ela só lê. Sem os secrets, o teste é pulado (pull requests de forks, por exemplo). Para rodar localmente:
+O `npm test` inclui `trainers-data.test.js`, que lê a tabela `PokemonTrainers` e falha se aparecer uma região, papel, etapa, mecânica ou jogo que o frontend não conhece. Ele usa a chave anon, como o site, pelos secrets `SUPABASE_URL` e `SUPABASE_ANON_KEY` (a mesma `VITE_SUPABASE_ANON_KEY` do Netlify). Sem os secrets, como em pull requests de forks, o teste é pulado. Para rodar localmente:
 
 ```bash
 cd frontend
 SUPABASE_URL=... SUPABASE_ANON_KEY=... npx vitest run src/utils/trainers-data.test.js
 ```
+
+A `SUPABASE_KEY` é a service role, usada só pelo backup; nas tabelas do site ela só lê.
 
 Com tudo verde em um push na `main`, o job `deploy-backend` chama o deploy hook do Render. Para usar, desligue o auto-deploy do serviço no Render e salve a URL do hook no secret `RENDER_DEPLOY_HOOK_URL`; sem o secret, o job não faz nada.
 
@@ -137,26 +176,26 @@ ruff check . && pytest
 | Workflow | Quando (UTC) | O que faz | Secrets |
 |---|---|---|---|
 | `keep-alive.yml` | a cada 10 minutos | `GET /health` no Render, para o serviço não dormir | nenhum |
-| `smogon-sync.yml` | dia 2, 06:00 | `POST /api/admin/sync-smogon` e espera até todos os tiers estarem no mês anterior | `SUPABASE_JWT_SECRET` |
+| `smogon-sync.yml` | dia 2, 06:00 | `POST /api/admin/sync-smogon` e espera todos os tiers chegarem ao mês anterior | `SUPABASE_JWT_SECRET` |
 | `supabase-keepalive.yml` | todo dia, 09:00 | lê uma linha da `PokemonTrainers` com a chave anon, para o projeto gratuito não pausar | `SUPABASE_URL`, `SUPABASE_ANON_KEY` |
 | `backup.yml` | segunda, 06:00 | cópia de `PokemonTrainers` e `smogon_stats` em `backups/` pela API REST, com commit só quando os dados mudam | `SUPABASE_URL`, `SUPABASE_KEY` |
 | `trainer-data-check.yml` | segunda, 12:00 | o mesmo teste de dados da `PokemonTrainers`, porque a tabela muda direto no Supabase, sem push | `SUPABASE_URL`, `SUPABASE_ANON_KEY` |
 | `keep-active.yml` | dia 1, 05:00 | commit vazio na `main`, para o GitHub não desativar os agendamentos | nenhum |
 
-Os secrets ficam em Settings > Secrets and variables > Actions. Todos os workflows também podem ser disparados manualmente na aba Actions.
+Os secrets ficam em Settings > Secrets and variables > Actions, e todos os workflows também podem ser disparados na aba Actions.
 
-O GitHub desativa workflows agendados após 60 dias sem atividade no repositório; o `keep-active.yml` evita isso com um commit vazio por mês, marcado com `[skip ci]` para não disparar deploy no Netlify.
+O GitHub desativa workflows agendados após 60 dias sem atividade no repositório. O `keep-active.yml` evita isso com um commit vazio por mês, marcado com `[skip ci]` para não disparar deploy no Netlify.
 
 ### Backup e restauração
 
-O `backup.yml` lê as tabelas pela API REST com a chave service_role (os secrets `SUPABASE_URL` e `SUPABASE_KEY`, os mesmos já usados no repositório) e grava em `backups/`:
+O `backup.yml` lê as tabelas pela API REST com a chave service_role (secrets `SUPABASE_URL` e `SUPABASE_KEY`) e grava em `backups/`:
 
 - `PokemonTrainers.json.gz` e `smogon_stats.json.gz`: todas as linhas e colunas, uma linha por registro, em ordem fixa;
 - `PokemonTrainers.csv`: a mesma tabela em CSV, para conferir no navegador ou em uma planilha.
 
 O backup leva os dados, não a estrutura: tabela, índices, RLS e grants ficam nas migrações de `supabase/migrations/`. A service_role só tem leitura na `PokemonTrainers` (migração `grant_select_pokemon_trainers_to_service_role`).
 
-Para restaurar uma tabela (upsert pela chave primária; linhas que não estão no backup não são apagadas):
+Para restaurar uma tabela (upsert pela chave primária; linhas que não estão no backup continuam lá):
 
 ```bash
 # Na PokemonTrainers, a service_role precisa de escrita durante a restauração:
@@ -165,11 +204,11 @@ SUPABASE_URL=https://<project-ref>.supabase.co SUPABASE_KEY=<service_role> \
   node scripts/restore-supabase.mjs PokemonTrainers backups/PokemonTrainers.json.gz
 ```
 
-Para voltar uma versão anterior, pegue o arquivo no histórico do git (`git log -- backups/`).
+Versões anteriores ficam no histórico do git (`git log -- backups/`).
 
 ## Dados da Smogon
 
-`backend/app/scrapers/update_smogon.py` baixa os arquivos de uso e de moveset de `smogon.com/stats/<mês>/` para os tiers da Geração 9 (OU, Ubers, UU, RU, NU, PU, LC, Doubles OU) e faz upsert na tabela `smogon_stats`, com chave única `(name, tier, date_month)`; `date_month` é o mês como `date` (dia 1). A coluna antiga `date` (texto `AAAA-MM`) ainda existe, preenchida por gatilho, até a fase B da migração `20261125215111_smogon_stats_date_month`.
+`backend/app/scrapers/update_smogon.py` baixa os arquivos de uso e de moveset de `smogon.com/stats/<mês>/` para os tiers da Geração 9 (OU, Ubers, UU, RU, NU, PU, LC, Doubles OU) e faz upsert na tabela `smogon_stats`, com chave única `(name, tier, date_month)`. `date_month` é o mês como `date` (dia 1). A coluna antiga `date` (texto `AAAA-MM`) ainda existe, preenchida por gatilho, até a fase B da migração `20261125215111_smogon_stats_date_month`.
 
 ```bash
 cd backend
@@ -177,7 +216,9 @@ python -m app.scrapers.update_smogon            # mês anterior ao atual
 python -m app.scrapers.update_smogon 2026-10    # mês específico
 ```
 
-A API usa sempre o mês mais recente que existir na tabela. A recomendação monta as matrizes de afinidade uma vez por tier e mês e as mantém em memória até chegar um mês novo.
+A API usa sempre o mês mais recente da tabela. A recomendação monta as matrizes de afinidade uma vez por tier e mês e as mantém em memória até chegar um mês novo.
+
+As builds ficam em `frontend/src/data/gen9.json`. Depois de trocá-lo, rode `node scripts/build-smogon-sets.mjs` para gerar os arquivos que o site baixa; um teste confere se eles estão em dia.
 
 As migrations ficam em `supabase/migrations/`. A `name_key` (nome em minúsculas, coluna gerada) e o índice `(tier, name_key, date_month)` atendem a busca de um Pokémon por nome.
 
@@ -201,31 +242,41 @@ backend/
     main.py          rotas /health, /api/recommend, /api/admin/sync-smogon
     core/            configuração e validação do JWT
     routers/         estatísticas da Smogon
+    schemas/         modelos Pydantic
     scrapers/        importação da Smogon
     services/        recomendação, PokéAPI e consultas à smogon_stats
   tests/             pytest com Supabase falso em memória
-    schemas/         modelos Pydantic
 frontend/
   src/
-    sections/        uma tela por aba: Pokédex, Movimentos, Habilidades, Itens, Treinadores, Team Builder, Damage Calculator
-    components/      grade, ficha, modais; layout/ (header, abas, filtros contextuais), team/, calc/, items/, trainers/
+    sections/        uma tela por aba: Pokédex, Movimentos, Habilidades, Itens, Tipos, Liga, Times, Calculadora, 404
+    components/      grade, ficha, modais; layout/ (header, abas, filtros), team/, calc/, items/, trainers/, account/
+    copy/            textos editáveis dos estados vazios, do rodapé e das placas de geração
     navigation/      lista das abas e endereços por hash (#/pokedex, #/treinadores/giovanni, ?pokemon=…)
-    data/            jogos e dexes regionais, TMs por jogo, índice da Pokédex
-    hooks/           filtros da Pokédex, dex regional, dados de batalha, pontuação do team builder
-    services/        PokéAPI (com cache no IndexedDB), backend e Supabase
-    utils/           filtros, tabela de tipos, atributos (EVs/IVs/natureza), cálculo de dano
+    data/            jogos e dexes regionais, tabela de tipos, índice da Pokédex, golpes, itens, builds (gen9.json)
+    hooks/           filtros da Pokédex, sessão, dados de batalha, pontuação do Team Builder
+    preferences/     preferências da conta
+    theme/           temas de cor e o teste de contraste
+    services/        PokéAPI (com cache no IndexedDB), backend, Supabase e sprites
+    utils/           filtros, escala de altura, atributos (EVs/IVs/natureza), cálculo de dano, esboço
+  public/data/       arquivos baixados sob demanda (builds por Pokémon e por tier, quem aprende cada golpe, efeitos de itens)
+  scripts/
+    build-default-avatar.mjs   avatar padrão do visitante em 112 px (public/avatar-default.webp)
+    build-logos.mjs            logos de cada tema em WebP
+    generate-blobs.mjs         formas das manchas atrás dos sprites (src/data/blobShapes.js, prévia em docs/blobs.png)
+    sprite-dominant-colors.mjs cor de cada mancha a partir do sprite
+    contrast-audit/            auditoria de contraste dos temas
 scripts/
-  build-machines.mjs       gera frontend/src/data/machines.json e public/data/machine-learners/ (quem aprende por TM, por jogo e golpe)
-  build-move-learners.mjs  gera frontend/public/data/move-learners/ (como cada Pokémon aprende cada golpe) dos CSVs da PokéAPI
-  build-smogon-sets.mjs    divide frontend/src/data/gen9.json em public/data/smogon-sets/ (um arquivo por Pokémon + índice)
-  backup-supabase.mjs      cópia das tabelas em backups/ (usado pelo backup.yml); restore-supabase.mjs restaura
+  build-smogon-sets.mjs    divide gen9.json em frontend/public/data/smogon-sets/ (por Pokémon) e sketch-sets/ (por tier)
   build-pokedex-index.mjs  gera frontend/src/data/pokedex-index.json (variedades, espécies, tipos, grupos de ovos)
+  build-machines.mjs       gera frontend/src/data/machines.json e frontend/public/data/machine-learners/ (quem aprende cada TM, por jogo)
+  build-move-learners.mjs  gera frontend/public/data/move-learners/ (como cada Pokémon aprende cada golpe) dos CSVs da PokéAPI
   build-battle-data.mjs    gera frontend/src/data/battle-data.json (atributos base e golpes, para o esboço)
   build-abilities.mjs      gera frontend/src/data/abilities.json (habilidades, efeito curto e quem tem cada uma)
-  build-items.mjs          gera frontend/src/data/items.json (itens com categoria e bolso, para a aba Itens)
-  build-item-effects.mjs   gera frontend/public/data/item-effects.json (efeito de cada item, para a lista da aba Itens)
-supabase/migrations/ políticas e índices das tabelas smogon_stats e PokemonTrainers
-.github/workflows/   CI, keep-alives, sincronização mensal e commit de atividade
+  build-items.mjs          gera frontend/src/data/items.json (itens com categoria e bolso)
+  build-item-effects.mjs   gera frontend/public/data/item-effects.json (efeito de cada item)
+  backup-supabase.mjs      cópia das tabelas em backups/ (usado pelo backup.yml); restore-supabase.mjs restaura
+supabase/migrations/ tabelas, políticas e índices
+.github/workflows/   CI, keep-alives, sincronização mensal, backup e commit de atividade
 netlify.toml         build e headers do frontend
 docker-compose.yml   backend local
 ```
