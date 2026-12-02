@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, NotebookPen, Scale, Search, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
+import { Gem, Loader2, NotebookPen, Scale, Search, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
 import GameOptions from './GameOptions';
 import { BrushUnderline } from './InkDecor';
 import {
@@ -145,7 +145,7 @@ function ScopeSelects({ regional, gameId, onGameChange, onAddFilter, typesFull, 
  * Filtros do celular em bottom sheet, nas cores do header: Geração (ou jogo) e Tipo, os filtros avançados e os
  * filtros ativos, com Limpar e Aplicar. Os filtros valem na hora, como na barra; Aplicar só fecha o sheet.
  */
-function FiltersSheet({ onClose, regional, gameId, onGameChange, onAddFilter, typesFull, eggGroups, activeFilters, onRemoveFilter, onClearFilters }) {
+function FiltersSheet({ onClose, regional, gameId, onGameChange, onAddFilter, typesFull, eggGroups, activeFilters, onRemoveFilter, onClearFilters, megasOn, onToggleMegas }) {
   const firstRef = useRef(null);
   return (
     <BottomSheet label="Filtros" onClose={onClose} initialFocusRef={firstRef} className="bg-header text-header-ink">
@@ -154,7 +154,7 @@ function FiltersSheet({ onClose, regional, gameId, onGameChange, onAddFilter, ty
         <div className="grid grid-cols-2 gap-2">
           <ScopeSelects regional={regional} gameId={gameId} onGameChange={onGameChange} onAddFilter={onAddFilter} typesFull={typesFull} itemClassName="" />
         </div>
-        <AdvancedFiltersComponent eggGroups={eggGroups} onAddFilter={onAddFilter} activeFilters={activeFilters} onRemoveFilter={onRemoveFilter} />
+        <AdvancedFiltersComponent eggGroups={eggGroups} onAddFilter={onAddFilter} activeFilters={activeFilters} onRemoveFilter={onRemoveFilter} megasOn={megasOn} onToggleMegas={onToggleMegas} />
 
         {activeFilters.length > 0 && (
           <ul aria-label="Filtros ativos" className="mt-3 flex flex-wrap gap-1.5">
@@ -248,6 +248,8 @@ function FiltersBar({
   eggGroups = [],
   compareSelecting = false,
   onToggleCompareSelecting,
+  megasOn = false,
+  onToggleMegas,
 }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   // A barra é desmontada ao sair da aba Pokédex; `initialQuery` devolve o texto da busca na volta.
@@ -378,6 +380,8 @@ function FiltersBar({
           activeFilters={activeFilters}
           onRemoveFilter={onRemoveFilter}
           onClearFilters={onClearFilters}
+          megasOn={megasOn}
+          onToggleMegas={onToggleMegas}
         />
       )}
     </div>
@@ -388,7 +392,6 @@ function FiltersBar({
 const FIXED_SELECTS = [
   { type: 'region', label: 'Filtrar por forma regional', placeholder: 'Forma regional' },
   { type: 'rarity', label: 'Filtrar por raridade', placeholder: 'Raridade' },
-  { type: 'mega', label: 'Filtrar por Mega Evolução', placeholder: 'Mega Evolução' },
   { type: 'gmax', label: 'Filtrar por Gigantamax', placeholder: 'Gigantamax' },
 ];
 
@@ -399,7 +402,7 @@ const BUILDS_KEY = filterKey(BUILDS_FILTER);
 const GENDER_FILTER = createFilter('gender', 'with');
 const GENDER_KEY = filterKey(GENDER_FILTER);
 
-function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], onRemoveFilter }) {
+function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], onRemoveFilter, megasOn = false, onToggleMegas }) {
   const handleSelect = useCallback((type) => (e) => {
     if (e.target.value) onAddFilter(createFilter(type, e.target.value));
     e.target.value = '';
@@ -451,7 +454,7 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
         </HeaderSelect>
       </div>
 
-      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:mt-2 sm:grid-cols-3 sm:gap-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto_auto]">
+      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:mt-2 sm:grid-cols-3 sm:gap-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto_auto_auto]">
         <HeaderSelect label="Estatísticas de uso na Smogon" value={smogonValue} onChange={handleSmogon} className="">
           <option value="" className={OPTION_CLASS}>Smogon: Todos</option>
           {FIXED_FILTERS.smogon.map(({ value, option }) => (
@@ -485,6 +488,19 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
           Diferença de gênero
           <BrushUnderline color="var(--header-underline)" active={genderOn} className="inset-x-3 bottom-1 h-[4px] w-[calc(100%-1.5rem)]" />
         </button>
+        {/* Não é um filtro da grade: troca a grade pelas fichas das Megas e Primais (pedra, habilidade, atributos). */}
+        {onToggleMegas && (
+          <button
+            type="button"
+            onClick={onToggleMegas}
+            aria-pressed={megasOn}
+            className={`${HEADER_BUTTON_CLASS} whitespace-nowrap ${megasOn ? 'border-paint-pistachio font-semibold' : ''}`}
+          >
+            <Gem className="w-4 h-4 shrink-0" aria-hidden="true" />
+            Megas e Primais
+            <BrushUnderline color="var(--header-underline)" active={megasOn} className="inset-x-3 bottom-1 h-[4px] w-[calc(100%-1.5rem)]" />
+          </button>
+        )}
       </div>
 
       <p className="mt-2 px-1 pb-0.5 font-hand text-base leading-tight text-header-ink/90">

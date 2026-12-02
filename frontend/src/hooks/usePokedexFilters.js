@@ -32,7 +32,7 @@ export function usePokedexFilters(pokemonList) {
   // filterKey → Set de ids (resolvido) | "loading" | "error"
   const [remoteFilterSets, setRemoteFilterSets] = useState({});
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  // "all" | "favorites" | "history"
+  // "all" | "favorites" | "history" | "megas" (esta última, ligada nos filtros avançados, mostra a grade das Megas)
   const [collection, setCollection] = useState('all');
   // "national" | "regional"
   const [scope, setScope] = useState('national');
@@ -89,6 +89,12 @@ export function usePokedexFilters(pokemonList) {
     [activeFilters, remoteFilterSets],
   );
 
+  // Predicado de uma parte dos filtros ativos, com os mesmos Sets remotos (a grade das Megas divide os filtros).
+  const createMatcher = useCallback(
+    (filters) => createFiltersMatcher(filters, remoteFilterSets),
+    [remoteFilterSets],
+  );
+
   const applyFilters = useCallback(
     (list) => filterPokedex(list, { search, matchesFilters }),
     [search, matchesFilters],
@@ -126,6 +132,7 @@ export function usePokedexFilters(pokemonList) {
       clearFilters,
       filterStatus,
       applyFilters,
+      createMatcher,
       suggestFor,
       advancedOpen,
       advancedCount,
@@ -140,7 +147,7 @@ export function usePokedexFilters(pokemonList) {
       selectDex: setDexSlug,
     };
   }, [
-    searchTerm, activeFilters, addFilter, removeFilter, clearFilters, filterStatus, applyFilters, suggestFor,
+    searchTerm, activeFilters, addFilter, removeFilter, clearFilters, filterStatus, applyFilters, createMatcher, suggestFor,
     advancedOpen, advancedCount, toggleAdvanced, collection, scope, gameId, dexSlug, selectGame,
   ]);
 }

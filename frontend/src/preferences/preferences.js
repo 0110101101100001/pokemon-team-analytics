@@ -38,11 +38,12 @@ export const DAMAGE_DISPLAYS = [
   { value: 'percent', label: '% dos PS' },
   { value: 'hp', label: 'Pontos de PS' },
 ];
-// EVs e natureza de um Pokémon escolhido à mão na calculadora (utils/stats.js, spreadFor).
+// EVs e natureza de um Pokémon escolhido à mão na calculadora e no time (utils/stats.js withSpread, utils/defaultSpread.js).
 export const SPREADS = [
   { value: 'none', label: 'Sem EVs', hint: 'Sem EVs e natureza neutra, para montar do zero.' },
   { value: 'offense', label: 'Ofensivo', hint: '252 no ataque mais alto, 252 em Velocidade e 4 em HP, com a natureza que sobe esse ataque e baixa o outro.' },
   { value: 'bulk', label: 'Defensivo', hint: '252 em HP, 252 na defesa mais alta e 4 na outra, com a natureza que sobe essa defesa e baixa o ataque que ele menos usa.' },
+  { value: 'smogon', label: 'Mais usado na Smogon', hint: 'Os EVs e a natureza mais usados nas estatísticas mensais da Smogon, no tier do formato padrão (ou no OU, se ele não tiver dados ali). Sem dados do Pokémon, fica sem EVs.' },
 ];
 
 // Como o Comparar mostra os atributos base.

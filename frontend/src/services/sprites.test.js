@@ -24,6 +24,40 @@ const pikachu = {
 };
 
 describe('heroSpriteSources', () => {
+  it('pula o Black/White animado trocado do Silicobra e mantém os outros depois do nº 649', () => {
+    const silicobra = {
+      id: 843,
+      species: { url: 'https://pokeapi.co/api/v2/pokemon-species/843/' },
+      sprites: {
+        front_default: `${RAW}/843.png`,
+        versions: { 'generation-v': { 'black-white': { animated: { front_default: `${RAW}/versions/generation-v/black-white/animated/843.gif` } } } },
+        other: { showdown: { front_default: `${RAW}/other/showdown/843.gif` } },
+      },
+    };
+    const sources = heroSpriteSources(silicobra, { style: '2d-animated' });
+    expect(sources.some((url) => url.includes('black-white'))).toBe(false);
+    expect(sources[0]).toBe(`${CDN}/843.png`);
+    expect(heroSpriteSources(pikachu, { style: '2d-animated' })[0]).toContain('black-white/animated/25.gif');
+    const crabominable = {
+      id: 740,
+      species: { url: 'https://pokeapi.co/api/v2/pokemon-species/740/' },
+      sprites: { versions: { 'generation-v': { 'black-white': { animated: { front_default: `${RAW}/versions/generation-v/black-white/animated/740.gif` } } } } },
+    };
+    expect(heroSpriteSources(crabominable, { style: '2d-animated' })[0]).toBe(`${CDN}/versions/generation-v/black-white/animated/740.gif`);
+  });
+
+  it('de costas, tenta os sprites back_* (sem arte oficial) e deixa os de frente de reserva', () => {
+    const withBack = {
+      ...pikachu,
+      sprites: { ...pikachu.sprites, back_default: `${RAW}/back/25.png`, other: { ...pikachu.sprites.other, showdown: { ...pikachu.sprites.other.showdown, back_default: `${RAW}/other/showdown/back/25.gif` } } },
+    };
+    const sources = heroSpriteSources(withBack, { back: true });
+    expect(sources[0]).toBe(`${CDN}/other/showdown/back/25.gif`);
+    const firstFront = sources.findIndex((url) => !url.includes('/back/'));
+    expect(sources.slice(0, firstFront).every((url) => isPixelSprite(url))).toBe(true);
+    expect(sources.slice(firstFront)).toEqual(heroSpriteSources(withBack));
+  });
+
   it('a fêmea usa os campos front_female e cai no sprite de sempre se eles falharem', () => {
     const venusaur = {
       id: 3,

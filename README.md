@@ -24,7 +24,7 @@ O login, as preferências e os times salvos usam o Supabase direto, com a chave 
 
 ### Pokédex
 
-As 1025 espécies e 133 formas regionais e alternativas, em grade ou lista, com filtros por geração, tipo, habilidade, golpe, grupo de ovos e Mega Evolução, além de ordenação por atributo. A busca aceita nome ou número, tolera erros de digitação e espera 150 ms sem digitação para filtrar. A grade é virtualizada: só as linhas perto da tela ficam montadas.
+As 1025 espécies e 133 formas regionais e alternativas, em grade ou lista, com filtros por geração, tipo, habilidade, golpe, grupo de ovos, Gigantamax e outros, além de ordenação por atributo. O botão Megas e Primais, nos filtros avançados, mostra as Megas e Primais com pedra, habilidade, tipos e a diferença de cada atributo para a forma base. A busca aceita nome ou número, tolera erros de digitação e espera 150 ms sem digitação para filtrar. A grade é virtualizada: só as linhas perto da tela ficam montadas.
 
 Há também as Pokédex regionais de cada jogo, favoritos e histórico (com conta) e a comparação de até 4 Pokémon lado a lado.
 
@@ -45,7 +45,7 @@ Movimentos, Habilidades, Itens e Tipos ficam no menu "Referência" do header.
 
 - Movimentos: todos os golpes, com Dynamax/G-Max, golpes Z e Contests, e quem aprende cada um.
 - Habilidades: efeito de cada uma e quem pode ter.
-- Itens: itens em grade ou lista com o efeito, TMs por jogo com quem aprende, Megas e Primais, e Berries.
+- Itens: itens em grade ou lista com o efeito, TMs por jogo com quem aprende e Berries.
 - Tipos (`#/tipos`): a matriz 18×18 da geração atual (linhas = atacante, colunas = defensor), o resumo de cada tipo com atalho para a Pokédex filtrada e uma calculadora de defesa para tipo duplo, com os tipos no endereço (`?t1=fire&t2=flying`).
 
 A tabela de tipos fica em `frontend/src/data/typeChart.js` e é a mesma usada pela ficha, pelo Team Builder e pela calculadora.

@@ -12,7 +12,8 @@ import TeamSlots from '../components/team/TeamSlots';
 import TeamSuggestions from '../components/team/TeamSuggestions';
 import TeamManagerModal from '../components/TeamManagerModal';
 import TeamTypeTable from '../components/TeamTypeTable';
-import { createBattleSet, normalizeBattleSet } from '../utils/stats';
+import { normalizeBattleSet } from '../utils/stats';
+import { applyDefaultSpread, newMemberSet } from '../utils/defaultSpread';
 import { fromStoredTeam } from '../utils/savedTeams';
 import { TEAM_SIZE, speciesOf, teamSlotFor } from '../utils/teamScore';
 
@@ -35,18 +36,23 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
   const selected = team.find((member) => member.id === selectedId) ?? team[0] ?? null;
   const takenSpecies = useMemo(() => new Set(team.map(speciesOf)), [team]);
 
+  // Escolhido à mão: entra no nível da preferência da conta e recebe os EVs e a natureza dela.
   const addPokemon = useCallback((pokemon) => {
-    onTeamChange((current) => (teamSlotFor(current, pokemon) === 'ok' ? [...current, { ...pokemon, set: createBattleSet() }] : current));
+    const joins = teamSlotFor(team, pokemon) === 'ok';
+    onTeamChange((current) => (teamSlotFor(current, pokemon) === 'ok' ? [...current, { ...pokemon, set: newMemberSet() }] : current));
+    if (joins) applyDefaultSpread(onTeamChange, pokemon);
     setSelectedId(pokemon.id);
-  }, [onTeamChange]);
+  }, [team, onTeamChange]);
 
   // Candidato escolhido na comparação: entra na vaga nova ou no lugar de quem sai, com o set que foi testado.
   const placeCandidate = useCallback((pokemon, replaceIndex) => {
-    const member = { ...pokemon, set: pokemon.set ? normalizeBattleSet(pokemon.set) : createBattleSet() };
+    const member = { ...pokemon, set: pokemon.set ? normalizeBattleSet(pokemon.set) : newMemberSet() };
     onTeamChange((current) => {
       if (replaceIndex == null) return teamSlotFor(current, member) === 'ok' ? [...current, member] : current;
       return current.map((existing, index) => (index === replaceIndex ? member : existing));
     });
+    // Sem set testado na comparação, vale a preferência, como em quem é escolhido à mão.
+    if (!pokemon.set) applyDefaultSpread(onTeamChange, member);
     setSelectedId(member.id);
   }, [onTeamChange]);
 

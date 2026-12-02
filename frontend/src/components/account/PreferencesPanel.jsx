@@ -71,14 +71,14 @@ function PreferencesPanel() {
             Abre a ficha nas builds desse formato. O uso da Smogon de VGC e Doubles vem do Doubles OU, o único em dupla nos dados mensais.
           </p>
           <ChoiceGroup
-            label="Nível dos Pokémon novos na calculadora"
+            label="Nível dos Pokémon novos na calculadora e no time"
             options={LEVEL_OPTIONS}
             value={values.default_level}
             onChange={(default_level) => save({ default_level })}
           />
           <div>
             <ChoiceGroup
-              label="EVs dos Pokémon novos na calculadora"
+              label="EVs dos Pokémon novos na calculadora e no time"
               options={SPREADS}
               value={values.default_spread}
               onChange={(default_spread) => save({ default_spread })}

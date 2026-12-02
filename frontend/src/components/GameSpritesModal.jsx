@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Sparkles, X } from 'lucide-react';
+import { Repeat2, Sparkles, X } from 'lucide-react';
 import { spriteGroups } from '../data/spriteGames';
 import { trapFocus, useModalBehavior } from '../hooks/useModalBehavior';
 import { processSprite } from '../utils/spriteImage';
@@ -161,27 +161,33 @@ const SpriteSlot = memo(function SpriteSlot({ entry, alt, reduceMotion, onFail }
 
 /**
  * Sprites por geração: os sprites de cada jogo que o /pokemon da forma aberta traz (nenhuma requisição à PokéAPI a
- * mais), agrupados por geração, com alternância de shiny. Abre por cima da ficha; Esc e clique fora fecham e o foco
+ * mais), agrupados por geração, com alternância de shiny e de costas (as artes não têm costas e somem). Abre por cima da ficha; Esc e clique fora fecham e o foco
  * volta ao botão que o abriu. `pokemonId` é o id da forma aberta: arquivo de outro Pokémon não aparece.
  */
 function GameSpritesModal({ sprites, pokemonId, name, number, initialShiny = false, onClose }) {
   const closeRef = useRef(null);
   const dialogRef = useRef(null);
   const [shiny, setShiny] = useState(initialShiny);
+  const [back, setBack] = useState(false);
   const [failed, setFailed] = useState(() => new Set());
   useModalBehavior(onClose, closeRef);
 
   const reduceMotion = useMemo(prefersReducedMotion, []);
-  const { groups: available, rejected } = useMemo(() => spriteGroups(sprites, { shiny, pokemonId }), [sprites, shiny, pokemonId]);
+  const { groups: available, rejected } = useMemo(
+    () => spriteGroups(sprites, { shiny, back, pokemonId, speciesNumber: number }),
+    [sprites, shiny, back, pokemonId, number],
+  );
+  // Chave de cada sprite (e das falhas): a mesma entrada muda de arquivo com a cor e o lado.
+  const variant = `${shiny ? 'shiny' : 'normal'}:${back ? 'back' : 'front'}`;
   useEffect(() => {
     if (rejected.length) console.warn('Sprites de outro Pokémon descartados:', rejected);
   }, [rejected]);
   const groups = useMemo(() => available
-    .map((group) => ({ ...group, entries: group.entries.filter((entry) => !failed.has(`${shiny}:${entry.id}`)) }))
-    .filter((group) => group.entries.length > 0), [available, shiny, failed]);
+    .map((group) => ({ ...group, entries: group.entries.filter((entry) => !failed.has(`${variant}:${entry.id}`)) }))
+    .filter((group) => group.entries.length > 0), [available, variant, failed]);
   const hasGames = groups.some((group) => group.label !== OTHERS);
-  const markFailed = useCallback((id) => setFailed((current) => new Set(current).add(`${shiny}:${id}`)), [shiny]);
-  const suffix = shiny ? ' shiny' : '';
+  const markFailed = useCallback((id) => setFailed((current) => new Set(current).add(`${variant}:${id}`)), [variant]);
+  const suffix = `${shiny ? ' shiny' : ''}${back ? ' de costas' : ''}`;
 
   return createPortal(
     <div
@@ -215,6 +221,17 @@ function GameSpritesModal({ sprites, pokemonId, name, number, initialShiny = fal
             Shiny
           </button>
           <button
+            type="button"
+            aria-pressed={back}
+            onClick={() => setBack((current) => !current)}
+            className={`inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] px-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              back ? 'border-accent-text bg-accent/15 text-ink' : 'border-ink/60 text-ink hover:bg-ink/5'
+            }`}
+          >
+            <Repeat2 className="h-4 w-4" aria-hidden="true" />
+            De costas
+          </button>
+          <button
             ref={closeRef}
             type="button"
             onClick={onClose}
@@ -233,7 +250,7 @@ function GameSpritesModal({ sprites, pokemonId, name, number, initialShiny = fal
                 <div className="flex flex-wrap gap-3">
                   {group.entries.map((entry) => (
                     <SpriteSlot
-                      key={`${shiny}:${entry.id}`}
+                      key={`${variant}:${entry.id}`}
                       entry={entry}
                       alt={`${name} em ${entry.label}${suffix}`}
                       reduceMotion={reduceMotion}
@@ -244,7 +261,11 @@ function GameSpritesModal({ sprites, pokemonId, name, number, initialShiny = fal
               </section>
             ))}
           </div>
-          {!hasGames && <p role="status" className="mt-4 italic text-ink-soft">Sem sprites de jogos para este Pokémon.</p>}
+          {!hasGames && (
+            <p role="status" className="mt-4 italic text-ink-soft">
+              {back ? 'Sem sprites de costas para este Pokémon.' : 'Sem sprites de jogos para este Pokémon.'}
+            </p>
+          )}
         </div>
       </div>
     </div>,

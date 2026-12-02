@@ -16,7 +16,7 @@ describe('filtros ativos da Pokédex', () => {
   it('não repete um filtro e troca os de valor único', () => {
     const one = withFilter([], createFilter('type', 'fire'));
     expect(withFilter(one, createFilter('type', 'fire'))).toBe(one);
-    const mega = withFilter([], createFilter('mega', 'with'));
-    expect(withFilter(mega, createFilter('mega', 'without')).map((filter) => filter.value)).toEqual(['without']);
+    const gmax = withFilter([], createFilter('gmax', 'with'));
+    expect(withFilter(gmax, createFilter('gmax', 'without')).map((filter) => filter.value)).toEqual(['without']);
   });
 });

@@ -5,7 +5,6 @@ import GameOptions from '../components/GameOptions';
 import MoveAbilityModal from '../components/MoveAbilityModal';
 import ItemGrid from '../components/items/ItemGrid';
 import MachineTable from '../components/items/MachineTable';
-import MegaGrid from '../components/items/MegaGrid';
 import BerryGrid from '../components/items/BerryGrid';
 import BERRIES from '../data/berries.json';
 import { BERRY_CATEGORIES, filterBerries } from '../utils/itemData';
@@ -22,13 +21,10 @@ import { formatSlug } from '../utils/filters';
 import { createTextMatcher } from '../utils/textMatch';
 import { readStored, writeStored } from '../utils/browserStorage';
 import { movePowerOf } from '../utils/movePower';
-import { MEGAS, filterMegas } from '../utils/megas';
-import { resolveTrainerPokemon } from '../utils/trainers';
 
 const VIEWS = [
   { value: 'items', label: 'Itens' },
   { value: 'machines', label: 'TMs' },
-  { value: 'megas', label: 'Megas' },
   { value: 'berries', label: 'Berries' },
 ];
 
@@ -36,14 +32,12 @@ const VIEWS = [
 const COUNT_WORDS = {
   items: { singular: 'item', plural: 'itens' },
   machines: { singular: 'item', plural: 'itens' },
-  megas: { singular: 'Mega', plural: 'Megas e Primais' },
   berries: { singular: 'Berry', plural: 'Berries' },
 };
 
 const SEARCH_LABELS = {
   items: ['Pesquisar item por nome', 'Nome do item...'],
   machines: ['Pesquisar item por golpe ou número', 'Golpe ou número (ex.: tm26)...'],
-  megas: ['Pesquisar Mega por Pokémon ou pedra', 'Pokémon ou pedra (ex.: charizardite)...'],
   berries: ['Pesquisar Berry por nome', 'Nome da Berry (ex.: sitrus)...'],
 };
 
@@ -111,7 +105,6 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
 
   const deferredQuery = useDeferredValue(query);
   const showingItems = view === 'items';
-  const showingMegas = view === 'megas';
   const showingBerries = view === 'berries';
   const [berryCategory, setBerryCategory] = useState('');
   const index = useItemIndex(showingItems);
@@ -146,12 +139,6 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
     () => filterBerries(BERRIES, { term: deferredQuery, category: berryCategory, type: moveType }),
     [deferredQuery, berryCategory, moveType],
   );
-  const megas = useMemo(() => filterMegas(MEGAS, { term: deferredQuery, type: moveType }), [deferredQuery, moveType]);
-  // A forma base pela entrada da Pokédex ("pyroar-male" → "pyroar"); sem ela, o nome fica sem atalho.
-  const resolveBase = useCallback(
-    (name) => resolveTrainerPokemon(entryByName, name) ?? entryByName.get(name.split('-')[0]) ?? null,
-    [entryByName],
-  );
 
   const handleQuery = useCallback((e) => setQuery(e.target.value), []);
   const handleGroup = useCallback((e) => {
@@ -160,7 +147,6 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
   }, []);
   const selectItem = useCallback((name) => setDetail({ kind: 'item', name }), []);
   const selectMove = useCallback((name) => setDetail({ kind: 'move', name }), []);
-  const selectAbility = useCallback((name) => setDetail({ kind: 'ability', name }), []);
   const closeDetail = useCallback(() => setDetail(null), []);
   const toggleMachine = useCallback((code) => setOpenMachine((current) => (current === code ? null : code)), []);
   const handleGame = useCallback((e) => {
@@ -169,7 +155,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
   }, []);
   const gameLabel = MACHINE_GAMES.find((game) => game.id === gameId)?.label ?? formatSlug(gameId);
 
-  const countByView = { items: items.length, machines: machines.length, megas: megas.length, berries: berries.length };
+  const countByView = { items: items.length, machines: machines.length, berries: berries.length };
   const count = countByView[view];
   const [searchLabel, searchPlaceholder] = SEARCH_LABELS[view];
   // Filtros de cada visão (o jogo das TMs é a escolha da tabela, não um filtro).
@@ -220,11 +206,6 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
                 {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type} className={OPTION_CLASS}>{formatSlug(type)}</option>)}
               </HeaderSelect>
             </div>
-          ) : showingMegas ? (
-            <HeaderSelect label="Filtrar Megas por tipo" value={moveType} onChange={(e) => setMoveType(e.target.value)} className="lg:w-44 lg:shrink-0">
-              <option value="" className={OPTION_CLASS}>Todos os tipos</option>
-              {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type} className={OPTION_CLASS}>{formatSlug(type)}</option>)}
-            </HeaderSelect>
           ) : (
             <div className="grid grid-cols-2 gap-1.5 max-sm:grid-cols-1 sm:gap-2 lg:contents">
               <HeaderSelect label="Jogo dos itens" value={gameId} onChange={handleGame} className="lg:w-44 lg:shrink-0">
@@ -268,15 +249,6 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
 
       {showingBerries ? (
         <BerryGrid berries={berries} onSelect={selectItem} onClearFilters={clearFilters} />
-      ) : showingMegas ? (
-        <MegaGrid
-          megas={megas}
-          resolveBase={resolveBase}
-          onSelectPokemon={onSelectPokemon}
-          onSelectItem={selectItem}
-          onSelectAbility={selectAbility}
-          onClearFilters={clearFilters}
-        />
       ) : !showingItems ? (
         <MachineTable
           machines={machines}

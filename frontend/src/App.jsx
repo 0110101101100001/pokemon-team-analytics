@@ -39,7 +39,7 @@ import { preloadImages, withTimeout } from "./utils/bootPreload";
 import { buildPokedexEntries } from "./utils/pokedex";
 import { COMPARE_LIMIT, toggleCompared } from "./utils/compare";
 import { createFilter, filterKey, formatSlug } from "./utils/filters";
-import { createBattleSet } from "./utils/stats";
+import { applyDefaultSpread, newMemberSet } from "./utils/defaultSpread";
 import { TEAM_SIZE, speciesOf, teamSlotFor } from "./utils/teamSlots";
 
 // A Pokédex é a tela de entrada; as outras seções só são baixadas quando a aba é aberta (ou quando o site abre
@@ -323,8 +323,9 @@ export default function App() {
     setTeam((current) => {
       const slot = teamSlotFor(current, entry);
       if (slot === 'taken') return current.filter((member) => speciesOf(member) !== speciesOf(entry));
-      return slot === 'ok' ? [...current, { ...entry, set: createBattleSet() }] : current;
+      return slot === 'ok' ? [...current, { ...entry, set: newMemberSet() }] : current;
     });
+    if (slot === "ok") applyDefaultSpread(setTeam, entry);
   }, [team, notify]);
 
   const openCompare = useCallback(() => setCompareOpen(true), []);
@@ -425,6 +426,7 @@ export default function App() {
           <PokedexSection
             pokedex={pokedex}
             pokemonList={pokemonList}
+            entryByName={entryByName}
             eggGroupNames={eggGroupNames}
             collections={collections}
             selectedName={selectedPokemon}

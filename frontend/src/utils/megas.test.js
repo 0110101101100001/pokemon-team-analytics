@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MEGAS, filterMegas, megaDebutLabel, megaGeneration } from './megas';
+import { MEGAS, filterMegas, megaAsEntry, megaDebutLabel, megaGeneration, splitMegaFilters } from './megas';
 
 const byName = (name) => MEGAS.find((mega) => mega.name === name);
 
@@ -25,7 +25,30 @@ describe('Megas', () => {
   });
 
   it('filtra por Pokémon, pedra e tipo', () => {
-    expect(filterMegas(MEGAS, { term: 'charizardite', type: '' }).map((mega) => mega.name)).toEqual(['charizard-mega-x', 'charizard-mega-y']);
-    expect(filterMegas(MEGAS, { term: 'charizard', type: 'dragon' }).map((mega) => mega.name)).toEqual(['charizard-mega-x']);
+    expect(filterMegas(MEGAS, { term: 'charizardite' }).map((mega) => mega.name)).toEqual(['charizard-mega-x', 'charizard-mega-y']);
+    expect(filterMegas(MEGAS, { term: 'charizard', types: ['dragon'] }).map((mega) => mega.name)).toEqual(['charizard-mega-x']);
+    expect(filterMegas(MEGAS, { term: '', types: ['fire', 'dragon'] }).map((mega) => mega.name)).toContain('charizard-mega-x');
+    expect(filterMegas(MEGAS, { term: '', types: ['fire', 'dragon'] }).map((mega) => mega.name)).not.toContain('charizard-mega-y');
+  });
+
+  it('separa os filtros da Mega, as habilidades e os da forma base', () => {
+    const filters = [
+      { type: 'type', value: 'dragon' },
+      { type: 'generation', value: '6' },
+      { type: 'ability', value: 'tough-claws' },
+      { type: 'move', value: 'earthquake' },
+      { type: 'builds', value: 'with' },
+    ];
+    const { own, abilities, base } = splitMegaFilters(filters);
+    expect(own.map((f) => f.type)).toEqual(['type', 'generation']);
+    expect(abilities).toEqual(['tough-claws']);
+    expect(base.map((f) => f.type)).toEqual(['move', 'builds']);
+  });
+
+  it('monta a entrada da Mega sobre a da forma base', () => {
+    const base = { name: 'charizard', id: 6, number: 6, types: ['fire', 'flying'], generation: 1, region: null, rarity: 'common', eggGroups: ['monster', 'dragon'] };
+    expect(megaAsEntry(byName('charizard-mega-x'), base)).toMatchObject({
+      name: 'charizard-mega-x', number: 6, types: ['fire', 'dragon'], generation: 6, rarity: 'common', eggGroups: ['monster', 'dragon'],
+    });
   });
 });

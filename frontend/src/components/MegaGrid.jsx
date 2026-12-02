@@ -1,10 +1,11 @@
-import { memo, useState } from 'react';
-import PokemonTypeBadge from '../PokemonTypeBadge';
-import { itemSpriteUrl, thumbnailSpriteUrl } from '../../services/api';
-import { formatSlug } from '../../utils/filters';
-import { MEGA_STAT_KEYS, megaDebutLabel } from '../../utils/megas';
-import { STAT_LABELS } from '../../utils/stats';
-import EmptyState from '../EmptyState';
+import { memo, useCallback, useState } from 'react';
+import PokemonTypeBadge from './PokemonTypeBadge';
+import MoveAbilityModal from './MoveAbilityModal';
+import { itemSpriteUrl, thumbnailSpriteUrl } from '../services/api';
+import { formatSlug } from '../utils/filters';
+import { MEGA_STAT_KEYS, megaDebutLabel } from '../utils/megas';
+import { STAT_LABELS } from '../utils/stats';
+import EmptyState from './EmptyState';
 
 const LABEL = 'block text-xs font-semibold text-umber';
 const LINK = 'cursor-pointer rounded-sm text-left font-semibold underline-offset-4 transition-colors hover:text-olive-ink hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
@@ -64,9 +65,21 @@ function MegaCard({ mega, baseEntry, onSelectPokemon, onSelectItem, onSelectAbil
   return (
     <li className="paper-card flex flex-col gap-3 p-4">
       <header className="flex items-center gap-3">
-        <MegaSprite id={mega.id} baseId={mega.baseId} />
+        {/* A Mega tem entrada própria na Pokédex: o sprite e o nome abrem a ficha dela. */}
+        <button
+          type="button"
+          onClick={() => onSelectPokemon(mega.name)}
+          aria-label={`Abrir a ficha de ${formatSlug(mega.name)}`}
+          className="shrink-0 cursor-pointer rounded-sm transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+        >
+          <MegaSprite id={mega.id} baseId={mega.baseId} />
+        </button>
         <div className="min-w-0">
-          <h3 className="truncate font-serif text-lg font-black tracking-tight text-ink" title={formatSlug(mega.name)}>{formatSlug(mega.name)}</h3>
+          <h3 className="truncate font-serif text-lg font-black tracking-tight text-ink" title={formatSlug(mega.name)}>
+            <button type="button" onClick={() => onSelectPokemon(mega.name)} className={`${LINK} max-w-full truncate`}>
+              {formatSlug(mega.name)}
+            </button>
+          </h3>
           {baseEntry ? (
             <button type="button" onClick={() => onSelectPokemon(baseEntry.name)} className={`${LINK} text-xs text-ink-soft`}>
               de {formatSlug(mega.base)}
@@ -120,24 +133,36 @@ function MegaCard({ mega, baseEntry, onSelectPokemon, onSelectItem, onSelectAbil
   );
 }
 
-/** Grade das Megas e Primais: pedra, habilidade, tipos e quanto muda cada atributo em relação à forma base. */
-function MegaGrid({ megas, resolveBase, onSelectPokemon, onSelectItem, onSelectAbility, onClearFilters }) {
+/**
+ * Grade das Megas e Primais (botão Megas e Primais dos filtros avançados da Pokédex): pedra, habilidade, tipos e quanto muda cada atributo em relação
+ * à forma base. A Mega e a forma base abrem as fichas; a pedra e a habilidade, o detalhe aqui mesmo.
+ */
+function MegaGrid({ megas, resolveBase, onSelectPokemon, onClearFilters }) {
+  // { kind: 'item' | 'ability', name }
+  const [detail, setDetail] = useState(null);
+  const selectItem = useCallback((name) => setDetail({ kind: 'item', name }), []);
+  const selectAbility = useCallback((name) => setDetail({ kind: 'ability', name }), []);
+  const closeDetail = useCallback(() => setDetail(null), []);
+
   if (megas.length === 0) {
     return <EmptyState copy="megas" action={onClearFilters && { onClick: onClearFilters }} />;
   }
   return (
-    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {megas.map((mega) => (
-        <MegaCard
-          key={mega.name}
-          mega={mega}
-          baseEntry={resolveBase(mega.base)}
-          onSelectPokemon={onSelectPokemon}
-          onSelectItem={onSelectItem}
-          onSelectAbility={onSelectAbility}
-        />
-      ))}
-    </ul>
+    <>
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {megas.map((mega) => (
+          <MegaCard
+            key={mega.name}
+            mega={mega}
+            baseEntry={resolveBase(mega.base)}
+            onSelectPokemon={onSelectPokemon}
+            onSelectItem={selectItem}
+            onSelectAbility={selectAbility}
+          />
+        ))}
+      </ul>
+      {detail && <MoveAbilityModal kind={detail.kind} name={detail.name} onClose={closeDetail} />}
+    </>
   );
 }
 

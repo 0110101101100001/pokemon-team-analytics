@@ -132,4 +132,33 @@ describe('sprites por geração', () => {
   it('sem nada além do padrão, sobra só o grupo Outros', () => {
     expect(ids(spriteGroups({ front_default: `${RAW}/906.png`, other: {}, versions: {} }, { pokemonId: 906 }))).toEqual([['Outros', ['default']]]);
   });
+
+  it('de costas, usa os campos back_* e some quem não tem costas (artes, X/Y)', () => {
+    const withBacks = {
+      ...metapod,
+      back_default: `${RAW}/back/11.png`,
+      back_shiny: `${RAW}/back/shiny/11.png`,
+      other: { ...metapod.other, showdown: { ...metapod.other.showdown, back_default: `${RAW}/other/showdown/back/11.gif` } },
+      versions: {
+        ...metapod.versions,
+        'generation-i': {
+          'red-blue': { back_default: `${V}/generation-i/red-blue/back/11.png`, back_transparent: `${V}/generation-i/red-blue/transparent/back/11.png` },
+        },
+      },
+    };
+    expect(ids(spriteGroups(withBacks, { back: true, pokemonId: 11 }))).toEqual([
+      ['Outros', ['default', 'showdown']],
+      ['Geração 1', ['red-blue']],
+    ]);
+    expect(entry(spriteGroups(withBacks, { back: true, pokemonId: 11 }), 'red-blue').urls[1]).toBe(`${V}/generation-i/red-blue/transparent/back/11.png`);
+    expect(ids(spriteGroups(withBacks, { back: true, shiny: true, pokemonId: 11 }))).toEqual([['Outros', ['default']]]);
+  });
+
+  it('esconde os jogos que não têm o número da espécie e o Black/White trocado do Silicobra', () => {
+    const groups = ids(spriteGroups(metapod, { pokemonId: 11, speciesNumber: 843 }));
+    expect(groups.map(([label]) => label)).toEqual(['Outros']);
+    const bw = { versions: { 'generation-v': { 'black-white': { front_default: `${V}/generation-v/black-white/740.png` } } } };
+    expect(ids(spriteGroups(bw, { pokemonId: 740, speciesNumber: 740 }))).toEqual([['Geração 5', ['black-white']]]);
+    expect(ids(spriteGroups(metapod, { pokemonId: 11, speciesNumber: 11 }))).toEqual(ids(spriteGroups(metapod, { pokemonId: 11 })));
+  });
 });

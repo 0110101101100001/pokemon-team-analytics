@@ -13,8 +13,17 @@ export const spriteCdnUrl = (url) => (url?.startsWith(RAW_SPRITES_BASE) ? SPRITE
  */
 export const spriteRawUrl = (url) => (url?.startsWith(SPRITES_BASE) ? RAW_SPRITES_BASE + url.slice(SPRITES_BASE.length) : null);
 
-// O 2D animado é o de Black/White, que só existe até o fim da geração V.
+// O 2D animado é o de Black/White, que só existe até o fim da geração V. Depois dele, a PokéAPI completa com GIFs
+// de fãs no mesmo estilo (quando não tem, a ficha cai no 2D parado).
 export const LAST_GEN5_NUMBER = 649;
+
+// GIFs de Black/White da PokéAPI com o Pokémon errado no arquivo, conferidos contra o gen5ani do Showdown:
+// o 843 (Silicobra) é a Sandaconda. Esses números usam o próximo sprite da ordem.
+const WRONG_GEN5_SPRITES = new Set([843]);
+export const hasWrongGen5Sprite = (speciesNumber) => WRONG_GEN5_SPRITES.has(speciesNumber);
+
+/** Número da espécie de uma resposta de /pokemon (formas têm id próprio, acima de 10000), ou o próprio id. */
+export const speciesNumberOf = (detail) => Number(detail.species?.url?.match(/\/(\d+)\/?$/)?.[1]) || detail.id;
 
 /**
  * Ordem de tentativa do sprite grande da ficha, pelo estilo escolhido em Configurações → Preferências:
@@ -27,14 +36,28 @@ export const LAST_GEN5_NUMBER = 649;
  * `detail` é a resposta de /pokemon/{id} da PokéAPI.
  * `female`: a fêmea dos Pokémon com diferença de gênero, só pelos campos `front_female` da API (a arte oficial não tem
  * fêmea; no estilo 'static' entra a do HOME). Sem nenhum desses campos, ou se todos falharem, fica o sprite de sempre.
+ * `back`: o Pokémon de costas (campos `back_*`). Só a pixel art tem costas: a arte oficial e o HOME ficam de fora, e
+ * os sprites de frente entram no fim, de reserva, para a ficha nunca ficar sem imagem.
  */
-export function heroSpriteSources(detail, { shiny = false, style = '3d-animated', female = false } = {}) {
+export function heroSpriteSources(detail, { shiny = false, style = '3d-animated', female = false, back = false } = {}) {
   const sprites = detail.sprites ?? {};
+  if (back) {
+    const backs = facingSources(detail, sprites, { shiny, style, female, facing: 'back' });
+    return [...new Set([...backs, ...facingSources(detail, sprites, { shiny, style, female, facing: 'front' })])];
+  }
+  return facingSources(detail, sprites, { shiny, style, female, facing: 'front' });
+}
+
+// As fontes de um lado ('front' ou 'back'), na ordem do estilo; a fêmea tem as suas antes das de sempre.
+function facingSources(detail, sprites, { shiny, style, female, facing }) {
+  const isBack = facing === 'back';
+  const number = speciesNumberOf(detail);
+  const gen5Node = hasWrongGen5Sprite(number) ? null : sprites.versions?.['generation-v']?.['black-white']?.animated;
   if (female && hasFemaleSprite(detail)) {
     const other = sprites.other ?? {};
-    const pick = (group) => spriteCdnUrl(shiny ? group?.front_shiny_female : group?.front_female);
+    const pick = (group) => spriteCdnUrl(shiny ? group?.[`${facing}_shiny_female`] : group?.[`${facing}_female`]);
     const flat2d = pick(sprites);
-    const gen5 = pick(sprites.versions?.['generation-v']?.['black-white']?.animated);
+    const gen5 = pick(gen5Node);
     const showdown = pick(other.showdown);
     const home = pick(other.home);
     const order = {
@@ -44,18 +67,18 @@ export function heroSpriteSources(detail, { shiny = false, style = '3d-animated'
       static: [home, showdown, flat2d],
     }[style] ?? [showdown, home, flat2d];
     const own = order.filter(Boolean).flatMap((url) => [url, spriteRawUrl(url)]).filter(Boolean);
-    return [...new Set([...own, ...heroSpriteSources(detail, { shiny, style })])];
+    return [...new Set([...own, ...facingSources(detail, sprites, { shiny, style, female: false, facing })])];
   }
   const other = sprites.other ?? {};
-  const pick = (group) => spriteCdnUrl(shiny ? group?.front_shiny : group?.front_default);
-  const variant = shiny ? 'shiny/' : '';
+  const pick = (group) => spriteCdnUrl(shiny ? group?.[`${facing}_shiny`] : group?.[`${facing}_default`]);
+  // Os arquivos de costas ficam numa pasta back/ ao lado dos de frente (".../showdown/back/shiny/6.gif").
+  const variant = `${isBack ? 'back/' : ''}${shiny ? 'shiny/' : ''}`;
   const { id } = detail;
 
   const flat2d = pick(sprites) ?? `${POKEMON}/${variant}${id}.png`;
-  const gen5 = pick(sprites.versions?.['generation-v']?.['black-white']?.animated)
-    ?? (id <= LAST_GEN5_NUMBER ? `${POKEMON}/versions/generation-v/black-white/animated/${variant}${id}.gif` : null);
+  const gen5 = pick(gen5Node) ?? (number <= LAST_GEN5_NUMBER ? `${POKEMON}/versions/generation-v/black-white/animated/${variant}${id}.gif` : null);
   const showdown = pick(other.showdown) ?? `${POKEMON}/other/showdown/${variant}${id}.gif`;
-  const artwork = pick(other['official-artwork']) ?? `${POKEMON}/other/official-artwork/${variant}${id}.png`;
+  const artwork = isBack ? null : pick(other['official-artwork']) ?? `${POKEMON}/other/official-artwork/${variant}${id}.png`;
 
   const order = {
     '2d': [flat2d, gen5, showdown, artwork],
@@ -81,11 +104,12 @@ const requested = new Set();
  * Começa a baixar o sprite da ficha antes de ele aparecer. As URLs de heroSpriteSources só dependem do número,
  * então a do primeiro estilo é a mesma que a ficha vai pedir: quando ela renderizar, a imagem já está no cache
  * (ou a caminho). Uma vez por URL, e só a primeira opção.
- * `priority`: 'high' para o que vai aparecer agora; 'low' para o que pode aparecer (a outra cor, no botão Shiny).
+ * `priority`: 'high' para o que vai aparecer agora; 'low' para o que pode aparecer (a outra cor, no botão Shiny, ou o
+ * outro lado, no clique no sprite).
  */
-export function preloadHeroSprite(id, { shiny = false, style = '3d-animated', priority = 'high' } = {}) {
+export function preloadHeroSprite(id, { shiny = false, style = '3d-animated', back = false, priority = 'high' } = {}) {
   if (!Number.isInteger(id) || typeof Image === 'undefined') return null;
-  const [url] = heroSpriteSources({ id }, { shiny, style });
+  const [url] = heroSpriteSources({ id }, { shiny, style, back });
   if (!url || requested.has(url)) return url ?? null;
   requested.add(url);
   const image = new Image();

@@ -11,7 +11,7 @@ import PokemonBuilds from './PokemonBuilds';
 import FavoriteButton from './FavoriteButton';
 import { capitalize } from '../utils/typeColors';
 import {
-  fetchEvolutionChain, fetchMove, fetchPokemonDetail, fetchPokemonSpecies, movePowerOf,
+  fetchEvolutionChain, fetchMove, fetchPokemonDetail, fetchPokemonSpecies, movePowerOf, thumbnailSpriteUrl,
 } from '../services/api';
 import { fetchSmogonNames, fetchSmogonStats } from '../services/smogonMeta';
 import { blobStyle } from '../utils/blob';
@@ -29,6 +29,7 @@ import GameSpritesModal from './GameSpritesModal';
 import SheetTabs from './sheet/SheetTabs';
 import SheetMoreMenu from './sheet/SheetMoreMenu';
 import { useCryPlayer } from '../hooks/useCryPlayer';
+import { useLoadedSprite } from '../hooks/useLoadedSprite';
 import { isLengthMeasured } from '../utils/heightNote';
 import { SPRITES_BASE } from '../services/sprites';
 import BreedingPartners, { BreedingBasics } from './BreedingFacts';
@@ -328,28 +329,82 @@ function TabStroke({ active }) {
   );
 }
 
-// A imagem principal do modal passa na frente das miniaturas da grade que ficaram atrás dele. Minúsculo e por
-// espalhamento, como em PokemonCard: o React 18 só repassa o atributo ao DOM assim.
-const HIGH_PRIORITY = { fetchpriority: 'high' };
+// Oito pontos em roda, do mais forte ao mais apagado: girando, o mais forte puxa a fila.
+const SPINNER_DOTS = Array.from({ length: 8 }, (_, index) => {
+  const angle = (index / 8) * 2 * Math.PI;
+  return { cx: 12 + 8 * Math.sin(angle), cy: 12 - 8 * Math.cos(angle), opacity: 1 - index * 0.11 };
+});
 
-const HeroSprite = memo(function HeroSprite({ sources, alt, onLoad }) {
-  const [index, setIndex] = useState(0);
-  const src = sources[Math.min(index, sources.length - 1)];
+/**
+ * Pontinhos girando, translúcidos, sobre o sprite enquanto o GIF baixa. Só aparece depois de um instante: o que vem
+ * do cache troca antes, sem piscar o indicador. Com movimento reduzido, os pontos ficam parados.
+ */
+function SpriteSpinner({ active }) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!active) {
+      setVisible(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setVisible(true), 150);
+    return () => clearTimeout(timer);
+  }, [active]);
+  if (!visible) return null;
+  return (
+    <span role="status" className="pointer-events-none absolute inset-0 flex items-center justify-center animate-fade-in motion-reduce:animate-none">
+      {/* Ponto em tinta com contorno de papel: aparece sobre sprite claro e escuro. */}
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-10 w-10 animate-spin text-ink opacity-75 [animation-duration:900ms] motion-reduce:animate-none">
+        {SPINNER_DOTS.map(({ cx, cy, opacity }) => (
+          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2" fill="currentColor" stroke="var(--paper)" strokeWidth="0.9" opacity={opacity} />
+        ))}
+      </svg>
+      <span className="sr-only">Carregando o sprite</span>
+    </span>
+  );
+}
+
+/**
+ * Sprite grande da ficha. O GIF (ou a arte) baixa fora da tela (useLoadedSprite): até ele ficar pronto aparece o
+ * `placeholder`, o 2D que o card da grade já deixou no cache, e numa troca (shiny, fêmea, costas) o sprite anterior
+ * fica até o novo estar decodificado. O texto alternativo nunca toma o lugar da imagem.
+ * Com `onFlip`, um clique vira o Pokémon (de costas e de volta), mas só na pixel art: a arte oficial não tem costas,
+ * e nela o sprite não é botão. `onPreloadFlip` adianta o lado de lá quando o ponteiro chega no sprite.
+ */
+const HeroSprite = memo(function HeroSprite({ sources, placeholder, alt, onLoad, back = false, onFlip, onPreloadFlip }) {
+  const { src: loaded, pending } = useLoadedSprite(sources, onLoad);
+  const [placeholderFailed, setPlaceholderFailed] = useState(false);
+  const src = loaded ?? (placeholderFailed ? null : placeholder);
+  const spinner = <SpriteSpinner active={pending} />;
+  if (!src) return <span role="img" aria-label={alt} className="relative block h-full w-full">{spinner}</span>;
   // Pixel art (2D e os animados) cresce sem borrar; a arte oficial fica lisa.
   const pixel = isPixelSprite(src);
 
-  return (
+  const image = (
     <img
       src={src}
       alt={alt}
       width={80}
       height={80}
       decoding="async"
-      {...HIGH_PRIORITY}
-      onLoad={onLoad}
-      onError={() => setIndex((i) => (i + 1 < sources.length ? i + 1 : i))}
-      className={`relative h-full w-full object-contain ${pixel ? '[image-rendering:pixelated] scale-[1.35]' : ''}`}
+      onError={loaded ? undefined : () => setPlaceholderFailed(true)}
+      className={`relative h-full w-full object-contain text-transparent ${pixel ? '[image-rendering:pixelated] scale-[1.35]' : ''}`}
     />
+  );
+  if (!onFlip || !pixel) return <span className="relative block h-full w-full">{image}{spinner}</span>;
+  return (
+    <button
+      type="button"
+      onClick={onFlip}
+      onPointerEnter={onPreloadFlip}
+      onFocus={onPreloadFlip}
+      aria-pressed={back}
+      aria-label={back ? `${alt} de costas: virar de frente` : `${alt}: virar de costas`}
+      title={back ? 'Virar de frente' : 'Virar de costas'}
+      className="relative h-full w-full cursor-pointer rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+    >
+      {image}
+      {spinner}
+    </button>
   );
 });
 
@@ -626,6 +681,10 @@ export default function PokemonDrawer({
   }, []);
 
   const toggleShiny = useCallback(() => setShiny((s) => !s), []);
+  // Clique no sprite: o id do Pokémon virado de costas (trocar de forma ou de Pokémon volta de frente).
+  const [backId, setBackId] = useState(null);
+  const back = backId != null && backId === detail?.id;
+  const toggleBack = useCallback(() => setBackId((current) => (current === detail?.id ? null : detail?.id ?? null)), [detail?.id]);
   const genderDiff = hasFemaleSprite(detail);
   const female = genderDiff && femaleId === detail.id;
   const genderLabel = female ? 'Fêmea (trocar para macho)' : 'Macho (trocar para fêmea)';
@@ -639,11 +698,19 @@ export default function PokemonDrawer({
   const preloadOtherColor = useCallback((priority) => {
     if (detailId) preloadHeroSprite(detailId, { shiny: !shiny, style: preferences.sprite_style, priority });
   }, [detailId, shiny, preferences.sprite_style]);
+  // O outro lado (costas ou frente) também: o clique no sprite vira na hora.
+  const preloadFlip = useCallback((priority) => {
+    if (detailId) preloadHeroSprite(detailId, { shiny, style: preferences.sprite_style, back: !back, priority });
+  }, [detailId, shiny, back, preferences.sprite_style]);
+  const preloadFlipNow = useCallback(() => preloadFlip('high'), [preloadFlip]);
   const preloadOtherColorSoon = useCallback(() => {
-    const run = () => preloadOtherColor('low');
+    const run = () => {
+      preloadOtherColor('low');
+      preloadFlip('low');
+    };
     if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 2000 });
     else setTimeout(run, 300);
-  }, [preloadOtherColor]);
+  }, [preloadOtherColor, preloadFlip]);
   const preloadOtherColorNow = useCallback(() => preloadOtherColor('high'), [preloadOtherColor]);
 
   const openAbility = useCallback((name) => setInfoEntry({ kind: 'ability', name }), []);
@@ -669,8 +736,8 @@ export default function PokemonDrawer({
   }, [moveset, activeLearnMethod, movesetSearch]);
 
   const heroSources = useMemo(
-    () => (detail ? heroSpriteSources(detail, { shiny, style: preferences.sprite_style, female }) : []),
-    [detail, shiny, preferences.sprite_style, female],
+    () => (detail ? heroSpriteSources(detail, { shiny, style: preferences.sprite_style, female, back }) : []),
+    [detail, shiny, preferences.sprite_style, female, back],
   );
 
   const spreads = useMemo(() => topSpreads(smogon?.spreads, 2), [smogon]);
@@ -785,7 +852,16 @@ export default function PokemonDrawer({
               <span role="img" aria-label="Fêmea" className="absolute -left-1 -top-1 font-serif text-lg font-bold leading-none" style={{ color: 'var(--gender-female)' }}>♀</span>
             )}
             <div className="h-[84px] w-[84px] sm:h-20 sm:w-20">
-              <HeroSprite key={`${detail.id}-${shiny}-${female}-${preferences.sprite_style}`} sources={heroSources} alt={displayName} onLoad={preloadOtherColorSoon} />
+              <HeroSprite
+                key={detail.id}
+                sources={heroSources}
+                placeholder={thumbnailSpriteUrl(detail.id)}
+                alt={displayName}
+                onLoad={preloadOtherColorSoon}
+                back={back}
+                onFlip={toggleBack}
+                onPreloadFlip={preloadFlipNow}
+              />
             </div>
           </div>
 

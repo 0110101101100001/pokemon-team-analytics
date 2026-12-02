@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from 'react';
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, TriangleAlert } from 'lucide-react';
 import CollectionTabs, { CollectionNotice } from '../components/CollectionTabs';
 import { BrushUnderline } from '../components/InkDecor';
@@ -12,6 +12,22 @@ import { useBaseStats, viewNeedsStats } from '../hooks/usePokedexView';
 import { sortEntries } from '../utils/pokedexView';
 import { MAX_TYPE_FILTERS, typeFilterCount } from '../utils/filters';
 import { setRegistered, usePreferences } from '../preferences/usePreferences';
+import { resolveTrainerPokemon } from '../utils/trainers';
+import BrushLoader from '../components/BrushLoader';
+
+const MegaGrid = lazy(() => import('../components/MegaGrid'));
+
+// megas.json só é baixado quando a aba Megas abre.
+function useMegaModule(enabled) {
+  const [module, setModule] = useState(null);
+  useEffect(() => {
+    if (!enabled || module) return;
+    let alive = true;
+    import('../utils/megas').then((loaded) => alive && setModule(loaded));
+    return () => { alive = false; };
+  }, [enabled, module]);
+  return module;
+}
 
 const REGIONAL_NOTICES = {
   loading: { icon: Loader2, iconClass: 'animate-spin', text: 'Carregando a Pokédex regional...' },
@@ -57,6 +73,7 @@ function DexAreaTabs({ dexes, value, onChange }) {
 function PokedexSection({
   pokedex,
   pokemonList,
+  entryByName,
   eggGroupNames,
   collections,
   selectedName,
@@ -81,6 +98,8 @@ function PokedexSection({
   }, [clearFilters, setSearchTerm]);
   const { setCollection } = pokedex;
   const showAll = useCallback(() => setCollection('all'), [setCollection]);
+  // Megas e Primais ficam nos filtros avançados: o botão troca a grade pelas fichas das Megas e volta para Todos.
+  const toggleMegas = useCallback(() => setCollection(collection === 'megas' ? 'all' : 'megas'), [collection, setCollection]);
   const isRegional = scope === 'regional';
   const regional = useRegionalDex(isRegional ? dex.slug : null);
 
@@ -96,14 +115,40 @@ function PokedexSection({
 
   // Favoritos e histórico são listas de nomes; na grade viram as mesmas entradas da Pokédex,
   // na ordem da coleção (mais recentes primeiro). A busca e os filtros valem sobre a coleção.
+  const showingMegas = collection === 'megas';
   const baseList = useMemo(() => {
-    if (collection === 'all') return scopedList;
+    if (collection === 'all' || collection === 'megas') return scopedList;
     const byName = new Map(scopedList.map((entry) => [entry.name, entry]));
     const names = collection === 'favorites' ? collections.favorites : collections.history.map((visit) => visit.name);
     return names.map((name) => byName.get(name)).filter(Boolean);
   }, [collection, scopedList, collections.favorites, collections.history]);
 
   const filteredList = useMemo(() => applyFilters(baseList), [applyFilters, baseList]);
+
+  // A forma base pela entrada da Pokédex ("pyroar-male" → "pyroar"); sem ela, o nome fica sem atalho.
+  const resolveBase = useCallback(
+    (name) => resolveTrainerPokemon(entryByName, name) ?? entryByName.get(name.split('-')[0]) ?? null,
+    [entryByName],
+  );
+
+  // Megas e Primais: a busca (Mega, forma base ou pedra) e todos os filtros ativos. Tipo, geração, raridade, grupo de
+  // ovos e habilidade valem pela Mega; golpe, builds, Smogon, Gigantamax e gênero, pela forma base (utils/megas).
+  const megaModule = useMegaModule(showingMegas);
+  const { activeFilters, createMatcher } = pokedex;
+  const megas = useMemo(() => {
+    if (!showingMegas || !megaModule) return [];
+    const { own, abilities, base } = megaModule.splitMegaFilters(activeFilters);
+    const matchOwn = createMatcher(own);
+    const matchBase = createMatcher(base);
+    return megaModule.filterMegas(megaModule.MEGAS, { term: searchTerm }).filter((mega) => {
+      if (!abilities.every((ability) => mega.ability === ability)) return false;
+      if (!matchOwn && !matchBase) return true;
+      const baseEntry = resolveBase(mega.base);
+      if (!baseEntry) return false;
+      return (!matchOwn || matchOwn(megaModule.megaAsEntry(mega, baseEntry))) && (!matchBase || matchBase(baseEntry));
+    });
+  }, [showingMegas, megaModule, activeFilters, createMatcher, searchTerm, resolveBase]);
+
 
   // Ordenação e modo valem em todas as coleções. Os atributos base só são baixados quando a ordem ou a Lista pedem.
   const { sort, view, setSort, setView } = pokedexView;
@@ -129,10 +174,13 @@ function PokedexSection({
     [collections.favorites, collections.history],
   );
 
-  const regionalPending = isRegional && regional.status !== 'ready';
+  const regionalPending = !showingMegas && isRegional && regional.status !== 'ready';
   // Numa coleção sem login, carregando, com falha ou vazia, um aviso ocupa o lugar da grade.
-  const collectionBlocked = !regionalPending && collection !== 'all' && (collections.status !== 'ready' || baseList.length === 0);
-  const count = regionalPending || collectionBlocked ? 0 : filteredList.length;
+  const collectionBlocked = !regionalPending && collection !== 'all' && !showingMegas && (collections.status !== 'ready' || baseList.length === 0);
+  const count = showingMegas ? megas.length : regionalPending || collectionBlocked ? 0 : filteredList.length;
+  const countWords = showingMegas
+    ? { singular: 'Mega encontrada', plural: 'Megas e Primais encontradas' }
+    : { singular: 'Pokémon encontrado', plural: 'Pokémon encontrados' };
   // A barra de gerações só faz sentido na Pokédex nacional inteira, na ordem dos números.
   const showGenerations = !isRegional && collection === 'all' && !searchTerm.trim()
     && pokedex.activeFilters.length === 0 && sort === 'number';
@@ -165,6 +213,8 @@ function PokedexSection({
             eggGroups={eggGroupNames}
             compareSelecting={compareSelecting}
             onToggleCompareSelecting={onToggleCompareSelecting}
+            megasOn={collection === 'megas'}
+            onToggleMegas={toggleMegas}
           />
         </ToolbarRow>
         {pokedex.advancedOpen && (
@@ -173,6 +223,8 @@ function PokedexSection({
             onAddFilter={pokedex.addFilter}
             activeFilters={pokedex.activeFilters}
             onRemoveFilter={pokedex.removeFilter}
+            megasOn={collection === 'megas'}
+            onToggleMegas={toggleMegas}
           />
         )}
       </HeaderToolbar>
@@ -191,27 +243,29 @@ function PokedexSection({
       <SectionHeading
         wideSubtitle
         asideBesideTitle
-        title={isRegional ? 'Pokédex Regional' : 'Pokédex Nacional'}
+        title={showingMegas ? 'Megas e Primais' : isRegional ? 'Pokédex Regional' : 'Pokédex Nacional'}
         subtitle={(
           <>
             {/* Celular: o contador numa linha só. */}
             <span className="flex min-w-0 items-center gap-1.5 sm:hidden">
               <span className="min-w-0 truncate">
-                <span className="font-mono font-semibold tabular-nums text-ink">{count}</span> Pokémon
+                <span className="font-mono font-semibold tabular-nums text-ink">{count}</span> {showingMegas ? 'Megas' : 'Pokémon'}
                 <span className="text-brown">
-                  {isRegional
+                  {showingMegas ? '' : isRegional
                     ? ` · ${scopedList.length} entradas regionais`
                     : ` · ${speciesCount} espécies · ${pokemonList.length - speciesCount} formas`}
                 </span>
               </span>
             </span>
             <span className="max-sm:hidden">
-              <ResultCount count={count} singular="Pokémon encontrado" plural="Pokémon encontrados" query={searchTerm} />
+              <ResultCount count={count} {...countWords} query={searchTerm} />
               <span className="text-brown">
                 {' · '}
-                {isRegional
-                  ? `numeração regional, ${scopedList.length} entradas`
-                  : `${speciesCount} espécies e ${pokemonList.length - speciesCount} formas até a 9ª geração`}
+                {showingMegas
+                  ? 'busca por Mega, Pokémon ou pedra'
+                  : isRegional
+                    ? `numeração regional, ${scopedList.length} entradas`
+                    : `${speciesCount} espécies e ${pokemonList.length - speciesCount} formas até a 9ª geração`}
               </span>
             </span>
             {registered && (
@@ -233,7 +287,15 @@ function PokedexSection({
         )}
       />
 
-      {regionalPending ? (
+      {showingMegas ? (
+        megaModule ? (
+          <Suspense fallback={<BrushLoader label="Carregando as Megas..." className="py-16" />}>
+            <MegaGrid megas={megas} resolveBase={resolveBase} onSelectPokemon={onSelect} onClearFilters={clearSearch} />
+          </Suspense>
+        ) : (
+          <BrushLoader label="Carregando as Megas..." className="py-16" />
+        )
+      ) : regionalPending ? (
         <RegionalNotice status={regional.status} />
       ) : collectionBlocked ? (
         <CollectionNotice

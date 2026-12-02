@@ -40,8 +40,7 @@ function formGeneration(name, speciesNumber) {
 
 const isExcludedForm = (name) => EXCLUDED_FORMS.some((pattern) => pattern.test(name));
 
-// "charizard-mega-x" → "charizard"; "urshifu-rapid-strike-gmax" → "urshifu-rapid-strike".
-const MEGA_SUFFIX = /-mega(-[xyz])?$/;
+// "urshifu-rapid-strike-gmax" → "urshifu-rapid-strike".
 const GMAX_SUFFIX = /-gmax$/;
 
 /** Nomes das variedades que têm uma forma com o sufixo dado (as Megas e Gmax não entram na grade). */
@@ -74,13 +73,12 @@ function resolveSpeciesId(formName, speciesIds) {
  * Sem `species`, só entram as espécies base (#1–#1025). Com `species`, as formas alternativas
  * também entram: herdam o número da espécie (ficando logo depois dela), mas têm seu próprio id,
  * os seus tipos e a geração em que foram lançadas (Alola 7, Galar/Hisui 8, Paldea 9).
- * `hasMega`/`hasGmax` valem para a variedade exata (Slowbro tem Mega; Slowbro de Galar, não).
+ * `hasGmax` vale para a variedade exata (a forma base do nome, sem o sufixo -gmax).
  * `hasGenderDiff`: macho e fêmea diferentes (utils/genderDifferences).
  */
 export function buildPokedexEntries({ pokemon, typeIndex, eggGroupIndex = null, species = null }) {
   const speciesIds = species ? new Map(species.map((s) => [s.name, idFromUrl(s.url)])) : null;
   const speciesNames = species ? new Map(species.map((s) => [idFromUrl(s.url), s.name])) : null;
-  const megaBases = basesWithForm(pokemon, MEGA_SUFFIX);
   const gmaxBases = basesWithForm(pokemon, GMAX_SUFFIX);
   const entries = [];
 
@@ -103,7 +101,6 @@ export function buildPokedexEntries({ pokemon, typeIndex, eggGroupIndex = null, 
       generation: isForm ? formGeneration(name, number) : generationOf(number),
       region: name.match(REGIONAL_PATTERN)?.[1] ?? null,
       rarity: rarityOf(number),
-      hasMega: megaBases.has(name),
       hasGmax: gmaxBases.has(name),
       hasGenderDiff: hasGenderDifference(number, name, isForm),
     });

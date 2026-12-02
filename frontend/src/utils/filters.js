@@ -48,7 +48,6 @@ export function createFiltersMatcher(activeFilters, remoteFilterSets = {}) {
     else if (f.type === 'rarity') rarities.add(f.value);
     else if (f.type === 'type') types.push(f.value);
     else if (f.type === 'eggGroup') eggGroups.push(f.value);
-    else if (f.type === 'mega') flags.push(['hasMega', f.value === 'with']);
     else if (f.type === 'gmax') flags.push(['hasGmax', f.value === 'with']);
     else if (f.type === 'gender') flags.push(['hasGenderDiff', true]);
     else if (remoteFilterSets[filterKey(f)] instanceof Set) idSets.push(remoteFilterSets[filterKey(f)]);
@@ -121,10 +120,6 @@ const LABEL_PREFIX = {
 
 /** Filtros de valores fixos: { tipo: [{ value, label, option }] }. `option` é o texto no select. */
 export const FIXED_FILTERS = {
-  mega: [
-    { value: 'with', label: 'Com Mega Evolução', option: 'Com Mega' },
-    { value: 'without', label: 'Sem Mega Evolução', option: 'Sem Mega' },
-  ],
   gmax: [
     { value: 'with', label: 'Com Gigantamax', option: 'Com Gigantamax' },
     { value: 'without', label: 'Sem Gigantamax', option: 'Sem Gigantamax' },
@@ -150,8 +145,8 @@ export const FIXED_FILTERS = {
   ],
 };
 
-// Tipos em que só um valor faz sentido por vez: escolher "Sem Mega" substitui "Com Mega".
-export const SINGLE_VALUE_FILTERS = new Set(['mega', 'gmax', 'builds', 'smogon', 'gender']);
+// Tipos em que só um valor faz sentido por vez: escolher "Sem Gigantamax" substitui "Com Gigantamax".
+export const SINGLE_VALUE_FILTERS = new Set(['gmax', 'builds', 'smogon', 'gender']);
 // Um Pokémon tem no máximo dois tipos e o filtro exige todos: um terceiro tipo só esvaziaria a grade.
 export const MAX_TYPE_FILTERS = 2;
 

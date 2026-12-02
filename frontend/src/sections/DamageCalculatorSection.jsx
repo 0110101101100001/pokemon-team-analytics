@@ -27,6 +27,7 @@ import { activeItem, airborneBy, battleTypeOf, calcSpeed, calculateDamage, descr
 import { fieldAtTurn, withTimers } from '../utils/durations';
 import { hpRatio } from '../utils/dynamax';
 import { calcStats, withSpread } from '../utils/stats';
+import { fetchSmogonSpread, untouchedSet } from '../utils/defaultSpread';
 import { formatSlug } from '../utils/filters';
 import { navigateHash } from '../navigation/hashRoute';
 import { CALCULATOR_HREF, trainerBattleFromHash } from '../navigation/sections';
@@ -229,10 +230,21 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
   // A distribuição padrão depende dos atributos base (qual ataque e qual defesa são maiores): entra quando chegam.
   const firstStats = battles[0].baseStats;
   const secondStats = battles[1].baseStats;
+  // O spread da Smogon vem do banco: entra quando chega, se o lado ainda tem o mesmo Pokémon e o set não foi editado.
   useEffect(() => {
     [firstStats, secondStats].forEach((stats, index) => {
       const side = sides[index];
-      if (side.pendingSpread && stats) patchSide(index, { pendingSpread: null, set: withSpread(side.set, stats, side.pendingSpread) });
+      if (side.pendingSpread === 'smogon') {
+        const { pokemon } = side;
+        patchSide(index, { pendingSpread: null });
+        fetchSmogonSpread(pokemon)
+          .then((spread) => spread && setSides((current) => current.map((other, i) => (
+            i === index && other.pokemon?.name === pokemon.name && untouchedSet(other.set) ? { ...other, set: { ...other.set, ...spread } } : other
+          ))))
+          .catch(() => {});
+      } else if (side.pendingSpread && stats) {
+        patchSide(index, { pendingSpread: null, set: withSpread(side.set, stats, side.pendingSpread) });
+      }
     });
   }, [sides, firstStats, secondStats, patchSide]);
   const patchMove = useCallback((index, slotIndex, changes) => {
