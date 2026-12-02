@@ -19,7 +19,9 @@ export async function saveUserTheme(userId, theme) {
 // Colunas de preferência (migração user_settings_preferences); o tema fica com as funções acima.
 export const PREFERENCE_COLUMNS = [
   'display_name', 'default_format', 'default_league_game', 'default_level', 'sprite_style', 'shiny_sprites',
-  'home_section', 'reduce_motion', 'font_scale', 'dex_mode', 'dex_registered', 'show_forms',
+  'home_section', 'reduce_motion', 'font_scale', 'dex_mode', 'dex_registered', 'show_forms', 'compare_view',
+  'compare_tier', 'pokedex_sort', 'pokedex_view', 'default_dex_game', 'sheet_tab', 'units', 'damage_display', 'default_spread',
+  'high_contrast',
 ];
 
 /** As preferências salvas, ou null se a conta ainda não tem linha. */

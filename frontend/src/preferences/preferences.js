@@ -22,6 +22,34 @@ export const SPRITE_STYLES = [
   { value: '3d-animated', label: '3D animado', hint: 'O modelo 3D animado do Pokémon Showdown.' },
   { value: 'static', label: 'Estática', hint: 'A arte oficial, em alta resolução.' },
 ];
+// Aba em que a ficha do Pokémon abre.
+export const SHEET_TABS = [
+  { value: 'overview', label: 'Resumo' },
+  { value: 'competitive', label: 'Competitivo' },
+  { value: 'moves', label: 'Movimentos' },
+  { value: 'builds', label: 'Builds' },
+];
+export const UNIT_SYSTEMS = [
+  { value: 'metric', label: 'Metros e quilos' },
+  { value: 'imperial', label: 'Pés e libras' },
+];
+// O número grande do resultado da calculadora.
+export const DAMAGE_DISPLAYS = [
+  { value: 'percent', label: '% dos PS' },
+  { value: 'hp', label: 'Pontos de PS' },
+];
+// EVs e natureza de um Pokémon escolhido à mão na calculadora (utils/stats.js, spreadFor).
+export const SPREADS = [
+  { value: 'none', label: 'Sem EVs', hint: 'Sem EVs e natureza neutra, para montar do zero.' },
+  { value: 'offense', label: 'Ofensivo', hint: '252 no ataque mais alto, 252 em Velocidade e 4 em HP, com a natureza que sobe esse ataque e baixa o outro.' },
+  { value: 'bulk', label: 'Defensivo', hint: '252 em HP, 252 na defesa mais alta e 4 na outra, com a natureza que sobe essa defesa e baixa o ataque que ele menos usa.' },
+];
+
+// Como o Comparar mostra os atributos base.
+export const COMPARE_VIEWS = [
+  { value: 'bars', label: 'Barras' },
+  { value: 'hexagon', label: 'Hexágono' },
+];
 export const FONT_SCALES = [
   { value: 'normal', label: 'Normal', percent: 100 },
   { value: 'large', label: 'Grande', percent: 112.5 },
@@ -46,6 +74,18 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   dex_registered: Object.freeze([]),
   // Desligada, a Pokédex mostra só as 1025 espécies (sem formas regionais e alternativas).
   show_forms: true,
+  compare_view: 'bars',
+  compare_tier: 'gen9ou',
+  // null: a Pokédex lembra a última ordenação e o último modo usados neste navegador.
+  pokedex_sort: null,
+  pokedex_view: null,
+  // null: a Pokédex abre na Nacional; um id de data/games.js abre a Regional desse jogo.
+  default_dex_game: null,
+  sheet_tab: 'overview',
+  units: 'metric',
+  damage_display: 'percent',
+  default_spread: 'none',
+  high_contrast: false,
 });
 
 const withDefaults = (row) => {
@@ -86,6 +126,7 @@ export function createPreferencesStore({ api, root, onSaveError }) {
   function applyRoot(values) {
     if (!root) return;
     root.classList?.toggle('reduce-motion', values.reduce_motion);
+    root.classList?.toggle('high-contrast', values.high_contrast);
     const scale = FONT_SCALES.find((option) => option.value === values.font_scale) ?? FONT_SCALES[0];
     if (root.style) root.style.fontSize = scale.percent === 100 ? '' : `${scale.percent}%`;
   }

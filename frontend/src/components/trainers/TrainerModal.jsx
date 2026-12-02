@@ -5,7 +5,7 @@ import MoveAbilityModal from '../MoveAbilityModal';
 import TrainerSprite from './TrainerSprite';
 import BattlePicker from './BattlePicker';
 import TrainerTeam from './TrainerTeam';
-import { SpecialtyStamp, blotColor } from './TrainerCard';
+import { SpecialtyStamp, trainerBlobStyle } from './TrainerCard';
 import { fetchTrainerTeams } from '../../services/trainers';
 import { trapFocus, useModalBehavior } from '../../hooks/useModalBehavior';
 import { calculatorTrainerHref } from '../../navigation/sections';
@@ -142,7 +142,7 @@ function TrainerSheet({ trainer, initialBattleId, entryByName, onSelectPokemon, 
     <>
       <header className="flex shrink-0 items-start gap-3 border-b-[1.5px] border-ink px-4 pb-3 pt-4 sm:gap-4 sm:px-6 sm:pb-4 sm:pt-5">
         <div className="relative isolate flex h-20 w-20 shrink-0 items-center justify-center sm:h-24 sm:w-24">
-          <span aria-hidden="true" className="print-blot absolute -z-10 h-[90%] aspect-[1.1]" style={{ backgroundColor: blotColor(trainer.type) }} />
+          <span aria-hidden="true" className="blob absolute -z-10 h-[90%] aspect-[1.1]" style={trainerBlobStyle(trainer)} />
           <TrainerSprite trainer={trainer} entryByName={entryByName} />
         </div>
         <div className="min-w-0 flex-1 pt-1">

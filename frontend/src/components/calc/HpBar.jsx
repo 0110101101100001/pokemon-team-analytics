@@ -4,7 +4,7 @@ import { HpTrack } from './BattleScoreboard';
 
 /**
  * PS do lado na batalha: a barra em pincelada encolhe a cada turno; o número pode ser editado à mão
- * (0 a PS máximos) e "cheio" devolve os PS máximos.
+ * (0 a PS máximos) e "Cheio" devolve os PS máximos.
  */
 function HpBar({ current, max, preview, onChange }) {
   const fraction = max ? current / max : 0;
@@ -37,7 +37,7 @@ function HpBar({ current, max, preview, onChange }) {
           className="inline-flex cursor-pointer items-center gap-1 rounded-sm px-1.5 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10 disabled:cursor-default disabled:opacity-40"
         >
           <RotateCcw className="h-3 w-3" aria-hidden="true" />
-          cheio
+          Cheio
         </button>
       </div>
       <div role="meter" aria-label="PS atuais" aria-valuemin={0} aria-valuemax={max} aria-valuenow={current} className="mt-1.5">

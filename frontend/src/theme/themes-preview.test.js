@@ -1,4 +1,4 @@
-// A prévia de cada tema (Configurações → Aparência) mostra o próprio Pokémon: número, tipos e descrição.
+// A prévia de cada tema (Configurações → Aparência) mostra o próprio Pokémon: número e tipos.
 import { describe, expect, it } from 'vitest';
 import { THEMES } from './themes';
 
@@ -13,11 +13,6 @@ describe.each(THEMES)('prévia do tema $id', (theme) => {
     expect(theme.pokemon.types.length).toBeGreaterThanOrEqual(1);
     expect(theme.pokemon.types.length).toBeLessThanOrEqual(2);
     theme.pokemon.types.forEach((type) => expect(TYPES.has(type), type).toBe(true));
-  });
-
-  it('tem uma descrição de frase inteira, sem passar de uma linha e meia no cartão', () => {
-    expect(theme.description).toMatch(/^[A-ZÀ-Ú].+\.$/);
-    expect(theme.description.length).toBeLessThanOrEqual(90);
   });
 });
 

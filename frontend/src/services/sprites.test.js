@@ -24,6 +24,27 @@ const pikachu = {
 };
 
 describe('heroSpriteSources', () => {
+  it('a fêmea usa os campos front_female e cai no sprite de sempre se eles falharem', () => {
+    const venusaur = {
+      id: 3,
+      sprites: {
+        front_default: `${RAW}/3.png`,
+        front_female: `${RAW}/female/3.png`,
+        front_shiny_female: `${RAW}/shiny/female/3.png`,
+        other: {
+          showdown: { front_default: `${RAW}/other/showdown/3.gif`, front_female: `${RAW}/other/showdown/female/3.gif` },
+          home: { front_female: `${RAW}/other/home/female/3.png` },
+        },
+      },
+    };
+    expect(heroSpriteSources(venusaur, { female: true })[0]).toBe(`${CDN}/other/showdown/female/3.gif`);
+    expect(heroSpriteSources(venusaur, { female: true, style: 'static' })[0]).toBe(`${CDN}/other/home/female/3.png`);
+    expect(heroSpriteSources(venusaur, { female: true, style: '2d', shiny: true })[0]).toBe(`${CDN}/shiny/female/3.png`);
+    expect(heroSpriteSources(venusaur, { female: true })).toContain(`${CDN}/other/showdown/3.gif`);
+    // Sem sprite de fêmea na API, o pedido é ignorado.
+    expect(heroSpriteSources(pikachu, { female: true })).toEqual(heroSpriteSources(pikachu));
+  });
+
   it('cada estilo começa pelo próprio sprite, já pela CDN', () => {
     expect(heroSpriteSources(pikachu, { style: '2d' })[0]).toBe(`${CDN}/25.png`);
     expect(heroSpriteSources(pikachu, { style: '2d-animated' })[0]).toBe(`${CDN}/versions/generation-v/black-white/animated/25.gif`);

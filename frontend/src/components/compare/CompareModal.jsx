@@ -11,11 +11,11 @@ import { formatSlug } from '../../utils/filters';
 import { STAT_KEYS } from '../../utils/stats';
 import { DEFAULT_TIER, SINGLES_TIERS } from '../../utils/tiers';
 import { formatPercent } from '../../utils/formatPercent';
+import { usePreferences } from '../../preferences/usePreferences';
+import StatRadar from './StatRadar';
+import { SERIES } from './compareSeries';
 
 const LABEL = 'font-reading text-xs font-semibold text-ink-soft';
-
-// Uma tinta por coluna, na ordem em que os Pokémon entraram: liga o card às barras dos atributos.
-const SERIES = ['#4F6D8A', '#9E3D64', '#B98428', '#5F7A52'];
 
 const STAT_NAMES = { hp: 'HP', atk: 'Ataque', def: 'Defesa', spa: 'Atq. Esp.', spd: 'Def. Esp.', spe: 'Velocidade' };
 const STAT_MAX = 255;
@@ -137,7 +137,9 @@ function StatBars({ label, values, leader, max }) {
 export default function CompareModal({ names, entryByName, pool, onAdd, onRemove, onClear, onSelectPokemon, onClose }) {
   const titleId = useId();
   const closeRef = useRef(null);
-  const [tier, setTier] = useState(DEFAULT_TIER);
+  const { compare_view: compareView, compare_tier: compareTier } = usePreferences().values;
+  const hexagon = compareView === 'hexagon';
+  const [tier, setTier] = useState(() => (SINGLES_TIERS.some((option) => option.value === compareTier) ? compareTier : DEFAULT_TIER));
   useModalBehavior(onClose, closeRef);
 
   const entries = useMemo(() => names.map((name) => entryByName.get(name)).filter(Boolean), [names, entryByName]);
@@ -219,23 +221,23 @@ export default function CompareModal({ names, entryByName, pool, onAdd, onRemove
             <section className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className={LABEL}>Atributos base</h3>
-                <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label="Legenda das barras">
+                {!hexagon && <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label="Legenda das barras">
                   {entries.map((entry, index) => (
                     <li key={entry.name} className="flex items-center gap-1.5 font-reading text-[13px] text-ink">
                       <SeriesMark index={index} />
                       {formatSlug(entry.name)}
                     </li>
                   ))}
-                </ul>
+                </ul>}
               </div>
-              <div className="space-y-3">
+              {hexagon ? <StatRadar entries={entries} statsList={statsList} leaders={leaders} /> : <div className="space-y-3">
                 {STAT_KEYS.map((key) => (
                   <StatBars key={key} label={STAT_NAMES[key]} values={statsList.map((stats) => stats?.[key] ?? null)} leader={leaders[key]} max={STAT_MAX} />
                 ))}
                 <div className="border-t border-ink/20 pt-3">
                   <StatBars label="Total" values={statsList.map((stats) => (stats ? statTotal(stats) : null))} leader={leaders.total} max={TOTAL_MAX} />
                 </div>
-              </div>
+              </div>}
             </section>
           )}
         </div>

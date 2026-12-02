@@ -18,9 +18,7 @@ function TrainerSearch({ trainers, onPick }) {
   const results = useMemo(() => {
     if (!searching) return [];
     const matches = createNameMatcher(deferredQuery);
-    return trainers
-      .filter(matches)
-      .slice(0, RESULT_LIMIT);
+    return trainers.filter(matches).slice(0, RESULT_LIMIT);
   }, [deferredQuery, searching, trainers]);
 
   const pick = (trainer) => {
@@ -66,18 +64,13 @@ function TrainerSearch({ trainers, onPick }) {
             ))}
           </ul>
         ) : (
-          <p className="py-2 text-center font-reading text-sm italic text-smeargle-textDim/70">Nenhum treinador encontrado.</p>
+          <p className="py-2 text-center font-reading text-sm text-smeargle-textDim">Nenhum treinador encontrado.</p>
         )
       )}
     </div>
   );
 }
 
-/**
- * Puxa o time de um líder, Elite 4 ou campeão para o lado do oponente: escolhe o treinador, a batalha e,
- * quando houver, a variante do time; cada Pokémon vira um atalho com o nível e os golpes do jogo.
- * Os dados só são buscados ao abrir.
- */
 /** Jogo, batalha e variante escolhidos; o que estiver vazio ou não existir mais cai na primeira opção. */
 function resolveSelection(trainer, { game, groupKey, battleId }) {
   if (!trainer) return { games: [], groups: [] };
@@ -98,6 +91,11 @@ function selectionForBattle(trainers, battleId) {
   return null;
 }
 
+/**
+ * Puxa o time de um líder, Elite 4 ou campeão para o lado do oponente: escolhe o treinador, a batalha e,
+ * quando houver, a variante do time; cada Pokémon vira um atalho com o nível e os golpes do jogo.
+ * Os dados só são buscados ao abrir.
+ */
 function TrainerTeamPicker({ pool, activeMember, initialBattleId = null, onPick }) {
   const [state, setState] = useState({ status: 'idle', trainers: [], battleData: null });
   const [selection, setSelection] = useState({ slug: '', game: '', groupKey: '', battleId: '' });
@@ -123,9 +121,8 @@ function TrainerTeamPicker({ pool, activeMember, initialBattleId = null, onPick 
   // Trocar de jogo volta para a primeira batalha dele; trocar de batalha, para a primeira variante.
   const apply = (next, trainers, battleData) => {
     setSelection(next);
-    const lead = resolveSelection(trainers.find((candidate) => candidate.slug === next.slug), next).battle?.team[0];
-    if (!lead) return;
     const { battle } = resolveSelection(trainers.find((candidate) => candidate.slug === next.slug), next);
+    if (!battle) return;
     const team = membersOf(battle, battleData);
     if (team.length) onPick(team[0].entry, team[0].set, teamPick(battle, team, 0));
   };
@@ -175,14 +172,14 @@ function TrainerTeamPicker({ pool, activeMember, initialBattleId = null, onPick 
             <div className="flex flex-wrap items-end gap-2">
               {games.length > 1 && (
                 <div className="min-w-0 grow basis-40">
-                  <SelectField label="jogo" value={game} onChange={(nextGame) => choose(trainer.slug, nextGame)}>
+                  <SelectField label="Jogo" value={game} onChange={(nextGame) => choose(trainer.slug, nextGame)}>
                     {games.map((label) => <option key={label} value={label}>{label}</option>)}
                   </SelectField>
                 </div>
               )}
               {/* Aparece mesmo com uma batalha só: é onde se lê se ela é revanche. */}
               <div className="min-w-0 grow-[2] basis-48">
-                <SelectField label="batalha" value={group.key} onChange={(groupKey) => choose(trainer.slug, game, groupKey)}>
+                <SelectField label="Batalha" value={group.key} onChange={(groupKey) => choose(trainer.slug, game, groupKey)}>
                   {groups.map((candidate) => (
                     <option key={candidate.key} value={candidate.key}>{candidate.label}</option>
                   ))}
@@ -190,7 +187,7 @@ function TrainerTeamPicker({ pool, activeMember, initialBattleId = null, onPick 
               </div>
               {hasTeamVariants(group) && (
                 <div className="min-w-0 grow basis-32">
-                  <SelectField label="variante" value={battle.id} onChange={(battleId) => choose(trainer.slug, game, group.key, battleId)}>
+                  <SelectField label="Variante" value={battle.id} onChange={(battleId) => choose(trainer.slug, game, group.key, battleId)}>
                     {group.variants.map((candidate) => (
                       <option key={candidate.id} value={candidate.id}>{candidate.teamVariant}</option>
                     ))}
@@ -203,7 +200,7 @@ function TrainerTeamPicker({ pool, activeMember, initialBattleId = null, onPick 
           {members.length > 0 && (
             <ul className="flex flex-wrap gap-1.5" aria-label={`Time de ${trainer.name}`}>
               {members.map(({ member, entry, set }, index) => (
-                // O mesmo Pokémon pode aparecer duas vezes num time (os dois Onix de Bruno), daí o índice na chave.
+                // O mesmo Pokémon pode aparecer duas vezes em um time (os dois Onix de Bruno), daí o índice na chave.
                 <li key={`${member.slug}-${index}`}>
                   <MemberShortcut
                     spriteId={entry.id}

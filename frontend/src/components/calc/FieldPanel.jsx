@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useId } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { PRIMAL_WEATHERS, TERRAINS, WEATHERS } from '../../data/battleModifiers';
 import { FOREVER, MAX_DURATION, turnsLeft, withTimer, withoutTimer } from '../../utils/durations';
@@ -8,10 +8,10 @@ const weatherLabel = (value) => WEATHERS.find((weather) => weather.value === val
 const terrainLabel = (value) => TERRAINS.find((terrain) => terrain.value === value)?.label ?? value;
 
 const ROOMS = [
-  { key: 'magicRoom', label: 'Magic Room', hint: 'desliga os itens' },
-  { key: 'wonderRoom', label: 'Wonder Room', hint: 'troca Def e SpD' },
-  { key: 'gravity', label: 'Gravity', hint: 'todos no chão' },
-  { key: 'trickRoom', label: 'Trick Room', hint: 'o mais lento age primeiro' },
+  { key: 'magicRoom', label: 'Magic Room', hint: 'Desliga os itens' },
+  { key: 'wonderRoom', label: 'Wonder Room', hint: 'Troca Def e SpD' },
+  { key: 'gravity', label: 'Gravity', hint: 'Todos no chão' },
+  { key: 'trickRoom', label: 'Trick Room', hint: 'O mais lento age primeiro' },
 ];
 
 const SIDE_TOGGLES = [
@@ -150,6 +150,7 @@ function countActive(field) {
  * Cloud Nine ou Air Lock em campo. Todos são avisados embaixo do campo.
  */
 function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, weatherSuppressor, sideTitles, flash, onChange, onSideChange }) {
+  const id = useId();
   // Com Cloud Nine o clima segue contando, por isso o prazo é o do clima que existe.
   const timed = { ...battleField, weather: rawWeather };
   const setTurns = (key) => (turns) => onChange({ timers: withTimer(timed, key, turns).timers });
@@ -163,20 +164,20 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
       <div className="grid grid-cols-2 gap-2">
         <div key={flashKey(flash, 'weather')} className={`min-w-0 rounded-sm ${flashClass(flash, 'weather')}`}>
           <div className="mb-0.5 flex h-5 items-end justify-between gap-1">
-            <span className="font-hand text-base leading-none text-umber">Clima</span>
-            <TurnsSelect label="clima" turns={turnsLeft(timed, 'weather')} onChange={setTurns('weather')} />
+            <label htmlFor={`${id}-clima`} className="font-hand text-base leading-none text-umber">Clima</label>
+            <TurnsSelect label="Clima" turns={turnsLeft(timed, 'weather')} onChange={setTurns('weather')} />
           </div>
-          <select aria-label="clima" value={field.weather} onChange={(e) => setValue('weather', e.target.value)} className={`${SELECT} w-full`}>
+          <select id={`${id}-clima`} value={field.weather} onChange={(e) => setValue('weather', e.target.value)} className={`${SELECT} w-full`}>
             {field.weather === 'none' && <option value="none">Clima encerrado</option>}
             {WEATHERS.map((weather) => <option key={weather.value} value={weather.value}>{weather.label}</option>)}
           </select>
         </div>
         <div key={flashKey(flash, 'terrain')} className={`min-w-0 rounded-sm ${flashClass(flash, 'terrain')}`}>
           <div className="mb-0.5 flex h-5 items-end justify-between gap-1">
-            <span className="font-hand text-base leading-none text-umber">Terreno</span>
-            <TurnsSelect label="terreno" turns={turnsLeft(timed, 'terrain')} onChange={setTurns('terrain')} />
+            <label htmlFor={`${id}-terreno`} className="font-hand text-base leading-none text-umber">Terreno</label>
+            <TurnsSelect label="Terreno" turns={turnsLeft(timed, 'terrain')} onChange={setTurns('terrain')} />
           </div>
-          <select aria-label="terreno" value={field.terrain} onChange={(e) => setValue('terrain', e.target.value)} className={`${SELECT} w-full`}>
+          <select id={`${id}-terreno`} value={field.terrain} onChange={(e) => setValue('terrain', e.target.value)} className={`${SELECT} w-full`}>
             {(autoTerrain || field.terrain === 'none') && <option value="none">Terreno encerrado</option>}
             {TERRAINS.map((terrain) => <option key={terrain.value} value={terrain.value}>{terrain.label}</option>)}
           </select>
@@ -184,17 +185,17 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
       </div>
 
       {weatherSuppressor ? (
-        <p className="font-hand text-base leading-tight text-olive-ink">
+        <p className="font-reading text-sm leading-snug text-olive-ink">
           Sem clima: {formatSlug(weatherSuppressor)} anula qualquer clima em campo
         </p>
       ) : autoWeather && (!field.weather || PRIMAL_WEATHERS.has(autoWeather.value)) && (
-        <p className="font-hand text-base leading-tight text-olive-ink">
+        <p className="font-reading text-sm leading-snug text-olive-ink">
           Clima em campo: {weatherLabel(autoWeather.value)}, trazido por {formatSlug(autoWeather.ability)}
           {field.weather && field.weather !== 'none' && field.weather !== autoWeather.value ? ' (clima primal: não pode ser trocado)' : ''}
         </p>
       )}
       {autoTerrain && !field.terrain && (
-        <p className="font-hand text-base leading-tight text-olive-ink">
+        <p className="font-reading text-sm leading-snug text-olive-ink">
           Terreno em campo: {terrainLabel(autoTerrain.value)}, trazido por {formatSlug(autoTerrain.ability)}
         </p>
       )}
@@ -206,32 +207,32 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
           Salas, hazards e telas
           {activeEffects > 0 && <span className="font-mono text-xs tabular-nums text-ink">({activeEffects} {activeEffects === 1 ? 'ativo' : 'ativos'})</span>}
         </summary>
-      <div className="mt-2 space-y-2.5">
-      <div className="flex flex-wrap gap-1">
-        {ROOMS.map(({ key, label, hint }) => (
-          <span key={flashKey(flash, key)} className="inline-flex gap-px">
-            <Chip pressed={field[key]} flashing={flashClass(flash, key)} onToggle={() => setValue(key, !field[key])} title={hint}>
-              {label}
-            </Chip>
-            <TurnsSelect pressed label={label} turns={turnsLeft(timed, key)} onChange={setTurns(key)} />
-          </span>
-        ))}
-      </div>
+        <div className="mt-2 space-y-2.5">
+          <div className="flex flex-wrap gap-1">
+            {ROOMS.map(({ key, label, hint }) => (
+              <span key={flashKey(flash, key)} className="inline-flex gap-px">
+                <Chip pressed={field[key]} flashing={flashClass(flash, key)} onToggle={() => setValue(key, !field[key])} title={hint}>
+                  {label}
+                </Chip>
+                <TurnsSelect pressed label={label} turns={turnsLeft(timed, key)} onChange={setTurns(key)} />
+              </span>
+            ))}
+          </div>
 
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
-        {sideTitles.map((title, index) => (
-          <SideConditions
-            key={title}
-            index={index}
-            title={title}
-            conditions={field.sides[index]}
-            timed={battleField.sides[index]}
-            flash={flash}
-            onChange={(changes) => onSideChange(index, changes)}
-          />
-        ))}
-      </div>
-      </div>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
+            {sideTitles.map((title, index) => (
+              <SideConditions
+                key={title}
+                index={index}
+                title={title}
+                conditions={field.sides[index]}
+                timed={battleField.sides[index]}
+                flash={flash}
+                onChange={(changes) => onSideChange(index, changes)}
+              />
+            ))}
+          </div>
+        </div>
       </details>
     </section>
   );

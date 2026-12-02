@@ -95,7 +95,7 @@ function StatSpreadEditor({ baseStats, set, onChange }) {
         </div>
         <p className="shrink-0 font-mono text-xs font-bold tabular-nums text-umber" aria-live="polite">
           {used}/{MAX_EV_TOTAL} EVs
-          <span className="ml-1.5 font-hand text-base font-normal">{remaining > 0 ? `faltam ${remaining}` : 'completo'}</span>
+          <span className="font-reading font-semibold">{remaining > 0 ? ` · faltam ${remaining}` : ' · completo'}</span>
         </p>
       </div>
     </div>

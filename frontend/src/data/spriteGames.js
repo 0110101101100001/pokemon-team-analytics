@@ -9,6 +9,8 @@ import { spriteCdnUrl } from '../services/sprites';
   Conferido na API (Metapod, Pikachu, Greninja, Sprigatito): o Dream World é `other.dream_world` e só tem o sprite
   normal; BDSP vem em versions.generation-viii; Crystal e Black/White têm o nó `animated`; Showdown e Ultra Sun/Ultra
   Moon já vêm em GIF, sem quadro parado (o modal congela o primeiro quadro).
+  Variação de gênero: quando o nó do jogo tem `front_female` (ou `front_shiny_female`), a fêmea entra logo depois do
+  sprite padrão, com "♀" no nome. Só os Pokémon com diferença visível têm esses campos (Venusaur, Pikachu, Hippowdon...).
 */
 const version = (generation, game) => ['versions', generation, game];
 
@@ -87,9 +89,12 @@ export const SPRITE_GROUPS = [
 const nodeAt = (sprites, path) => path.reduce((node, key) => node?.[key], sprites);
 
 // Campos de cada estado, do preferido ao de reserva: sem a versão transparente, vale a com fundo branco.
+// A fêmea não tem versão transparente: as diferenças de gênero começam na Geração 4.
 const FIELDS = {
   normal: { transparent: ['front_transparent', 'front_default'], plain: ['front_default'] },
   shiny: { transparent: ['front_shiny_transparent', 'front_shiny'], plain: ['front_shiny'] },
+  'normal-female': { transparent: ['front_female'], plain: ['front_female'] },
+  'shiny-female': { transparent: ['front_shiny_female'], plain: ['front_shiny_female'] },
 };
 
 const sources = (url) => [...new Set([spriteCdnUrl(url), url])];
@@ -105,31 +110,37 @@ const belongsTo = (url, pokemonId) => pokemonId == null || new RegExp(`/${pokemo
  * branco: o modal apaga esse fundo).
  */
 export function spriteGroups(sprites, { shiny = false, pokemonId = null } = {}) {
-  const fields = FIELDS[shiny ? 'shiny' : 'normal'];
+  const color = shiny ? 'shiny' : 'normal';
   const rejected = [];
+
+  // A entrada do jogo em um gênero; null se a API não tem esse sprite (ou ele é de outro Pokémon).
+  const build = (entry, female) => {
+    const fields = FIELDS[female ? `${color}-female` : color];
+    const id = female ? `${entry.id}-female` : entry.id;
+    const node = nodeAt(sprites, entry.path);
+    const staticFields = entry.transparent ? fields.transparent : fields.plain;
+    const raw = entry.animated ? node?.animated?.[fields.plain[0]] : firstOf(node, staticFields);
+    if (!raw) return null;
+    if (!belongsTo(raw, pokemonId)) {
+      rejected.push({ id, url: raw });
+      return null;
+    }
+    const still = entry.animated ? firstOf(node, staticFields) : null;
+    const plainOnly = (url) => entry.transparent && !female && url === node?.[fields.plain[0]];
+    return {
+      id,
+      label: female ? `${entry.label} ♀` : entry.label,
+      kind: entry.kind,
+      animated: /\.gif$/i.test(raw),
+      urls: sources(raw),
+      stillUrls: still ? sources(still) : null,
+      whiteBackground: entry.animated ? Boolean(still && plainOnly(still)) : plainOnly(raw),
+    };
+  };
+
   const groups = SPRITE_GROUPS.map((group) => ({
     label: group.label,
-    entries: group.entries.flatMap((entry) => {
-      const node = nodeAt(sprites, entry.path);
-      const staticFields = entry.transparent ? fields.transparent : fields.plain;
-      const raw = entry.animated ? node?.animated?.[fields.plain[0]] : firstOf(node, staticFields);
-      if (!raw) return [];
-      if (!belongsTo(raw, pokemonId)) {
-        rejected.push({ id: entry.id, url: raw });
-        return [];
-      }
-      const still = entry.animated ? firstOf(node, staticFields) : null;
-      const plainOnly = (url) => entry.transparent && url === node?.[fields.plain[0]];
-      return [{
-        id: entry.id,
-        label: entry.label,
-        kind: entry.kind,
-        animated: /\.gif$/i.test(raw),
-        urls: sources(raw),
-        stillUrls: still ? sources(still) : null,
-        whiteBackground: entry.animated ? Boolean(still && plainOnly(still)) : plainOnly(raw),
-      }];
-    }),
+    entries: group.entries.flatMap((entry) => [build(entry, false), build(entry, true)].filter(Boolean)),
   })).filter((group) => group.entries.length > 0);
   return { groups, rejected };
 }

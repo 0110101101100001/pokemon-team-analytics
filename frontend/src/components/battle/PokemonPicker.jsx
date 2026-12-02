@@ -8,7 +8,7 @@ import { speciesOf } from '../../utils/teamScore';
 const RESULT_LIMIT = 6;
 
 /**
- * Busca de Pokémon por nome ou número, com a lista de resultados logo abaixo do campo.
+ * Busca de Pokémon por nome ou número, com a lista de resultados logo abaixo do campo. Enter escolhe o primeiro.
  * `excludedSpecies` (Set) tira da lista espécies que não podem ser escolhidas, como as que já estão no time.
  */
 function PokemonPicker({ pool, onPick, label, placeholder, excludedSpecies, disabled = false }) {
@@ -43,6 +43,12 @@ function PokemonPicker({ pool, onPick, label, placeholder, excludedSpecies, disa
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && results[0]) {
+              e.preventDefault();
+              pick(results[0]);
+            }
+          }}
           disabled={disabled}
           placeholder={placeholder}
           className="paper-field h-11 pl-10"
@@ -62,14 +68,14 @@ function PokemonPicker({ pool, onPick, label, placeholder, excludedSpecies, disa
                   <img src={thumbnailSpriteUrl(pokemon.id)} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 shrink-0 object-contain" />
                   <span className="min-w-0 flex-1 truncate font-reading text-sm font-semibold text-smeargle-text">{formatSlug(pokemon.name)}</span>
                   <span className="flex shrink-0 gap-0.5">
-                    {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-[8px]" />)}
+                    {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-xs" />)}
                   </span>
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="py-4 text-center font-reading text-sm italic text-smeargle-textDim/70">Nenhum Pokémon encontrado.</p>
+          <p className="py-4 text-center font-reading text-sm text-smeargle-textDim">Nenhum Pokémon encontrado.</p>
         )
       )}
     </div>

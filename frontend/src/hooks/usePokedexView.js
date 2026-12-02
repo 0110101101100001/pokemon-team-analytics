@@ -11,7 +11,7 @@ import { browserStorage } from '../utils/browserStorage';
  * Ordenação e modo (Grade/Lista) da Pokédex. Valem para todas as coleções (Todos, Favoritos, Histórico) e ficam:
  * - no navegador (localStorage 'smearglepedia-pokedex-view'): a escolha volta na próxima visita;
  * - na URL da Pokédex (?sort=speed&view=list), para o link abrir igual. Padrões não aparecem na URL.
- * A tabela user_settings não tem colunas para isso, então a escolha não vai para a conta.
+ * A conta pode fixar uma ordenação e um modo de abertura (Preferências): o App aplica com `choose` ao carregar.
  * `route` é o hash já separado (useHashRoute); `active` diz se a Pokédex está aberta.
  */
 export function usePokedexView(route, active) {
@@ -66,7 +66,7 @@ export function usePokedexView(route, active) {
   const setSort = useCallback((sort) => choose({ sort }), [choose]);
   const setView = useCallback((view) => choose({ view }), [choose]);
 
-  return useMemo(() => ({ ...state, setSort, setView }), [state, setSort, setView]);
+  return useMemo(() => ({ ...state, setSort, setView, choose }), [state, setSort, setView, choose]);
 }
 
 /**

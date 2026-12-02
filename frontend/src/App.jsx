@@ -24,6 +24,8 @@ import { AppActionsContext } from "./components/builds/appActions";
 import { isFutureBuild } from "./utils/builds";
 import { usePokedexFilters } from "./hooks/usePokedexFilters";
 import { usePokedexView } from "./hooks/usePokedexView";
+import { SORT_PARAM, VIEW_PARAM } from "./utils/pokedexView";
+import { GAMES } from "./data/games";
 import { useScrollCollapsed } from "./hooks/useScrollCollapsed";
 import { useAuthSession } from "./hooks/useAuthSession";
 import { useUserCollections } from "./hooks/useUserCollections";
@@ -254,6 +256,25 @@ export default function App() {
       navigateHash(formatHash([home], parseHash(window.location.hash).params), { replace: true });
     }
   }, [preferences.status, preferences.values.home_section]);
+  // Abertura da Pokédex pela conta (Preferências): uma vez por conta carregada. O que o endereço traz (?sort=,
+  // ?view=) manda, e sem preferência vale a última escolha deste navegador.
+  const dexDefaultsFor = useRef(null);
+  const { choose: chooseDexView } = pokedexView;
+  const { setScope: setDexScope, selectGame: selectDexGame } = pokedex;
+  useEffect(() => {
+    if (preferences.status !== "ready" || dexDefaultsFor.current === preferences.userId) return;
+    dexDefaultsFor.current = preferences.userId;
+    const { pokedex_sort: sort, pokedex_view: view, default_dex_game: game } = preferences.values;
+    const { params } = parseHash(window.location.hash);
+    const patch = {};
+    if (sort && !params.has(SORT_PARAM)) patch.sort = sort;
+    if (view && !params.has(VIEW_PARAM)) patch.view = view;
+    if (Object.keys(patch).length) chooseDexView(patch);
+    if (game && GAMES.some((entry) => entry.id === game)) {
+      setDexScope("regional");
+      selectDexGame(game);
+    }
+  }, [preferences.status, preferences.userId, preferences.values, chooseDexView, setDexScope, selectDexGame]);
   // A tela de carregamento só sai com a primeira tela pronta: a sessão e as preferências da conta (formas, modo
   // Pokédex, página inicial) já aplicadas, o pacote da seção aberta, as fontes e os sprites dos primeiros cards.
   const userId = session?.user?.id ?? null;

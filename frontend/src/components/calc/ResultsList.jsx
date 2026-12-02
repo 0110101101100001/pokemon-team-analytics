@@ -2,12 +2,14 @@ import { memo } from 'react';
 import { thumbnailSpriteUrl } from '../../services/api';
 import { damagePercent } from '../../utils/damage';
 import { formatSlug } from '../../utils/filters';
+import { usePreferences } from '../../preferences/usePreferences';
 
 /**
  * Os golpes dos dois lados, um contra o outro, com a faixa de dano e o veredito de cada um.
- * Tocar numa linha mostra o detalhe dela no resultado acima.
+ * Tocar em uma linha mostra o detalhe dela no resultado acima.
  */
 function ResultsList({ directions, selected, onSelect }) {
+  const inPoints = usePreferences().values.damage_display === 'hp';
   if (directions.every((direction) => direction.rows.length === 0)) return null;
 
   return (
@@ -35,9 +37,9 @@ function ResultsList({ directions, selected, onSelect }) {
                       {move.name ?? formatSlug(move.slug)}{move.poweredFrom ? ` (${formatSlug(move.poweredFrom)})` : ''}{move.crit ? ' (crít.)' : ''}
                     </span>
                     <span className="font-mono text-xs font-bold tabular-nums text-umber">
-                      {result.reason ? '—' : `${damagePercent(result.min, result.hp)}–${damagePercent(result.max, result.hp)}%`}
+                      {result.reason ? '—' : inPoints ? `${result.min}–${result.max} PS` : `${damagePercent(result.min, result.hp)}–${damagePercent(result.max, result.hp)}%`}
                     </span>
-                    <span className="col-span-2 truncate font-serif text-xs italic text-smeargle-textDim">{ko.text}</span>
+                    <span className="col-span-2 truncate font-reading text-xs text-smeargle-textDim">{ko.text}</span>
                   </button>
                 </li>
               );

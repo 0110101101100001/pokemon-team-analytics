@@ -1,13 +1,12 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { HUMAN_REFERENCE_M, computeScale, opaqueBounds } from '../utils/heightScale';
+import { formatHeight, formatScaleBar } from '../utils/units';
+import { usePreferences } from '../preferences/usePreferences';
 
 const HUMAN_URL = '/human-silhouette.png';
 // Altura mínima do quadro, em px; no card ele cresce até ocupar a altura que sobra.
 const PLATE_MIN_PX = 300;
 
-const meters = (value, digits = 1) =>
-  `${value.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })} m`;
-const barLabel = (value) => meters(value, value < 1 ? 1 : 0);
 
 // Caixa opaca de cada arte já medida (a escala é recalculada a cada redimensionamento, a arte não).
 const boundsCache = new Map();
@@ -134,13 +133,15 @@ function Lens({ lens, plate, url, crop, color, className = '' }) {
  * PLATE_MIN_PX. Posições, lupa e barra vêm de computeScale (utils/heightScale.js); nada passa da borda.
  */
 function HeightScale({ measureM, artworkUrl, name, color = 'var(--ink)', lengthMeasured = false }) {
+  const { units } = usePreferences().values;
+  const height = (value, digits) => formatHeight(value, units, digits);
   const bounds = useArtworkBounds(artworkUrl);
   const [plateRef, plate] = useElementSize();
   if (!artworkUrl) return null;
   if (!measureM) return <p className="mt-2 text-sm text-ink-soft">Sem altura registrada.</p>;
   const scale = bounds && plate && computeScale({ measureM, bounds, lengthMeasured, plate });
   const magnified = scale?.lens ? (scale.lens.target === 'human' ? 'humano ampliado' : 'Pokémon ampliado') : null;
-  const summary = `Comparação de escala: humano de ${meters(HUMAN_REFERENCE_M, 2)} e ${name} de ${meters(measureM)}${magnified ? `, ${magnified}` : ''}`;
+  const summary = `Comparação de escala: humano de ${height(HUMAN_REFERENCE_M, 2)} e ${name} de ${height(measureM)}${magnified ? `, ${magnified}` : ''}`;
   const human = { url: HUMAN_URL, crop: HUMAN_CROP, color: 'var(--ink)', className: 'opacity-[0.55]' };
   const pokemon = { url: artworkUrl, crop: bounds, color };
 
@@ -167,12 +168,12 @@ function HeightScale({ measureM, artworkUrl, name, color = 'var(--ink)', lengthM
           {scale && (
             <>
               <span aria-hidden="true" className="block h-1.5 border-x-[1.5px] border-b-[1.5px] border-ink/60" style={{ width: scale.bar.px }} />
-              {barLabel(scale.bar.meters)}
+              {formatScaleBar(scale.bar.meters, units)}
             </>
           )}
         </span>
         <span>
-          Humano: {meters(HUMAN_REFERENCE_M, 2)} · {name}: {meters(measureM)}{magnified ? ` (${magnified})` : ''}
+          Humano: {height(HUMAN_REFERENCE_M, 2)} · {name}: {height(measureM)}{magnified ? ` (${magnified})` : ''}
         </span>
       </figcaption>
       {lengthMeasured && (

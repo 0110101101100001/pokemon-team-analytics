@@ -22,17 +22,19 @@ import { useAppActions } from '../components/builds/appActions';
 import { setFromBuild } from '../utils/builds';
 import { normalizeBattleSet } from '../utils/stats';
 import { preferencesStore } from '../preferences/usePreferences';
-
-// Lido na hora de escolher: mudar a preferência não mexe nos Pokémon que já estão na calculadora.
-const defaultLevel = () => preferencesStore.getState().values.default_level;
 import { PRIMAL_WEATHERS, TERRAIN_ABILITIES, WEATHER_ABILITIES, WEATHER_SUPPRESSORS } from '../data/battleModifiers';
 import { activeItem, airborneBy, battleTypeOf, calcSpeed, calculateDamage, describeKnockout, isCalculable, withWeatherType } from '../utils/damage';
 import { fieldAtTurn, withTimers } from '../utils/durations';
 import { hpRatio } from '../utils/dynamax';
-import { calcStats } from '../utils/stats';
+import { calcStats, withSpread } from '../utils/stats';
 import { formatSlug } from '../utils/filters';
 import { navigateHash } from '../navigation/hashRoute';
 import { CALCULATOR_HREF, trainerBattleFromHash } from '../navigation/sections';
+
+// Lido na hora de escolher: mudar a preferência não mexe nos Pokémon que já estão na calculadora.
+const defaultLevel = () => preferencesStore.getState().values.default_level;
+// Nível e distribuição de EVs de um Pokémon escolhido à mão (Configurações → Preferências).
+const handPicked = () => ({ level: defaultLevel(), spread: preferencesStore.getState().values.default_spread });
 
 // `trainers`: o lado pode puxar o time de um líder, Elite 4 ou campeão.
 const SIDES = [
@@ -224,6 +226,15 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
   const patchSide = useCallback((index, changes) => {
     setSides((current) => current.map((side, i) => (i === index ? { ...side, ...changes } : side)));
   }, []);
+  // A distribuição padrão depende dos atributos base (qual ataque e qual defesa são maiores): entra quando chegam.
+  const firstStats = battles[0].baseStats;
+  const secondStats = battles[1].baseStats;
+  useEffect(() => {
+    [firstStats, secondStats].forEach((stats, index) => {
+      const side = sides[index];
+      if (side.pendingSpread && stats) patchSide(index, { pendingSpread: null, set: withSpread(side.set, stats, side.pendingSpread) });
+    });
+  }, [sides, firstStats, secondStats, patchSide]);
   const patchMove = useCallback((index, slotIndex, changes) => {
     setSides((current) => current.map((side, i) => (i !== index ? side : {
       ...side,
@@ -249,7 +260,7 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
     restoreTerrain();
   }, [pickTurnMove, restoreTerrain]);
   const addReserve = useCallback((index, pokemon) => {
-    const reserve = sideFromPokemon(pokemon, null, { level: defaultLevel() });
+    const reserve = sideFromPokemon(pokemon, null, handPicked());
     setSides((current) => current.map((side, i) => (
       i === index && side.bench.length < MAX_RESERVES ? { ...side, bench: [...side.bench, reserve] } : side
     )));
@@ -272,7 +283,7 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
         }
       }
     }
-    const picked = team ? sideFromTeam(team) : sideFromPokemon(pokemon, set, { level: defaultLevel() });
+    const picked = team ? sideFromTeam(team) : sideFromPokemon(pokemon, set, handPicked());
     setSides((current) => current.map((side, i) => {
       if (i !== index) return side;
       return team ? picked : { ...picked, bench: side.bench };
@@ -302,7 +313,8 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
       if (!mounted.current) return;
       pickPokemon(0, entry, normalizeBattleSet({ ...set, moves }));
       const missing = moveSlugs.length - moves.filter(Boolean).length;
-      notify(missing ? `Build carregada; ${missing} golpe(s) não reconhecido(s).` : 'Build carregada na calculadora', { tone: missing ? 'info' : 'success' });
+      const unknown = missing === 1 ? '1 golpe não foi reconhecido' : `${missing} golpes não foram reconhecidos`;
+      notify(missing ? `Build carregada; ${unknown}.` : 'Build carregada na calculadora.', { tone: missing ? 'info' : 'success' });
     });
   }, [pendingBuild, pool, pickPokemon, notify, onBuildLoaded]);
 
@@ -487,7 +499,7 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
     setFieldFlash(changed.length ? { keys: changed, token: turnLog.history.length + 1 } : null);
     setTurnLog((current) => {
       const number = replacing ? current.turn : current.turn + 1;
-      const entry = { id: current.history.length + 1, label: replacing ? `substituição após o turno ${number}` : `turno ${number}`, lines: turn.log };
+      const entry = { id: current.history.length + 1, label: replacing ? `Substituição após o turno ${number}` : `Turno ${number}`, lines: turn.log };
       return { turn: number, history: [entry, ...current.history], start };
     });
   }

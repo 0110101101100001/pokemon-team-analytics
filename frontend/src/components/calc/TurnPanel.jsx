@@ -1,18 +1,18 @@
 import { memo } from 'react';
-import { ChevronDown, CloudSun, HeartPulse, Info, RotateCcw, SkipForward, Sparkles, Swords, X } from 'lucide-react';
+import { ChevronDown, RotateCcw, SkipForward } from 'lucide-react';
 import { formatSlug } from '../../utils/filters';
 import { PHAZE_MOVES, PIVOT_MOVES, incomingOf } from '../../utils/switching';
 
 const SELECT = 'paper-field h-9 min-w-0 cursor-pointer px-2 text-[13px]';
 
-// Ícone e cor de cada tipo de linha do registro (utils/turn.js).
-const KINDS = {
-  damage: [Swords, 'text-vermilion-deep', 'dano'],
-  heal: [HeartPulse, 'text-olive-ink', 'cura'],
-  status: [Sparkles, 'text-paint-magenta', 'efeito'],
-  field: [CloudSun, 'text-paint-cobalt', 'campo'],
-  faint: [X, 'text-vermilion-deep', 'desmaio'],
-  info: [Info, 'text-umber', 'aviso'],
+// Fio à esquerda de cada linha do registro, na cor do que ela conta (utils/turn.js).
+const KIND_RULES = {
+  damage: 'border-vermilion-deep',
+  heal: 'border-olive-ink',
+  status: 'border-paint-magenta',
+  field: 'border-paint-cobalt',
+  faint: 'border-vermilion-deep',
+  info: 'border-umber/40',
 };
 
 /** O texto da linha com "−N PS" em vermelho-escuro e "+N PS" em oliva, os dois em mono. */
@@ -27,15 +27,14 @@ function LineText({ text }) {
 function TurnLines({ lines }) {
   return (
     <ol className="space-y-1 font-reading text-[13px] leading-snug text-ink">
-      {lines.map((line, index) => {
-        const [Icon, tone, label] = KINDS[line.kind] ?? KINDS.info;
-        return (
-          <li key={index} className="flex gap-2">
-            <Icon className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${tone}`} aria-label={label} />
-            <span className={line.kind === 'faint' ? 'font-semibold text-vermilion-deep' : ''}><LineText text={line.text} /></span>
-          </li>
-        );
-      })}
+      {lines.map((line, index) => (
+        <li
+          key={index}
+          className={`border-l-2 pl-2 ${KIND_RULES[line.kind] ?? KIND_RULES.info} ${line.kind === 'faint' ? 'font-semibold text-vermilion-deep' : ''}`}
+        >
+          <LineText text={line.text} />
+        </li>
+      ))}
     </ol>
   );
 }
@@ -55,7 +54,7 @@ export function actionName(side, pick) {
   const uid = switchUid(pick);
   if (uid != null) {
     const member = side.bench.find((candidate) => candidate.uid === uid);
-    return member ? `trocar: ${memberName(member)}` : '—';
+    return member ? `Troca: ${memberName(member)}` : '—';
   }
   const move = side.moves[pick]?.move;
   return move ? formatSlug(move.slug) : '—';
@@ -137,7 +136,7 @@ export function turnReady(sides, picks, trapped = [null, null]) {
 
 /**
  * Turno a turno: um golpe de cada lado e o botão de passar o turno, que tira dos PS o dano médio na ordem do jogo.
- * Embaixo, o registro: o último turno aberto e os anteriores recolhidos; "recomeçar" volta ao estado do início.
+ * Embaixo, o registro: o último turno aberto e os anteriores recolhidos; "Recomeçar" volta ao estado do início.
  */
 function TurnPanel({ sides, picks, incoming, trapped, error, turn, history, names, onPick, onIncoming, onPass, onReset }) {
   const { chosen, replacing, over, ready } = turnReady(sides, picks, trapped);
@@ -155,7 +154,7 @@ function TurnPanel({ sides, picks, incoming, trapped, error, turn, history, name
             className="inline-flex cursor-pointer items-center gap-1 rounded-sm px-2 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
-            recomeçar
+            Recomeçar
           </button>
         )}
       </div>
@@ -166,7 +165,7 @@ function TurnPanel({ sides, picks, incoming, trapped, error, turn, history, name
         {leaving.map((index) => (
           <div key={index} className={index ? 'col-start-2' : 'col-start-1'}>
             <IncomingPick
-              label={index ? 'entra no oponente' : 'entra no seu lado'}
+              label={index ? 'Entra no oponente' : 'Entra no seu lado'}
               side={sides[index]}
               value={incoming[index]}
               onChange={(uid) => onIncoming(index, uid)}
@@ -180,24 +179,24 @@ function TurnPanel({ sides, picks, incoming, trapped, error, turn, history, name
         {replacing && !over ? 'Colocar em campo' : 'Passar o turno'}
       </button>
       {!chosen && !over && (
-        <p className="mt-1.5 font-reading text-xs italic text-ink-soft">
+        <p className="mt-1.5 font-reading text-xs text-ink-soft">
           {replacing ? 'Escolha quem entra no lugar de quem desmaiou.' : 'Escolha um golpe seu e um do oponente.'}
         </p>
       )}
-      {over && <p className="mt-1.5 font-reading text-xs italic text-vermilion-deep">Um dos lados ficou sem Pokémon: recomece, adicione reservas ou ajuste os PS.</p>}
-      {error && <p role="alert" className="mt-1.5 font-reading text-xs italic text-vermilion-deep">{error}</p>}
+      {over && <p className="mt-1.5 font-reading text-xs text-vermilion-deep">Um dos lados ficou sem Pokémon: recomece, adicione reservas ou ajuste os PS.</p>}
+      {error && <p role="alert" className="mt-1.5 font-reading text-xs text-vermilion-deep">{error}</p>}
 
       {latest && (
         <div className="mt-3 border-t border-sepia/25 pt-2.5">
           <p className="mb-1.5 font-hand text-base leading-none text-sepia">{latest.label}</p>
           <TurnLines lines={latest.lines} />
-          <p className="sr-only" aria-live="polite">{`${names[0]} e ${names[1]}: ${latest.label} concluído.`}</p>
+          <p className="sr-only" aria-live="polite">{`${names[0]} e ${names[1]}: ${latest.label.toLowerCase()} concluído.`}</p>
         </div>
       )}
       {older.length > 0 && (
         <details className="group mt-2.5 border-t border-sepia/25 pt-2">
           <summary className="flex cursor-pointer list-none items-center gap-1.5 font-hand text-base leading-none text-umber [&::-webkit-details-marker]:hidden">
-            turnos anteriores ({older.length})
+            Turnos anteriores ({older.length})
             <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
           </summary>
           <div className="mt-2 space-y-2.5">

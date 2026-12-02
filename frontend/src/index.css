@@ -1033,11 +1033,6 @@
     box-shadow: 4px 4px 0 var(--accent);
   }
 
-  /* Mancha de tinta atrás do sprite: sólida, com cantos desiguais. */
-  .print-blot {
-    border-radius: 58% 42% 55% 45% / 46% 60% 40% 54%;
-  }
-
   /*
     Impressão fora de registro: no hover, o sprite ganha a passada da tinta do tipo deslocada, como uma risografia em
     que a segunda cor escorregou. É uma sombra do próprio sprite (drop-shadow), sem imagem a mais. Só nos cards da grade.
@@ -1060,11 +1055,6 @@
     filter: grayscale(1) contrast(1.45) brightness(1.06);
     opacity: 0.62;
     transition: filter 0.3s ease-out, opacity 0.3s ease-out;
-  }
-
-  [data-sketched='true'] .print-blot {
-    background-color: transparent !important;
-    border: 1.5px dashed color-mix(in srgb, var(--ink) 38%, transparent);
   }
 
   /* No hover o card a lápis ganha um pouco de cor, como uma prévia da tinta. */
@@ -1501,4 +1491,22 @@
 */
 :is(.paper-card, .print-card, .shadow-panel, [role='dialog']) :is(.paper-card, .shadow-card, .shadow-hard, .shadow-panel) {
   box-shadow: none;
+}
+
+/*
+  Iniciais da geração na placa da Pokédex Nacional: o próprio sprite da PokéAPI como máscara, pintado na tinta do tema
+  (nenhum Pokémon desenhado à mão). A margem negativa encavala os três e não deixa a placa crescer.
+*/
+@layer components {
+  .plate-silhouette {
+    display: block;
+    width: 80px;
+    height: 80px;
+    margin-block: -24px -14px;
+    margin-left: -26px;
+    background-color: var(--ink);
+    opacity: 0.22;
+    -webkit-mask: var(--silhouette) center / 80px 80px no-repeat;
+    mask: var(--silhouette) center / 80px 80px no-repeat;
+  }
 }

@@ -208,16 +208,13 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, onSe
   }
 
   return (
-    <div className="overflow-x-auto py-1">
+    <div className="py-1">
+      {/* O pontilhado cobre a largura toda do bloco; a árvore fica centrada nele (e rola se não couber). */}
       <div
-        className="relative mx-auto"
-        style={{
-          width,
-          height,
-          backgroundImage: 'radial-gradient(var(--dot) 1px, transparent 1px)',
-          backgroundSize: '12px 12px',
-        }}
+        className="overflow-x-auto rounded-sm"
+        style={{ backgroundImage: 'radial-gradient(var(--dot) 1px, transparent 1px)', backgroundSize: '12px 12px' }}
       >
+      <div className="relative mx-auto" style={{ width, height }}>
         {Array.from({ length: layout.stageCount }, (_, stage) => (
           <span
             key={stage}
@@ -285,6 +282,7 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, onSe
         {layout.nodes.map((node) => (
           <SpeciesNode key={node.id} node={node} current={node.id === currentSpecies} onSelect={handleSelect} />
         ))}
+      </div>
       </div>
 
       {(region || hasOutOfLine) && (

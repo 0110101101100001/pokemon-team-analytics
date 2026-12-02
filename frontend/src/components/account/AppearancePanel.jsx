@@ -35,7 +35,7 @@ function ThemePreview({ theme }) {
             <span className="block truncate font-serif text-sm font-bold leading-tight text-ink">{formatSlug(pokemon.species ?? theme.id)}</span>
             <span className="mt-1 flex gap-1">
               {pokemon.types.map((type) => (
-                <PokemonTypeBadge key={type} type={type} className="!px-1 !py-0.5 !text-[8px]" />
+                <PokemonTypeBadge key={type} type={type} className="!px-1 !py-0.5 !text-xs" />
               ))}
             </span>
           </span>
@@ -75,7 +75,7 @@ const ThemeCard = memo(function ThemeCard({ theme, checked, onChoose, cardRef })
       }`}
     >
       <ThemePreview theme={theme} />
-      <span className="flex items-start gap-2 px-0.5">
+      <span className="flex items-center gap-2 px-0.5">
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-1.5">
             <span className="font-serif text-base font-bold">{theme.name}</span>
@@ -83,11 +83,10 @@ const ThemeCard = memo(function ThemeCard({ theme, checked, onChoose, cardRef })
               <span className="rounded-sm border border-line-strong px-1 font-reading text-xs text-ink-soft">Padrão</span>
             )}
           </span>
-          <span className="mt-0.5 block text-[13px] leading-snug text-ink-soft">{theme.description}</span>
         </span>
         <span
           aria-hidden="true"
-          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
+          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
             checked ? 'border-accent-fill bg-accent-fill text-accent-on' : 'border-line-strong'
           }`}
         >
@@ -102,7 +101,7 @@ const NEXT_KEYS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 // As setas seguem a ordem da tela: os claros, depois os escuros.
 const ORDERED = THEME_GROUPS.flatMap((group) => THEMES.filter((candidate) => candidate.group === group.id));
 
-/** "Tema do site": um radiogroup com os dois grupos; as setas andam pelos doze temas e já escolhem. */
+/** "Tema do site": um radiogroup com os dois grupos; as setas andam pelos dezesseis temas e já escolhem. */
 function AppearancePanel({ theme, onChooseTheme }) {
   const cards = useRef(new Map());
 
@@ -127,7 +126,7 @@ function AppearancePanel({ theme, onChooseTheme }) {
         <div role="radiogroup" aria-labelledby="tema-do-site" onKeyDown={handleKeyDown} className="mt-4 space-y-5">
           {THEME_GROUPS.map((group) => (
             <div key={group.id} role="group" aria-labelledby={`grupo-${group.id}`}>
-              <h4 id={`grupo-${group.id}`} className="mb-2 text-sm font-semibold italic text-umber">{group.label}</h4>
+              <h4 id={`grupo-${group.id}`} className="mb-2 text-sm font-semibold text-umber">{group.label}</h4>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {THEMES.filter((candidate) => candidate.group === group.id).map((candidate) => (
                   <ThemeCard
@@ -164,6 +163,12 @@ function AccessibilitySection() {
           description="Tira transições, pinceladas animadas e rolagem suave, mesmo que o sistema não peça."
           checked={values.reduce_motion}
           onChange={(reduce_motion) => save({ reduce_motion })}
+        />
+        <Toggle
+          label="Contraste alto"
+          description="Texto secundário, rótulos e bordas mais escuros, em qualquer tema."
+          checked={values.high_contrast}
+          onChange={(high_contrast) => save({ high_contrast })}
         />
         <ChoiceGroup
           label="Tamanho do texto"

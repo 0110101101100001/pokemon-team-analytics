@@ -25,9 +25,27 @@ export const LAST_GEN5_NUMBER = 649;
  * Cada estilo tenta primeiro os do mesmo jeito e só depois os outros, para a ficha nunca ficar sem imagem. Cada sprite
  * vem pela CDN e, se ela recusar, pelo GitHub, antes de passar ao próximo estilo.
  * `detail` é a resposta de /pokemon/{id} da PokéAPI.
+ * `female`: a fêmea dos Pokémon com diferença de gênero, só pelos campos `front_female` da API (a arte oficial não tem
+ * fêmea; no estilo 'static' entra a do HOME). Sem nenhum desses campos, ou se todos falharem, fica o sprite de sempre.
  */
-export function heroSpriteSources(detail, { shiny = false, style = '3d-animated' } = {}) {
+export function heroSpriteSources(detail, { shiny = false, style = '3d-animated', female = false } = {}) {
   const sprites = detail.sprites ?? {};
+  if (female && hasFemaleSprite(detail)) {
+    const other = sprites.other ?? {};
+    const pick = (group) => spriteCdnUrl(shiny ? group?.front_shiny_female : group?.front_female);
+    const flat2d = pick(sprites);
+    const gen5 = pick(sprites.versions?.['generation-v']?.['black-white']?.animated);
+    const showdown = pick(other.showdown);
+    const home = pick(other.home);
+    const order = {
+      '2d': [flat2d, gen5, showdown, home],
+      '2d-animated': [gen5, flat2d, showdown, home],
+      '3d-animated': [showdown, home, flat2d],
+      static: [home, showdown, flat2d],
+    }[style] ?? [showdown, home, flat2d];
+    const own = order.filter(Boolean).flatMap((url) => [url, spriteRawUrl(url)]).filter(Boolean);
+    return [...new Set([...own, ...heroSpriteSources(detail, { shiny, style })])];
+  }
   const other = sprites.other ?? {};
   const pick = (group) => spriteCdnUrl(shiny ? group?.front_shiny : group?.front_default);
   const variant = shiny ? 'shiny/' : '';
@@ -48,6 +66,9 @@ export function heroSpriteSources(detail, { shiny = false, style = '3d-animated'
 
   return [...new Set(order.filter(Boolean).flatMap((url) => [url, spriteRawUrl(url)]).filter(Boolean))];
 }
+
+/** Se a PokéAPI tem o sprite da fêmea (Pokémon com diferença visível entre os gêneros: Venusaur, Pikachu...). */
+export const hasFemaleSprite = (detail) => Boolean(detail?.sprites?.front_female);
 
 /** Arte oficial é desenho liso; o resto é pixel art e cresce sem borrar. */
 export const isPixelSprite = (url) => !url.includes('/official-artwork/');

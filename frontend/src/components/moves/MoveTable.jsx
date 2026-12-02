@@ -6,15 +6,19 @@ import { useIncrementalList } from '../../hooks/useIncrementalList';
 import { formatSlug } from '../../utils/filters';
 import { CELL, DAMAGE_CLASS_LABELS, HEAD, MOVE_NAME_BUTTON, ROW } from './moveTableStyles';
 import EmptyState from '../EmptyState';
+import { MOVE_FLAG_LABELS, TARGET_LABELS } from '../../utils/moveFilters';
 
-const COLUMN_COUNT = 7;
+// Conta as colunas escondidas por CSS também: o painel de quem aprende ocupa a linha inteira.
+const COLUMN_COUNT = 11;
+const formatPriority = (priority) => (priority > 0 ? `+${priority}` : priority < 0 ? `−${-priority}` : '0');
 // Linhas montadas por lote; as seguintes entram conforme a tabela rola.
 const BATCH_SIZE = 60;
 
 const learnersPanelId = (move) => `aprendem-${move}`;
 
 const MoveRow = memo(function MoveRow({ move, open, onToggle, onSelectMove, entryByName, onSelectPokemon }) {
-  const { slug, type, damageClass, power, accuracy, pp } = move;
+  const { slug, type, damageClass, power, accuracy, pp, priority, target, flags, generation } = move;
+  const flagText = flags.map((flag) => MOVE_FLAG_LABELS[flag]).join(', ');
   const panelId = learnersPanelId(slug);
   return (
     <>
@@ -29,6 +33,10 @@ const MoveRow = memo(function MoveRow({ move, open, onToggle, onSelectMove, entr
         <td className={`${CELL} text-right font-mono tabular-nums`}>{power ?? '—'}</td>
         <td className={`${CELL} text-right font-mono tabular-nums max-sm:hidden`}>{accuracy ? `${accuracy}%` : '—'}</td>
         <td className={`${CELL} text-right font-mono tabular-nums max-md:hidden`}>{pp ?? '—'}</td>
+        <td className={`${CELL} text-right font-mono tabular-nums max-md:hidden ${priority ? 'font-semibold' : 'text-smeargle-textDim'}`}>{formatPriority(priority)}</td>
+        <td className={`${CELL} text-smeargle-textDim max-lg:hidden`}>{TARGET_LABELS[target] ?? '—'}</td>
+        <td className={`${CELL} text-smeargle-textDim max-xl:hidden`}>{flagText || '—'}</td>
+        <td className={`${CELL} text-right font-mono tabular-nums max-lg:hidden`}>{generation}</td>
         <td className={`${CELL} text-right`}>
           <LearnersToggle move={slug} open={open} panelId={panelId} onToggle={() => onToggle(slug)} />
         </td>
@@ -49,7 +57,8 @@ const MoveRow = memo(function MoveRow({ move, open, onToggle, onSelectMove, entr
 
 /**
  * Todos os golpes, no desenho da tabela de TMs. O nome abre os detalhes do golpe e o botão "Pokémon"
- * abre, logo abaixo da linha, quem o aprende. `moves`: [{ slug, type, damageClass, power, accuracy, pp }].
+ * abre, logo abaixo da linha, quem o aprende.
+ * `moves`: [{ slug, type, damageClass, power, accuracy, pp, priority, target, flags, generation }].
  */
 function MoveTable({ moves, openMove, onToggleMove, onSelectMove, entryByName, onSelectPokemon, onClearFilters }) {
   const batch = useIncrementalList(moves, BATCH_SIZE);
@@ -60,8 +69,8 @@ function MoveTable({ moves, openMove, onToggleMove, onSelectMove, entryByName, o
 
   return (
     <>
-      {/* Largura de leitura: em telas largas as colunas se espalhavam e o botão "Pokémon" ia para a outra ponta. */}
-      <div className="paper-card max-w-5xl overflow-x-auto">
+      {/* Largura toda: prioridade, alvo, marcas e geração entram conforme a tela cresce. */}
+      <div className="paper-card overflow-x-auto">
         <table className="w-full border-collapse font-reading text-sm text-smeargle-text">
           <thead>
             <tr className="border-b border-umber/20 text-left">
@@ -71,6 +80,10 @@ function MoveTable({ moves, openMove, onToggleMove, onSelectMove, entryByName, o
               <th scope="col" className={`${HEAD} w-20 text-right`}>Poder</th>
               <th scope="col" className={`${HEAD} w-24 text-right max-sm:hidden`}>Precisão</th>
               <th scope="col" className={`${HEAD} w-16 text-right max-md:hidden`}>PP</th>
+              <th scope="col" className={`${HEAD} w-20 text-right max-md:hidden`}><abbr title="Prioridade" className="no-underline">Prio.</abbr></th>
+              <th scope="col" className={`${HEAD} w-36 max-lg:hidden`}>Alvo</th>
+              <th scope="col" className={`${HEAD} w-44 max-xl:hidden`}>Marcas</th>
+              <th scope="col" className={`${HEAD} w-16 text-right max-lg:hidden`}><abbr title="Geração" className="no-underline">Ger.</abbr></th>
               <th scope="col" className={`${HEAD} w-px text-right`}><span className="sr-only">Quem aprende</span></th>
             </tr>
           </thead>

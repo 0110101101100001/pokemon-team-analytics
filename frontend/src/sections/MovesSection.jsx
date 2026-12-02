@@ -14,11 +14,48 @@ import MOVE_LIST from '../data/moves.json';
 import { TYPE_NAMES, movePowerOf } from '../services/api';
 import { formatSlug } from '../utils/filters';
 import { createTextMatcher } from '../utils/textMatch';
+import { GENERATIONS, MOVE_FLAGS, POWER_RANGES, TARGET_GROUPS, matchesMoveFilters } from '../utils/moveFilters';
 
-// moves.json (scripts/build-moves.mjs): [slug, tipo, categoria, poder, precisão, PP, geração].
-const MOVES = MOVE_LIST.map(([slug, type, damageClass, power, accuracy, pp, generation]) => ({
-  slug, type, damageClass, power: movePowerOf({ name: slug, power }), accuracy, pp, generation,
+// moves.json (scripts/build-moves.mjs): [slug, tipo, categoria, poder, precisão, PP, geração, prioridade, alvo, marcas].
+const MOVES = MOVE_LIST.map(([slug, type, damageClass, power, accuracy, pp, generation, priority, target, flags]) => ({
+  slug, type, damageClass, power: movePowerOf({ name: slug, power }), accuracy, pp, generation, priority, target, flags,
 }));
+
+// Totais de cada aba, para o "N de total" do subtítulo.
+const specialTotal = (kind) => {
+  const { first, second } = specialMovesOf(kind, { term: '', type: '' });
+  return first.length + second.length;
+};
+const TOTALS = { learnable: MOVES.length, contest: CONTEST_MOVES.length, max: specialTotal('max'), z: specialTotal('z') };
+
+const FLAG_BUTTON =
+  'h-9 cursor-pointer whitespace-nowrap rounded-sm border-[1.5px] px-2.5 font-reading text-sm text-header-ink transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-pistachio/70';
+
+/** Marcas do golpe (contato, som, prioridade...): botões que se somam, os ligados com contorno pistache. */
+function FlagToggles({ value, onToggle }) {
+  return (
+    <div role="group" aria-label="Marcas do golpe" className="flex flex-wrap items-center gap-1.5">
+      {MOVE_FLAGS.map((flag) => {
+        const selected = value.includes(flag.value);
+        return (
+          <button
+            key={flag.value}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onToggle(flag.value)}
+            className={`${FLAG_BUTTON} ${
+              selected
+                ? 'border-paint-pistachio bg-header-solid font-semibold'
+                : 'border-[color:var(--control-border)] hover:border-header-ink'
+            }`}
+          >
+            {flag.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 // Golpes comuns (os que algum Pokémon aprende) e os especiais, que entram só por Dynamax ou cristal Z.
 const KINDS = [
@@ -57,6 +94,10 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
   const [query, setQuery] = useState('');
   const [moveType, setMoveType] = useState('');
   const [damageClass, setDamageClass] = useState('');
+  const [powerRange, setPowerRange] = useState('');
+  const [generation, setGeneration] = useState('');
+  const [target, setTarget] = useState('');
+  const [flags, setFlags] = useState([]);
   const [openMove, setOpenMove] = useState(null);
   const [detail, setDetail] = useState(null);
   const [kind, setKind] = useState('learnable');
@@ -68,11 +109,13 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
 
   const moves = useMemo(() => {
     const matches = createTextMatcher(deferredQuery);
+    const extra = { power: powerRange, generation, target, flags };
     return MOVES.filter((move) =>
       (!moveType || move.type === moveType) &&
       (!damageClass || move.damageClass === damageClass) &&
+      matchesMoveFilters(move, extra) &&
       matches(move.slug));
-  }, [moveType, damageClass, deferredQuery]);
+  }, [moveType, damageClass, powerRange, generation, target, flags, deferredQuery]);
 
   const specialFilters = useMemo(() => ({ term: deferredQuery, type: moveType }), [deferredQuery, moveType]);
   const contestMoves = useMemo(
@@ -86,6 +129,10 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
   }, [special, kind, specialFilters]);
 
   const handleQuery = useCallback((e) => setQuery(e.target.value), []);
+  const toggleFlag = useCallback(
+    (flag) => setFlags((current) => (current.includes(flag) ? current.filter((f) => f !== flag) : [...current, flag])),
+    [],
+  );
   const toggleMove = useCallback((slug) => setOpenMove((current) => (current === slug ? null : slug)), []);
   const closeDetail = useCallback(() => setDetail(null), []);
 
@@ -93,11 +140,18 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
 
   // Os mesmos selects na barra (sm+) e no sheet de filtros do celular.
   const categoryFilter = contest ? contestCategory : damageClass;
-  const filterCount = (moveType ? 1 : 0) + (categoryFilter ? 1 : 0);
+  // Poder, geração, alvo e marcas só existem nos golpes comuns; nas outras abas ficam guardados, sem valer.
+  const learnable = kind === 'learnable';
+  const extraCount = learnable ? [powerRange, generation, target].filter(Boolean).length + flags.length : 0;
+  const filterCount = (moveType ? 1 : 0) + (categoryFilter ? 1 : 0) + extraCount;
   const clearFilters = () => {
     setMoveType('');
     setContestCategory('');
     setDamageClass('');
+    setPowerRange('');
+    setGeneration('');
+    setTarget('');
+    setFlags([]);
   };
   const filterControls = (
     <>
@@ -121,6 +175,22 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
                 ))}
               </HeaderSelect>
             )}
+            {learnable && (
+              <>
+                <HeaderSelect label="Filtrar por faixa de poder" value={powerRange} onChange={(e) => setPowerRange(e.target.value)} className="lg:w-36 lg:shrink-0">
+                  <option value="" className={OPTION_CLASS}>Qualquer poder</option>
+                  {POWER_RANGES.map((range) => <option key={range.value} value={range.value} className={OPTION_CLASS}>{range.label}</option>)}
+                </HeaderSelect>
+                <HeaderSelect label="Filtrar por geração" value={generation} onChange={(e) => setGeneration(e.target.value)} className="lg:w-36 lg:shrink-0">
+                  <option value="" className={OPTION_CLASS}>Todas as gerações</option>
+                  {GENERATIONS.map((gen) => <option key={gen} value={gen} className={OPTION_CLASS}>Geração {gen}</option>)}
+                </HeaderSelect>
+                <HeaderSelect label="Filtrar por alvo" value={target} onChange={(e) => setTarget(e.target.value)} className="lg:w-40 lg:shrink-0">
+                  <option value="" className={OPTION_CLASS}>Qualquer alvo</option>
+                  {TARGET_GROUPS.map((group) => <option key={group.value} value={group.value} className={OPTION_CLASS}>{group.label}</option>)}
+                </HeaderSelect>
+              </>
+            )}
     </>
   );
 
@@ -130,15 +200,23 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
         <ToolbarRow rowFrom="lg">
           <div className="flex gap-1.5 lg:contents">
             <HeaderSearch label="Pesquisar golpe por nome" placeholder="Nome do golpe..." value={query} onChange={handleQuery} />
-            <MobileFilters count={filterCount} onClear={clearFilters}>{filterControls}</MobileFilters>
+            <MobileFilters count={filterCount} onClear={clearFilters}>
+              {filterControls}
+              {learnable && <FlagToggles value={flags} onToggle={toggleFlag} />}
+            </MobileFilters>
           </div>
-          <div className="grid grid-cols-2 gap-1.5 max-sm:hidden sm:gap-2 lg:contents">{filterControls}</div>
+          <div className={`grid grid-cols-2 gap-1.5 max-sm:hidden sm:gap-2 lg:contents ${learnable ? 'sm:grid-cols-3' : ''}`}>{filterControls}</div>
         </ToolbarRow>
+        {learnable && (
+          <div className="mt-2 pb-1 max-sm:hidden">
+            <FlagToggles value={flags} onToggle={toggleFlag} />
+          </div>
+        )}
       </HeaderToolbar>
 
       <SectionHeading
         title="Movimentos"
-        subtitle={<ResultCount count={count} singular="golpe" plural="golpes" query={deferredQuery} />}
+        subtitle={<ResultCount count={count} total={TOTALS[kind]} singular="golpe" plural="golpes" query={deferredQuery} />}
       />
 
       <KindTabs value={kind} onChange={setKind} />
@@ -147,7 +225,7 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
       {special && (
         <SpecialMoves kind={kind} filters={specialFilters} entryByName={entryByName} onSelectPokemon={onSelectPokemon} onClearFilters={clearFilters} />
       )}
-      {kind === 'learnable' && (
+      {learnable && (
         <MoveTable
           moves={moves}
           openMove={openMove}

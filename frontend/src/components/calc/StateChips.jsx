@@ -47,7 +47,7 @@ function gmaxStates({ volatiles = {} }, conditions) {
 }
 
 /**
- * Estado do lado num olhar: status (selo cheio), estágios (contorno oliva para cima, vermelho-escuro para baixo),
+ * Estado do lado em um olhar: status (selo cheio), estágios (contorno oliva para cima, vermelho-escuro para baixo),
  * condições do lado e o Bide em curso. Nada aparece quando o lado está limpo.
  */
 function StateChips({ side, conditions, className = '' }) {

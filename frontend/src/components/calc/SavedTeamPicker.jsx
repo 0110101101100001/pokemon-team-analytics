@@ -2,8 +2,8 @@ import { memo, useState } from 'react';
 import { MemberShortcut, SelectField, SourcePanel } from './SourcePanel';
 import { formatSlug } from '../../utils/filters';
 
-const NOTE = 'font-reading text-sm italic text-umber';
-const LINK = 'cursor-pointer font-semibold not-italic text-sepia underline underline-offset-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
+const NOTE = 'font-reading text-sm text-umber';
+const LINK = 'cursor-pointer font-semibold text-sepia underline underline-offset-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
 
 /**
  * Puxa um dos seus times (o em montagem no Team Builder e, com login, os salvos) para um dos lados:
@@ -31,7 +31,7 @@ function SavedTeamPicker({ teams, loggedIn, activeMember, defaultOpen = false, o
       {team && (
         <>
           {teams.length > 1 && (
-            <SelectField label="time" value={team.id} onChange={choose}>
+            <SelectField label="Time" value={team.id} onChange={choose}>
               {teams.map((source) => <option key={source.id} value={source.id}>{source.label}</option>)}
             </SelectField>
           )}

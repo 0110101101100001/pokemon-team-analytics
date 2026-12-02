@@ -16,8 +16,9 @@ import {
 import { fetchSmogonNames, fetchSmogonStats } from '../services/smogonMeta';
 import { blobStyle } from '../utils/blob';
 import { usePreferences } from '../preferences/usePreferences';
-import { heroSpriteSources, isPixelSprite, preloadHeroSprite } from '../services/sprites';
+import { hasFemaleSprite, heroSpriteSources, isPixelSprite, preloadHeroSprite } from '../services/sprites';
 import { FORMAT_STATS_TIER } from '../preferences/preferences';
+import { formatHeight, formatWeight } from '../utils/units';
 import { resolveSmogonName } from '../utils/smogon';
 import { SmeargleSway } from './SmeargleLoader';
 import BrushLoader from './BrushLoader';
@@ -441,12 +442,17 @@ export default function PokemonDrawer({
 
   const { values: preferences } = usePreferences();
   const [shiny, setShiny] = useState(preferences.shiny_sprites);
+  // A fêmea vale só para o Pokémon (ou forma) em que foi escolhida: outro id volta ao macho.
+  const [femaleId, setFemaleId] = useState(null);
   // Sprites por geração: o modal só monta (e só baixa imagens) depois do clique.
   const [spritesOpen, setSpritesOpen] = useState(false);
   // Menu "Mais ações" da barra de topo no celular; o cry dele usa a mesma lógica do botão do desktop.
   const [moreOpen, setMoreOpen] = useState(false);
   const cry = useCryPlayer({ criesUrl: detail?.cries?.latest, pokemonId: detail?.id });
-  const [activeTab, setActiveTab] = useState('overview');
+  // Aba de abertura (Preferências): lida em cada troca de Pokémon, sem refazer o carregamento quando muda.
+  const startTab = useRef(preferences.sheet_tab);
+  startTab.current = preferences.sheet_tab;
+  const [activeTab, setActiveTab] = useState(preferences.sheet_tab);
 
   const [smogon, setSmogon] = useState(null);
   const [smogonLoading, setSmogonLoading] = useState(false);
@@ -478,9 +484,9 @@ export default function PokemonDrawer({
     let active = true;
     formRequestRef.current++;
     setLoading(true);
-    setActiveTab('overview');
-    // Outro Pokémon: o learnset só volta a ser baixado se a aba Movimentos for aberta de novo.
-    setMovesVisited(false);
+    setActiveTab(startTab.current);
+    // Outro Pokémon: o learnset só volta a ser baixado se a aba Movimentos for aberta (ou for a de abertura).
+    setMovesVisited(startTab.current === 'moves');
     const cleanName = getCleanPokemonName(pokemonName);
 
     (async () => {
@@ -620,6 +626,10 @@ export default function PokemonDrawer({
   }, []);
 
   const toggleShiny = useCallback(() => setShiny((s) => !s), []);
+  const genderDiff = hasFemaleSprite(detail);
+  const female = genderDiff && femaleId === detail.id;
+  const genderLabel = female ? 'Fêmea (trocar para macho)' : 'Macho (trocar para fêmea)';
+  const toggleFemale = useCallback(() => setFemaleId((current) => (current === detail?.id ? null : detail?.id ?? null)), [detail?.id]);
 
   // A outra cor (shiny ou normal) fica pronta antes do clique no botão Shiny:
   // - com prioridade baixa, quando o sprite atual termina de carregar e o navegador fica livre;
@@ -659,8 +669,8 @@ export default function PokemonDrawer({
   }, [moveset, activeLearnMethod, movesetSearch]);
 
   const heroSources = useMemo(
-    () => (detail ? heroSpriteSources(detail, { shiny, style: preferences.sprite_style }) : []),
-    [detail, shiny, preferences.sprite_style],
+    () => (detail ? heroSpriteSources(detail, { shiny, style: preferences.sprite_style, female }) : []),
+    [detail, shiny, preferences.sprite_style, female],
   );
 
   const spreads = useMemo(() => topSpreads(smogon?.spreads, 2), [smogon]);
@@ -736,6 +746,18 @@ export default function PokemonDrawer({
           >
             <Sparkles className="h-5 w-5" aria-hidden="true" />
           </button>
+          {genderDiff && (
+            <button
+              type="button"
+              onClick={toggleFemale}
+              aria-label={genderLabel}
+              title={genderLabel}
+              className={`${MOBILE_ICON_BUTTON} font-serif text-xl font-bold`}
+              style={{ color: female ? 'var(--gender-female)' : 'var(--gender-male)' }}
+            >
+              <span aria-hidden="true">{female ? '♀' : '♂'}</span>
+            </button>
+          )}
           <button
             type="button"
             // Foco explícito: no toque (Safari) o botão não recebe foco, e é para ele que o foco volta ao fechar.
@@ -759,8 +781,11 @@ export default function PokemonDrawer({
             {shiny && (
               <Sparkles role="img" aria-label="Versão shiny" className="absolute -top-1 -right-1 w-5 h-5 text-secondary-icon md:drop-shadow-sm" />
             )}
+            {female && (
+              <span role="img" aria-label="Fêmea" className="absolute -left-1 -top-1 font-serif text-lg font-bold leading-none" style={{ color: 'var(--gender-female)' }}>♀</span>
+            )}
             <div className="h-[84px] w-[84px] sm:h-20 sm:w-20">
-              <HeroSprite key={`${detail.id}-${shiny}-${preferences.sprite_style}`} sources={heroSources} alt={displayName} onLoad={preloadOtherColorSoon} />
+              <HeroSprite key={`${detail.id}-${shiny}-${female}-${preferences.sprite_style}`} sources={heroSources} alt={displayName} onLoad={preloadOtherColorSoon} />
             </div>
           </div>
 
@@ -845,6 +870,21 @@ export default function PokemonDrawer({
               <Sparkles className="w-4 h-4" aria-hidden="true" />
               <span className="hidden sm:inline">Shiny</span>
             </button>
+            {/* Só nos Pokémon com diferença visível entre os gêneros: o botão diz qual está na tela e troca para o outro. */}
+            {genderDiff && (
+              <button
+                type="button"
+                onClick={toggleFemale}
+                aria-label={genderLabel}
+                title={genderLabel}
+                className={`${ROUND_BUTTON} ${ROUND_IDLE} px-3 text-xs font-bold`}
+              >
+                <span aria-hidden="true" className="font-serif text-base leading-none" style={{ color: female ? 'var(--gender-female)' : 'var(--gender-male)' }}>
+                  {female ? '♀' : '♂'}
+                </span>
+                <span aria-hidden="true" className="hidden lg:inline">{female ? 'Fêmea' : 'Macho'}</span>
+              </button>
+            )}
             <PokemonCry criesUrl={detail.cries?.latest} pokemonId={detail.id} label={`Ouvir o cry de ${displayName}`} />
             <button
               type="button"
@@ -913,7 +953,7 @@ export default function PokemonDrawer({
                   <div className="flex items-center gap-2 p-2.5 rounded-md bg-paper/80 border border-ink/10">
                     <div>
                       <span className="block text-xs font-semibold text-umber">Altura</span>
-                      <span className="block text-xs font-bold text-ink">{(detail.height / 10).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m</span>
+                      <span className="block text-xs font-bold text-ink">{formatHeight(detail.height / 10, preferences.units)}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 p-2.5 rounded-md bg-paper/80 border border-ink/10">
@@ -921,7 +961,7 @@ export default function PokemonDrawer({
                       <span className="block text-xs font-semibold text-umber">Peso</span>
                       <span className="text-xs font-bold text-ink">
                         {detail.weight
-                          ? `${(detail.weight / 10).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg`
+                          ? formatWeight(detail.weight / 10, preferences.units)
                           : 'Sem peso registrado'}
                       </span>
                     </div>

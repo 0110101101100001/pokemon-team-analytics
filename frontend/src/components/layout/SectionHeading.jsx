@@ -38,12 +38,16 @@ export default function SectionHeading({ title, subtitle, aside, wideSubtitle = 
 /**
  * Contagem do subtítulo, igual em todas as abas: o número em destaque, a palavra no singular ou plural e, com uma
  * busca, o termo entre aspas. Ex.: <ResultCount count={3} singular="golpe" plural="golpes" query="thunder" />.
+ * Com `total`, vira "3 de 834 golpes" (a palavra concorda com o total).
  */
-export function ResultCount({ count, singular, plural, query = '' }) {
+export function ResultCount({ count, total, singular, plural, query = '' }) {
   const term = query.trim();
+  const counted = total ?? count;
   return (
     <>
-      <span className="font-mono font-semibold tabular-nums text-ink">{count}</span> {count === 1 ? singular : plural}
+      <span className="font-mono font-semibold tabular-nums text-ink">{count}</span>
+      {total != null && <> de <span className="font-mono tabular-nums">{total}</span></>}
+      {' '}{counted === 1 ? singular : plural}
       {term && <> para <span className="font-serif italic">“{term}”</span></>}
     </>
   );

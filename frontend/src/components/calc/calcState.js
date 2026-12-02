@@ -20,7 +20,7 @@ export function defaultHits(move) {
   return Math.min(Math.max(3, move.minHits), move.maxHits);
 }
 
-/** Golpe num dos quatro espaços, com o crítico, os acertos e o modo ('' normal, 'z', 'max' ou 'gmax') escolhidos. */
+/** Golpe em um dos quatro espaços, com o crítico, os acertos e o modo ('' normal, 'z', 'max' ou 'gmax') escolhidos. */
 export const createMoveSlot = (move = null) => ({ move, hits: defaultHits(move), crit: false, mode: '' });
 
 export const createSide = () => ({
@@ -41,6 +41,8 @@ export const createSide = () => ({
   // Tipo Tera ativo ('' = sem Terastal; 'stellar' = Tera Stellar).
   tera: '',
   set: createBattleSet(),
+  // Distribuição padrão da conta ('offense' | 'bulk') à espera dos atributos base para virar EVs e natureza.
+  pendingSpread: null,
   // '' = a primeira habilidade da espécie, assim que os dados chegarem.
   ability: '',
   item: '',
@@ -67,10 +69,12 @@ export const createSide = () => ({
  * Lado montado a partir de um Pokémon do Team Builder: traz o set, o item, a habilidade, o Tera e os golpes.
  * O Tera do set já entra ativo, como no fim do turno em que o Pokémon terastaliza.
  */
-export function sideFromPokemon(pokemon, set = null, { level = null } = {}) {
+export function sideFromPokemon(pokemon, set = null, { level = null, spread = 'none' } = {}) {
   const side = createSide();
-  // Sem set (escolhido à mão), entra com o nível padrão da conta (Configurações → Preferências), se houver.
-  if (!set) return { ...side, pokemon, set: level ? { ...side.set, level } : side.set };
+  // Sem set (escolhido à mão), entra com o nível e a distribuição padrão da conta (Configurações → Preferências).
+  if (!set) {
+    return { ...side, pokemon, set: level ? { ...side.set, level } : side.set, pendingSpread: spread === 'none' ? null : spread };
+  }
   return {
     ...side,
     pokemon,

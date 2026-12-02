@@ -71,6 +71,25 @@ export const createBattleSet = () => ({
   moves: [null, null, null, null],
 });
 
+/**
+ * EVs e natureza da preferência "Distribuição padrão" para os atributos base `base` ({ hp, atk, ... }):
+ * - 'offense': 252 no ataque mais alto, 252 em Velocidade e 4 em HP; a natureza sobe esse ataque e baixa o outro.
+ * - 'bulk': 252 em HP, 252 na defesa mais alta e 4 na outra; a natureza sobe essa defesa e baixa o ataque menor.
+ * 'none' (ou desconhecido) devolve o set como veio.
+ */
+export function withSpread(set, base, spread) {
+  if (!base || (spread !== 'offense' && spread !== 'bulk')) return set;
+  const physical = base.atk >= base.spa;
+  if (spread === 'offense') {
+    const attack = physical ? 'atk' : 'spa';
+    return { ...set, nature: physical ? 'adamant' : 'modest', evs: { ...fill(0), [attack]: MAX_EV, spe: MAX_EV, hp: 4 } };
+  }
+  const [main, other] = base.def >= base.spd ? ['def', 'spd'] : ['spd', 'def'];
+  const lowered = physical ? 'spa' : 'atk';
+  const nature = NATURES.find((entry) => entry.plus === main && entry.minus === lowered).name;
+  return { ...set, nature, evs: { ...fill(0), hp: MAX_EV, [main]: MAX_EV, [other]: 4 } };
+}
+
 /** Completa e saneia um set vindo do armazenamento (times salvos antes de existirem sets chegam sem ele). */
 export function normalizeBattleSet(stored) {
   const base = createBattleSet();

@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Marca do Smeargle (SmeargleMark em src/components/InkDecor.jsx) sobre papel, nas cores do tema padrão. -->
+  <!-- Marca do Smeargle (SmeargleMark em src/components/InkDecor.jsx) sobre papel, nas cores do tema padrão, sem a ponta verde. -->
   <rect width="64" height="64" rx="12" fill="#efe6d6"/>
   <g transform="translate(32 33) rotate(-32) scale(1.1) translate(-33 -11)">
     <path fill="#3b2e25" stroke="#3b2e25" stroke-width="3.2" stroke-linejoin="round" d="M3.2 17.4C9 11.6 15.6 9.1 22.4 10.4c6.2 1.2 11.2 5 17.4 5.2 4.4.1 8.1-1.8 10.4-5.1.5-.7 1.6-.3 1.4.6-1.1 5.1-5.6 8.7-11.1 9.2-7.1.6-12.6-3.3-18.6-4.4-6.1-1.1-11.7.6-17.2 3.4-1.1.6-2.1-.9-1.5-1.9z"/>
-    <path fill="#4f8a32" stroke="#4f8a32" stroke-width="1.6" stroke-linejoin="round" d="M49.6 12.2c.9-4 4.2-8.3 8.6-9.6 3.4-1 6 .9 5.4 4.2-.7 3.9-4.8 7-9.2 7.2-2.3.1-4.1-.5-4.8-1.8z"/>
   </g>
 </svg>

@@ -537,9 +537,9 @@
   --control-border: color-mix(in srgb, var(--header-ink) 70%, transparent);
   --kbd-text: var(--header-ink);
   --kbd-border: color-mix(in srgb, var(--header-ink) 70%, transparent);
-  /* Gênero na ficha: o azul e o magenta de sempre, misturados à tinta do tema (escurecem nos claros, clareiam nos escuros). */
-  --gender-male: color-mix(in srgb, #4f6d8a 55%, var(--ink));
-  --gender-female: color-mix(in srgb, #9e3d64 55%, var(--ink));
+  /* Gênero na ficha: azul e rosa vivos com só um pouco da tinta do tema, no limite dos 4,5:1 (o Heracross e o Zoroark são os mais justos). */
+  --gender-male: color-mix(in srgb, #3b7dc4 70%, var(--ink));
+  --gender-female: color-mix(in srgb, #d44a84 68%, var(--ink));
   /* Header: fundo dos botões e das pinceladas, sempre um pouco mais escuro que o papel do header. */
   --header-solid: color-mix(in srgb, var(--header) 88%, #000000);
   /* Placeholder da busca do header (o campo é transparente, então o fundo é o --header): ≥4,5:1, medido no teste. */
@@ -587,4 +587,16 @@ html.theme-switching *::after {
   html.theme-switching *::after {
     transition: none !important;
   }
+}
+
+/*
+  Contraste alto (Configurações → Preferências): texto secundário, rótulos e bordas puxados para a tinta do tema.
+  Vem depois dos derivados e com mais especificidade (:root com classe), então vale em todos os temas.
+*/
+:root.high-contrast {
+  --ink-soft: color-mix(in srgb, var(--ink) 94%, var(--bg));
+  --muted: color-mix(in srgb, var(--ink) 90%, var(--secondary));
+  --secondary-text: color-mix(in srgb, var(--secondary) 30%, var(--ink));
+  --border: color-mix(in srgb, var(--ink) 45%, var(--surface));
+  --border-strong: var(--ink);
 }

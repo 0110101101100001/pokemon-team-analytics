@@ -1,4 +1,5 @@
 import { rarityOf } from './rarity';
+import { hasGenderDifference } from './genderDifferences';
 
 export const DEX_SIZE = 1025;
 
@@ -74,6 +75,7 @@ function resolveSpeciesId(formName, speciesIds) {
  * também entram: herdam o número da espécie (ficando logo depois dela), mas têm seu próprio id,
  * os seus tipos e a geração em que foram lançadas (Alola 7, Galar/Hisui 8, Paldea 9).
  * `hasMega`/`hasGmax` valem para a variedade exata (Slowbro tem Mega; Slowbro de Galar, não).
+ * `hasGenderDiff`: macho e fêmea diferentes (utils/genderDifferences).
  */
 export function buildPokedexEntries({ pokemon, typeIndex, eggGroupIndex = null, species = null }) {
   const speciesIds = species ? new Map(species.map((s) => [s.name, idFromUrl(s.url)])) : null;
@@ -103,6 +105,7 @@ export function buildPokedexEntries({ pokemon, typeIndex, eggGroupIndex = null, 
       rarity: rarityOf(number),
       hasMega: megaBases.has(name),
       hasGmax: gmaxBases.has(name),
+      hasGenderDiff: hasGenderDifference(number, name, isForm),
     });
   }
 

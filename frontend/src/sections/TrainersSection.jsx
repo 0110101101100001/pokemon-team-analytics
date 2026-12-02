@@ -10,7 +10,7 @@ import HeaderToolbar from '../components/layout/HeaderToolbar';
 import MobileFilters from '../components/layout/MobileFilters';
 import SectionHeading, { ResultCount } from '../components/layout/SectionHeading';
 import { TYPE_NAMES } from '../services/api';
-import { fetchTrainers } from '../services/trainers';
+import { fetchTrainers, subscribeTrainers } from '../services/trainers';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { getHeaderHeight } from '../components/layout/headerHeight';
 import { useHashOverlay, useHashRoute } from '../hooks/useHashPath';
@@ -83,6 +83,8 @@ function useTrainers() {
       .catch(() => setState({ status: 'error', trainers: [] }));
   }, []);
   useEffect(load, [load]);
+  // A lista guardada aparece primeiro; se o banco mandar outra, ela substitui a da tela.
+  useEffect(() => subscribeTrainers((trainers) => setState({ status: 'ready', trainers })), []);
   return { ...state, retry: load };
 }
 

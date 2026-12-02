@@ -2,11 +2,12 @@ import { memo } from 'react';
 import PokemonTypeBadge, { TYPE_INK } from '../PokemonTypeBadge';
 import TrainerSprite from './TrainerSprite';
 import { MIXED_TYPE, roleLabel } from '../../utils/trainers';
+import { blobStyleForSlug } from '../../utils/blob';
 
 const MIXED_INK = '#8A704A';
 
-export const blotColor = (type) =>
-  `color-mix(in srgb, ${TYPE_INK[type]?.border ?? MIXED_INK} 30%, var(--surface))`;
+/** A mesma mancha dos cards da Pokédex (.blob), na tinta da especialidade do treinador. */
+export const trainerBlobStyle = (trainer) => blobStyleForSlug(trainer.slug, TYPE_INK[trainer.type]?.border ?? MIXED_INK);
 
 export function SpecialtyStamp({ type }) {
   if (type !== MIXED_TYPE) return <PokemonTypeBadge type={type} />;
@@ -41,7 +42,7 @@ function TrainerCard({ trainer, entryByName, onOpen }) {
       />
 
       <div className="relative isolate mb-2 flex h-[104px] items-center justify-center">
-        <span aria-hidden="true" className="print-blot absolute -z-10 h-[88%] aspect-[1.1]" style={{ backgroundColor: blotColor(trainer.type) }} />
+        <span aria-hidden="true" className="blob absolute -z-10 h-[88%] aspect-[1.1]" style={trainerBlobStyle(trainer)} />
         <TrainerSprite trainer={trainer} entryByName={entryByName} />
       </div>
 

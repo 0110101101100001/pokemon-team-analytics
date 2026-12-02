@@ -395,6 +395,9 @@ const FIXED_SELECTS = [
 // O filtro de builds é um interruptor: o mesmo botão liga e desliga.
 const BUILDS_FILTER = createFilter('builds', 'with');
 const BUILDS_KEY = filterKey(BUILDS_FILTER);
+// Interruptor também: só os Pokémon com macho e fêmea diferentes.
+const GENDER_FILTER = createFilter('gender', 'with');
+const GENDER_KEY = filterKey(GENDER_FILTER);
 
 function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], onRemoveFilter }) {
   const handleSelect = useCallback((type) => (e) => {
@@ -414,6 +417,11 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
   const toggleBuilds = useCallback(
     () => (buildsOn ? onRemoveFilter?.(BUILDS_KEY) : onAddFilter(BUILDS_FILTER)),
     [buildsOn, onAddFilter, onRemoveFilter],
+  );
+  const genderOn = activeFilters.some((filter) => filterKey(filter) === GENDER_KEY);
+  const toggleGender = useCallback(
+    () => (genderOn ? onRemoveFilter?.(GENDER_KEY) : onAddFilter(GENDER_FILTER)),
+    [genderOn, onAddFilter, onRemoveFilter],
   );
 
   const addAbility = useCallback((slug) => onAddFilter(createFilter('ability', slug)), [onAddFilter]);
@@ -443,7 +451,7 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
         </HeaderSelect>
       </div>
 
-      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:mt-2 sm:grid-cols-3 sm:gap-2 lg:grid-cols-6">
+      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:mt-2 sm:grid-cols-3 sm:gap-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto_auto]">
         <HeaderSelect label="Estatísticas de uso na Smogon" value={smogonValue} onChange={handleSmogon} className="">
           <option value="" className={OPTION_CLASS}>Smogon: Todos</option>
           {FIXED_FILTERS.smogon.map(({ value, option }) => (
@@ -461,11 +469,21 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
           type="button"
           onClick={toggleBuilds}
           aria-pressed={buildsOn}
-          className={`${HEADER_BUTTON_CLASS} ${buildsOn ? 'border-paint-pistachio font-semibold' : ''}`}
+          className={`${HEADER_BUTTON_CLASS} whitespace-nowrap ${buildsOn ? 'border-paint-pistachio font-semibold' : ''}`}
         >
           <NotebookPen className="w-4 h-4 shrink-0" aria-hidden="true" />
           Com build da Smogon
           <BrushUnderline color="var(--header-underline)" active={buildsOn} className="inset-x-3 bottom-1 h-[4px] w-[calc(100%-1.5rem)]" />
+        </button>
+        <button
+          type="button"
+          onClick={toggleGender}
+          aria-pressed={genderOn}
+          className={`${HEADER_BUTTON_CLASS} whitespace-nowrap ${genderOn ? 'border-paint-pistachio font-semibold' : ''}`}
+        >
+          <span aria-hidden="true" className="font-serif text-base leading-none">♂♀</span>
+          Diferença de gênero
+          <BrushUnderline color="var(--header-underline)" active={genderOn} className="inset-x-3 bottom-1 h-[4px] w-[calc(100%-1.5rem)]" />
         </button>
       </div>
 

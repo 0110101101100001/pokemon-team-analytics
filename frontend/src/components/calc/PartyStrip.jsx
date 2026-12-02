@@ -8,12 +8,12 @@ import { formatSlug } from '../../utils/filters';
 const STATUS_SHORT = { burn: 'BRN', poison: 'PSN', toxic: 'TOX', paralysis: 'PAR', sleep: 'SLP', freeze: 'FRZ' };
 
 function memberState({ currentHp, status }) {
-  if (currentHp === 0) return 'caiu';
-  return [currentHp == null ? 'cheio' : `${currentHp} PS`, STATUS_SHORT[status]].filter(Boolean).join(' · ');
+  if (currentHp === 0) return 'Caiu';
+  return [currentHp == null ? 'Cheio' : `${currentHp} PS`, STATUS_SHORT[status]].filter(Boolean).join(' · ');
 }
 
 /**
- * Reservas do lado: tocar numa põe o Pokémon em campo antes da batalha começar e, com ela em andamento,
+ * Reservas do lado: tocar em uma põe o Pokémon em campo antes da batalha começar e, com ela em andamento,
  * escolhe a troca para o próximo turno. `planned` é o uid da troca já escolhida.
  */
 function PartyStrip({ bench, pool, planned, inBattle, onBring, onAdd, onRemove }) {
@@ -30,8 +30,8 @@ function PartyStrip({ bench, pool, planned, inBattle, onBring, onAdd, onRemove }
       <div className="flex items-baseline gap-2">
         <span className="font-hand text-lg leading-none text-sepia">Reservas</span>
         {bench.length > 0 && (
-          <span className="font-reading text-xs italic text-umber">
-            {inBattle ? 'toque para trocar no próximo turno' : 'toque para pôr em campo'}
+          <span className="font-reading text-xs text-umber">
+            {inBattle ? 'Toque para trocar no próximo turno' : 'Toque para pôr em campo'}
           </span>
         )}
         {room && (
@@ -42,7 +42,7 @@ function PartyStrip({ bench, pool, planned, inBattle, onBring, onAdd, onRemove }
             className="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-sm px-1.5 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
           >
             <Plus className="h-3 w-3" aria-hidden="true" />
-            reserva
+            Reserva
           </button>
         )}
       </div>

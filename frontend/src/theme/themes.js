@@ -1,5 +1,5 @@
 /*
-  Os dezesseis temas, num objeto só: id, nome, grupo (claro ou escuro), descrição e os arquivos de logo em public/.
+  Os dezesseis temas, em um objeto só: id, nome, grupo (claro ou escuro), o Pokémon da prévia e os arquivos de logo em public/.
   As cores moram em themes.css (a fonte única); a lista de ids se repete no script do <head> de index.html,
   que roda antes de qualquer módulo. O nome do arquivo de logo é a fonte da verdade: o Darkrai usa os de
   "darkraishiny". As completas de 372 × 96 saem de design/logos pelo scripts/build-logos.mjs, que também gera as WebP
@@ -22,69 +22,53 @@ const pokemon = (number, types, shiny = false, species = null) => ({ number, typ
 
 export const THEMES = [
   {
-    id: 'smeargle', name: 'Smeargle', group: 'light', pokemon: pokemon(235, ['normal']),
-    description: 'Papel creme, tinta marrom e destaque verde.', ...logos('smeargle'),
+    id: 'smeargle', name: 'Smeargle', group: 'light', pokemon: pokemon(235, ['normal']), ...logos('smeargle'),
   },
   {
-    id: 'wailord', name: 'Wailord', group: 'light', pokemon: pokemon(321, ['water']),
-    description: 'Azul-escuro sobre papel claro.', ...logos('wailord'),
+    id: 'wailord', name: 'Wailord', group: 'light', pokemon: pokemon(321, ['water']), ...logos('wailord'),
   },
   {
-    id: 'empoleon', name: 'Empoleon', group: 'light', pokemon: pokemon(395, ['water', 'steel']),
-    description: 'Azul-marinho com detalhes dourados.', ...logos('empoleon'),
+    id: 'empoleon', name: 'Empoleon', group: 'light', pokemon: pokemon(395, ['water', 'steel']), ...logos('empoleon'),
   },
   {
-    id: 'groudon', name: 'Groudon', group: 'dark', pokemon: pokemon(383, ['ground']),
-    description: 'Fundo escuro com destaque laranja-avermelhado.', ...logos('groudon'),
+    id: 'groudon', name: 'Groudon', group: 'dark', pokemon: pokemon(383, ['ground']), ...logos('groudon'),
   },
   {
-    id: 'zoroark', name: 'Zoroark', group: 'dark', pokemon: pokemon(571, ['dark']),
-    description: 'Cinza-escuro com carmim e turquesa.', ...logos('zoroark'),
+    id: 'zoroark', name: 'Zoroark', group: 'dark', pokemon: pokemon(571, ['dark']), ...logos('zoroark'),
   },
   {
-    id: 'chandelure', name: 'Chandelure', group: 'dark', pokemon: pokemon(609, ['ghost', 'fire']),
-    description: 'Fundo escuro com lilás e dourado.', ...logos('chandelure'),
+    id: 'chandelure', name: 'Chandelure', group: 'dark', pokemon: pokemon(609, ['ghost', 'fire']), ...logos('chandelure'),
   },
   {
-    id: 'serperior', name: 'Serperior', group: 'light', pokemon: pokemon(497, ['grass']),
-    description: 'Verde-folha com dourado.', ...logos('serperior'),
+    id: 'serperior', name: 'Serperior', group: 'light', pokemon: pokemon(497, ['grass']), ...logos('serperior'),
   },
   {
-    id: 'pikachu', name: 'Pikachu', group: 'light', pokemon: pokemon(25, ['electric']),
-    description: 'Amarelo com traço preto.', ...logos('pikachu'),
+    id: 'pikachu', name: 'Pikachu', group: 'light', pokemon: pokemon(25, ['electric']), ...logos('pikachu'),
   },
   {
-    id: 'sylveon', name: 'Sylveon', group: 'light', pokemon: pokemon(700, ['fairy']),
-    description: 'Rosa-claro com azul.', ...logos('sylveon'),
+    id: 'sylveon', name: 'Sylveon', group: 'light', pokemon: pokemon(700, ['fairy']), ...logos('sylveon'),
   },
   {
-    id: 'haxorus', name: 'Haxorus', group: 'dark', pokemon: pokemon(612, ['dragon']),
-    description: 'Preto com ouro-oliva e vermelho.', ...logos('haxorus'),
+    id: 'haxorus', name: 'Haxorus', group: 'dark', pokemon: pokemon(612, ['dragon']), ...logos('haxorus'),
   },
   {
-    id: 'heracross', name: 'Heracross', group: 'dark', pokemon: pokemon(214, ['bug', 'fighting']),
-    description: 'Azul-escuro com amarelo.', ...logos('heracross'),
+    id: 'heracross', name: 'Heracross', group: 'dark', pokemon: pokemon(214, ['bug', 'fighting']), ...logos('heracross'),
   },
   {
-    id: 'darkrai', name: 'Darkrai Shiny', group: 'dark', pokemon: pokemon(491, ['dark'], true),
-    description: 'Roxo-escuro com ciano.', ...logos('darkraishiny'),
+    id: 'darkrai', name: 'Darkrai Shiny', group: 'dark', pokemon: pokemon(491, ['dark'], true), ...logos('darkraishiny'),
   },
   {
-    id: 'aggron', name: 'Aggron', group: 'dark', pokemon: pokemon(306, ['steel', 'rock']),
-    description: 'Cinza-aço com azul.', ...logos('aggron'),
+    id: 'aggron', name: 'Aggron', group: 'dark', pokemon: pokemon(306, ['steel', 'rock']), ...logos('aggron'),
   },
   {
     // O id tem hífen; os arquivos de logo, não (logo-ninetalesshiny.png).
-    id: 'ninetales-shiny', name: 'Ninetales Shiny', group: 'dark', pokemon: pokemon(38, ['fire'], true, 'ninetales'),
-    description: 'Fundo escuro com prata e azul-gelo.', ...logos('ninetalesshiny'),
+    id: 'ninetales-shiny', name: 'Ninetales Shiny', group: 'dark', pokemon: pokemon(38, ['fire'], true, 'ninetales'), ...logos('ninetalesshiny'),
   },
   {
-    id: 'staraptor', name: 'Staraptor', group: 'light', pokemon: pokemon(398, ['normal', 'flying']),
-    description: 'Cinza com destaque laranja.', ...logos('staraptor'),
+    id: 'staraptor', name: 'Staraptor', group: 'light', pokemon: pokemon(398, ['normal', 'flying']), ...logos('staraptor'),
   },
   {
-    id: 'maushold', name: 'Maushold', group: 'light', pokemon: pokemon(925, ['normal']),
-    description: 'Papel bem claro com rosa.', ...logos('maushold'),
+    id: 'maushold', name: 'Maushold', group: 'light', pokemon: pokemon(925, ['normal']), ...logos('maushold'),
   },
 ];
 

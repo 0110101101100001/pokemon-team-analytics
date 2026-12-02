@@ -3,8 +3,9 @@
 // armazenamento bloqueado), tudo segue funcionando só com a rede.
 
 const DB_NAME = 'smearglepedia-cache';
-// Subir a versão descarta tudo o que foi guardado antes (ex.: mudança no formato salvo).
-const DB_VERSION = 1;
+// Versão do cache. Subir o número recria o banco no navegador (onupgradeneeded) e apaga todas as chaves antigas:
+// é o jeito de tirar de circulação um dado guardado que ficou errado. v2: a lista da Liga com Legends: Z-A.
+export const CACHE_VERSION = 2;
 const STORE = 'pokeapi';
 const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
@@ -13,7 +14,7 @@ let dbRequest = null;
 function openDb() {
   dbRequest ??= new Promise((resolve) => {
     try {
-      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      const request = indexedDB.open(DB_NAME, CACHE_VERSION);
       request.onupgradeneeded = () => {
         const db = request.result;
         if (db.objectStoreNames.contains(STORE)) db.deleteObjectStore(STORE);
@@ -67,4 +68,24 @@ export async function withPersistentCache(key, maxAgeMs, load) {
   const data = await load();
   writeCached(key, data);
   return data;
+}
+
+/**
+ * Stale-while-revalidate: devolve na hora o que está guardado sob `key` e, em paralelo, busca de novo com `load()`.
+ * O resultado novo é gravado e, se for diferente do guardado, entregue a `onUpdate`: o banco prevalece já nesta
+ * visita. Sem nada guardado, espera a rede. Se a revalidação falhar, o guardado continua valendo.
+ */
+export async function staleWhileRevalidate(key, load, onUpdate) {
+  const stored = await readCached(key, Infinity);
+  const fresh = load().then((data) => {
+    writeCached(key, data);
+    return data;
+  });
+  if (stored === undefined) return fresh;
+  fresh
+    .then((data) => {
+      if (JSON.stringify(data) !== JSON.stringify(stored)) onUpdate?.(data);
+    })
+    .catch((error) => console.warn(`Revalidação de ${key} falhou; mantendo o guardado:`, error));
+  return stored;
 }

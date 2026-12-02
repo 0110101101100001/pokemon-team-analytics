@@ -1,5 +1,5 @@
 import { memo, useCallback, useId, useMemo, useState } from 'react';
-import { ChevronDown, Feather, Gem, Loader2, Minus, Plus, RotateCcw, TriangleAlert, Wind } from 'lucide-react';
+import { ChevronDown, Loader2, Minus, Plus, RotateCcw, TriangleAlert } from 'lucide-react';
 import HpBar from './HpBar';
 import MoveSlot from './MoveSlot';
 import PartyStrip from './PartyStrip';
@@ -28,7 +28,7 @@ const formLabel = (form, baseName) => formatSlug(form.slice(baseName.length + 1)
 
 const stageLabel = (stage) => (stage > 0 ? `+${stage}` : `${stage}`.replace('-', '−'));
 const boostSummary = (boosts) =>
-  BOOST_KEYS.filter((key) => boosts[key]).map((key) => `${stageLabel(boosts[key])} ${STAT_LABELS[key]}`).join(' · ') || 'nenhum';
+  BOOST_KEYS.filter((key) => boosts[key]).map((key) => `${stageLabel(boosts[key])} ${STAT_LABELS[key]}`).join(' · ') || 'Nenhum';
 const STEP_BUTTON = 'flex h-full w-6 shrink-0 cursor-pointer items-center justify-center text-umber transition-colors hover:bg-umber/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-30';
 
 /**
@@ -86,6 +86,29 @@ function Field({ label, children, className = '' }) {
     <label className={`block min-w-0 ${className}`}>
       <span className="mb-0.5 block font-hand text-base leading-none text-umber">{label}</span>
       {children}
+    </label>
+  );
+}
+
+/** Nível editável: o campo aceita ficar vazio enquanto se digita e só grava um nível válido (1 a 100). */
+function LevelInput({ level, onChange }) {
+  const [draft, setDraft] = useState(null);
+  return (
+    <label className="flex shrink-0 items-center gap-1.5">
+      <span className="font-hand text-base leading-none text-umber">Nível</span>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={100}
+        value={draft ?? level}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          if (e.target.value !== '') onChange(clampLevel(e.target.value));
+        }}
+        onBlur={() => setDraft(null)}
+        className="paper-field h-9 w-14 px-1 text-center font-mono tabular-nums"
+      />
     </label>
   );
 }
@@ -148,41 +171,27 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                   <PokemonTypeBadge key={type} type={type} className={side.tera && side.tera !== 'stellar' ? 'line-through opacity-50' : ''} />
                 ))}
                 {side.tera && (
-                  <span className="inline-flex items-center gap-1 rounded-sm border border-[#BFA2F2]/70 bg-[#BFA2F2]/20 py-0.5 pl-1.5 pr-2 text-xs font-bold text-paint-magenta">
-                    <Gem className="h-3 w-3" aria-hidden="true" />
+                  <span className="inline-flex items-center rounded-sm border border-paint-magenta/50 bg-paint-magenta/10 px-1.5 py-0.5 text-xs font-bold text-paint-magenta">
                     Tera {formatSlug(side.tera)}
                   </span>
                 )}
                 {AIRBORNE_LABELS[airborne] && (
                   <span
                     title="No ar: imune a golpes Ground e fora dos efeitos de terreno e Spikes"
-                    className="inline-flex items-center gap-1 rounded-sm border border-[#8FB8C9]/70 bg-[#8FB8C9]/20 py-0.5 pl-1.5 pr-2 text-xs font-bold text-ink-soft"
+                    className="inline-flex items-center rounded-sm border border-sepia/40 bg-paper-2 px-1.5 py-0.5 text-xs font-bold text-ink-soft"
                   >
-                    <Feather className="h-3 w-3" aria-hidden="true" />
                     No ar · {AIRBORNE_LABELS[airborne]}
                   </span>
                 )}
               </div>
               {speed != null && (
-                <p className={`mt-1 flex items-center gap-1 font-mono text-xs font-bold tabular-nums ${faster ? 'text-good' : 'text-umber'}`}>
-                  <Wind className="h-3.5 w-3.5" aria-hidden="true" />
+                <p className={`mt-1 font-mono text-xs font-bold tabular-nums ${faster ? 'text-good' : 'text-umber'}`}>
                   Spe {speed}
-                  {faster && <span className="font-hand text-base font-normal">· age primeiro</span>}
+                  {faster && <span className="font-reading font-semibold"> · age primeiro</span>}
                 </p>
               )}
             </div>
-            <label className="flex shrink-0 items-center gap-1.5">
-              <span className="font-hand text-base leading-none text-umber">Nível</span>
-              <input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={100}
-                value={set.level}
-                onChange={(e) => patchSet({ level: clampLevel(e.target.value) })}
-                className="paper-field h-9 w-14 px-1 text-center font-mono tabular-nums"
-              />
-            </label>
+            <LevelInput level={set.level} onChange={(level) => patchSet({ level })} />
           </div>
 
           {battle.status === 'error' && (
@@ -203,7 +212,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
           />
 
           <div className="grid grid-cols-2 gap-2">
-            <Field label="forma">
+            <Field label="Forma">
               <select
                 value={side.form}
                 onChange={(e) => onChange({ form: e.target.value, ability: '' })}
@@ -216,7 +225,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                 {forms.map((form) => <option key={form} value={form}>{formLabel(form, pokemon.name)}</option>)}
               </select>
             </Field>
-            <Field label="tera">
+            <Field label="Tera">
               <select value={side.tera} onChange={(e) => onChange({ tera: e.target.value })} className={SELECT}>
                 <option value="">Sem Terastal</option>
                 {TYPE_NAMES.map((type) => <option key={type} value={type}>Tera {formatSlug(type)}</option>)}
@@ -247,7 +256,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
             </>
           )}
 
-          <Field label="habilidade">
+          <Field label="Habilidade">
             <select
               value={ability}
               onChange={(e) => onChange({ ability: e.target.value })}
@@ -261,7 +270,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
           </Field>
 
           <div className="grid grid-cols-2 gap-2">
-            <Field label="item">
+            <Field label="Item">
               <select value={side.item} onChange={(e) => onChange({ item: e.target.value })} className={SELECT}>
                 <option value="">Sem item</option>
                 {side.item && !KNOWN_ITEMS.has(side.item) && (
@@ -274,7 +283,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                 ))}
               </select>
             </Field>
-            <Field label="status">
+            <Field label="Status">
               <select value={side.status} onChange={(e) => onChange({ status: e.target.value, sleepTurns: null, toxicTurns: 0 })} className={SELECT}>
                 {STATUSES.map((status) => <option key={status.value} value={status.value}>{status.label}</option>)}
               </select>
@@ -311,7 +320,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                   className="mt-1.5 inline-flex cursor-pointer items-center gap-1 rounded-sm px-2 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                  zerar
+                  Zerar
                 </button>
               )}
             </div>
@@ -322,7 +331,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
               <span className="font-hand text-lg leading-none text-sepia">Natureza, EVs e IVs</span>
               <span className="ml-auto truncate font-mono text-xs tabular-nums text-umber">
                 {formatSlug(set.nature)} · {evTotal(set.evs)}/{MAX_EV_TOTAL} EVs
-                {stats && ` · HP ${stats.hp}`}
+                {stats && ` · ${stats.hp} PS`}
               </span>
               <ChevronDown className="h-4 w-4 shrink-0 text-umber transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
             </summary>

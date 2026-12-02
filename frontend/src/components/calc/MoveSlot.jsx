@@ -68,16 +68,16 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
             onChange={(e) => patch({ crit: e.target.checked })}
             className="h-4 w-4 cursor-pointer accent-olive disabled:cursor-not-allowed"
           />
-          crít.
+          Crít.
         </label>
       </div>
 
       {move && (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-smeargle-textDim">
-          <PokemonTypeBadge type={battleType || move.type} className="!px-1.5 !text-[8px]" />
+          <PokemonTypeBadge type={battleType || move.type} className="!px-1.5 !text-xs" />
           <span>{CATEGORY_LABELS[move.damageClass]}</span>
           {isStatus ? (
-            <span className="font-serif italic">{dynamax ? '· vira Max Guard' : '· não causa dano'}</span>
+            <span>{dynamax ? '· vira Max Guard' : '· não causa dano'}</span>
           ) : powered ? (
             <span className="font-mono tabular-nums">
               · {powered.name}, poder {move.power ?? 'variável'} → <strong className="text-ink">{powered.power}</strong>
@@ -105,7 +105,7 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
           )}
           {outcomes && (
             <label className="flex items-center gap-1 font-hand text-base leading-none text-umber">
-              sorteio
+              Sorteio
               <select
                 value={outcomes.some(([value]) => value === slot.outcome) ? slot.outcome : outcomes[0][0]}
                 onChange={(e) => patch({ outcome: e.target.value })}
@@ -118,7 +118,7 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
           )}
           {variableHits && (
             <label className="ml-auto flex items-center gap-1 font-hand text-base leading-none text-umber">
-              acertos
+              Acertos
               <select
                 value={slot.hits}
                 onChange={(e) => patch({ hits: Number(e.target.value) })}
@@ -130,7 +130,7 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
             </label>
           )}
           {move.maxHits > 1 && !variableHits && !powered && <span>· {move.maxHits} acertos</span>}
-          {powered?.effect && <span className="basis-full font-serif italic">{powered.effect}</span>}
+          {powered?.effect && <span className="basis-full">{powered.effect}</span>}
         </div>
       )}
     </li>

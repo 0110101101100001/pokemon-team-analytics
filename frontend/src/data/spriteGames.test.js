@@ -99,6 +99,36 @@ describe('sprites por geração', () => {
     expect(entry(spriteGroups(metapod, { pokemonId: 11 }), 'showdown')).toMatchObject({ animated: true, stillUrls: null });
   });
 
+  it('põe a fêmea logo depois do sprite padrão de cada jogo que a tem', () => {
+    const venusaur = {
+      front_default: `${RAW}/3.png`,
+      front_female: `${RAW}/female/3.png`,
+      front_shiny: `${RAW}/shiny/3.png`,
+      front_shiny_female: `${RAW}/shiny/female/3.png`,
+      other: { 'official-artwork': { front_default: `${RAW}/other/official-artwork/3.png` } },
+      versions: {
+        'generation-v': {
+          'black-white': {
+            front_default: `${V}/generation-v/black-white/3.png`,
+            front_female: `${V}/generation-v/black-white/female/3.png`,
+            animated: { front_default: `${V}/generation-v/black-white/animated/3.gif`, front_female: `${V}/generation-v/black-white/animated/female/3.gif` },
+          },
+        },
+      },
+    };
+    const result = spriteGroups(venusaur, { pokemonId: 3 });
+    expect(ids(result)).toEqual([
+      ['Outros', ['default', 'default-female', 'artwork']],
+      ['Geração 5', ['black-white', 'black-white-female', 'black-white-animated', 'black-white-animated-female']],
+    ]);
+    expect(entry(result, 'default-female')).toMatchObject({ label: 'Padrão ♀', urls: [`${CDN}/female/3.png`, `${RAW}/female/3.png`] });
+    expect(entry(result, 'black-white-animated-female')).toMatchObject({
+      animated: true,
+      stillUrls: [`${CDN}/versions/generation-v/black-white/female/3.png`, `${V}/generation-v/black-white/female/3.png`],
+    });
+    expect(entry(spriteGroups(venusaur, { shiny: true, pokemonId: 3 }), 'default-female').urls[1]).toBe(`${RAW}/shiny/female/3.png`);
+  });
+
   it('sem nada além do padrão, sobra só o grupo Outros', () => {
     expect(ids(spriteGroups({ front_default: `${RAW}/906.png`, other: {}, versions: {} }, { pokemonId: 906 }))).toEqual([['Outros', ['default']]]);
   });

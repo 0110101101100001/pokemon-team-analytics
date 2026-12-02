@@ -11,9 +11,7 @@ import { actionName, turnReady } from './TurnPanel';
 function MobileTurnBar({ fighters, sides, picks, trapped, onPass }) {
   if (fighters.some((fighter) => !fighter)) return null;
   const { ready, replacing, over } = turnReady(sides, picks, trapped);
-  const moveName = (index) => {
-    return sides[index].bide ? 'Bide' : actionName(sides[index], picks[index]);
-  };
+  const moveName = (index) => (sides[index].bide ? 'Bide' : actionName(sides[index], picks[index]));
 
   return (
     <div data-turn-bar className="fixed inset-x-0 bottom-0 z-30 border-t-[1.5px] border-ink bg-paper px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 shadow-[0_-3px_0_color-mix(in_srgb,var(--shadow-base)_12%,transparent)] lg:hidden">
@@ -25,7 +23,7 @@ function MobileTurnBar({ fighters, sides, picks, trapped, onPass }) {
               {fighter.current}/{fighter.max}
             </p>
             <HpTrack current={fighter.current} max={fighter.max} preview={fighter.current ? fighter.preview : null} className="mt-0.5 h-2" />
-            <p className="mt-0.5 truncate font-reading text-xs italic text-ink-soft">{moveName(index)}</p>
+            <p className="mt-0.5 truncate font-reading text-xs text-ink-soft">{moveName(index)}</p>
           </div>
         ))}
       </div>

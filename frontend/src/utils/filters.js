@@ -50,6 +50,7 @@ export function createFiltersMatcher(activeFilters, remoteFilterSets = {}) {
     else if (f.type === 'eggGroup') eggGroups.push(f.value);
     else if (f.type === 'mega') flags.push(['hasMega', f.value === 'with']);
     else if (f.type === 'gmax') flags.push(['hasGmax', f.value === 'with']);
+    else if (f.type === 'gender') flags.push(['hasGenderDiff', true]);
     else if (remoteFilterSets[filterKey(f)] instanceof Set) idSets.push(remoteFilterSets[filterKey(f)]);
   }
   return (p) =>
@@ -141,6 +142,7 @@ export const FIXED_FILTERS = {
     { value: 'common', label: 'Comuns', option: 'Comuns (nem lendário nem mítico)' },
   ],
   builds: [{ value: 'with', label: 'Com build da Smogon', option: 'Com build da Smogon' }],
+  gender: [{ value: 'with', label: 'Diferença de gênero', option: 'Diferença de gênero' }],
   // Estatísticas de uso na Smogon (o indicador saiu dos cards): Todos é não ter o filtro.
   smogon: [
     { value: 'with', label: 'Com estatísticas Smogon', option: 'Com' },
@@ -149,7 +151,7 @@ export const FIXED_FILTERS = {
 };
 
 // Tipos em que só um valor faz sentido por vez: escolher "Sem Mega" substitui "Com Mega".
-export const SINGLE_VALUE_FILTERS = new Set(['mega', 'gmax', 'builds', 'smogon']);
+export const SINGLE_VALUE_FILTERS = new Set(['mega', 'gmax', 'builds', 'smogon', 'gender']);
 // Um Pokémon tem no máximo dois tipos e o filtro exige todos: um terceiro tipo só esvaziaria a grade.
 export const MAX_TYPE_FILTERS = 2;
 
