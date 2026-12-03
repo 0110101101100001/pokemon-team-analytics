@@ -18,7 +18,7 @@ function EntryText({ entry }) {
   return (
     <>
       <span className="block truncate font-reading text-sm font-semibold leading-tight">{entry.label}</span>
-      <span className="block truncate font-reading text-xs italic leading-tight text-ink-soft">{entry.local ?? ' '}</span>
+      <span className="block truncate font-reading text-xs leading-tight text-ink-soft">{entry.local ?? ' '}</span>
     </>
   );
 }

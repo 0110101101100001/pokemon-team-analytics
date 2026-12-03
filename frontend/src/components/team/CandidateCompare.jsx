@@ -54,7 +54,7 @@ function Row({ label, children }) {
   );
 }
 
-const Empty = ({ children }) => <p className="font-serif text-xs italic text-smeargle-textDim/80">{children}</p>;
+const Empty = ({ children }) => <p className="font-serif text-xs text-smeargle-textDim/80">{children}</p>;
 
 const roleList = (roles) => roles.map((role) => ROLE_LABELS[role] ?? formatSlug(role)).join(', ');
 
@@ -104,7 +104,7 @@ function CandidateColumn({ option, best, showBest, onRemove, onPlace }) {
             </div>
           </div>
           {option.outOfTier && (
-            <p className="font-reading text-xs italic text-vermilion-deep">Fora do tier: sem set nem dados de uso da Smogon.</p>
+            <p className="font-reading text-xs text-vermilion-deep">Fora do tier: sem set nem dados de uso da Smogon.</p>
           )}
 
           <Row label={`Resolve (${option.fixed.length})`}>
@@ -196,7 +196,7 @@ function CandidateCompare({ team, pool, onPlace }) {
 
   return (
     <div className="space-y-4">
-      <p className="font-reading text-xs italic text-smeargle-textDim/90">
+      <p className="font-reading text-xs text-smeargle-textDim/90">
         Na dúvida entre 2 ou 3 Pokémon para fechar o time? Escolha a vaga e os candidatos: cada um entra no time atual com o
         set mais usado do tier e passa pelo mesmo teste do meta do esboço, contra as 20 ameaças mais usadas.
       </p>
@@ -232,17 +232,17 @@ function CandidateCompare({ team, pool, onPlace }) {
       </div>
 
       {candidates.length === 0 ? (
-        <p className="py-6 text-center font-reading text-sm italic text-smeargle-textDim/80">
+        <p className="py-6 text-center font-reading text-sm text-smeargle-textDim/80">
           Adicione de 2 a 3 candidatos para ver qual fecha melhor o time.
         </p>
       ) : metaStatus === 'loading' || data.status === 'loading' ? (
         <BrushLoader label="Carregando os dados da Smogon..." className="py-8" />
       ) : metaStatus === 'unavailable' ? (
-        <p className="py-6 text-center font-reading text-sm italic text-smeargle-textDim/80">
+        <p className="py-6 text-center font-reading text-sm text-smeargle-textDim/80">
           O {tierLabel} não tem dados da Smogon agora. Escolha outro tier ou tente de novo em instantes.
         </p>
       ) : data.status === 'error' ? (
-        <p className="py-6 text-center font-reading text-sm italic text-smeargle-textDim/80">
+        <p className="py-6 text-center font-reading text-sm text-smeargle-textDim/80">
           Não foi possível carregar as builds e os atributos usados na comparação. Tente de novo em instantes.
         </p>
       ) : comparison && (

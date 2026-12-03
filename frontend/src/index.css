@@ -318,7 +318,7 @@
 
   /* Abas de seção: o nome na serifa de leitura e uma pincelada vermelhão sublinhando a ativa, sem fundo. */
   .ink-tab {
-    @apply relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 px-2.5 pb-2 font-reading text-base font-medium leading-none text-ink-soft transition-colors hover:text-sepia focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-40;
+    @apply relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 px-2.5 pb-2 font-reading text-base font-medium leading-none text-ink-soft transition-colors hover:text-sepia focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:text-ink-soft;
   }
 
   .ink-tab[aria-selected='true'] {

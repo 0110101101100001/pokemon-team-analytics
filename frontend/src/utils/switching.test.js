@@ -50,7 +50,7 @@ describe('troca', () => {
     expect(result.benched.get(result.a.uid).currentHp).toBeNull();
   });
 
-  it('quem sai perde estágios e contador de veneno, mas leva PS, sono e status', () => {
+  it('quem sai perde estágios e contador de veneno, mas leva HP, sono e status', () => {
     const a = mon({ currentHp: 150, status: 'toxic', toxicTurns: 4, boosts: { atk: 3, def: 0, spa: 0, spd: 0, spe: 0 } });
     const out = switchIn(mon(), { a }).benched.get(a.uid);
     expect(out).toMatchObject({ currentHp: 150, status: 'toxic', toxicTurns: 0, volatiles: {} });

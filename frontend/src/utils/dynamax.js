@@ -1,16 +1,16 @@
-// Dynamax: 3 turnos com os PS dobrados (nível 10). Quem está em Dynamax só usa golpes Max, G-Max e Max Guard.
+// Dynamax: 3 turnos com o HP dobrado (nível 10). Quem está em Dynamax só usa golpes Max, G-Max e Max Guard.
 // `dynamax` guarda os turnos que faltam e `dynamaxSpent`, que ele acabou na batalha simulada. Enquanto dura,
-// `stats.hp` e `currentHp` estão dobrados e `baseHp` guarda os PS máximos normais, que valem para cura e dano por turno.
+// `stats.hp` e `currentHp` estão dobrados e `baseHp` guarda o HP máximo normal, que vale para cura e dano por turno.
 
 export const DYNAMAX_TURNS = 3;
 
-// Shedinja continua com 1 PS.
+// Shedinja continua com 1 HP.
 export const hpRatio = (species) => (species === 'shedinja' ? 1 : 2);
 
-/** PS máximos sem o Dynamax. */
+/** HP máximo sem o Dynamax. */
 export const baseMaxHp = (side) => side.baseHp ?? side.stats.hp;
 
-/** PS atuais convertidos para fora do Dynamax. */
+/** HP atual convertido para fora do Dynamax. */
 export const withoutDynamax = (hp, species) => Math.ceil(hp / hpRatio(species));
 
 /** O lado em batalha ao entrar em Dynamax. */
@@ -28,7 +28,7 @@ export function dynamaxed(side) {
   };
 }
 
-/** O que muda no lado da calculadora ao ligar ou desligar o Dynamax à mão; `maxHp` são os PS máximos normais. */
+/** O que muda no lado da calculadora ao ligar ou desligar o Dynamax à mão; `maxHp` é o HP máximo normal. */
 export function toggleDynamax(side, maxHp, species = side.pokemon?.name) {
   const ratio = hpRatio(species);
   let { currentHp } = side;

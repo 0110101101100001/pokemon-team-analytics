@@ -1,4 +1,4 @@
-// Desenho comum às tabelas de golpes (TMs em Itens e a aba Movimentos).
+// Desenho comum às tabelas de golpes (TMs em Itens e a aba Golpes).
 
 export const DAMAGE_CLASS_LABELS = { physical: 'Físico', special: 'Especial', status: 'Status' };
 export const HEAD = 'px-3 pb-1.5 pt-3 font-hand text-lg font-semibold leading-none text-umber';

@@ -99,7 +99,7 @@ function TypeMatrix({ selected, onSelectType }) {
   return (
     <div>
       <p aria-hidden="true" className="mb-2 min-h-5 font-reading text-sm text-ink">
-        {readout ?? <span className="italic text-ink-soft">Passe o mouse ou use as setas em uma célula para ler o confronto.</span>}
+        {readout ?? <span className="text-ink-soft">Passe o mouse ou use as setas em uma célula para ler o confronto.</span>}
       </p>
       {/* A rolagem fica na caixa da matriz: os cabeçalhos grudam nela, e a página não rola para os lados. */}
       <div className="max-h-[min(78vh,44rem)] w-fit max-w-full overflow-auto rounded-md border border-line bg-surface [scrollbar-width:thin]">

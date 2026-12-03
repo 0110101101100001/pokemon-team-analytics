@@ -44,7 +44,7 @@ function SketchPlanForm({ plan, onChange, seed, pool, onRun, running, disabled }
       <div>
         <span className="paper-label">Fixos</span>
         {seed.length === 0 && (
-          <p className="font-reading text-xs italic text-smeargle-textDim/90">
+          <p className="font-reading text-xs text-smeargle-textDim/90">
             Nenhum: o esboço começa do zero, pelos Pokémon mais usados do tier.
           </p>
         )}
@@ -85,7 +85,7 @@ function SketchPlanForm({ plan, onChange, seed, pool, onRun, running, disabled }
             </button>
           ))}
         </div>
-        <p className="mt-1.5 font-reading text-xs italic text-smeargle-textDim/90">{archetype.description}</p>
+        <p className="mt-1.5 font-reading text-xs text-smeargle-textDim/90">{archetype.description}</p>
       </fieldset>
 
       <div>

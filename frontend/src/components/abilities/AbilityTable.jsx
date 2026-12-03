@@ -6,7 +6,7 @@ import { CELL, HEAD, MOVE_NAME_BUTTON, ROW } from '../moves/moveTableStyles';
 import { formatSlug } from '../../utils/filters';
 import EmptyState from '../EmptyState';
 
-const COLUMN_COUNT = 5;
+const COLUMN_COUNT = 4;
 // Linhas montadas por lote; as seguintes entram conforme a tabela rola.
 const BATCH_SIZE = 60;
 
@@ -31,14 +31,14 @@ const AbilityRow = memo(function AbilityRow({ ability, open, onToggle, onSelectA
         </td>
         <td lang="en" className={`${CELL} text-smeargle-textDim max-md:hidden`}>{effect || '—'}</td>
         <td className={`${CELL} text-right font-mono tabular-nums max-sm:hidden`}>{generation}ª</td>
-        <td className={`${CELL} text-right font-mono tabular-nums`}>{holders.length}</td>
         <td className={`${CELL} text-right`}>
           <LearnersToggle
             move={slug}
             open={open}
             panelId={panelId}
             onToggle={() => onToggle(slug)}
-            label={`Pokémon com ${formatSlug(slug)}`}
+            count={holders.length}
+            label={`${holders.length} Pokémon com ${formatSlug(slug)}`}
           />
         </td>
       </tr>
@@ -58,8 +58,8 @@ const AbilityRow = memo(function AbilityRow({ ability, open, onToggle, onSelectA
 });
 
 /**
- * Todas as habilidades, no desenho da tabela de golpes. O nome abre os detalhes da habilidade e o botão
- * "Pokémon" abre, logo abaixo da linha, quem a tem (a oculta vem marcada).
+ * Todas as habilidades, no desenho da tabela de golpes. O nome abre os detalhes da habilidade e o número de Pokémon
+ * abre, logo abaixo da linha, quem a tem (a oculta vem marcada).
  * `abilities`: [{ slug, generation, effect, holders }].
  */
 function AbilityTable({ abilities, openAbility, onToggleAbility, onSelectAbility, loadHolders, entryByName, onSelectPokemon }) {
@@ -79,7 +79,6 @@ function AbilityTable({ abilities, openAbility, onToggleAbility, onSelectAbility
               <th scope="col" className={`${HEAD} max-md:hidden`}>Efeito</th>
               <th scope="col" className={`${HEAD} text-right max-sm:hidden`}>Geração</th>
               <th scope="col" className={`${HEAD} text-right`}>Pokémon</th>
-              <th scope="col" className={`${HEAD} text-right`}><span className="sr-only">Quem tem</span></th>
             </tr>
           </thead>
           <tbody>

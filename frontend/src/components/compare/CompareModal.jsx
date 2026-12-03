@@ -39,9 +39,9 @@ function UsageLine({ label, entry }) {
 }
 
 function SmogonUsage({ usage }) {
-  if (usage === undefined) return <p className="font-reading text-sm italic text-ink-soft">Carregando...</p>;
-  if (usage === 'error') return <p className="font-reading text-sm italic text-vermilion-deep">Não foi possível carregar.</p>;
-  if (!usage) return <p className="font-reading text-sm italic text-ink-soft">Sem dados neste tier.</p>;
+  if (usage === undefined) return <p className="font-reading text-sm text-ink-soft">Carregando...</p>;
+  if (usage === 'error') return <p className="font-reading text-sm text-vermilion-deep">Não foi possível carregar.</p>;
+  if (!usage) return <p className="font-reading text-sm text-ink-soft">Sem dados neste tier.</p>;
   return (
     <div className="space-y-0.5">
       <p className="font-serif text-xl font-black tabular-nums text-ink">{formatPercent(usage.usage, 2)}</p>
@@ -52,13 +52,13 @@ function SmogonUsage({ usage }) {
 }
 
 function Abilities({ detail }) {
-  if (!detail) return <p className="font-reading text-sm italic text-ink-soft">Carregando...</p>;
-  if (detail === 'error') return <p className="font-reading text-sm italic text-vermilion-deep">Não foi possível carregar.</p>;
+  if (!detail) return <p className="font-reading text-sm text-ink-soft">Carregando...</p>;
+  if (detail === 'error') return <p className="font-reading text-sm text-vermilion-deep">Não foi possível carregar.</p>;
   return (
     <ul className="space-y-0.5 font-reading text-sm text-ink">
       {detail.abilities.map((ability) => <li key={ability}>{formatSlug(ability)}</li>)}
       {detail.hiddenAbility && (
-        <li>{formatSlug(detail.hiddenAbility)} <span className="italic text-ink-soft">(oculta)</span></li>
+        <li>{formatSlug(detail.hiddenAbility)} <span className="text-ink-soft">(oculta)</span></li>
       )}
     </ul>
   );

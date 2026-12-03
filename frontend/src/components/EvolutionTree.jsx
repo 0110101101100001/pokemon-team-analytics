@@ -202,7 +202,7 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, onSe
         <div className="relative shrink-0" style={{ width: NODE_W, height: ROW_H - PAD_TOP + 8 }}>
           <SpeciesNode node={{ ...layout.nodes[0], stage: 0, row: 0 }} current />
         </div>
-        <p className="text-xs italic text-umber">Esta espécie não evolui.</p>
+        <p className="text-xs text-umber">Esta espécie não evolui.</p>
       </div>
     );
   }
@@ -271,7 +271,7 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, onSe
             >
               {edge.alternatives.map((badges, index) => (
                 <div key={index} className="flex flex-wrap items-center justify-center gap-1">
-                  {index > 0 && <span className="text-xs italic text-umber">ou</span>}
+                  {index > 0 && <span className="text-xs text-umber">ou</span>}
                   {badges.map((badge) => <EvolutionBadge key={badge.text} {...badge} />)}
                 </div>
               ))}

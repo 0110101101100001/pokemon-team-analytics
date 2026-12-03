@@ -160,7 +160,7 @@ export default function AuthModal({ recovery = false, onClose }) {
 
         <header className="mb-6 pr-6">
           <h2 id={`${ids}-title`} className="font-display text-2xl font-bold text-umber">{copy.title}</h2>
-          <p className="mt-1 font-serif text-sm italic text-smeargle-textDim/80">{copy.subtitle}</p>
+          <p className="mt-1 font-serif text-sm text-smeargle-textDim/80">{copy.subtitle}</p>
         </header>
 
         {TABBED.has(mode) && (
@@ -250,7 +250,7 @@ export default function AuthModal({ recovery = false, onClose }) {
             </div>
           )}
           {mode === 'login' && !remember && (
-            <p className="-mt-2 text-xs italic text-umber">Você sai ao fechar o navegador. Bom para computador compartilhado.</p>
+            <p className="-mt-2 text-xs text-umber">Você sai ao fechar o navegador. Bom para computador compartilhado.</p>
           )}
 
           {error && (

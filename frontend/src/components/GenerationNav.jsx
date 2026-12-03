@@ -45,7 +45,8 @@ function useStuck() {
 /**
  * Barra de gerações, a mesma na Pokédex e em Rumo à Liga: fixa logo abaixo do header, 9 segmentos, cada um rola até
  * a primeira parte da lista daquela geração. A geração no topo da tela fica destacada (--accent), as já passadas ficam
- * preenchidas (--border-strong) e as próximas, neutras (--border). À esquerda, "Geração 4 de 9 · Sinnoh".
+ * preenchidas (--border-strong) e as próximas, neutras (--border). À esquerda, abaixo do md, "4/9 · Sinnoh"; do md em
+ * diante os segmentos já têm o nome da região e o rótulo fica só para leitores de tela.
  * Gerações sem nada na lista ficam desabilitadas (aria-disabled), no lugar, para os 9 segmentos baterem entre as telas.
  * Abaixo do md os segmentos mostram só o número. Do lg em diante o fundo vai de ponta a ponta da tela
  * (.generation-bar, index.css). A rolagem suave (e o respeito ao prefers-reduced-motion) fica com quem trata `onSelect`.
@@ -64,7 +65,7 @@ function GenerationNav({ available, current, currentName, onSelect }) {
       className="generation-bar sticky z-30 -mx-4 mb-2 flex h-11 items-center gap-3 border-b border-line bg-[color:var(--bar-bg)] px-4 sm:-mx-6 sm:mb-3 sm:h-10 sm:px-6 lg:mx-0 lg:border-b-0 lg:bg-transparent lg:px-0"
       style={{ top: 'var(--app-header-h, 160px)' }}
     >
-      <p aria-live="polite" className="w-[6.25rem] shrink-0 truncate text-[13px] text-ink-soft sm:w-44 sm:text-sm">
+      <p aria-live="polite" className="w-[6.25rem] shrink-0 truncate text-[13px] text-ink-soft sm:w-44 sm:text-sm md:sr-only">
         <span className="sr-only sm:not-sr-only">Geração </span>
         <span className="font-mono font-semibold tabular-nums text-ink">{active.generation}</span>
         <span className="sm:hidden">/{GENERATION_SECTIONS.length}</span>

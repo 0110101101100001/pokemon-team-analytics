@@ -133,7 +133,7 @@ const MISSING_STAT_CHANGES = {
 };
 // Efeitos que dependem do que a simulação não acompanha (Burning Jealousy só queima quem subiu estágios no turno).
 const CONDITIONAL_AILMENTS = new Set(['burning-jealousy']);
-// Custo em PS do usuário, em fração dos PS máximos. Os de status falham sem PS para pagar; os de dano cobram sempre.
+// Custo em HP do usuário, em fração do HP máximo. Os de status falham sem HP para pagar; os de dano cobram sempre.
 const HP_COST = { 'belly-drum': 1 / 2, 'fillet-away': 1 / 2, 'clangorous-soul': 1 / 3, 'mind-blown': 1 / 2, 'steel-beam': 1 / 2, chloroblast: 1 / 2 };
 
 /** Golpes que mudam o campo (clima, terreno, telas, salas, hazards): o registro os mostra com o ícone de campo. */
@@ -148,7 +148,7 @@ const ROOM_LABELS = { trickRoom: 'Trick Room', gravity: 'Gravity', magicRoom: 'M
 
 const signed = (value) => (value > 0 ? `+${value}` : `−${-value}`);
 
-/** Cura `amount` PS, sem passar do máximo; devolve quanto curou. */
+/** Cura `amount` HP, sem passar do máximo; devolve quanto curou. */
 export function heal(battle, index, amount) {
   const max = battle.combatants[index].stats.hp;
   const healed = Math.max(0, Math.min(amount, max - battle.hp[index]));
@@ -375,7 +375,7 @@ function applyMaxEffect(battle, { from, to, move, names }) {
   if (effect.unmodeled) notes.push(effect.unmodeled);
   if (effect.heal) {
     const healed = heal(battle, from, Math.floor(battle.combatants[from].stats.hp * effect.heal));
-    if (healed) notes.push(`recupera ${healed} PS`);
+    if (healed) notes.push(`recupera ${healed} HP`);
   }
   if (effect.cure && battle.status[from]) {
     battle.status[from] = '';
@@ -400,13 +400,13 @@ function statsGoToUser(move, effects) {
   return SELF_TARGETS.has(effects.target);
 }
 
-/** Cobra o custo em PS do golpe e devolve a frase do registro. */
+/** Cobra o custo em HP do golpe e devolve a frase do registro. */
 function payHpCost(battle, index, slug, isStatusMove) {
   const max = battle.combatants[index].stats.hp;
   const cost = isStatusMove ? Math.floor(max * HP_COST[slug]) : Math.round(max * HP_COST[slug]);
   const paid = Math.min(battle.hp[index], cost);
   battle.hp[index] -= paid;
-  return `perde ${paid} PS`;
+  return `perde ${paid} HP`;
 }
 
 /**
@@ -427,15 +427,15 @@ export function applyMoveEffects(battle, { from, to, move, damage, names }) {
 
   // Cura do usuário (Recover, Roost; Moonlight e afins dependem do clima; Rest dorme).
   if (move.slug === 'rest') {
-    if (battle.hp[from] === user.stats.hp) return ['falhou: os PS já estão cheios'];
+    if (battle.hp[from] === user.stats.hp) return ['falhou: o HP já está cheio'];
     const healed = heal(battle, from, user.stats.hp);
     battle.status[from] = 'sleep';
     battle.sleepTurns[from] = SLEEP_TURNS;
     battle.toxicTurns[from] = 0;
-    return [`+${healed} PS e dorme por ${SLEEP_TURNS} turnos`];
+    return [`+${healed} HP e dorme por ${SLEEP_TURNS} turnos`];
   }
   if (HP_COST[move.slug] && isStatusMove) {
-    if (battle.hp[from] <= Math.floor(user.stats.hp * HP_COST[move.slug])) return ['falhou: PS insuficientes para pagar o custo'];
+    if (battle.hp[from] <= Math.floor(user.stats.hp * HP_COST[move.slug])) return ['falhou: HP insuficiente para pagar o custo'];
     notes.push(payHpCost(battle, from, move.slug, true));
   }
   if (effects.healing > 0 && isStatusMove) {
@@ -446,20 +446,20 @@ export function applyMoveEffects(battle, { from, to, move, damage, names }) {
     if (move.slug === 'floral-healing' && battle.field.terrain === 'grassy') fraction = 2 / 3;
     const healed = heal(battle, healedIndex, Math.floor(baseMaxHp(battle.combatants[healedIndex]) * fraction));
     const who = healedIndex === to ? `${names[to]}: ` : '';
-    notes.push(healed ? `${who}+${healed} PS` : `${who}os PS já estão cheios`);
+    notes.push(healed ? `${who}+${healed} HP` : `${who}o HP já está cheio`);
   }
 
   // Dreno (Giga Drain, Drain Punch) e recuo (Double-Edge, Brave Bird).
   if (damage > 0 && effects.drain > 0) {
     const healed = heal(battle, from, Math.max(1, Math.floor((damage * effects.drain) / 100)));
-    if (healed) notes.push(`recupera ${healed} PS`);
+    if (healed) notes.push(`recupera ${healed} HP`);
   } else if (damage > 0 && effects.drain < 0 && !['rock-head', 'magic-guard'].includes(user.ability)) {
     const recoil = Math.min(battle.hp[from], Math.max(1, Math.floor((damage * -effects.drain) / 100)));
     battle.hp[from] -= recoil;
-    notes.push(`perde ${recoil} PS de recuo`);
+    notes.push(`perde ${recoil} HP de recuo`);
   }
 
-  // Custo em PS dos golpes de dano (Mind Blown, Steel Beam, Chloroblast): cobrado mesmo que o alvo caia.
+  // Custo em HP dos golpes de dano (Mind Blown, Steel Beam, Chloroblast): cobrado mesmo que o alvo caia.
   if (HP_COST[move.slug] && !isStatusMove && damage > 0 && user.ability !== 'magic-guard') {
     notes.push(payHpCost(battle, from, move.slug, false));
   }

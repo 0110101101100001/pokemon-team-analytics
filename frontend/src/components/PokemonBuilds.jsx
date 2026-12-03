@@ -7,9 +7,11 @@ import { usePreferences } from '../preferences/usePreferences';
 import { FORMAT_BUILD_TIERS } from '../preferences/preferences';
 import SaveBuildButton from './builds/SaveBuildButton';
 import { parseShowdown } from '../utils/builds';
+import { MOVE_NAME_BUTTON } from './moves/moveTableStyles';
+import { searchKey } from '../utils/textMatch';
 
 const FIELD = 'h-9 cursor-pointer rounded-sm border-[1.5px] border-ink bg-paper px-3 font-reading text-sm font-medium text-ink';
-const LINK = 'rounded-md text-left font-semibold text-ink underline decoration-dotted decoration-umber/50 underline-offset-4 cursor-pointer hover:text-olive-ink hover:decoration-olive-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
+const LINK = `${MOVE_NAME_BUTTON} text-left text-ink`;
 const COPY_FEEDBACK_MS = 1800;
 
 /** Alternativas de um campo separadas por "/"; cada uma abre o modal de detalhes se `onSelect` existir. */
@@ -188,9 +190,12 @@ function PokemonBuilds({ variety, pokemonLabel, onOpenItem, onOpenAbility, onOpe
             ))}
           </select>
         </label>
-        <span className="text-xs text-umber">
-          Builds de <strong className="text-ink">{smogonName}</strong>
-        </span>
+        {/* A ficha já tem o nome: o da Smogon só aparece quando é outro (uma forma lida pela base, por exemplo). */}
+        {searchKey(smogonName) !== searchKey(pokemonLabel) && (
+          <span className="text-xs text-umber">
+            Builds de <strong className="text-ink">{smogonName}</strong>
+          </span>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -206,7 +211,7 @@ function PokemonBuilds({ variety, pokemonLabel, onOpenItem, onOpenAbility, onOpe
         ))}
       </div>
 
-      <p className="text-xs italic text-umber/85">
+      <p className="text-xs text-umber/85">
         Opções separadas por “/” são alternativas para o mesmo campo. O botão Showdown copia a primeira de cada.
       </p>
     </div>

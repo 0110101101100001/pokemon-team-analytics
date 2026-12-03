@@ -92,7 +92,7 @@ function DisplayNameField({ fallbackName }) {
         commit();
       }}
     >
-      <label htmlFor={id} className="text-xs italic text-umber">Nome</label>
+      <label htmlFor={id} className="text-xs text-umber">Nome</label>
       <input
         id={id}
         value={draft}
@@ -166,7 +166,7 @@ function ProfilePanel({
           <ProfilePhoto id={selectedId} initial={account.initial} iconStyle={iconStyle} />
         </span>
         <div className="min-w-0 flex-1" aria-live="polite">
-          <p className="text-sm italic text-umber">Pokémon do perfil</p>
+          <p className="text-sm text-umber">Pokémon do perfil</p>
           <p className="truncate font-serif text-xl font-black text-ink">{formatSlug(current.name)}</p>
           <p className="mt-1 flex flex-wrap gap-1">
             {current.types.map((type) => <PokemonTypeBadge key={type} type={type} />)}
@@ -183,7 +183,7 @@ function ProfilePanel({
           <dd><DisplayNameField fallbackName={account.fallbackName} /></dd>
           {account.email && (
             <>
-              <dt className="mt-1 text-xs italic text-umber">E-mail</dt>
+              <dt className="mt-1 text-xs text-umber">E-mail</dt>
               <dd className="truncate text-ink">{account.email}</dd>
             </>
           )}
@@ -247,7 +247,7 @@ function ProfilePanel({
             ))}
           </ul>
         ) : (
-          <p role="status" className="py-10 text-center italic text-ink-soft">Nenhum Pokémon com esse nome ou número.</p>
+          <p role="status" className="py-10 text-center text-ink-soft">Nenhum Pokémon com esse nome ou número.</p>
         )}
       </div>
 

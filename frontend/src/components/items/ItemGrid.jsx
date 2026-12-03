@@ -4,7 +4,9 @@ import ShowMoreButton from '../ShowMoreButton';
 import { useIncrementalList } from '../../hooks/useIncrementalList';
 import { itemSpriteUrl } from '../../services/api';
 import { fetchStaticJson } from '../../services/staticData';
-import { formatSlug } from '../../utils/filters';
+import { categoryLabel } from '../../data/itemCategories';
+import { itemName } from '../../utils/itemNames';
+import { tidyEffectText } from '../../utils/effectText';
 import EmptyState from '../EmptyState';
 
 const BATCH_SIZE = 60;
@@ -38,10 +40,7 @@ const ItemCard = memo(function ItemCard({ item, onSelect }) {
         <span className="ink-stamp h-11 w-11 shrink-0">
           <ItemSprite name={item.name} size={30} />
         </span>
-        <span className="min-w-0">
-          <span className="block truncate font-reading text-[15px] font-semibold text-ink">{formatSlug(item.name)}</span>
-          <span className="block truncate font-reading text-xs text-ink-soft">{formatSlug(item.category)}</span>
-        </span>
+        <span className="min-w-0 truncate font-reading text-[15px] font-semibold text-ink">{itemName(item.name)}</span>
       </button>
     </li>
   );
@@ -65,7 +64,7 @@ function useItemEffects(needed) {
 }
 
 /**
- * Linha do modo Lista: sprite, nome e categoria e, ao lado (no celular, embaixo), o efeito em até duas linhas.
+ * Linha do modo Lista: sprite e nome e, ao lado (no celular, embaixo), o efeito em até duas linhas.
  * O texto vem da PokéAPI só em inglês, por isso o lang="en".
  */
 const ItemRow = memo(function ItemRow({ item, effect, onSelect }) {
@@ -79,20 +78,36 @@ const ItemRow = memo(function ItemRow({ item, effect, onSelect }) {
         <span className="row-span-2 flex h-8 w-8 items-center justify-center sm:row-span-1">
           <ItemSprite name={item.name} size={30} />
         </span>
-        <span className="min-w-0">
-          <span className="block truncate font-reading text-[15px] font-semibold text-ink">{formatSlug(item.name)}</span>
-          <span className="block truncate font-reading text-xs text-ink-soft">{formatSlug(item.category)}</span>
-        </span>
+        <span className="min-w-0 truncate font-reading text-[15px] font-semibold text-ink">{itemName(item.name)}</span>
         <span lang="en" className="line-clamp-2 font-reading text-[13px] leading-snug text-ink-soft sm:text-sm">
-          {effect ?? (effect === undefined ? '' : '—')}
+          {tidyEffectText(effect) ?? (effect === undefined ? '' : '—')}
         </span>
       </button>
     </li>
   );
 });
 
+// Título de uma categoria na grade ou na lista, ocupando a linha inteira.
+function CategoryTitle({ category, first }) {
+  return (
+    <li className={`col-span-full ${first ? '' : 'pt-4'}`}>
+      <h3 className="font-serif text-lg font-bold text-ink">{categoryLabel(category)}</h3>
+    </li>
+  );
+}
+
+// Os itens já chegam ordenados por categoria: cada uma ganha um título antes do primeiro item dela.
+function withTitles(items, renderItem) {
+  return items.flatMap((item, index) => {
+    const node = renderItem(item);
+    if (index > 0 && items[index - 1].category === item.category) return [node];
+    return [<CategoryTitle key={`title-${item.category}`} category={item.category} first={index === 0} />, node];
+  });
+}
+
 /**
  * Itens em Grade (cards) ou Lista (linhas), em lotes: os próximos só são montados quando o fim da lista se aproxima.
+ * A categoria aparece uma vez, como título, e não em cada item.
  */
 function ItemGrid({ items, onSelect, view = 'grid', onClearFilters }) {
   const batch = useIncrementalList(items, BATCH_SIZE);
@@ -106,11 +121,11 @@ function ItemGrid({ items, onSelect, view = 'grid', onClearFilters }) {
     <>
       {view === 'list' ? (
         <ul className="flex flex-col gap-1.5">
-          {batch.visible.map((item) => <ItemRow key={item.name} item={item} effect={effects ? (effects[item.name] ?? null) : undefined} onSelect={onSelect} />)}
+          {withTitles(batch.visible, (item) => <ItemRow key={item.name} item={item} effect={effects ? (effects[item.name] ?? null) : undefined} onSelect={onSelect} />)}
         </ul>
       ) : (
         <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-          {batch.visible.map((item) => <ItemCard key={item.name} item={item} onSelect={onSelect} />)}
+          {withTitles(batch.visible, (item) => <ItemCard key={item.name} item={item} onSelect={onSelect} />)}
         </ul>
       )}
       <ShowMoreButton list={batch} className="mt-8" />

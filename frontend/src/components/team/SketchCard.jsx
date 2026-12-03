@@ -115,7 +115,7 @@ function GauntletGrid({ threats, changed }) {
             <strong className="font-semibold text-smeargle-text">{shown.name}</strong> ({formatPercent(shown.usage)} de uso, {STATUS[shown.status].label}): {shown.text}
           </>
         ) : (
-          <span className="italic">Passe o mouse ou toque em uma ameaça para ver quem responde e como.</span>
+          <span>Passe o mouse ou toque em uma ameaça para ver quem responde e como.</span>
         )}
       </p>
     </div>
@@ -164,7 +164,7 @@ function PickReasons({ members }) {
           ) : 'escolhido por você'}
           {explain?.rest.length > 0 && (
             <Expandable summary="detalhes" className="ml-1 inline-block align-top">
-              <span className="italic">{explain.rest.join(' · ')}</span>
+              <span>{explain.rest.join(' · ')}</span>
             </Expandable>
           )}
         </li>
@@ -347,7 +347,7 @@ function SketchCard({
           <span className="font-semibold text-brown">Brechas:</span>
           {evaluation.holes.length
             ? evaluation.holes.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-[8px]" />)
-            : <span className="font-serif italic text-smeargle-textDim/80">Sem brechas graves</span>}
+            : <span className="font-serif text-smeargle-textDim/80">Sem brechas graves</span>}
         </div>
       </div>
 

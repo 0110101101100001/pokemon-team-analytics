@@ -11,6 +11,7 @@ import {
   PHAZE_MOVES, PIVOT_MOVES, arrive, canDrag, incomingOf, releaseOpponent, replaceActive, settlePrimal, trapReason,
 } from './switching';
 import { currentHp } from './variablePower';
+import { moveName as officialMoveName } from './moveNames';
 
 /*
   Um turno da calculadora: cada lado usa o golpe escolhido, na ordem do jogo (prioridade, depois velocidade;
@@ -177,7 +178,7 @@ export function simulateTurn({
     if (calledBack) move = { ...move, power: move.power * 2 };
     if (!move || battle.hp[from] <= 0) return;
     acted[from] = true;
-    const moveName = move.name ?? formatSlug(move.slug);
+    const moveName = move.name ?? officialMoveName(move.slug);
     if (flinched[from]) {
       say(from, `${names[from]} recuou e não age.`);
       if (combatants[from].ability === 'steadfast' && battle.boosts[from].spe < 6) {
@@ -205,7 +206,7 @@ export function simulateTurn({
       actChance = 1 - CONFUSION_SELF_HIT;
       const hurt = Math.min(battle.hp[from], Math.round(confusionDamage(state(from)) * CONFUSION_SELF_HIT));
       battle.hp[from] -= hurt;
-      say(from, `${names[from]} está confuso: em média perde ${hurt} PS e age em 67% das vezes.`, 'damage');
+      say(from, `${names[from]} está confuso: em média perde ${hurt} HP e age em 67% das vezes.`, 'damage');
       if (battle.hp[from] === 0) {
         say(from, `${names[from]} desmaiou.`, 'faint');
         return;
@@ -309,7 +310,7 @@ export function simulateTurn({
         notes.push(`${names[to]} recua`);
       }
     }
-    say(from, `${names[from]} usa ${moveName}: −${damage} PS em ${names[to]}${notes.length ? `; ${notes.join('; ')}` : ''}.`, 'damage');
+    say(from, `${names[from]} usa ${moveName}: −${damage} HP em ${names[to]}${notes.length ? `; ${notes.join('; ')}` : ''}.`, 'damage');
 
     if (result.fixed?.selfFaint) {
       battle.hp[from] = 0;
@@ -318,7 +319,7 @@ export function simulateTurn({
       && !removesSecondary(move, attacker)) {
       const recoil = Math.min(battle.hp[from], Math.floor(baseMaxHp(attacker) / 10));
       battle.hp[from] -= recoil;
-      say(from, `${names[from]} perde ${recoil} PS pela Life Orb.`, 'damage');
+      say(from, `${names[from]} perde ${recoil} HP pela Life Orb.`, 'damage');
     }
     if (battle.hp[to] === 0) say(to, `${names[to]} desmaiou.`, 'faint');
     if (battle.hp[from] === 0 && !result.fixed?.selfFaint) say(from, `${names[from]} desmaiou.`, 'faint');
@@ -396,7 +397,7 @@ export function simulateTurn({
     battle.hp[index] = Math.min(combatant.stats.hp, Math.max(0, battle.hp[index] - effects.perTurn - effects.timed.reduce((total, loss) => total + loss.amount, 0)));
     const change = battle.hp[index] - before;
     if (change !== 0) {
-      say(index, `${names[index]}: ${change > 0 ? '+' : '−'}${Math.abs(change)} PS no fim do turno (${notes.join(', ')}).`, change > 0 ? 'heal' : 'damage');
+      say(index, `${names[index]}: ${change > 0 ? '+' : '−'}${Math.abs(change)} HP no fim do turno (${notes.join(', ')}).`, change > 0 ? 'heal' : 'damage');
     }
 
     // Leech Seed: o que o semeado perde vai para quem plantou, se ele estiver de pé.
@@ -405,7 +406,7 @@ export function simulateTurn({
       const max = combatants[other].stats.hp;
       const healed = Math.max(0, Math.min(drained, max - battle.hp[other]));
       battle.hp[other] += healed;
-      if (healed) say(other, `${names[other]}: +${healed} PS do Leech Seed.`, 'heal');
+      if (healed) say(other, `${names[other]}: +${healed} HP do Leech Seed.`, 'heal');
     }
     if (battle.hp[index] === 0) {
       say(index, `${names[index]} desmaiou.`, 'faint');

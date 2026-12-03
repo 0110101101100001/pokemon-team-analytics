@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useState } from 'react';
-import { ChevronDown, MapPin } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { fetchPokemonEncounters } from '../services/api';
 import { groupEncountersByVersion } from '../utils/encounters';
 import BrushLoader from './BrushLoader';
@@ -101,12 +101,9 @@ function PokemonEncounters({ pokemonId }) {
   return (
     <div className="paper-card paper-card-quiet space-y-3 p-4 sm:p-5">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <MapPin className="h-4 w-4 text-olive-ink" aria-hidden="true" />
-          <h3 className="font-serif text-base font-bold tracking-tight text-ink">Onde encontrar</h3>
-        </div>
+        <h3 className="font-serif text-base font-bold tracking-tight text-ink">Onde encontrar</h3>
         {status === 'ready' && groups.length > 0 && (
-          <span className="rounded-sm border border-ink/60 bg-olive-deep px-2.5 py-1 text-xs font-bold text-accent-on shadow-hard-sm">
+          <span className="font-reading text-sm text-ink-soft">
             {groups.length} {groups.length === 1 ? 'jogo' : 'jogos'}
           </span>
         )}

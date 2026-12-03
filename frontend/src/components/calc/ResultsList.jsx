@@ -3,6 +3,7 @@ import { thumbnailSpriteUrl } from '../../services/api';
 import { damagePercent } from '../../utils/damage';
 import { formatSlug } from '../../utils/filters';
 import { usePreferences } from '../../preferences/usePreferences';
+import { moveName } from '../../utils/moveNames';
 
 /**
  * Os golpes dos dois lados, um contra o outro, com a faixa de dano e o veredito de cada um.
@@ -34,10 +35,10 @@ function ResultsList({ directions, selected, onSelect }) {
                     }`}
                   >
                     <span className="truncate font-reading text-sm font-semibold text-smeargle-text">
-                      {move.name ?? formatSlug(move.slug)}{move.poweredFrom ? ` (${formatSlug(move.poweredFrom)})` : ''}{move.crit ? ' (crít.)' : ''}
+                      {move.name ?? moveName(move.slug)}{move.poweredFrom ? ` (${moveName(move.poweredFrom)})` : ''}{move.crit ? ' (crít.)' : ''}
                     </span>
                     <span className="font-mono text-xs font-bold tabular-nums text-umber">
-                      {result.reason ? '—' : inPoints ? `${result.min}–${result.max} PS` : `${damagePercent(result.min, result.hp)}–${damagePercent(result.max, result.hp)}%`}
+                      {result.reason ? '—' : inPoints ? `${result.min}–${result.max} HP` : `${damagePercent(result.min, result.hp)}–${damagePercent(result.max, result.hp)}%`}
                     </span>
                     <span className="col-span-2 truncate font-reading text-xs text-smeargle-textDim">{ko.text}</span>
                   </button>

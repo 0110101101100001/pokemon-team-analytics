@@ -87,7 +87,7 @@ function MegaCard({ mega, baseEntry, onSelectPokemon, onSelectItem, onSelectAbil
           ) : (
             <span className="text-xs text-ink-soft">de {formatSlug(mega.base)}</span>
           )}
-          <span className="mt-0.5 block text-xs italic text-umber">{megaDebutLabel(mega.generation) ?? `${mega.generation}ª geração`}</span>
+          <span className="mt-0.5 block text-xs text-umber">{megaDebutLabel(mega.generation) ?? `${mega.generation}ª geração`}</span>
         </div>
       </header>
 
@@ -110,7 +110,7 @@ function MegaCard({ mega, baseEntry, onSelectPokemon, onSelectItem, onSelectAbil
               {formatSlug(mega.ability)}
             </button>
           ) : (
-            <span className="text-xs italic text-ink-soft">ainda sem dados</span>
+            <span className="text-xs text-ink-soft">ainda sem dados</span>
           )}
         </div>
       </div>

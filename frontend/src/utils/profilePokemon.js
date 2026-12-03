@@ -1,6 +1,6 @@
 import { DEX_SIZE } from './pokedex';
 
-export const DEFAULT_PROFILE_POKEMON = 25;
+export const DEFAULT_PROFILE_POKEMON = 235;
 
 // Estilo do ícone do perfil (coluna icon_style de user_profiles, com a mesma regra): arte oficial ou sprite 2D.
 export const PROFILE_ICON_STYLES = [

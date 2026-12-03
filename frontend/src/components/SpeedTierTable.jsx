@@ -70,7 +70,7 @@ function Summary({ speed, place, total }) {
 function MetaRow({ tier, position, onSelect }) {
   const name = formatSlug(tier.entryName);
   return (
-    <li className="grid grid-cols-[2rem_minmax(0,1fr)_3.5rem_4.5rem] items-center gap-2 px-2 py-1 sm:grid-cols-[2rem_minmax(0,1fr)_4rem_3.5rem_5.5rem]">
+    <li className="grid grid-cols-[1.5rem_minmax(0,1fr)_2.75rem_2.75rem] items-center gap-2 px-2 py-1 sm:grid-cols-[2rem_minmax(0,1fr)_4rem_3.5rem_5.5rem]">
       <span className="font-mono text-xs tabular-nums text-ink-soft">{position}</span>
       <button
         type="button"
@@ -83,14 +83,15 @@ function MetaRow({ tier, position, onSelect }) {
       <span className="hidden text-right font-mono text-xs tabular-nums text-ink-soft sm:block">{formatPercent(tier.usage)}</span>
       <span className="text-right font-mono text-sm font-bold tabular-nums text-ink">{tier.speed}</span>
       <span className="text-right font-mono text-xs tabular-nums text-ink-soft" title={tier.scarfSpeed ? `Choice Scarf em ${formatPercent(tier.scarfUsage, 0)} dos sets` : undefined}>
-        {tier.scarfSpeed ? <>{tier.scarfSpeed} <span className="opacity-75">({formatPercent(tier.scarfUsage, 0)})</span></> : '–'}
+        {/* No celular, a fatia de quem leva Scarf fica só no title: a coluna estreita deixa espaço para o nome. */}
+        {tier.scarfSpeed ? <>{tier.scarfSpeed}<span className="opacity-75 max-sm:hidden"> ({formatPercent(tier.scarfUsage, 0)})</span></> : '–'}
       </span>
     </li>
   );
 }
 
 const OwnRow = ({ rowRef, name, id, speed }) => (
-  <li ref={rowRef} className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-2 rounded-sm border-[1.5px] border-vermilion bg-vermilion/10 px-2 py-1">
+  <li ref={rowRef} className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-2 rounded-sm border-[1.5px] sm:grid-cols-[2rem_minmax(0,1fr)_auto] border-vermilion bg-vermilion/10 px-2 py-1">
     <span aria-hidden="true" className="font-serif text-sm font-black text-vermilion">▶</span>
     <span className="flex min-w-0 items-center gap-1.5">
       <img src={thumbnailSpriteUrl(id)} alt="" width={32} height={32} className="h-8 w-8 shrink-0 object-contain [image-rendering:pixelated]" />
@@ -141,10 +142,8 @@ function SpeedTierTable({ tier, pokemonName, pokemonId, baseSpeed, ownSpreads, e
   return (
     <section className="space-y-3 rounded-md border border-ink/12 bg-paper p-4">
       <header className="space-y-1">
-        <h4 className="flex items-center gap-2 font-reading text-sm font-bold text-ink">
-          <Gauge className="h-4 w-4 text-olive-ink" aria-hidden="true" /> Velocidade no meta
-        </h4>
-        <p className="font-reading text-[13px] italic text-ink-soft">
+        <h4 className="font-reading text-sm font-bold text-ink">Velocidade no meta</h4>
+        <p className="font-reading text-[13px] text-ink-soft">
           Os {SPEED_TIER_SIZE} mais usados do tier, cada um com o spread mais popular e sem Tailwind
           {tierLevel(tier) !== 100 && `, no nível ${tierLevel(tier)}`}.
         </p>
@@ -167,15 +166,15 @@ function SpeedTierTable({ tier, pokemonName, pokemonId, baseSpeed, ownSpreads, e
 
       {status === 'loading' && <BrushLoader label="Carregando a tabela de velocidade..." className="py-6" />}
       {status === 'error' && (
-        <p className="text-center font-reading text-sm italic text-vermilion-deep">Não foi possível carregar o meta deste tier agora.</p>
+        <p className="text-center font-reading text-sm text-vermilion-deep">Não foi possível carregar o meta deste tier agora.</p>
       )}
       {status === 'ready' && others.length === 0 && (
-        <p className="text-center font-reading text-sm italic text-ink-soft">Sem dados de uso neste tier.</p>
+        <p className="text-center font-reading text-sm text-ink-soft">Sem dados de uso neste tier.</p>
       )}
       {status === 'ready' && others.length > 0 && (
         <>
           <Summary speed={speed} place={place} total={others.length} />
-          <div className="grid grid-cols-[2rem_minmax(0,1fr)_3.5rem_4.5rem] gap-2 border-b border-ink/25 px-2 pb-1 sm:grid-cols-[2rem_minmax(0,1fr)_4rem_3.5rem_5.5rem]">
+          <div className="grid grid-cols-[1.5rem_minmax(0,1fr)_2.75rem_2.75rem] gap-2 border-b border-ink/25 px-2 pb-1 sm:grid-cols-[2rem_minmax(0,1fr)_4rem_3.5rem_5.5rem]">
             <span className={LABEL}>#</span>
             <span className={LABEL}>Pokémon</span>
             <span className={`hidden text-right sm:block ${LABEL}`}>Uso</span>

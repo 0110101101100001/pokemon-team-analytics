@@ -1,3 +1,5 @@
+import { formatSlug } from '../utils/filters';
+
 /*
   Categorias de item da PokéAPI vistas pelo competitivo: o que fica fora do site e como o resto se agrupa na aba Itens.
 */
@@ -55,3 +57,42 @@ export function categoryOrder(category) {
   const index = group.categories?.indexOf(category) ?? -1;
   return index === -1 ? Number.MAX_SAFE_INTEGER : index;
 }
+
+// Nome de cada categoria na tela (títulos da lista e filtro). Uma categoria nova sem nome aqui aparece pelo slug.
+const CATEGORY_LABELS = {
+  'held-items': 'Itens segurados',
+  choice: 'Itens Choice',
+  'bad-held-items': 'Itens que atrapalham quem segura',
+  'type-enhancement': 'Reforço de tipo',
+  'species-specific': 'Exclusivos de uma espécie',
+  'mega-stones': 'Mega Stones',
+  'z-crystals': 'Cristais Z',
+  plates: 'Plates',
+  memories: 'Memories',
+  jewels: 'Gems',
+  medicine: 'Berries de cura',
+  'in-a-pinch': 'Berries de HP baixo',
+  'type-protection': 'Berries de resistência',
+  'picky-healing': 'Berries de cura que podem confundir',
+  other: 'Outras Berries',
+  healing: 'Cura de HP',
+  revival: 'Reviver',
+  'status-cures': 'Cura de status',
+  'pp-recovery': 'Recuperar PP',
+  'nature-mints': 'Mints',
+  vitamins: 'Vitaminas',
+  'effort-drop': 'Berries que tiram EVs',
+  'effort-training': 'Treino de EVs',
+  training: 'Treino',
+  'tera-shard': 'Tera Shards',
+  evolution: 'Evolução',
+  'stat-boosts': 'Aumento de atributos',
+  flutes: 'Flautas',
+  'miracle-shooter': 'Miracle Shooter',
+  'standard-balls': 'Poké Bolas comuns',
+  'special-balls': 'Poké Bolas especiais',
+  'apricorn-balls': 'Poké Bolas de Apricorn',
+};
+
+/** Nome da categoria na tela. */
+export const categoryLabel = (category) => CATEGORY_LABELS[category] ?? formatSlug(category);

@@ -14,7 +14,7 @@ export const CONTEST_EFFECT_TEXT = {
   10: 'Assusta o Pokémon que tem a atenção do juiz.',
   11: 'Funciona melhor quanto mais animada estiver a plateia.',
   12: 'Funciona bem se for do mesmo tipo da anterior.',
-  13: 'Anima a plateia em qualquer Contest.',
+  13: 'Anima a plateia em qualquer Concurso.',
   14: 'Assusta muito os que fizeram boas apresentações.',
   15: 'Evita ser assustado pelos outros.',
   16: 'Evita ser assustado pelos outros uma vez.',

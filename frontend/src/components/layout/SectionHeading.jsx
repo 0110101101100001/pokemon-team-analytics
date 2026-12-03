@@ -43,10 +43,12 @@ export default function SectionHeading({ title, subtitle, aside, wideSubtitle = 
 export function ResultCount({ count, total, singular, plural, query = '' }) {
   const term = query.trim();
   const counted = total ?? count;
+  // "834 de 834 golpes" sem filtro nenhum só repete o número: o total aparece quando a lista está filtrada.
+  const filtered = total != null && count !== total;
   return (
     <>
       <span className="font-mono font-semibold tabular-nums text-ink">{count}</span>
-      {total != null && <> de <span className="font-mono tabular-nums">{total}</span></>}
+      {filtered && <> de <span className="font-mono tabular-nums">{total}</span></>}
       {' '}{counted === 1 ? singular : plural}
       {term && <> para <span className="font-serif italic">“{term}”</span></>}
     </>

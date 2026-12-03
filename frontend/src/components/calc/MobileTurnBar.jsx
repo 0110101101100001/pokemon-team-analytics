@@ -4,7 +4,7 @@ import { HpTrack } from './BattleScoreboard';
 import { actionName, turnReady } from './TurnPanel';
 
 /**
- * Celular: barra presa no rodapé com os PS dos dois lados, os golpes escolhidos para o turno e o botão de passar,
+ * Celular: barra presa no rodapé com o HP dos dois lados, os golpes escolhidos para o turno e o botão de passar,
  * para seguir a batalha sem rolar até o painel do turno. Some em telas largas (lg) e enquanto falta um Pokémon.
  * `data-turn-bar` faz o botão de voltar ao topo subir (index.css).
  */

@@ -13,7 +13,7 @@ const ITEM_CLASS =
 
 /**
  * Navegação principal no celular (abaixo de sm): barra fixa embaixo com Pokédex, Times, Calculadora, Liga e "Mais",
- * que abre um bottom sheet com Movimentos, Habilidades, Itens, Tipos e Sobre. A seção ativa fica na cor de destaque.
+ * que abre um bottom sheet com Golpes, Habilidades, Itens, Tipos e Sobre. A seção ativa fica na cor de destaque.
  * Some enquanto um campo de texto está em foco (index.css, .mobile-nav), para não cobrir o teclado.
  */
 function MobileNav({ activeId, onOpenAbout }) {

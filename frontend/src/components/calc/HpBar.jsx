@@ -3,8 +3,8 @@ import { RotateCcw } from 'lucide-react';
 import { HpTrack } from './BattleScoreboard';
 
 /**
- * PS do lado na batalha: a barra em pincelada encolhe a cada turno; o número pode ser editado à mão
- * (0 a PS máximos) e "Cheio" devolve os PS máximos.
+ * HP do lado na batalha: a barra em pincelada encolhe a cada turno; o número pode ser editado à mão
+ * (0 a HP máximo) e "Cheio" devolve o HP máximo.
  */
 function HpBar({ current, max, preview, onChange }) {
   const fraction = max ? current / max : 0;
@@ -14,9 +14,9 @@ function HpBar({ current, max, preview, onChange }) {
   return (
     <div className="rounded-md border border-sepia/30 bg-page/50 px-3 py-2">
       <div className="flex items-center gap-2">
-        <span className="font-hand text-lg leading-none text-sepia">PS</span>
+        <span className="font-hand text-lg leading-none text-sepia">HP</span>
         <label className="flex items-center gap-1 font-mono text-[13px] tabular-nums text-ink">
-          <span className="sr-only">PS atuais</span>
+          <span className="sr-only">HP atual</span>
           <input
             type="number"
             inputMode="numeric"
@@ -33,14 +33,14 @@ function HpBar({ current, max, preview, onChange }) {
           type="button"
           onClick={() => onChange(max)}
           disabled={full}
-          title="Voltar aos PS cheios"
+          title="Voltar ao HP cheio"
           className="inline-flex cursor-pointer items-center gap-1 rounded-sm px-1.5 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10 disabled:cursor-default disabled:opacity-40"
         >
           <RotateCcw className="h-3 w-3" aria-hidden="true" />
           Cheio
         </button>
       </div>
-      <div role="meter" aria-label="PS atuais" aria-valuemin={0} aria-valuemax={max} aria-valuenow={current} className="mt-1.5">
+      <div role="meter" aria-label="HP atual" aria-valuemin={0} aria-valuemax={max} aria-valuenow={current} className="mt-1.5">
         <HpTrack current={current} max={max} preview={current ? preview : null} />
       </div>
     </div>

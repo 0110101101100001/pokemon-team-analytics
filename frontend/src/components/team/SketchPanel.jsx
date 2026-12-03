@@ -42,7 +42,7 @@ const planInputOf = (plan, { pool, meta, battleData, allSets }) => ({
 });
 
 const Message = ({ children }) => (
-  <p className="py-6 text-center font-reading text-sm italic text-smeargle-textDim/80">{children}</p>
+  <p className="py-6 text-center font-reading text-sm text-smeargle-textDim/80">{children}</p>
 );
 
 /**
@@ -201,7 +201,7 @@ function SketchPanel({ team, pool, session, onLoadTeam }) {
 
   return (
     <div className="space-y-4">
-      <p className="font-reading text-xs italic text-smeargle-textDim/90">
+      <p className="font-reading text-xs text-smeargle-textDim/90">
         Monte times inteiros para um plano e melhore cada um: fixe quem fica, troque um membro vendo o efeito nas notas,
         corrija a pior ameaça ou regenere o resto. Cada esboço traz as funções cobertas, os sets completos e uma nota
         contra as 20 ameaças mais usadas do tier. Sem ninguém no time, o esboço começa do zero.

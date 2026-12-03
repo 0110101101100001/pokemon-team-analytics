@@ -1,4 +1,4 @@
-// Textos do rodapé (Colophon). Provisórios: o autor do site ajusta aqui. `href: null` = crédito sem link.
+// Textos do rodapé (Colophon). As fontes repetem as do Sobre (AboutModal). `href: null` = crédito sem link.
 // `version: null` esconde a versão; `year: null` usa o ano corrente.
 export const FOOTER = {
   name: 'Smearglepedia',
@@ -8,7 +8,7 @@ export const FOOTER = {
   credits: [
     { label: 'PokéAPI', href: 'https://pokeapi.co' },
     { label: 'Smogon', href: 'https://www.smogon.com/stats/' },
-    { label: 'Dittobase', href: null },
+    { label: 'Pokémon Showdown', href: 'https://pokemonshowdown.com' },
   ],
   editionPrefix: 'Uso da Smogon de',
   about: 'Sobre',

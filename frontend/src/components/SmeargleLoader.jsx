@@ -40,7 +40,7 @@ export function SmeargleSway({ label, className = '' }) {
         decoding="async"
         className="smeargle-sway h-24 w-24 [image-rendering:pixelated]"
       />
-      {label && <span className="font-reading text-sm italic text-brown">{label}</span>}
+      {label && <span className="font-reading text-sm text-brown">{label}</span>}
     </div>
   );
 }

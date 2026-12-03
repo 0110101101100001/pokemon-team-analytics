@@ -283,7 +283,7 @@ function FiltersBar({
             type="search"
             aria-keyshortcuts="/"
             className={`${TEXT_INPUT_CLASS} peer lg:pr-9`}
-            placeholder={regional ? 'Nome ou número regional...' : 'Nome ou número (ex.: 25)...'}
+            placeholder={regional ? 'Nome ou número regional...' : 'Nome ou número...'}
             aria-label={`Pesquisar Pokémon por nome ou número da Pokédex ${regional ? 'regional' : 'nacional'}`}
             value={query}
             onChange={handleSearch}
@@ -524,7 +524,7 @@ function ActiveFiltersComponent({ activeFilters, filterStatus, onRemoveFilter, o
 
   return (
     <div aria-label="Filtros ativos" role="group" className="flex items-center gap-2 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none] sm:flex-wrap [&::-webkit-scrollbar]:hidden">
-      <span className="mr-1 font-reading text-sm italic text-ink-soft max-sm:hidden">Filtros ativos:</span>
+      <span className="mr-1 font-reading text-sm text-ink-soft max-sm:hidden">Filtros ativos:</span>
       {activeFilters.map((filter) => {
         const key = filterKey(filter);
         const status = filterStatus[key];
@@ -554,7 +554,7 @@ function ActiveFiltersComponent({ activeFilters, filterStatus, onRemoveFilter, o
         <button
           type="button"
           onClick={onClear}
-          className={`ml-1 shrink-0 cursor-pointer whitespace-nowrap font-reading text-sm italic text-ink-soft underline decoration-ink-soft/40 underline-offset-2 hover:text-ink hover:decoration-vermilion focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${clearOnPhone ? 'max-sm:min-h-11' : 'max-sm:hidden'}`}
+          className={`ml-1 shrink-0 cursor-pointer whitespace-nowrap font-reading text-sm text-ink-soft underline decoration-ink-soft/40 underline-offset-2 hover:text-ink hover:decoration-vermilion focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${clearOnPhone ? 'max-sm:min-h-11' : 'max-sm:hidden'}`}
         >
           Limpar tudo
         </button>

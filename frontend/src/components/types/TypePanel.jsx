@@ -7,7 +7,7 @@ const CHIP = 'type-chip cursor-pointer !text-xs focus:outline-none focus-visible
 
 /** Chips clicáveis de tipo: clicar troca o tipo escolhido. */
 function TypeChips({ types, onSelect }) {
-  if (types.length === 0) return <p className="font-reading text-sm italic text-ink-soft">Nenhum</p>;
+  if (types.length === 0) return <p className="font-reading text-sm text-ink-soft">Nenhum</p>;
   return (
     <ul className="flex flex-wrap gap-1.5">
       {types.map((type) => (
@@ -49,7 +49,7 @@ function TypePanel({ type, onSelect, onShowPokemon }) {
 
       {!type ? (
         <div className="space-y-2">
-          <p className="font-reading text-sm italic text-ink-soft">Toque em um tipo da matriz ou escolha aqui.</p>
+          <p className="font-reading text-sm text-ink-soft">Escolha um tipo na matriz ou aqui.</p>
           <TypeChips types={TYPE_NAMES} onSelect={onSelect} />
         </div>
       ) : (

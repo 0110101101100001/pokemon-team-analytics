@@ -38,18 +38,18 @@ function wait(first, count, combatants = [combatant(), combatant()]) {
 }
 
 describe('Dynamax', () => {
-  it('dobra os PS e volta pela metade, arredondando para cima', () => {
+  it('dobra o HP e volta pela metade, arredondando para cima', () => {
     const on = dynamaxed(combatant({ currentHp: 151 }));
     expect([on.stats.hp, on.currentHp, on.dynamax]).toEqual([800, 302, 3]);
     expect(toggleDynamax({ dynamax: 2, currentHp: 301 }, 400)).toMatchObject({ dynamax: 0, currentHp: 151 });
     expect(toggleDynamax({ dynamax: 0, currentHp: null }, 400)).toMatchObject({ dynamax: 3, currentHp: null });
   });
 
-  it('Shedinja continua com 1 PS', () => {
+  it('Shedinja continua com 1 HP', () => {
     expect(dynamaxed(combatant({ species: 'shedinja', stats: { hp: 1 } })).stats.hp).toBe(1);
   });
 
-  it('a porcentagem usa os PS dobrados', () => {
+  it('a porcentagem usa o HP dobrado', () => {
     const result = hit(used('return'), { defender: dynamaxed(combatant()) });
     expect(result.hp).toBe(800);
     expect(result.max).toBe(hit(used('return')).max);
@@ -79,7 +79,7 @@ describe('Dynamax', () => {
     expect(third.sides[0]).toMatchObject({ dynamax: 0, dynamaxSpent: true, currentHp: 400 });
   });
 
-  it('o dano por turno usa os PS normais', () => {
+  it('o dano por turno usa o HP normal', () => {
     const burned = dynamaxed(combatant({ status: 'burn' }));
     expect(residualEffects(burned, createSideConditions(), createField()).perTurn).toBe(25);
   });

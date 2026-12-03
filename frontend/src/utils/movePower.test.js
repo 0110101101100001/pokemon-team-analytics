@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { resolveSlot, sideFromPokemon } from '../components/calc/calcState';
 import battleData from '../data/battle-data.json';
 import { moveSummaryOf } from './battleData';
-import { withMaxPower } from './movePower';
+import { moveAccuracyOf, movePowerOf, withMaxPower } from './movePower';
 import { createBattleSet, normalizeBattleSet } from './stats';
 import { trainerMemberSet } from './trainers';
 
@@ -26,5 +26,19 @@ describe('withMaxPower', () => {
     const gyroBall = { slug: 'gyro-ball', power: null };
     expect(withMaxPower(gyroBall)).toBe(gyroBall);
     expect(withMaxPower(null)).toBeNull();
+  });
+});
+
+describe('poder e precisão 0 da PokéAPI', () => {
+  it('valem vazio: nenhum golpe tem poder ou precisão 0', () => {
+    expect(movePowerOf({ name: 'snowscape', power: 0 })).toBeNull();
+    expect(movePowerOf({ name: 'hard-press', power: 0 })).toBeNull();
+    expect(moveAccuracyOf(0)).toBeNull();
+  });
+
+  it('mantém os valores de verdade e o máximo dos golpes de felicidade', () => {
+    expect(movePowerOf({ name: 'flamethrower', power: 90 })).toBe(90);
+    expect(movePowerOf({ name: 'return', power: null })).toBe(102);
+    expect(moveAccuracyOf(95)).toBe(95);
   });
 });

@@ -81,13 +81,13 @@ function DefenseCalculator({ first, second, onChange }) {
               <dd className="flex min-h-6 flex-wrap gap-1.5">
                 {profile[key].length
                   ? profile[key].map((type) => <span key={type} className="type-chip !text-xs" data-type={type}>{capitalize(type)}</span>)
-                  : <span className="font-reading text-sm italic text-ink-soft">nenhum</span>}
+                  : <span className="font-reading text-sm text-ink-soft">nenhum</span>}
               </dd>
             </div>
           ))}
         </dl>
       ) : (
-        <p className="font-reading text-sm italic text-ink-soft">Escolha o tipo 1 para ver a defesa.</p>
+        <p className="font-reading text-sm text-ink-soft">Escolha o tipo 1 para ver a defesa.</p>
       )}
     </section>
   );

@@ -33,7 +33,7 @@ describe('golpes de poder variável', () => {
     expect(power('electro-ball', { attackerSpeed: 90, defenderSpeed: 100 })).toBe(40);
   });
 
-  it('PS atuais do usuário e do alvo', () => {
+  it('HP atual do usuário e do alvo', () => {
     expect(power('eruption', { attacker: side({ currentHp: null }) })).toBe(150);
     expect(power('water-spout', { attacker: side({ currentHp: 150 }) })).toBe(75);
     expect(power('flail', { attacker: side({ currentHp: 3 }) })).toBe(200);

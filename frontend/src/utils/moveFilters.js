@@ -1,4 +1,4 @@
-// Filtros da aba Movimentos além de tipo e categoria: faixa de poder, geração, alvo e marcas.
+// Filtros da aba Golpes além de tipo e categoria: faixa de poder, geração, alvo e marcas.
 // Os alvos e as marcas seguem os dados do Showdown gravados em data/moves.json (scripts/build-moves.mjs).
 
 export const POWER_RANGES = [

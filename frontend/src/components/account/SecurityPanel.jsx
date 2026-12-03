@@ -89,7 +89,7 @@ function PasswordForm() {
       <ErrorNote>{state.error}</ErrorNote>
       <SuccessNote>{state.success}</SuccessNote>
       <PasswordField label="Nova senha" value={password} onChange={setPassword} autoComplete="new-password" describedBy={hintId} />
-      <p id={hintId} className="-mt-2 text-xs italic text-umber">Pelo menos {MIN_PASSWORD} caracteres. Senhas longas e únicas são as mais seguras.</p>
+      <p id={hintId} className="-mt-2 text-xs text-umber">Pelo menos {MIN_PASSWORD} caracteres. Senhas longas e únicas são as mais seguras.</p>
       <PasswordField label="Repita a nova senha" value={confirmation} onChange={setConfirmation} autoComplete="new-password" />
       {needsCode && (
         <div>

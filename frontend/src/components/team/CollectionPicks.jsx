@@ -52,7 +52,7 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
   } else if (collections.status === 'error') {
     content = <p className="text-sm text-vermilion-deep">Não foi possível carregar seus dados agora. Tente de novo em instantes.</p>;
   } else if (pokemon.length === 0) {
-    content = <p className="font-reading text-sm italic text-smeargle-textDim/80">{active.empty}</p>;
+    content = <p className="font-reading text-sm text-smeargle-textDim/80">{active.empty}</p>;
   } else {
     content = (
       <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">

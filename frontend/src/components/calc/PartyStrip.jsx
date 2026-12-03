@@ -9,7 +9,7 @@ const STATUS_SHORT = { burn: 'BRN', poison: 'PSN', toxic: 'TOX', paralysis: 'PAR
 
 function memberState({ currentHp, status }) {
   if (currentHp === 0) return 'Caiu';
-  return [currentHp == null ? 'Cheio' : `${currentHp} PS`, STATUS_SHORT[status]].filter(Boolean).join(' · ');
+  return [currentHp == null ? 'Cheio' : `${currentHp} HP`, STATUS_SHORT[status]].filter(Boolean).join(' · ');
 }
 
 /**

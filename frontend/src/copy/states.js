@@ -48,7 +48,7 @@ export const STATES = {
     action: 'Limpar filtros',
   },
   moves: { title: 'Nenhum golpe encontrado', description: 'Tente outro tipo, outra categoria ou só parte do nome.', action: 'Limpar filtros' },
-  contest: { title: 'Nenhum golpe de Contest encontrado', description: 'Tente outra categoria, outro tipo ou só parte do nome.', action: 'Limpar filtros' },
+  contest: { title: 'Nenhum golpe de Concurso encontrado', description: 'Tente outra categoria, outro tipo ou só parte do nome.', action: 'Limpar filtros' },
   specialMoves: { title: 'Nenhum golpe especial encontrado', description: 'Tente outro tipo ou só parte do nome.', action: 'Limpar filtros' },
   abilities: { title: 'Nenhuma habilidade encontrada', description: 'Tente outra geração ou só parte do nome.', action: null },
   items: { title: 'Nenhum item encontrado', description: 'Tente outro grupo, outra categoria ou só parte do nome.', action: 'Limpar filtros' },

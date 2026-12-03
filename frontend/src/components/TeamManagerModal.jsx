@@ -30,7 +30,7 @@ const SavedTeamRow = memo(function SavedTeamRow({ team, onLoad, onDelete }) {
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-base font-bold text-umber">{team.name}</p>
-          <p className="font-serif text-xs italic text-smeargle-textDim/70">
+          <p className="font-serif text-xs text-smeargle-textDim/70">
             {DATE_FORMAT.format(new Date(team.created_at))}
           </p>
         </div>
@@ -238,7 +238,7 @@ export default function TeamManagerModal({ open, onClose, session, team = [], on
                   Carregando...
                 </p>
               ) : teams.length === 0 ? (
-                <p className="flex flex-col items-center gap-2 py-8 text-center font-serif text-sm italic text-smeargle-textDim/70">
+                <p className="flex flex-col items-center gap-2 py-8 text-center font-serif text-sm text-smeargle-textDim/70">
                   <BookOpen className="h-6 w-6 text-umber/50" aria-hidden="true" />
                   Você ainda não salvou nenhum time.
                 </p>

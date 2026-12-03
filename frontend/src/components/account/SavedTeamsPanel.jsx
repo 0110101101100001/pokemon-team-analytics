@@ -27,7 +27,7 @@ const SavedTeam = memo(function SavedTeam({ team, onOpen, onDelete }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-base font-bold text-ink">{team.name}</p>
-          <p className="text-xs italic text-umber">
+          <p className="text-xs text-umber">
             {team.pokemons.length} Pokémon · <time dateTime={team.created_at}>{DATE_FORMAT.format(new Date(team.created_at))}</time>
           </p>
         </div>
@@ -37,7 +37,7 @@ const SavedTeam = memo(function SavedTeam({ team, onOpen, onDelete }) {
       <div className="mt-2 flex flex-wrap items-center justify-end gap-1 border-t border-ink/15 pt-2">
         {confirming ? (
           <>
-            <span className="mr-auto text-sm italic text-danger">Excluir “{team.name}”?</span>
+            <span className="mr-auto text-sm text-danger">Excluir “{team.name}”?</span>
             <button type="button" onClick={() => setConfirming(false)} disabled={deleting} className={`${SMALL_BUTTON} text-ink hover:bg-ink/10`}>
               Cancelar
             </button>

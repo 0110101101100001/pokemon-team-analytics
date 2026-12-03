@@ -24,7 +24,7 @@ function BerryCard({ berry, onSelect }) {
           <img src={itemSpriteUrl(berry.name)} alt="" width={30} height={30} loading="lazy" decoding="async" className="h-[30px] w-[30px] shrink-0 [image-rendering:pixelated]" />
           <span className="min-w-0">
             <span className="block truncate font-serif text-base font-black tracking-tight text-ink">{name}</span>
-            <span className="block truncate text-xs italic text-ink-soft">{berryCategoryLabel(berry.category)}</span>
+            <span className="block truncate text-xs text-ink-soft">{berryCategoryLabel(berry.category)}</span>
           </span>
         </span>
 

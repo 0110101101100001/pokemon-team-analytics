@@ -26,7 +26,7 @@ export const SPRITE_STYLES = [
 export const SHEET_TABS = [
   { value: 'overview', label: 'Resumo' },
   { value: 'competitive', label: 'Competitivo' },
-  { value: 'moves', label: 'Movimentos' },
+  { value: 'moves', label: 'Golpes' },
   { value: 'builds', label: 'Builds' },
 ];
 export const UNIT_SYSTEMS = [
@@ -35,8 +35,8 @@ export const UNIT_SYSTEMS = [
 ];
 // O número grande do resultado da calculadora.
 export const DAMAGE_DISPLAYS = [
-  { value: 'percent', label: '% dos PS' },
-  { value: 'hp', label: 'Pontos de PS' },
+  { value: 'percent', label: '% do HP' },
+  { value: 'hp', label: 'Pontos de HP' },
 ];
 // EVs e natureza de um Pokémon escolhido à mão na calculadora e no time (utils/stats.js withSpread, utils/defaultSpread.js).
 export const SPREADS = [

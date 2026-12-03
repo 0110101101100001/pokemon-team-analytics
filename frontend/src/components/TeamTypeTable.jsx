@@ -86,7 +86,7 @@ function TeamTypeTable({ team }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-2 font-serif text-xs italic text-smeargle-textDim/70">
+      <p className="mt-2 font-serif text-xs text-smeargle-textDim/70">
         Células: dano recebido de cada tipo (vazio = 1x). Fracos/Resist.: quantos membros são fracos ou resistem (inclui imunidade).
         Cobertura: quantos membros acertam esse tipo com dano super efetivo usando STAB.
       </p>

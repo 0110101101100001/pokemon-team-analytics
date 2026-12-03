@@ -12,13 +12,14 @@ import MobileFilters from '../components/layout/MobileFilters';
 import SectionHeading, { ResultCount } from '../components/layout/SectionHeading';
 import MOVE_LIST from '../data/moves.json';
 import { TYPE_NAMES, movePowerOf } from '../services/api';
+import { moveAccuracyOf } from '../utils/movePower';
 import { formatSlug } from '../utils/filters';
 import { createTextMatcher } from '../utils/textMatch';
 import { GENERATIONS, MOVE_FLAGS, POWER_RANGES, TARGET_GROUPS, matchesMoveFilters } from '../utils/moveFilters';
 
 // moves.json (scripts/build-moves.mjs): [slug, tipo, categoria, poder, precisão, PP, geração, prioridade, alvo, marcas].
 const MOVES = MOVE_LIST.map(([slug, type, damageClass, power, accuracy, pp, generation, priority, target, flags]) => ({
-  slug, type, damageClass, power: movePowerOf({ name: slug, power }), accuracy, pp, generation, priority, target, flags,
+  slug, type, damageClass, power: movePowerOf({ name: slug, power }), accuracy: moveAccuracyOf(accuracy), pp, generation, priority, target, flags,
 }));
 
 // Totais de cada aba, para o "N de total" do subtítulo.
@@ -62,7 +63,7 @@ const KINDS = [
   { value: 'learnable', label: 'Golpes' },
   { value: 'max', label: 'Dynamax / G-Max' },
   { value: 'z', label: 'Golpes Z' },
-  { value: 'contest', label: 'Contests' },
+  { value: 'contest', label: 'Concursos' },
 ];
 
 function KindTabs({ value, onChange }) {
@@ -159,9 +160,9 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
               <option value="" className={OPTION_CLASS}>Todos os tipos</option>
               {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type} className={OPTION_CLASS}>{formatSlug(type)}</option>)}
             </HeaderSelect>
-            {/* Golpes Z e Max tomam a categoria do golpe base: o filtro só vale para os comuns. Nos Contests, vira a categoria do Contest. */}
+            {/* Golpes Z e Max tomam a categoria do golpe base: o filtro só vale para os comuns. Nos Concursos, vira a categoria do Concurso. */}
             {contest ? (
-              <HeaderSelect label="Filtrar pela categoria do Contest" value={contestCategory} onChange={(e) => setContestCategory(e.target.value)} className="lg:w-44 lg:shrink-0">
+              <HeaderSelect label="Filtrar pela categoria do Concurso" value={contestCategory} onChange={(e) => setContestCategory(e.target.value)} className="lg:w-44 lg:shrink-0">
                 <option value="" className={OPTION_CLASS}>Todas as categorias</option>
                 {Object.entries(CONTEST_CATEGORIES).map(([value, { label, game }]) => (
                   <option key={value} value={value} className={OPTION_CLASS}>{label} ({game})</option>
@@ -215,7 +216,7 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
       </HeaderToolbar>
 
       <SectionHeading
-        title="Movimentos"
+        title="Golpes"
         subtitle={<ResultCount count={count} total={TOTALS[kind]} singular="golpe" plural="golpes" query={deferredQuery} />}
       />
 

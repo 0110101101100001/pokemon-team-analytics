@@ -3,10 +3,10 @@ import { ChevronDown } from 'lucide-react';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import ShowMoreButton from '../ShowMoreButton';
 import { useIncrementalList } from '../../hooks/useIncrementalList';
-import { formatSlug } from '../../utils/filters';
 import { CONTEST_CATEGORIES } from '../../utils/contests';
 import { CELL, HEAD, MOVE_NAME_BUTTON, ROW } from './moveTableStyles';
 import EmptyState from '../EmptyState';
+import { moveName } from '../../utils/moveNames';
 
 const COLUMN_COUNT = 6;
 const BATCH_SIZE = 60;
@@ -35,7 +35,7 @@ function CategoryLabel({ category }) {
 }
 
 function EffectCell({ effect, jam = false }) {
-  if (!effect) return <span className="italic text-smeargle-textDim/70">—</span>;
+  if (!effect) return <span className="text-smeargle-textDim/70">—</span>;
   return (
     <span className="block min-w-[12rem]">
       <span className="flex items-center gap-1.5">
@@ -55,7 +55,7 @@ function ComboList({ title, moves, onSelectMove }) {
       <ul className="flex flex-wrap gap-1.5">
         {moves.map((slug) => (
           <li key={slug}>
-            <button type="button" onClick={() => onSelectMove(slug)} className={`${MOVE_NAME_BUTTON} text-[13px]`}>{formatSlug(slug)}</button>
+            <button type="button" onClick={() => onSelectMove(slug)} className={`${MOVE_NAME_BUTTON} text-[13px]`}>{moveName(slug)}</button>
           </li>
         ))}
       </ul>
@@ -70,7 +70,7 @@ const ContestRow = memo(function ContestRow({ move, open, onToggle, onSelectMove
     <>
       <tr className={`${ROW} align-top ${open ? 'bg-olive/10' : ''}`}>
         <td className={CELL}>
-          <button type="button" onClick={() => onSelectMove(move.slug)} className={MOVE_NAME_BUTTON}>{formatSlug(move.slug)}</button>
+          <button type="button" onClick={() => onSelectMove(move.slug)} className={MOVE_NAME_BUTTON}>{moveName(move.slug)}</button>
           <span className="mt-1 block sm:hidden">{move.type && <PokemonTypeBadge type={move.type} />}</span>
         </td>
         <td className={`${CELL} max-sm:hidden`}>{move.type && <PokemonTypeBadge type={move.type} />}</td>
@@ -95,9 +95,9 @@ const ContestRow = memo(function ContestRow({ move, open, onToggle, onSelectMove
       {open && (
         <tr id={panelId} className="border-b border-sepia/10 bg-olive/5">
           <td colSpan={COLUMN_COUNT} className="space-y-2 px-3 pb-3 pt-1">
-            <p className="text-xs italic text-smeargle-textDim">Usar {formatSlug(move.slug)} e, logo depois, um destes golpes rende pontos a mais.</p>
-            <ComboList title="nos Contests" moves={move.combos} onSelectMove={onSelectMove} />
-            <ComboList title="nos Super Contests" moves={move.superCombos} onSelectMove={onSelectMove} />
+            <p className="text-xs text-smeargle-textDim">Usar {moveName(move.slug)} e, logo depois, um destes golpes rende pontos a mais.</p>
+            <ComboList title="nos Concursos" moves={move.combos} onSelectMove={onSelectMove} />
+            <ComboList title="nos Super Concursos" moves={move.superCombos} onSelectMove={onSelectMove} />
           </td>
         </tr>
       )}
@@ -106,7 +106,7 @@ const ContestRow = memo(function ContestRow({ move, open, onToggle, onSelectMove
 });
 
 /**
- * Golpes nos Contests: categoria, apelo e jam com o efeito (3ª geração e ORAS), o efeito no Super Contest (4ª geração)
+ * Golpes nos Concursos: categoria, apelo e jam com o efeito (3ª geração e ORAS), o efeito no Super Concurso (4ª geração)
  * e, recolhidos, os combos. O nome abre os detalhes do golpe.
  */
 function ContestTable({ moves, openMove, onToggleMove, onSelectMove, onClearFilters }) {
@@ -118,9 +118,9 @@ function ContestTable({ moves, openMove, onToggleMove, onSelectMove, onClearFilt
 
   return (
     <>
-      <p className="font-reading text-sm italic text-brown">
-        <span className="text-vermilion">♥</span> apelo e <span className="text-ink/70">♥</span> jam nos Contests
-        (Ruby, Sapphire, Emerald e ORAS); Super Contest é o de Diamond, Pearl e Platinum.
+      <p className="font-reading text-sm text-brown">
+        <span className="text-vermilion">♥</span> apelo e <span className="text-ink/70">♥</span> jam nos Concursos
+        (Ruby, Sapphire, Emerald e ORAS); Super Concurso é o de Diamond, Pearl e Platinum.
       </p>
       <div className="paper-card overflow-x-auto">
         <table className="w-full border-collapse font-reading text-sm text-smeargle-text">
@@ -129,8 +129,8 @@ function ContestTable({ moves, openMove, onToggleMove, onSelectMove, onClearFilt
               <th scope="col" className={HEAD}>Golpe</th>
               <th scope="col" className={`${HEAD} max-sm:hidden`}>Tipo</th>
               <th scope="col" className={HEAD}>Categoria</th>
-              <th scope="col" className={HEAD}>Contest</th>
-              <th scope="col" className={`${HEAD} max-lg:hidden`}>Super Contest</th>
+              <th scope="col" className={HEAD}>Concurso</th>
+              <th scope="col" className={`${HEAD} max-lg:hidden`}>Super Concurso</th>
               <th scope="col" className={`${HEAD} text-right`}><span className="sr-only">Combos</span></th>
             </tr>
           </thead>

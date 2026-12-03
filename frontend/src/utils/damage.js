@@ -25,7 +25,7 @@ import { currentHp, fixedDamage, hiddenPowerType, variablePower } from './variab
   Campo: { weather, terrain, magicRoom, wonderRoom, gravity, trickRoom }; o clima já chega anulado por Cloud Nine e Air Lock.
   Trick Room não muda o dano: só inverte quem age primeiro, o que a calculadora mostra ao lado da velocidade.
   Condições do lado: { reflect, lightScreen, auroraVeil, protect, ... }
-  PS atuais: `currentHp` (sem ele, cheio). Multiscale, Shadow Shield, Tera Shell e Sturdy só valem com os PS cheios.
+  HP atual: `currentHp` (sem ele, cheio). Multiscale, Shadow Shield, Tera Shell e Sturdy só valem com o HP cheio.
 */
 
 const ONE = 4096;
@@ -636,7 +636,7 @@ export function residualEffects(side, defenderSide, field, attacker) {
     lose(1 / 8, 'Black Sludge');
   }
   if (field.terrain === 'grassy' && grounded) heal(1 / 16, 'Grassy Terrain', terrainTicks);
-  // A entrada vem antes do Dynamax, então dobra junto com os PS.
+  // A entrada vem antes do Dynamax, então dobra junto com o HP.
   return { entry: defender.dynamax ? entry * hpRatio(defender.species) : entry, perTurn, timed, notes };
 }
 
@@ -666,7 +666,7 @@ export function describeKnockout(result, { attacker, defender, defenderSide, fie
 
   const { hp } = result;
   const remaining = currentHp(defender);
-  // Hazards só contam na entrada: com PS já perdidos ou a batalha em andamento, o alvo já está em campo.
+  // Hazards só contam na entrada: com HP já perdidos ou a batalha em andamento, o alvo já está em campo.
   const effects = residualEffects(defender, defenderSide, field, attacker);
   const entry = remaining === hp && !defender.entered ? effects.entry : 0;
   const { perTurn } = effects;
@@ -681,7 +681,7 @@ export function describeKnockout(result, { attacker, defender, defenderSide, fie
   const firstUse = sturdy ? capDamage(use, remaining - 1) : use;
 
   let total = firstUse;
-  // PS de onde a conta parte e o teto deles; quando o Dynamax acaba, os dois passam a ser os normais.
+  // HP de onde a conta parte e o teto deles; quando o Dynamax acaba, os dois passam a ser os normais.
   let start = remaining - entry;
   let cap = hp;
   let since = 0;

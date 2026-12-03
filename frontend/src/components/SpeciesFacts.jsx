@@ -21,7 +21,7 @@ function ScaleTile({ label, value, note }) {
       <div className="brush-bar-track mt-1.5 !h-1.5">
         <div className="brush-bar bg-olive" style={{ width: `max(${(value / SPECIES_STAT_MAX) * 100}%, 4px)` }} />
       </div>
-      {note && <span className="mt-1 block text-xs italic text-ink-soft">{note}</span>}
+      {note && <span className="mt-1 block text-xs text-ink-soft">{note}</span>}
     </div>
   );
 }
@@ -47,7 +47,7 @@ function SpeciesFacts({ species, formName, formLabel, gridGeneration, isAlternat
   return (
     <div className="space-y-3">
       {isAlternateForm && (
-        <p className="text-xs italic text-ink-soft">
+        <p className="text-xs text-ink-soft">
           A estreia é a de {formLabel}; os outros dados são da espécie, que a PokéAPI não separa por forma.
         </p>
       )}
@@ -81,7 +81,7 @@ function SpeciesFacts({ species, formName, formLabel, gridGeneration, isAlternat
           )}
           <div className="grid grid-cols-2 gap-2">
             {generation && <FactTile label="Estreia">{generation}</FactTile>}
-            <FactTile label="Habitat">{facts.habitat ?? <span className="font-normal italic text-ink-soft">sem registro</span>}</FactTile>
+            <FactTile label="Habitat">{facts.habitat ?? <span className="font-normal text-ink-soft">sem registro</span>}</FactTile>
             {facts.shape && <FactTile label="Forma">{facts.shape}</FactTile>}
             {facts.color && (
               <FactTile label="Cor">

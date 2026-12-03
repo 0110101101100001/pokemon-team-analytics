@@ -12,6 +12,7 @@ import { ABILITY_EFFECTS, ITEM_GROUPS, KNOWN_ITEMS, STATUSES } from '../../data/
 import { BOOST_STAGES } from '../../utils/damage';
 import { hpRatio, toggleDynamax } from '../../utils/dynamax';
 import { formatSlug } from '../../utils/filters';
+import { itemName } from '../../utils/itemNames';
 import { MAX_EV_TOTAL, STAT_LABELS, calcStats, clampLevel, evTotal } from '../../utils/stats';
 import SaveBuildButton from '../builds/SaveBuildButton';
 import { buildFromSet, speciesName } from '../../utils/builds';
@@ -143,7 +144,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
         <h3 className="font-serif text-xl font-black tracking-tight text-ink">{title}</h3>
       </header>
 
-      <PokemonPicker pool={pool} onPick={onPick} label={pickerPlaceholder} placeholder={pickerPlaceholder} />
+      <PokemonPicker pool={pool} onPick={onPick} label={pickerPlaceholder} placeholder="Nome ou número..." />
 
       {/* Cada lado escolhe o próprio time: dá para pôr um time salvo de um lado e outro do lado oposto. */}
       <SavedTeamPicker
@@ -186,7 +187,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
               </div>
               {speed != null && (
                 <p className={`mt-1 font-mono text-xs font-bold tabular-nums ${faster ? 'text-good' : 'text-umber'}`}>
-                  Spe {speed}
+                  Vel. {speed}
                   {faster && <span className="font-reading font-semibold"> · age primeiro</span>}
                 </p>
               )}
@@ -219,7 +220,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                 disabled={forms.length === 0 && !side.form}
                 className={`${SELECT} disabled:cursor-not-allowed`}
               >
-                <option value="">{forms.length || side.form ? 'Normal' : 'Sem Mega'}</option>
+                <option value="">{forms.length || side.form ? 'Normal' : 'Única forma'}</option>
                 {/* Forma que veio da batalha (Palafin Hero). */}
                 {side.form && !forms.includes(side.form) && <option value={side.form}>{formatSlug(side.form)}</option>}
                 {forms.map((form) => <option key={form} value={form}>{formLabel(form, pokemon.name)}</option>)}
@@ -246,7 +247,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                 type="button"
                 aria-pressed={Boolean(side.dynamax)}
                 onClick={() => onChange(toggleDynamax(side, stats.hp))}
-                title="PS dobrados por 3 turnos; os golpes viram Max e os de status, Max Guard"
+                title="HP dobrado por 3 turnos; os golpes viram Max e os de status, Max Guard"
                 className={`h-7 cursor-pointer rounded-sm border px-2.5 font-serif text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
                   side.dynamax ? 'border-vermilion bg-vermilion text-paper' : 'border-umber/25 bg-paper/70 text-umber hover:border-umber/50'
                 }`}
@@ -274,7 +275,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
               <select value={side.item} onChange={(e) => onChange({ item: e.target.value })} className={SELECT}>
                 <option value="">Sem item</option>
                 {side.item && !KNOWN_ITEMS.has(side.item) && (
-                  <option value={side.item}>{formatSlug(side.item)} (não muda a conta)</option>
+                  <option value={side.item}>{itemName(side.item)} (não muda a conta)</option>
                 )}
                 {ITEM_GROUPS.map((group) => (
                   <optgroup key={group.label} label={group.label}>
@@ -331,7 +332,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
               <span className="font-hand text-lg leading-none text-sepia">Natureza, EVs e IVs</span>
               <span className="ml-auto truncate font-mono text-xs tabular-nums text-umber">
                 {formatSlug(set.nature)} · {evTotal(set.evs)}/{MAX_EV_TOTAL} EVs
-                {stats && ` · ${stats.hp} PS`}
+                {stats && ` · ${stats.hp} HP`}
               </span>
               <ChevronDown className="h-4 w-4 shrink-0 text-umber transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
             </summary>

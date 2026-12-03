@@ -34,16 +34,16 @@ A ficha tem quatro abas:
 
 - Resumo: atributos base, habilidades, criação, altura e peso com a escala ao lado de um humano, dados da espécie, fraquezas e resistências, evolução e onde encontrar.
 - Competitivo: uso na Smogon por tier (spreads, habilidades, itens e golpes mais usados) e a tabela de velocidade do tier.
-- Movimentos: golpes por geração e por forma de aprender.
+- Golpes: golpes por geração e por forma de aprender.
 - Builds: as builds da Smogon, com cópia no formato do Showdown.
 
 A ficha também troca de forma, mostra a versão shiny, toca o cry e abre os sprites de cada jogo.
 
 ### Referência
 
-Movimentos, Habilidades, Itens e Tipos ficam no menu "Referência" do header.
+Golpes, Habilidades, Itens e Tipos ficam no menu "Referência" do header.
 
-- Movimentos: todos os golpes, com Dynamax/G-Max, golpes Z e Contests, e quem aprende cada um.
+- Golpes: todos os golpes, com Dynamax/G-Max, golpes Z e Concursos, e quem aprende cada um.
 - Habilidades: efeito de cada uma e quem pode ter.
 - Itens: itens em grade ou lista com o efeito, TMs por jogo com quem aprende e Berries.
 - Tipos (`#/tipos`): a matriz 18×18 da geração atual (linhas = atacante, colunas = defensor), o resumo de cada tipo com atalho para a Pokédex filtrada e uma calculadora de defesa para tipo duplo, com os tipos no endereço (`?t1=fire&t2=flying`).
@@ -248,7 +248,7 @@ backend/
   tests/             pytest com Supabase falso em memória
 frontend/
   src/
-    sections/        uma tela por aba: Pokédex, Movimentos, Habilidades, Itens, Tipos, Liga, Times, Calculadora, 404
+    sections/        uma tela por aba: Pokédex, Golpes, Habilidades, Itens, Tipos, Liga, Times, Calculadora, 404
     components/      grade, ficha, modais; layout/ (header, abas, filtros), team/, calc/, items/, trainers/, account/
     copy/            textos editáveis dos estados vazios, do rodapé e das placas de geração
     navigation/      lista das abas e endereços por hash (#/pokedex, #/treinadores/giovanni, ?pokemon=…)

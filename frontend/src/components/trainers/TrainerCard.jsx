@@ -14,22 +14,26 @@ export function SpecialtyStamp({ type }) {
   return <span className="type-stamp text-ink-soft">Vários tipos</span>;
 }
 
-// Nível médio do treinador: o das batalhas, de 11 a 70 quando varia (um número só não diz nada sobre o Avery).
+// Nível do treinador: a média do time em cada batalha; quando varia, a faixa entre a menor e a maior (Nv. 11–70), porque
+// um número só não diz nada sobre o Avery.
 function levelLabel(battles) {
   const levels = battles.map((battle) => battle.avgLevel).filter((level) => level != null).map(Math.round);
   if (!levels.length) return null;
   const [low, high] = [Math.min(...levels), Math.max(...levels)];
-  return low === high ? `Nv. médio ${low}` : `Nv. médio ${low}–${high}`;
+  return low === high ? `Nv. médio ${low}` : `Nv. ${low}–${high}`;
 }
 
 /**
  * Card de um treinador na grade, com a mesma estrutura em todos: retrato na mancha, nome (uma linha),
- * papel · região (até duas linhas), "N batalhas · Nv. médio" e o selo da especialidade. O nome longo para em
+ * papel · regiões (até duas linhas), "N batalhas · Nv." e o selo da especialidade. O nome longo para em
  * reticências com o texto inteiro no title; os cards da mesma linha têm a mesma altura (a grade estica, o rodapé desce).
+ * `region`: a região do grupo em que o card está; ela já é o título do grupo, então só aparece no card quando o
+ * treinador também está em outras.
  */
-function TrainerCard({ trainer, entryByName, onOpen }) {
+function TrainerCard({ trainer, region, entryByName, onOpen }) {
   const { battleCount } = trainer;
-  const roleLine = [...trainer.roles.map(roleLabel), ...trainer.regions].join(' · ');
+  const regions = trainer.regions.length === 1 && trainer.regions[0] === region ? [] : trainer.regions;
+  const roleLine = [...trainer.roles.map(roleLabel), ...regions].join(' · ');
   const meta = [`${battleCount} batalha${battleCount !== 1 ? 's' : ''}`, levelLabel(trainer.battles)].filter(Boolean).join(' · ');
   return (
     <li className="print-card flex min-w-0 select-none flex-col p-3 sm:p-4">

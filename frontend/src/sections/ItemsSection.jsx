@@ -14,13 +14,14 @@ import MobileFilters from '../components/layout/MobileFilters';
 import ViewToggle from '../components/layout/ViewToggle';
 import SectionHeading, { ResultCount } from '../components/layout/SectionHeading';
 import { DEFAULT_GAME_ID, GAMES } from '../data/games';
-import { ITEM_GROUPS, OTHER_GROUP, categoryOrder, itemGroupOf } from '../data/itemCategories';
+import { ITEM_GROUPS, OTHER_GROUP, categoryLabel, categoryOrder, itemGroupOf } from '../data/itemCategories';
 import MACHINES from '../data/machines.json';
 import { TYPE_NAMES, fetchItemIndex } from '../services/api';
 import { formatSlug } from '../utils/filters';
+import { itemName } from '../utils/itemNames';
 import { createTextMatcher } from '../utils/textMatch';
 import { readStored, writeStored } from '../utils/browserStorage';
-import { movePowerOf } from '../utils/movePower';
+import { moveAccuracyOf, movePowerOf } from '../utils/movePower';
 
 const VIEWS = [
   { value: 'items', label: 'Itens' },
@@ -28,10 +29,10 @@ const VIEWS = [
   { value: 'berries', label: 'Berries' },
 ];
 
-// Palavra da contagem no subtítulo, por visão (as TMs também são itens).
+// Palavra da contagem no subtítulo, por visão: "229 TMs" diz mais que "229 itens" na visão das máquinas.
 const COUNT_WORDS = {
   items: { singular: 'item', plural: 'itens' },
-  machines: { singular: 'item', plural: 'itens' },
+  machines: { singular: 'TM', plural: 'TMs' },
   berries: { singular: 'Berry', plural: 'Berries' },
 };
 
@@ -61,7 +62,7 @@ const MACHINE_GAMES = GAMES.filter((game) => MACHINES.games[game.id] && game.id 
 const machinesOf = (gameId) =>
   MACHINES.games[gameId].map(([code, move]) => {
     const [type, damageClass, power, accuracy] = MACHINES.moves[move];
-    return { code, move, type, damageClass, power: movePowerOf({ name: move, power }), accuracy };
+    return { code, move, type, damageClass, power: movePowerOf({ name: move, power }), accuracy: moveAccuracyOf(accuracy) };
   });
 
 // Grade ou Lista dos itens, guardada no navegador para voltar igual na próxima visita.
@@ -126,7 +127,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
     return index.items.filter((item) =>
       (!group || item.group === group) &&
       (!category || item.category === category) &&
-      matches(item.name));
+      matches(item.name, itemName(item.name)));
   }, [index.items, group, category, deferredQuery]);
 
   const gameMachines = useMemo(() => machinesOf(gameId), [gameId]);
@@ -175,24 +176,20 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
   const filterControls = (
     <>
           {showingItems ? (
-            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-1.5 max-sm:grid-cols-1 sm:gap-2 lg:contents">
+            <div className={`grid ${group ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]'} gap-1.5 max-sm:grid-cols-1 sm:gap-2 lg:contents`}>
               <HeaderSelect label="Filtrar por grupo de itens" value={group} onChange={handleGroup} className="lg:w-44 lg:shrink-0">
                 <option value="" className={OPTION_CLASS}>Todos os grupos</option>
                 {groups.map(({ id, label }) => (
                   <option key={id} value={id} className={OPTION_CLASS}>{label}</option>
                 ))}
               </HeaderSelect>
-              {/* As categorias só fazem sentido dentro de um grupo: sem grupo escolhido, o campo fica desativado. */}
-              <HeaderSelect
-                label={group ? 'Filtrar por categoria' : 'Filtrar por categoria (escolha um grupo primeiro)'}
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                disabled={!group}
-                className="lg:w-44 lg:shrink-0"
-              >
-                <option value="" className={OPTION_CLASS}>{group ? 'Todas as categorias' : 'Escolha um grupo'}</option>
-                {categories.map((name) => <option key={name} value={name} className={OPTION_CLASS}>{formatSlug(name)}</option>)}
-              </HeaderSelect>
+              {/* As categorias só fazem sentido dentro de um grupo: o campo aparece depois que um grupo é escolhido. */}
+              {group && (
+                <HeaderSelect label="Filtrar por categoria" value={category} onChange={(e) => setCategory(e.target.value)} className="lg:w-44 lg:shrink-0">
+                  <option value="" className={OPTION_CLASS}>Todas as categorias</option>
+                  {categories.map((name) => <option key={name} value={name} className={OPTION_CLASS}>{categoryLabel(name)}</option>)}
+                </HeaderSelect>
+              )}
               <ViewToggle value={itemLayout} onChange={setItemLayout} className="w-[5.5rem] sm:w-auto" />
             </div>
           ) : showingBerries ? (

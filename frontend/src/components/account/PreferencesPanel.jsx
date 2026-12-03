@@ -25,7 +25,7 @@ function SelectField({ label, note, value, onChange, children }) {
       <select id={id} value={value} onChange={(event) => onChange(event.target.value)} className="paper-field h-10 w-full px-2 text-sm">
         {children}
       </select>
-      {note && <p className="mt-1 text-xs italic text-umber">{note}</p>}
+      {note && <p className="mt-1 text-xs text-umber">{note}</p>}
     </div>
   );
 }
@@ -67,7 +67,7 @@ function PreferencesPanel() {
             value={values.default_format}
             onChange={(default_format) => save({ default_format })}
           />
-          <p className="-mt-2 text-xs italic text-umber">
+          <p className="-mt-2 text-xs text-umber">
             Abre a ficha nas builds desse formato. O uso da Smogon de VGC e Doubles vem do Doubles OU, o único em dupla nos dados mensais.
           </p>
           <ChoiceGroup
@@ -83,7 +83,7 @@ function PreferencesPanel() {
               value={values.default_spread}
               onChange={(default_spread) => save({ default_spread })}
             />
-            <p className="mt-1.5 text-xs italic text-umber">
+            <p className="mt-1.5 text-xs text-umber">
               {SPREADS.find((option) => option.value === values.default_spread)?.hint} Pokémon vindos de um time ou build mantêm o set deles.
             </p>
           </div>
@@ -122,7 +122,7 @@ function PreferencesPanel() {
               value={values.sprite_style}
               onChange={(sprite_style) => save({ sprite_style })}
             />
-            <p className="mt-1.5 text-xs italic text-umber">
+            <p className="mt-1.5 text-xs text-umber">
               {SPRITE_STYLES.find((option) => option.value === values.sprite_style)?.hint}
             </p>
           </div>
@@ -184,7 +184,7 @@ function PreferencesPanel() {
           value={values.compare_view}
           onChange={(compare_view) => save({ compare_view })}
         />
-        <p className="mt-1.5 text-xs italic text-umber">
+        <p className="mt-1.5 text-xs text-umber">
           {values.compare_view === 'hexagon'
             ? 'Um hexágono com todos os Pokémon sobrepostos, e os números em uma tabela ao lado.'
             : 'Uma barra por Pokémon em cada atributo.'}
@@ -203,7 +203,7 @@ function PreferencesPanel() {
             >
               {HOME_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
-            <p className="mt-1 text-xs italic text-umber">Vale quando você abre o site sem uma seção no endereço.</p>
+            <p className="mt-1 text-xs text-umber">Vale quando você abre o site sem uma seção no endereço.</p>
           </div>
           <div>
             <label htmlFor={gameId} className="mb-1.5 block text-sm font-semibold text-ink">Jogo padrão da Liga</label>
@@ -221,7 +221,7 @@ function PreferencesPanel() {
               )}
               {(games ?? []).map((game) => <option key={game} value={game}>{game}</option>)}
             </select>
-            <p className="mt-1 text-xs italic text-umber">A seção Liga já abre filtrada por esse jogo.</p>
+            <p className="mt-1 text-xs text-umber">A seção Liga já abre filtrada por esse jogo.</p>
           </div>
         </div>
       </PanelSection>

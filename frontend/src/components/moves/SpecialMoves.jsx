@@ -33,14 +33,14 @@ function Group({ title, note, children }) {
     <section className="space-y-3">
       <header>
         <h3 className="section-title !mb-0">{title}</h3>
-        {note && <p className="font-reading text-sm italic text-brown">{note}</p>}
+        {note && <p className="font-reading text-sm text-brown">{note}</p>}
       </header>
       <div className={GRID}>{children}</div>
     </section>
   );
 }
 
-/** As abas "Dynamax / G-Max" e "Golpes Z" da seção Movimentos. */
+/** As abas "Dynamax / G-Max" e "Golpes Z" da seção Golpes. */
 function SpecialMoves({ kind, filters, entryByName, onSelectPokemon, onClearFilters }) {
   const { first, second } = useMemo(() => specialMovesOf(kind, filters), [kind, filters]);
 

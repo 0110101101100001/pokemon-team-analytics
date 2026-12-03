@@ -262,7 +262,7 @@ function GameSpritesModal({ sprites, pokemonId, name, number, initialShiny = fal
             ))}
           </div>
           {!hasGames && (
-            <p role="status" className="mt-4 italic text-ink-soft">
+            <p role="status" className="mt-4 text-ink-soft">
               {back ? 'Sem sprites de costas para este Pokémon.' : 'Sem sprites de jogos para este Pokémon.'}
             </p>
           )}

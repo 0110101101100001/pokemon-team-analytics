@@ -29,7 +29,7 @@ function MemberMenu({ member, onToggleLock, onSwap, onClose }) {
         <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
         Trocar…
       </button>
-      {member.locked && <p className="px-2.5 pb-1 text-xs italic text-smeargle-textDim">Destrave para trocar</p>}
+      {member.locked && <p className="px-2.5 pb-1 text-xs text-smeargle-textDim">Destrave para trocar</p>}
     </div>
   );
 }

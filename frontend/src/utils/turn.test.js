@@ -24,7 +24,7 @@ describe('dano fixo', () => {
     expect(hit(side(), side(), move('night-shade', 'ghost', 'special')).reason).toMatch(/imune/);
   });
 
-  it('Super Fang, Ruination e Nature\'s Madness tiram metade dos PS atuais', () => {
+  it('Super Fang, Ruination e Nature\'s Madness tiram metade do HP atual', () => {
     expect(hit(side(), side({ currentHp: 200 }), move('super-fang', 'normal', 'physical')).max).toBe(100);
     expect(hit(side(), side({ types: ['fire'] }), move('natures-madness', 'fairy', 'special')).max).toBe(150);
     expect(hit(side(), side({ currentHp: 1 }), move('ruination', 'dark', 'special')).max).toBe(1);
@@ -98,15 +98,15 @@ describe('Natural Gift', () => {
   });
 });
 
-describe('PS atuais na conta', () => {
-  it('Multiscale só vale com os PS cheios', () => {
+describe('HP atual na conta', () => {
+  it('Multiscale só vale com o HP cheio', () => {
     const tackle = move('tackle', 'normal', 'physical', 40);
     const full = hit(side(), side({ ability: 'multiscale' }), tackle).max;
     const hurt = hit(side(), side({ ability: 'multiscale', currentHp: 299 }), tackle).max;
     expect(hurt).toBeGreaterThan(full);
   });
 
-  it('o nocaute conta a partir dos PS atuais', () => {
+  it('o nocaute conta a partir do HP atual', () => {
     const tackle = move('tackle', 'normal', 'physical', 40);
     const context = { attacker: side(), defender: side({ currentHp: 10 }), defenderSide: conditions[1], field };
     expect(describeKnockout(hit(side(), side({ currentHp: 10 }), tackle), context).text).toMatch(/^OHKO garantido/);
@@ -192,7 +192,7 @@ describe('passar o turno', () => {
     expect(stellar.sides[0].boosts.spa).toBe(-1);
   });
 
-  it('Belly Drum paga metade dos PS e leva o Atk a +6; Heal Pulse cura o alvo', () => {
+  it('Belly Drum paga metade do HP e leva o Atk a +6; Heal Pulse cura o alvo', () => {
     const bellyDrum = status('belly-drum', 'normal', { target: 'user', category: 'unique' });
     const drummed = run([side(), side()], [bellyDrum, null]);
     expect(drummed.sides[0]).toMatchObject({ currentHp: 150, boosts: { atk: 6 } });

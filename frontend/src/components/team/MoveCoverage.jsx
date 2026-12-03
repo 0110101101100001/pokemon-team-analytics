@@ -4,6 +4,7 @@ import { thumbnailSpriteUrl } from '../../services/api';
 import { TYPE_NAMES, effectiveness } from '../../data/typeChart';
 import { formatSlug } from '../../utils/filters';
 import { capitalize } from '../../utils/typeColors';
+import { moveName } from '../../utils/moveNames';
 
 // Super efetivo em verde (--good) e resistido em vermelho (--danger), iguais em todos os temas.
 const TIERS = {
@@ -43,7 +44,7 @@ function MoveCoverage({ team }) {
 
   if (attackCount === 0) {
     return (
-      <p className="py-8 text-center font-reading text-sm italic text-smeargle-textDim/70">
+      <p className="py-8 text-center font-reading text-sm text-smeargle-textDim/70">
         Escolha golpes de ataque nos Pokémon do time para ver quais tipos eles acertam com dano super efetivo.
       </p>
     );
@@ -74,8 +75,8 @@ function MoveCoverage({ team }) {
                     <img
                       key={member.id}
                       src={thumbnailSpriteUrl(member.id)}
-                      alt={`${formatSlug(member.name)}: ${moves.map(formatSlug).join(', ')}`}
-                      title={`${formatSlug(member.name)}: ${moves.map(formatSlug).join(', ')}`}
+                      alt={`${formatSlug(member.name)}: ${moves.map(moveName).join(', ')}`}
+                      title={`${formatSlug(member.name)}: ${moves.map(moveName).join(', ')}`}
                       width={24}
                       height={24}
                       loading="lazy"
@@ -95,7 +96,7 @@ function MoveCoverage({ team }) {
           nenhum golpe passa de resistido contra: {walls.map((row) => capitalize(row.type)).join(', ')}
         </p>
       )}
-      <p className="mt-2 font-serif text-xs italic text-smeargle-textDim/70">
+      <p className="mt-2 font-serif text-xs text-smeargle-textDim/70">
         Cada célula mostra o melhor resultado dos golpes do time contra um Pokémon só daquele tipo, e quem o alcança com dano super efetivo.
       </p>
     </div>

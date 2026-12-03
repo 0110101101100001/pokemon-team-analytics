@@ -31,7 +31,7 @@ function GmaxMoveCard({ move, formLabel }) {
         </div>
       </dl>
 
-      <p className="text-xs italic text-ink-soft">
+      <p className="text-xs text-ink-soft">
         Só em Sword e Shield, durante os 3 turnos de Dynamax. A categoria (física ou especial) é a do golpe base.
       </p>
     </article>

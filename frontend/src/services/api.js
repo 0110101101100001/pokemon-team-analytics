@@ -4,6 +4,7 @@ import { readCached, writeCached } from './persistentCache';
 import { evolutionsByItem } from '../utils/itemData';
 import { movePowerOf } from '../utils/movePower';
 import { SPRITES_BASE, spriteCdnUrl } from './sprites';
+import { tidyEffectText } from '../utils/effectText';
 
 export { movePowerOf };
 
@@ -323,7 +324,7 @@ const cleanGameText = (text) =>
 function pickLocalized(entries, field) {
   for (const language of LANGUAGE_PRIORITY) {
     const entry = entries?.findLast((e) => e.language.name.toLowerCase() === language && e[field]);
-    if (entry) return { text: cleanGameText(entry[field]), translated: language !== 'en' };
+    if (entry) return { text: tidyEffectText(cleanGameText(entry[field])), translated: language !== 'en' };
   }
   return null;
 }

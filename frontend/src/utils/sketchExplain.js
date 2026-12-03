@@ -1,7 +1,9 @@
 import { ROLE_LABELS, WALLBREAKER_BASE_STAT, roleEvidence } from './teamRoles';
 import { formatSlug } from './filters';
+import { itemName } from './itemNames';
 import { capitalize } from './typeColors';
 import { formatPercent } from './formatPercent';
+import { moveName } from './moveNames';
 
 /*
   Textos do card do esboço: por que cada Pokémon entrou (começando pela função) e o set em uma linha.
@@ -92,9 +94,9 @@ export function explainPick({ pokemon, reasons }, meta, teamSmogonNames, set = n
 /** Set em uma linha: "Heat Rock · Drought · Tera Grass · Lava Plume, Rapid Spin, Stealth Rock, Will-O-Wisp". */
 export function setLine(set) {
   if (!set) return '';
-  const moves = (set.moves ?? []).filter(Boolean).map((move) => formatSlug(move.slug)).join(', ');
+  const moves = (set.moves ?? []).filter(Boolean).map((move) => moveName(move.slug)).join(', ');
   return [
-    set.item && formatSlug(set.item),
+    set.item && itemName(set.item),
     set.ability && formatSlug(set.ability),
     set.teraType && `Tera ${formatSlug(set.teraType)}`,
     moves,

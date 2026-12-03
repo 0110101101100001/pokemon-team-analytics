@@ -37,13 +37,14 @@ import GmaxMoveCard from './GmaxMoveCard';
 import { gmaxMoveFor } from '../data/gmaxMoves';
 import { zMovesFor } from '../data/zMoves';
 import SpecialMoveCard from './moves/SpecialMoveCard';
-import { DAMAGE_CLASS_LABELS } from './moves/moveTableStyles';
+import { DAMAGE_CLASS_LABELS, MOVE_NAME_BUTTON } from './moves/moveTableStyles';
 import { teamSlotFor } from '../utils/teamScore';
 import { COMPARE_LIMIT } from '../utils/compare';
 import { BrushHighlight } from './InkDecor';
 import { defensiveProfile } from '../data/typeChart';
 import { activeMoveGame, gamesWithMoves, groupByGeneration, versionGroupsOf } from '../utils/moveGames';
 import { formatPercent } from '../utils/formatPercent';
+import { moveName } from '../utils/moveNames';
 
 /* ---------------------------------------------------------------- dados estáticos */
 
@@ -81,7 +82,7 @@ const GMAX_METHOD = { value: 'gmax', label: 'G-Max' };
 const TABS = [
   { value: 'overview', label: 'Resumo', icon: BookOpen },
   { value: 'competitive', label: 'Competitivo', icon: BarChart3 },
-  { value: 'moves', label: 'Movimentos', icon: Swords },
+  { value: 'moves', label: 'Golpes', icon: Swords },
   { value: 'builds', label: 'Builds', icon: NotebookPen },
 ];
 
@@ -540,7 +541,7 @@ export default function PokemonDrawer({
     formRequestRef.current++;
     setLoading(true);
     setActiveTab(startTab.current);
-    // Outro Pokémon: o learnset só volta a ser baixado se a aba Movimentos for aberta (ou for a de abertura).
+    // Outro Pokémon: o learnset só volta a ser baixado se a aba Golpes for aberta (ou for a de abertura).
     setMovesVisited(startTab.current === 'moves');
     const cleanName = getCleanPokemonName(pokemonName);
 
@@ -619,7 +620,7 @@ export default function PokemonDrawer({
     return () => controller.abort();
   }, [variety, currentFormName, speciesName, selectedSmogonTier, pokemonName, onSmogonDataFound]);
 
-  // A lista de golpes da forma (e com ela os jogos do filtro) só é buscada quando a aba Movimentos é aberta.
+  // A lista de golpes da forma (e com ela os jogos do filtro) só é buscada quando a aba Golpes é aberta.
   useEffect(() => {
     if (!detail || !movesVisited) return undefined;
     let active = true;
@@ -734,6 +735,8 @@ export default function PokemonDrawer({
       .filter((m) => m.learn_method === activeLearnMethod && (!term || m.name.includes(term)))
       .sort((a, b) => (a.level ?? Infinity) - (b.level ?? Infinity) || a.name.localeCompare(b.name));
   }, [moveset, activeLearnMethod, movesetSearch]);
+  const byLevel = activeLearnMethod === 'level-up';
+  const moveColumns = byLevel ? 7 : 6;
 
   const heroSources = useMemo(
     () => (detail ? heroSpriteSources(detail, { shiny, style: preferences.sprite_style, female, back }) : []),
@@ -866,11 +869,15 @@ export default function PokemonDrawer({
           </div>
 
           <div className="min-w-0 flex-1">
-            {/* Rótulo em serifa; o mono fica só no número. */}
+            {/* O número na Pokédex e, só nas formas, a nota de que é uma forma alternativa (o mono fica no número). */}
             <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-reading text-xs text-brown">
               <span className="font-mono font-bold tabular-nums">{formatDexNumber(species?.id ?? detail.id)}</span>
-              <span aria-hidden="true">·</span>
-              {isAlternateForm ? 'Forma alternativa' : 'Pokédex'}
+              {isAlternateForm && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  Forma alternativa
+                </>
+              )}
             </p>
             <h2
               title={displayName}
@@ -901,7 +908,7 @@ export default function PokemonDrawer({
               )}
             </div>
             {/* O indicador saiu dos cards da Pokédex: aqui fica a nota, só quando não há estatísticas. */}
-            {smogonListed === false && <p className="mt-1.5 font-reading text-xs italic text-umber">Sem estatísticas de uso na Smogon</p>}
+            {smogonListed === false && <p className="mt-1.5 font-reading text-xs text-umber">Sem estatísticas de uso na Smogon</p>}
           </div>
 
           {/* Ações do desktop; no celular elas ficam na barra de topo e no menu "Mais ações". */}
@@ -1126,7 +1133,7 @@ export default function PokemonDrawer({
                     {spreads.length > 0 ? (
                       spreads.map(({ key, ...spread }, index) => <SpreadCard key={key} index={index} {...spread} />)
                     ) : (
-                      <p className="text-xs italic text-umber">Nenhuma spread registrada.</p>
+                      <p className="text-xs text-umber">Nenhuma spread registrada.</p>
                     )}
                   </div>
 
@@ -1149,7 +1156,7 @@ export default function PokemonDrawer({
                 </div>
 
                 <div>
-                  <span className={`mb-2 block ${LABEL}`}>Movimentos populares</span>
+                  <span className={`mb-2 block ${LABEL}`}>Golpes populares</span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {topEntries(smogon.moves, 6).map(([name, pct]) => (
                       <button
@@ -1159,7 +1166,7 @@ export default function PokemonDrawer({
                         disabled={isSmogonPlaceholder(name)}
                         className={`flex items-center justify-between gap-3 p-2.5 text-left rounded-md border border-ink/12 bg-paper ${CLICKABLE}`}
                       >
-                        <span className="text-xs font-bold capitalize text-ink">{name.replace(/-/g, ' ')}</span>
+                        <span className="text-xs font-bold text-ink">{name}</span>
                         <span className="flex items-center gap-2 w-1/3">
                           <span className="w-8 text-right text-xs font-bold text-umber">{formatPercent(pct, 0)}</span>
                           <span className="brush-bar-track block flex-1 !h-1.5">
@@ -1196,10 +1203,10 @@ export default function PokemonDrawer({
           </SectionCard>
         )}
 
-        {/* ------------------------------------------------ Movimentos */}
+        {/* ------------------------------------------------ Golpes */}
         {activeTab === 'moves' && (
           <SectionCard
-            title="Movimentos"
+            title="Golpes"
             action={
               <div className="flex flex-wrap items-center gap-2">
                 {/* Só os jogos em que o Pokémon (ou a forma de origem) tem golpes, do mais novo ao mais antigo. */}
@@ -1218,7 +1225,7 @@ export default function PokemonDrawer({
                     </optgroup>
                   ))}
                 </select>
-                <label className="relative">
+                <label className="relative max-sm:basis-full">
                   <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-umber" aria-hidden="true" />
                   <input
                     type="search"
@@ -1226,7 +1233,7 @@ export default function PokemonDrawer({
                     onChange={(e) => setMovesetSearch(e.target.value)}
                     placeholder="Buscar golpe..."
                     aria-label="Buscar golpe"
-                    className={`${FIELD} pl-8 w-36 sm:w-44 cursor-text font-medium`}
+                    className={`${FIELD} pl-8 w-full min-w-0 sm:w-44 cursor-text font-medium`}
                   />
                 </label>
               </div>
@@ -1270,41 +1277,42 @@ export default function PokemonDrawer({
               <div className="overflow-x-auto rounded-md border border-ink/12 bg-paper">
                 <table className="w-full text-left border-collapse">
                   <thead>
+                    {/* O método já é o filtro: só "Por nível" precisa de uma coluna para dizer quando. */}
                     <tr className="border-b border-ink/15 bg-page font-reading text-xs font-bold text-sepia">
-                      <th className="py-2.5 px-3">Aprender</th>
+                      {byLevel && <th className="py-2.5 px-3">Nível</th>}
                       <th className="py-2.5 px-3">Nome</th>
                       <th className="py-2.5 px-3">Tipo</th>
-                      <th className="py-2.5 px-3">Categoria</th>
-                      <th className="py-2.5 px-3 text-right">Power</th>
-                      <th className="py-2.5 px-3 text-right">Acc</th>
-                      <th className="py-2.5 px-3 text-right">PP</th>
+                      <th className="py-2.5 px-3 max-sm:hidden">Categoria</th>
+                      <th className="py-2.5 px-3 text-right">Poder</th>
+                      <th className="py-2.5 px-3 text-right">Precisão</th>
+                      <th className="py-2.5 px-3 text-right max-sm:hidden">PP</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-ink/10">
                     {movesetLoading ? (
-                      <tr><td colSpan={7}><BrushLoader label="Carregando os golpes..." className="py-8" /></td></tr>
+                      <tr><td colSpan={moveColumns}><BrushLoader label="Carregando os golpes..." className="py-8" /></td></tr>
                     ) : visibleMoves.length === 0 ? (
-                      <tr><td colSpan={7} className="py-8 text-center text-xs text-umber">Nenhum golpe para este filtro.</td></tr>
+                      <tr><td colSpan={moveColumns} className="py-8 text-center text-xs text-umber">Nenhum golpe para este filtro.</td></tr>
                     ) : (
                       visibleMoves.map((move) => (
                         <tr key={move.id} className="hover:bg-page/60 transition-colors">
-                          <td className="py-2.5 px-3 text-xs font-semibold text-umber">
-                            {move.learn_method === 'level-up' ? (move.level > 0 ? `Nv. ${move.level}` : 'Inicial') : move.learn_method === 'machine' ? 'TM/TR' : 'Ovo'}
-                          </td>
+                          {byLevel && (
+                            <td className="whitespace-nowrap py-2.5 px-3 text-xs font-semibold text-umber">{move.level > 0 ? `Nv. ${move.level}` : 'Inicial'}</td>
+                          )}
                           <td className="py-2.5 px-3">
                             <button
                               type="button"
                               onClick={() => openMove(move.name)}
-                              className="rounded-md text-left text-xs font-bold capitalize text-ink underline decoration-dotted decoration-umber/50 underline-offset-4 cursor-pointer hover:text-olive-ink hover:decoration-olive-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                              className={`${MOVE_NAME_BUTTON} text-left text-xs font-bold text-ink`}
                             >
-                              {move.name.replace(/-/g, ' ')}
+                              {moveName(move.name)}
                             </button>
                           </td>
                           <td className="py-2.5 px-3"><PokemonTypeBadge type={move.type} /></td>
-                          <td className="py-2.5 px-3 text-xs font-medium capitalize text-umber">{move.damage_class}</td>
+                          <td className="py-2.5 px-3 text-xs font-medium text-umber max-sm:hidden">{DAMAGE_CLASS_LABELS[move.damage_class] ?? move.damage_class}</td>
                           <td className="py-2.5 px-3 text-right text-xs font-bold text-ink">{move.power ?? '—'}</td>
                           <td className="py-2.5 px-3 text-right text-xs font-bold text-ink">{move.accuracy ? `${move.accuracy}%` : '—'}</td>
-                          <td className="py-2.5 px-3 text-right text-xs font-bold text-ink">{move.pp ?? '—'}</td>
+                          <td className="py-2.5 px-3 text-right text-xs font-bold text-ink max-sm:hidden">{move.pp ?? '—'}</td>
                         </tr>
                       ))
                     )}

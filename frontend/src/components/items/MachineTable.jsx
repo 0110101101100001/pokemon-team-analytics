@@ -2,9 +2,9 @@ import { memo, useCallback } from 'react';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import { LearnersRow, LearnersToggle } from '../moves/LearnersToggle';
 import { fetchMachineLearners, hasMachineLearners } from '../../services/machineLearners';
-import { formatSlug } from '../../utils/filters';
 import { CELL, DAMAGE_CLASS_LABELS, HEAD, MOVE_NAME_BUTTON, ROW } from '../moves/moveTableStyles';
 import EmptyState from '../EmptyState';
+import { moveName } from '../../utils/moveNames';
 
 const learnersPanelId = (code) => `aprendem-${code}`;
 
@@ -19,7 +19,7 @@ const MachineRow = memo(function MachineRow({
         <td className={`${CELL} whitespace-nowrap font-mono text-xs font-bold tracking-wider text-ink-soft`}>{code.toUpperCase()}</td>
         <td className={CELL}>
           <button type="button" onClick={() => onSelectMove(move)} className={MOVE_NAME_BUTTON}>
-            {formatSlug(move)}
+            {moveName(move)}
           </button>
         </td>
         <td className={CELL}>{type && <PokemonTypeBadge type={type} />}</td>
@@ -71,7 +71,7 @@ function MachineTable({ machines, gameId, gameLabel, openCode, onToggle, onSelec
             <th scope="col" className={`${HEAD} max-sm:hidden`}>Categoria</th>
             <th scope="col" className={`${HEAD} text-right`}>Poder</th>
             <th scope="col" className={`${HEAD} text-right max-sm:hidden`}>Precisão</th>
-            {withLearners && <th scope="col" className={`${HEAD} text-right`}><span className="sr-only">Quem aprende</span></th>}
+            {withLearners && <th scope="col" className={`${HEAD} text-right`}>Pokémon</th>}
           </tr>
         </thead>
         <tbody>

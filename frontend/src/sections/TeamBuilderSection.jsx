@@ -86,7 +86,13 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
 
   // Com o time completo não há o que sugerir nem esboçar; com o time vazio, o esboço começa do zero.
   // Comparar precisa de um time para comparar contra; com o time cheio, o candidato entra no lugar de alguém.
-  const isPanelDisabled = (key) => ((key === 'suggestions' || key === 'sketch') && isFull) || (key === 'compare' && team.length === 0);
+  // O motivo vai no title da aba desativada, que segue focável (aria-disabled) para o title aparecer.
+  const disabledReason = (key) => {
+    if ((key === 'suggestions' || key === 'sketch') && isFull) return 'O time já tem seis Pokémon.';
+    if (key === 'compare' && team.length === 0) return 'Adicione um Pokémon ao time para comparar candidatos.';
+    return null;
+  };
+  const isPanelDisabled = (key) => disabledReason(key) != null;
   const activePanel = isPanelDisabled(panel) ? 'coverage' : panel;
 
   return (
@@ -98,7 +104,6 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
             <span className="ml-2 font-sans text-xs font-semibold text-smeargle-textDim/70">{team.length}/{TEAM_SIZE}</span>
           </>
         )}
-        subtitle="Seis vagas, com análise de cobertura e fraquezas"
         aside={(
           <div className="flex flex-wrap gap-2">
             <CopyShowdownButton getTeam={getTeam} disabled={team.length === 0} className="btn-outline cursor-pointer font-serif" />
@@ -150,8 +155,9 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
                 type="button"
                 role="tab"
                 aria-selected={activePanel === key}
-                disabled={isPanelDisabled(key)}
-                onClick={() => setPanel(key)}
+                aria-disabled={isPanelDisabled(key) || undefined}
+                title={disabledReason(key) ?? undefined}
+                onClick={() => !isPanelDisabled(key) && setPanel(key)}
                 className="ink-tab"
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />

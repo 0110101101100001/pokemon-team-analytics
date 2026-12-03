@@ -64,7 +64,7 @@ function SwapPanel({ members, slotIndex, ctx, before, onSwap, onClose }) {
               {options.map((option) => <SwapOptionRow key={option.pokemon.id} option={option} onSwap={onSwap} />)}
             </ul>
           ) : (
-            <p className="font-reading text-xs italic text-smeargle-textDim">Nenhum Pokémon do tier cabe neste slot com as regras do plano.</p>
+            <p className="font-reading text-xs text-smeargle-textDim">Nenhum Pokémon do tier cabe neste slot com as regras do plano.</p>
           )}
 
           <div className="mt-3 border-t border-umber/15 pt-2.5">

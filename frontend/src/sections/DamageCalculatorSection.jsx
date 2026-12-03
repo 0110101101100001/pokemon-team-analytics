@@ -39,8 +39,8 @@ const handPicked = () => ({ level: defaultLevel(), spread: preferencesStore.getS
 
 // `trainers`: o lado pode puxar o time de um líder, Elite 4 ou campeão.
 const SIDES = [
-  { title: 'Seu Pokémon', picker: 'Escolher seu Pokémon por nome ou número...', field: 'Seu lado' },
-  { title: 'Oponente', picker: 'Escolher o oponente por nome ou número...', field: 'Lado do oponente', trainers: true },
+  { title: 'Seu Pokémon', picker: 'Escolher seu Pokémon por nome ou número', field: 'Seu lado' },
+  { title: 'Oponente', picker: 'Escolher o oponente por nome ou número', field: 'Lado do oponente', trainers: true },
 ];
 
 /**
@@ -562,10 +562,11 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
 
       {/*
         Telas largas: seu Pokémon | resultado, golpes e campo | oponente.
-        lg: resultado e campo em cima, os dois lados embaixo. Celular: tudo empilhado, resultado primeiro.
+        lg: resultado e campo em cima, os dois lados embaixo. Celular: tudo empilhado, com o resultado primeiro quando
+        os dois lados já têm Pokémon; antes disso, os lados vêm primeiro, porque não há golpe para escolher.
       */}
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(21rem,0.9fr)_minmax(0,1fr)]">
-        <div className="space-y-3 lg:col-span-2 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:block xl:space-y-3">
+        <div className={`${fighters.every(Boolean) ? '' : 'order-last lg:order-none'} space-y-3 lg:col-span-2 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:block xl:space-y-3`}>
           <div className="space-y-3">
             <TurnPanel
               sides={sides}

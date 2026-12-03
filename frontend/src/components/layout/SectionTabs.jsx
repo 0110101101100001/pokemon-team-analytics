@@ -26,7 +26,7 @@ function SectionLink({ section, active, compact }) {
 }
 
 /**
- * "Referência": Movimentos, Habilidades, Itens e Tipos num menu suspenso (padrão de divulgação: botão com
+ * "Referência": Golpes, Habilidades, Itens e Tipos num menu suspenso (padrão de divulgação: botão com
  * aria-expanded e uma lista de links). Esc fecha e devolve o foco ao botão, clique fora fecha, ↑↓ andam pelos links.
  * Com uma das abas do grupo aberta, o botão fica marcado com a tinta dela.
  */

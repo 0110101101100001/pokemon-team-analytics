@@ -5,7 +5,7 @@ import { formatHash, parseHash } from './hashRoute';
 // `title` e `description` (opcionais) vão para o <title> e a meta description quando a aba está aberta.
 export const SECTIONS = [
   { id: 'pokedex', path: 'pokedex', label: 'Pokédex', shortLabel: 'Pokédex', icon: BookOpen, pigment: '#A4C294' },
-  { id: 'moves', path: 'movimentos', label: 'Movimentos', shortLabel: 'Golpes', icon: Disc3, pigment: '#F2D27A' },
+  { id: 'moves', path: 'movimentos', label: 'Golpes', shortLabel: 'Golpes', icon: Disc3, pigment: '#F2D27A' },
   { id: 'abilities', path: 'habilidades', label: 'Habilidades', shortLabel: 'Habilid.', icon: Sparkles, pigment: '#E89A8A' },
   { id: 'items', path: 'itens', label: 'Itens', shortLabel: 'Itens', icon: Backpack, pigment: '#F0B37E' },
   {

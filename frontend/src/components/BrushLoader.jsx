@@ -9,7 +9,7 @@ export default function BrushLoader({ label, className = '' }) {
         <path d="M5 8.5C26 5 47 4.6 70 6.4s45 3.2 64 1.2c8-.8 14-1.6 21-1.4" pathLength="100" className="fill-none stroke-ink/10" strokeWidth="5" strokeLinecap="round" />
         <path d="M5 8.5C26 5 47 4.6 70 6.4s45 3.2 64 1.2c8-.8 14-1.6 21-1.4" pathLength="100" className="brush-loader-stroke fill-none" strokeWidth="5" strokeLinecap="round" />
       </svg>
-      {label && <span className="font-reading text-sm italic text-brown">{label}</span>}
+      {label && <span className="font-reading text-sm text-brown">{label}</span>}
     </div>
   );
 }

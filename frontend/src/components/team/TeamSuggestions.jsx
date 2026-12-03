@@ -38,7 +38,7 @@ const SuggestionRow = memo(function SuggestionRow({ pokemon, score, detail, onAd
             <span className="font-reading text-sm font-semibold text-smeargle-text">{formatSlug(pokemon.name)}</span>
             {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-[8px]" />)}
           </span>
-          {detail && <span className="mt-0.5 block truncate font-serif text-xs italic text-smeargle-textDim/80">{detail}</span>}
+          {detail && <span className="mt-0.5 block truncate font-serif text-xs text-smeargle-textDim/80">{detail}</span>}
         </span>
         <span className="shrink-0 rounded-sm bg-umber px-2 py-0.5 font-mono text-sm tabular-nums text-paper">{score}</span>
         <Plus className="h-4 w-4 shrink-0 text-umber/60" aria-hidden="true" />
@@ -53,7 +53,7 @@ function TeamSuggestions({ team, pool, onAdd }) {
 
   return (
     <div className="space-y-3">
-      <p className="font-reading text-xs italic text-smeargle-textDim/90">
+      <p className="font-reading text-xs text-smeargle-textDim/90">
         Qual é o próximo Pokémon? As melhores escolhas para a vaga seguinte, pelo time como ele está agora e pelo meta do OU.
         Para montar o time inteiro de uma vez, com estilo e teste contra o meta, use a aba esboço.
       </p>

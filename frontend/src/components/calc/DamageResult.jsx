@@ -3,6 +3,7 @@ import { damagePercent } from '../../utils/damage';
 import { formatSlug } from '../../utils/filters';
 import { barTone } from './BattleScoreboard';
 import { usePreferences } from '../../preferences/usePreferences';
+import { moveName } from '../../utils/moveNames';
 
 const effectLabel = (multiplier) => {
   if (multiplier > 1) return `super efetivo ×${multiplier}`;
@@ -31,19 +32,19 @@ function DamageResult({ entry, hint }) {
   return (
     <section className="paper-card px-4 pb-3.5 pt-5" aria-label="Resultado" aria-live="polite">
       <p className="font-hand text-lg leading-none text-umber">
-        {formatSlug(attackerName)} usa {move.name ?? formatSlug(move.slug)}{move.poweredFrom ? ` (${formatSlug(move.poweredFrom)})` : ''}{crit ? ' (crítico)' : ''} em {formatSlug(defenderName)}
+        {formatSlug(attackerName)} usa {move.name ?? moveName(move.slug)}{move.poweredFrom ? ` (${moveName(move.poweredFrom)})` : ''}{crit ? ' (crítico)' : ''} em {formatSlug(defenderName)}
       </p>
 
       {reason ? (
         <p className="mt-2 font-serif text-base font-bold text-vermilion-deep">{reason}</p>
       ) : (
         <>
-          {/* O número grande segue a preferência (% dos PS ou pontos); o outro fica como nota ao lado. */}
+          {/* O número grande segue a preferência (% do HP ou pontos); o outro fica como nota ao lado. */}
           <div className="mt-1 flex flex-wrap items-baseline gap-x-3">
             {inPoints ? (
               <>
                 <p className="font-serif text-4xl font-black tabular-nums tracking-tight text-ink sm:text-5xl">
-                  {min}–{max}<span className="ml-2 font-reading text-lg font-semibold sm:text-xl">de {hp} PS</span>
+                  {min}–{max}<span className="ml-2 font-reading text-lg font-semibold sm:text-xl">de {hp} HP</span>
                 </p>
                 <p className="font-mono text-sm font-bold tabular-nums text-umber">{damagePercent(min, hp)}–{damagePercent(max, hp)}%</p>
               </>
@@ -54,7 +55,7 @@ function DamageResult({ entry, hint }) {
                 </p>
                 <p className="font-mono text-sm font-bold tabular-nums text-umber">
                   {min}–{max}
-                  <span className="ml-1 font-sans text-xs font-semibold">de {hp} PS</span>
+                  <span className="ml-1 font-sans text-xs font-semibold">de {hp} HP</span>
                 </p>
               </>
             )}
@@ -65,8 +66,8 @@ function DamageResult({ entry, hint }) {
             {variablePower ? effectLabel(typeMultiplier) : capitalize(effectLabel(typeMultiplier))}{stab ? ' · com STAB' : ''}{hits > 1 ? ` · ${hits} acertos` : ''}{extraRolls ? ' · Parental Bond (2º acerto ×0,25)' : ''}
           </p>
 
-          {/* Barra de PS do alvo: o trecho escuro cai sempre; o listrado depende do fator aleatório. */}
-          <div className={`hp-brush relative mt-3 h-4 overflow-hidden ${barTone(1 - max / hp)}`} role="img" aria-label={`O alvo perde de ${damagePercent(min, hp)}% a ${damagePercent(max, hp)}% dos PS`}>
+          {/* Barra de HP do alvo: o trecho escuro cai sempre; o listrado depende do fator aleatório. */}
+          <div className={`hp-brush relative mt-3 h-4 overflow-hidden ${barTone(1 - max / hp)}`} role="img" aria-label={`O alvo perde de ${damagePercent(min, hp)}% a ${damagePercent(max, hp)}% do HP`}>
             <span className="absolute inset-y-0 right-0 bg-danger/25 [background-image:repeating-linear-gradient(135deg,transparent_0_4px,color-mix(in_srgb,var(--danger)_45%,transparent)_4px_7px)]" style={{ width: share(max, hp) }} />
             <span className="absolute inset-y-0 right-0 bg-vermilion-deep" style={{ width: share(min, hp) }} />
           </div>

@@ -2,7 +2,7 @@ import { memo } from 'react';
 import StateChips from './StateChips';
 import { thumbnailSpriteUrl } from '../../services/api';
 
-// Cor da barra pela fração de PS, como nos jogos e igual em todos os temas: verde, amarela abaixo da metade,
+// Cor da barra pela fração de HP, como nos jogos e igual em todos os temas: verde, amarela abaixo da metade,
 // vermelha abaixo de 1/5.
 export const barTone = (fraction) => (fraction > 0.5 ? 'bg-hp-high' : fraction > 0.2 ? 'bg-hp-mid' : 'bg-hp-low');
 // "109" quando o golpe tira o mesmo nos 16 resultados (ou derruba); senão "62–73".
@@ -13,7 +13,7 @@ const damageRange = ({ min, max }, current) => {
 const pct = (value, max) => `${Math.max(0, Math.min(1, value / max)) * 100}%`;
 
 /**
- * Barra de PS com a prévia do golpe escolhido para o turno: o trecho escuro cai sempre (dano mínimo),
+ * Barra de HP com a prévia do golpe escolhido para o turno: o trecho escuro cai sempre (dano mínimo),
  * o listrado depende do fator aleatório (até o máximo).
  */
 export function HpTrack({ current, max, preview, className = 'h-3' }) {
@@ -61,7 +61,7 @@ function Fighter({ fighter, align }) {
         <div className="min-w-0 flex-1">
           <p className="truncate font-serif text-base font-bold leading-tight text-ink">{name}</p>
           <p className="font-mono text-xs tabular-nums text-umber">
-            {current}/{max} PS
+            {current}/{max} HP
             {preview && !fainted && <span className="text-vermilion-deep"> · −{damageRange(preview, current)}</span>}
           </p>
         </div>
@@ -73,7 +73,7 @@ function Fighter({ fighter, align }) {
 }
 
 /**
- * Placar da batalha: os dois lados de frente, com sprite, PS, a prévia do dano do golpe escolhido para o turno
+ * Placar da batalha: os dois lados de frente, com sprite, HP, a prévia do dano do golpe escolhido para o turno
  * e os selos de estado. Some enquanto falta escolher um dos Pokémon.
  */
 function BattleScoreboard({ fighters }) {

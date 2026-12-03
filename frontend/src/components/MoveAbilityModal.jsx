@@ -138,7 +138,7 @@ function EvolutionSection({ evolutions }) {
               <ArrowRight className="h-4 w-4 shrink-0 text-ink-soft" aria-label="evolui em" />
               <EvolutionSide name={evolution.to} id={evolution.toId} />
             </div>
-            <p className="mt-0.5 font-reading text-xs italic text-ink-soft">{evolutionConditionLabel(evolution)}</p>
+            <p className="mt-0.5 font-reading text-xs text-ink-soft">{evolutionConditionLabel(evolution)}</p>
           </li>
         ))}
       </ul>
@@ -244,7 +244,7 @@ function MoveAbilityModal({ kind, name, onClose }) {
 
         <div className="space-y-4 overflow-y-auto overscroll-contain px-6 pb-6 pt-4" aria-live="polite">
           {status === 'loading' && (
-            <p className="flex items-center justify-center gap-2 py-10 font-reading text-sm italic text-ink-soft">
+            <p className="flex items-center justify-center gap-2 py-10 font-reading text-sm text-ink-soft">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               Consultando a PokéAPI...
             </p>
@@ -274,11 +274,11 @@ function MoveAbilityModal({ kind, name, onClose }) {
               {info.heldBy && <HeldBySection groups={info.heldBy} />}
 
               {!info.description && !info.shortEffect && !info.effect && (
-                <p className="font-reading text-sm italic text-ink-soft">A PokéAPI ainda não tem descrição para este registro.</p>
+                <p className="font-reading text-sm text-ink-soft">A PokéAPI ainda não tem descrição para este registro.</p>
               )}
 
               {untranslated && (
-                <p className="flex items-start gap-1.5 border-t border-ink/30 pt-3 font-reading text-xs italic leading-snug text-ink-soft">
+                <p className="flex items-start gap-1.5 border-t border-ink/30 pt-3 font-reading text-xs leading-snug text-ink-soft">
                   <Languages className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   A PokéAPI ainda não tem tradução em português para este texto; ele aparece em inglês.
                 </p>

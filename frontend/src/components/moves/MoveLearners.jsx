@@ -9,6 +9,7 @@ import { GAMES } from '../../data/games';
 import { DEX_SIZE } from '../../utils/pokedex';
 import { formatSlug } from '../../utils/filters';
 import { LEARN_METHODS, learnBadges, learnsBy } from '../../utils/learnMethods';
+import { moveName } from '../../utils/moveNames';
 
 // Pokémon montados por lote dentro da lista com rolagem (Protect tem mais de mil).
 const BATCH_SIZE = 48;
@@ -188,11 +189,11 @@ function MoveLearners({
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <p className="font-reading text-sm text-brown">
           <span className="font-semibold tabular-nums text-ink">{learners.length}</span>{' '}
-          {copy.count(learners.length)} {formatSlug(move)}{context && ` ${context}`}
+          {copy.count(learners.length)} {moveName(move)}{context && ` ${context}`}
         </p>
         {hasMethods && <MethodFilter value={method} onChange={setMethod} />}
         <label className="relative block sm:w-72">
-          <span className="sr-only">Pesquisar na lista de {formatSlug(move)}</span>
+          <span className="sr-only">Pesquisar na lista de {moveName(move)}</span>
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-umber" aria-hidden="true" />
           <input
             type="search"
@@ -205,7 +206,7 @@ function MoveLearners({
       </div>
 
       {visible.length === 0 ? (
-        <p className="py-4 text-center font-reading text-sm italic text-smeargle-textDim/80">
+        <p className="py-4 text-center font-reading text-sm text-smeargle-textDim/80">
           {learners.length === 0 ? copy.empty : 'Nenhum Pokémon encontrado.'}
         </p>
       ) : (

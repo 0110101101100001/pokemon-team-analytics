@@ -19,7 +19,8 @@ const PILL_ON = 'border-accent bg-accent/10 font-semibold text-ink';
 const PILL_OFF = 'border-ink/35 font-medium text-ink hover:border-ink';
 const NBSP = ' ';
 
-const formatLevel = (level) => `Nv. ${Math.round(level * 10) / 10}`;
+// O rótulo já diz "Nível médio": o valor vai sem o "Nv.", com uma casa no formato pt-BR (13,5).
+const formatLevel = (level) => (Math.round(level * 10) / 10).toLocaleString('pt-BR');
 
 /**
  * Fatos da batalha escolhida em três mini-cards fixos (o papel e a região já estão no cabeçalho). A segunda linha
@@ -46,7 +47,7 @@ function FactCards({ facts }) {
         <div key={label} className="flex h-[4.75rem] min-w-0 flex-col justify-center rounded-sm border border-ink/20 bg-paper-2/60 px-3">
           <dt className={LABEL}>{label}</dt>
           <dd className="truncate font-reading text-[15px] text-ink" title={value}>{value}</dd>
-          <dd className="truncate font-reading text-xs italic text-ink-soft" title={note || undefined}>{note || NBSP}</dd>
+          <dd className="truncate font-reading text-xs text-ink-soft" title={note || undefined}>{note || NBSP}</dd>
         </div>
       ))}
     </dl>
@@ -103,7 +104,7 @@ function TeamStatus({ status, onRetry }) {
     );
   }
   return (
-    <p className="flex items-center gap-2 py-2 font-reading text-sm italic text-umber">
+    <p className="flex items-center gap-2 py-2 font-reading text-sm text-umber">
       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
       Chamando o time...
     </p>
@@ -146,13 +147,13 @@ function TrainerSheet({ trainer, initialBattleId, entryByName, onSelectPokemon, 
           <TrainerSprite trainer={trainer} entryByName={entryByName} />
         </div>
         <div className="min-w-0 flex-1 pt-1">
-          <p className="truncate font-hand text-lg leading-tight text-ink-soft" title={kicker}>{kicker}</p>
+          <p className="line-clamp-2 font-hand text-lg leading-tight text-ink-soft sm:truncate" title={kicker}>{kicker}</p>
           <h2 id={titleId} className="mt-0.5 truncate font-serif text-2xl font-black leading-tight tracking-tight text-ink sm:text-3xl">
             {trainer.name}
           </h2>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <SpecialtyStamp type={battle.type} />
-            <span className="font-reading text-sm italic text-ink-soft">{battle.region}</span>
+            <span className="font-reading text-sm text-ink-soft">{battle.region}</span>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -195,7 +196,7 @@ function TrainerSheet({ trainer, initialBattleId, entryByName, onSelectPokemon, 
                 </button>
               ))}
             </ChoiceGroup>
-            <p className="font-reading text-sm italic text-ink-soft">O time muda conforme a escolha do jogador no começo da aventura.</p>
+            <p className="font-reading text-sm text-ink-soft">O time muda conforme a escolha do jogador no começo da aventura.</p>
           </div>
         )}
 

@@ -28,7 +28,7 @@ const TARGET_WEIGHT = [[10, 20], [25, 40], [50, 60], [100, 80], [200, 100], [Inf
 // Razão peso do usuário / peso do alvo: [mínimo, poder], do maior para o menor.
 const WEIGHT_RATIO = [[5, 120], [4, 100], [3, 80], [2, 60], [0, 40]];
 const SPEED_RATIO = [[4, 150], [3, 120], [2, 80], [1, 60], [0, 40]];
-// Flail e Reversal: p = ⌊48 × PS atuais / PS máximos⌋; p até 1 dá 200, até 4 dá 150, e assim por diante.
+// Flail e Reversal: p = ⌊48 × HP atual / HP máximo⌋; p até 1 dá 200, até 4 dá 150, e assim por diante.
 const FLAIL = [[2, 200], [5, 150], [10, 100], [17, 80], [33, 40], [Infinity, 20]];
 
 const below = (table, value) => table.find(([limit]) => value < limit)[1];
@@ -51,14 +51,14 @@ function flingPower(item) {
   return FLING_POWER[item] ?? (NATURAL_GIFT[item] ? 10 : null);
 }
 
-/** PS atuais do lado: `currentHp` quando a batalha já tirou algum; senão, cheio. */
+/** HP atual do lado: `currentHp` quando a batalha já tirou algum; senão, cheio. */
 export const currentHp = (side) => Math.min(side.stats.hp, Math.max(0, side.currentHp ?? side.stats.hp));
-const hpNote = (who, side) => `${who} com ${currentHp(side)}/${side.stats.hp} PS`;
+const hpNote = (who, side) => `${who} com ${currentHp(side)}/${side.stats.hp} HP`;
 const positiveBoosts = (boosts) => Object.values(boosts).reduce((total, stage) => total + Math.max(0, stage), 0);
 const kg = (weight) => `${weight.toLocaleString('pt-BR')} kg`;
 const berryName = (slug) => slug.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 const immuneInDynamax = { reason: 'Falha: o alvo está em Dynamax.' };
-// PS atuais do alvo fora do Dynamax, que é o que Super Fang e Endeavor leem.
+// HP atual do alvo fora do Dynamax, que é o que Super Fang e Endeavor leem.
 const normalHp = (side) => (side.dynamax ? withoutDynamax(currentHp(side), side.species) : currentHp(side));
 const needWeight = { reason: 'Falta o peso dos Pokémon para calcular o poder.' };
 
@@ -81,7 +81,7 @@ const RULES = {
   reversal: userHpBands,
   'crush-grip': targetHpScaled,
   'wring-out': targetHpScaled,
-  // Hard Press: até 100, proporcional aos PS atuais do alvo.
+  // Hard Press: até 100, proporcional ao HP atual do alvo.
   'hard-press': ({ defender }) => {
     const power = Math.max(1, Math.floor((100 * currentHp(defender)) / defender.stats.hp));
     return { power, note: hpNote('alvo', defender) };
@@ -159,7 +159,7 @@ export function variablePower(move, context) {
 const OHKO_MOVES = new Set(['fissure', 'guillotine', 'horn-drill', 'sheer-cold']);
 const same = (damage) => Array(16).fill(damage);
 const byLevel = ({ attacker }) => ({ rolls: same(attacker.level), note: `dano igual ao nível (${attacker.level})` });
-const halfOfTarget = ({ defender }) => ({ rolls: same(Math.max(1, Math.floor(normalHp(defender) / 2))), note: 'metade dos PS atuais do alvo' });
+const halfOfTarget = ({ defender }) => ({ rolls: same(Math.max(1, Math.floor(normalHp(defender) / 2))), note: 'metade do HP atual do alvo' });
 
 // Devolvem o dano recebido: [categoria exigida (null = qualquer), multiplicador, nome, o que precisa ter recebido].
 const COUNTERS = {
@@ -185,10 +185,10 @@ const FIXED = {
   endeavor: ({ attacker, defender }) => {
     const damage = normalHp(defender) - currentHp(attacker);
     return damage > 0
-      ? { rolls: same(damage), note: 'deixa o alvo com os PS do usuário' }
-      : { reason: 'Endeavor falha: o alvo não tem mais PS que o usuário.' };
+      ? { rolls: same(damage), note: 'deixa o alvo com o HP do usuário' }
+      : { reason: 'Endeavor falha: o alvo não tem mais HP que o usuário.' };
   },
-  'final-gambit': ({ attacker }) => ({ rolls: same(currentHp(attacker)), note: 'os PS atuais do usuário; ele desmaia', selfFaint: true }),
+  'final-gambit': ({ attacker }) => ({ rolls: same(currentHp(attacker)), note: 'o HP atual do usuário; ele desmaia', selfFaint: true }),
   // Bide acumula o dano recebido em dois turnos e devolve o dobro no terceiro (o turno guarda `bide`).
   bide: ({ attacker }) => {
     const { bide } = attacker;

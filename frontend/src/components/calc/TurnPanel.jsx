@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { ChevronDown, RotateCcw, SkipForward } from 'lucide-react';
 import { formatSlug } from '../../utils/filters';
 import { PHAZE_MOVES, PIVOT_MOVES, incomingOf } from '../../utils/switching';
+import { moveName } from '../../utils/moveNames';
 
 const SELECT = 'paper-field h-9 min-w-0 cursor-pointer px-2 text-[13px]';
 
@@ -15,10 +16,10 @@ const KIND_RULES = {
   info: 'border-umber/40',
 };
 
-/** O texto da linha com "−N PS" em vermelho-escuro e "+N PS" em oliva, os dois em mono. */
+/** O texto da linha com "−N HP" em vermelho-escuro e "+N HP" em oliva, os dois em mono. */
 function LineText({ text }) {
-  return text.split(/([−+]\d+ PS)/).map((part, index) => {
-    if (!/^[−+]\d+ PS$/.test(part)) return part;
+  return text.split(/([−+]\d+ HP)/).map((part, index) => {
+    if (!/^[−+]\d+ HP$/.test(part)) return part;
     const tone = part.startsWith('+') ? 'text-good' : 'text-danger';
     return <span key={index} className={`font-mono text-[12px] font-bold tabular-nums ${tone}`}>{part}</span>;
   });
@@ -57,7 +58,7 @@ export function actionName(side, pick) {
     return member ? `Troca: ${memberName(member)}` : '—';
   }
   const move = side.moves[pick]?.move;
-  return move ? formatSlug(move.slug) : '—';
+  return move ? moveName(move.slug) : '—';
 }
 
 /** Ação de um lado para o turno: um golpe ou uma troca; desmaiado, só o substituto. */
@@ -83,7 +84,7 @@ function MovePick({ label, side, value, trapped, onChange }) {
         className={`${SELECT} w-full disabled:cursor-not-allowed`}
       >
         <option value="">{placeholder}</option>
-        {moves.map(([index, move]) => <option key={index} value={index}>{formatSlug(move.slug)}</option>)}
+        {moves.map(([index, move]) => <option key={index} value={index}>{moveName(move.slug)}</option>)}
         {reserves.length > 0 && (
           <optgroup label={trapped && !down ? `Trocar (${trapped})` : down ? 'Entra' : 'Trocar para'}>
             {reserves.map((member) => (
@@ -135,7 +136,7 @@ export function turnReady(sides, picks, trapped = [null, null]) {
 }
 
 /**
- * Turno a turno: um golpe de cada lado e o botão de passar o turno, que tira dos PS o dano médio na ordem do jogo.
+ * Turno a turno: um golpe de cada lado e o botão de passar o turno, que tira do HP o dano médio na ordem do jogo.
  * Embaixo, o registro: o último turno aberto e os anteriores recolhidos; "Recomeçar" volta ao estado do início.
  */
 function TurnPanel({ sides, picks, incoming, trapped, error, turn, history, names, onPick, onIncoming, onPass, onReset }) {
@@ -178,12 +179,16 @@ function TurnPanel({ sides, picks, incoming, trapped, error, turn, history, name
         <SkipForward className="h-4 w-4" aria-hidden="true" />
         {replacing && !over ? 'Colocar em campo' : 'Passar o turno'}
       </button>
-      {!chosen && !over && (
+      {/*
+        Enquanto falta Pokémon ou golpe no set, o resultado logo abaixo já diz o que escolher: aqui a dica só aparece
+        quando os dois lados têm golpes para o turno.
+      */}
+      {!chosen && !over && (replacing || sides.every((side) => side.moves.some((slot) => slot.move))) && (
         <p className="mt-1.5 font-reading text-xs text-ink-soft">
           {replacing ? 'Escolha quem entra no lugar de quem desmaiou.' : 'Escolha um golpe seu e um do oponente.'}
         </p>
       )}
-      {over && <p className="mt-1.5 font-reading text-xs text-vermilion-deep">Um dos lados ficou sem Pokémon: recomece, adicione reservas ou ajuste os PS.</p>}
+      {over && <p className="mt-1.5 font-reading text-xs text-vermilion-deep">Um dos lados ficou sem Pokémon: recomece, adicione reservas ou ajuste o HP.</p>}
       {error && <p role="alert" className="mt-1.5 font-reading text-xs text-vermilion-deep">{error}</p>}
 
       {latest && (

@@ -152,7 +152,7 @@ const BuildCard = memo(function BuildCard({ row, spriteId, onOpen, onRenamed, on
       <div className="mt-2 flex flex-wrap items-center justify-end gap-1 border-t border-ink/15 pt-2">
         {mode === 'confirm' ? (
           <>
-            <span className="mr-auto text-sm italic text-danger">Excluir “{row.name}”?</span>
+            <span className="mr-auto text-sm text-danger">Excluir “{row.name}”?</span>
             <button type="button" onClick={() => setMode('view')} disabled={busy} className={`${SMALL_BUTTON} text-ink hover:bg-ink/10`}>Cancelar</button>
             <button type="button" onClick={remove} disabled={busy} className={`${SMALL_BUTTON} bg-danger text-paper hover:bg-danger/85`}>
               {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}

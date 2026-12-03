@@ -20,12 +20,12 @@ const used = (slug, effects = {}) =>
   resolveSlot(createMoveSlot({ ...moveSummaryOf(battleData, slug), effects: { ...NO_EFFECT, ...effects } }));
 const selfMove = (slug) => used(slug, { target: 'user' });
 
-/** Um turno a partir do campo dado; devolve o campo e os PS para o turno seguinte. */
+/** Um turno a partir do campo dado; devolve o campo e o HP para o turno seguinte. */
 function play(field, moves = [null, null], combatants = [combatant(), combatant()], options = {}) {
   const turn = simulateTurn({ combatants, moves, sideConditions: field.sides, field, names: ['A', 'B'], ...options });
   return { ...turn, next: { ...turn.field, sides: turn.conditions }, text: turn.log.map((line) => line.text).join(' | ') };
 }
-/** Turnos sem ninguém agir, levando o campo e os PS de um para o outro. */
+/** Turnos sem ninguém agir, levando o campo e o HP de um para o outro. */
 function wait(field, count, combatants = [combatant(), combatant()]) {
   const history = [];
   let current = field;

@@ -240,7 +240,7 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
             onClear={() => setFilters(EMPTY_FILTERS)}
             clearOnPhone
           />
-          <p className="font-reading text-sm italic text-brown">
+          <p className="font-reading text-sm text-brown">
             Opções do mesmo filtro se somam (ou); filtros diferentes valem juntos na mesma batalha.
           </p>
         </div>
@@ -275,7 +275,7 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
           <h3 className="section-title">{region}</h3>
           <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {entries.map(({ trainer }) => (
-              <TrainerCard key={trainer.slug} trainer={trainer} entryByName={entryByName} onOpen={openTrainer} />
+              <TrainerCard key={trainer.slug} trainer={trainer} region={region} entryByName={entryByName} onOpen={openTrainer} />
             ))}
           </ul>
         </section>

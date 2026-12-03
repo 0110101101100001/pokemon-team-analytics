@@ -22,7 +22,7 @@ function PokemonRow({ name, entry, meta, action }) {
         </span>
         <span className="min-w-0">
           <span className="block truncate font-serif text-base font-bold text-ink">{formatSlug(name)}</span>
-          {meta && <span className="block text-xs italic text-umber">{meta}</span>}
+          {meta && <span className="block text-xs text-umber">{meta}</span>}
         </span>
       </a>
       {action}
@@ -105,7 +105,7 @@ export const HistoryPanel = memo(function HistoryPanel({ collections, pool }) {
             <p className="text-sm text-ink-soft">As {history.length} fichas mais recentes</p>
             {confirming ? (
               <span className="flex flex-wrap items-center gap-1">
-                <span className="text-sm italic text-danger">Apagar todo o histórico?</span>
+                <span className="text-sm text-danger">Apagar todo o histórico?</span>
                 <button type="button" onClick={() => setConfirming(false)} disabled={clearing} className={`${SMALL_BUTTON} text-ink hover:bg-ink/10`}>
                   Cancelar
                 </button>

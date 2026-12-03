@@ -1,9 +1,12 @@
 import { ChevronDown, Users } from 'lucide-react';
 import MoveLearners from './MoveLearners';
-import { formatSlug } from '../../utils/filters';
+import { moveName } from '../../utils/moveNames';
 
-/** Botão "Pokémon" de uma linha de golpe: abre e fecha, logo abaixo, a lista de quem aprende. */
-export function LearnersToggle({ move, open, panelId, onToggle, label = `Pokémon que aprendem ${formatSlug(move)}` }) {
+/**
+ * Botão de uma linha de golpe ou habilidade: abre e fecha, logo abaixo, a lista de quem aprende. A coluna já se chama
+ * "Pokémon", então o botão mostra só o ícone ou, com `count`, quantos são.
+ */
+export function LearnersToggle({ move, open, panelId, onToggle, count, label = `Pokémon que aprendem ${moveName(move)}` }) {
   return (
     <button
       type="button"
@@ -16,7 +19,7 @@ export function LearnersToggle({ move, open, panelId, onToggle, label = `Pokémo
       }`}
     >
       <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span className="max-sm:hidden">Pokémon</span>
+      {count != null && <span className="font-mono tabular-nums">{count}</span>}
       <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
     </button>
   );

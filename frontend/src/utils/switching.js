@@ -93,7 +93,7 @@ export function replaceActive(battle, index, incoming, { pass = false, names }) 
   if (alive && leaving.ability === 'regenerator' && hp < max) {
     const healed = Math.min(max - hp, Math.floor(max / 3));
     hp += healed;
-    say(`${names[index]}: +${healed} PS do Regenerator.`, 'heal');
+    say(`${names[index]}: +${healed} HP do Regenerator.`, 'heal');
   }
   if (alive && leaving.ability === 'natural-cure' && status) {
     status = '';
@@ -173,7 +173,7 @@ function hazards(battle, index, names) {
       if (!fraction || battle.hp[index] <= 0) continue;
       const damage = Math.min(battle.hp[index], Math.max(1, Math.floor(max * fraction)));
       battle.hp[index] -= damage;
-      say(`${names[index]}: −${damage} PS ao entrar (${name}).`, 'damage');
+      say(`${names[index]}: −${damage} HP ao entrar (${name}).`, 'damage');
     }
   }
   if (battle.hp[index] <= 0) {

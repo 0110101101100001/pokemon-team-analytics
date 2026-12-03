@@ -3,14 +3,17 @@ import { LearnersRow, LearnersToggle } from './LearnersToggle';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import ShowMoreButton from '../ShowMoreButton';
 import { useIncrementalList } from '../../hooks/useIncrementalList';
-import { formatSlug } from '../../utils/filters';
 import { CELL, DAMAGE_CLASS_LABELS, HEAD, MOVE_NAME_BUTTON, ROW } from './moveTableStyles';
 import EmptyState from '../EmptyState';
 import { MOVE_FLAG_LABELS, TARGET_LABELS } from '../../utils/moveFilters';
+import { moveName } from '../../utils/moveNames';
 
 // Conta as colunas escondidas por CSS também: o painel de quem aprende ocupa a linha inteira.
 const COLUMN_COUNT = 11;
-const formatPriority = (priority) => (priority > 0 ? `+${priority}` : priority < 0 ? `−${-priority}` : '0');
+// Quase todo golpe tem prioridade 0: o traço deixa à vista só os que agem antes ou depois (leitor de tela ouve o 0).
+const formatPriority = (priority) => (priority > 0 ? `+${priority}` : priority < 0 ? `−${-priority}` : (
+  <><span aria-hidden="true">–</span><span className="sr-only">0</span></>
+));
 // Linhas montadas por lote; as seguintes entram conforme a tabela rola.
 const BATCH_SIZE = 60;
 
@@ -25,7 +28,7 @@ const MoveRow = memo(function MoveRow({ move, open, onToggle, onSelectMove, entr
       <tr className={`${ROW} ${open ? 'bg-olive/10' : ''}`}>
         <td className={CELL}>
           <button type="button" onClick={() => onSelectMove(slug)} className={MOVE_NAME_BUTTON}>
-            {formatSlug(slug)}
+            {moveName(slug)}
           </button>
         </td>
         <td className={CELL}>{type && <PokemonTypeBadge type={type} />}</td>
@@ -84,7 +87,7 @@ function MoveTable({ moves, openMove, onToggleMove, onSelectMove, entryByName, o
               <th scope="col" className={`${HEAD} w-36 max-lg:hidden`}>Alvo</th>
               <th scope="col" className={`${HEAD} w-44 max-xl:hidden`}>Marcas</th>
               <th scope="col" className={`${HEAD} w-16 text-right max-lg:hidden`}><abbr title="Geração" className="no-underline">Ger.</abbr></th>
-              <th scope="col" className={`${HEAD} w-px text-right`}><span className="sr-only">Quem aprende</span></th>
+              <th scope="col" className={`${HEAD} w-px text-right`}>Pokémon</th>
             </tr>
           </thead>
           <tbody>

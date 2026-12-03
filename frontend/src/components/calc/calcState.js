@@ -47,8 +47,8 @@ export const createSide = () => ({
   ability: '',
   item: '',
   status: '',
-  // PS atuais (null = cheio), turnos de veneno forte e o último golpe recebido ({ damage, category }), que a
-  // barra de PS e o botão de passar o turno atualizam.
+  // HP atual (null = cheio), turnos de veneno forte e o último golpe recebido ({ damage, category }), que a
+  // barra de HP e o botão de passar o turno atualizam.
   currentHp: null,
   toxicTurns: 0,
   // Turnos de sono que faltam (null = 2, a média) e o Bide em curso ({ turns, stored }).
