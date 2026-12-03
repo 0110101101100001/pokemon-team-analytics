@@ -51,6 +51,20 @@ function SpecialMoves({ kind, filters, entryByName, onSelectPokemon, onClearFilt
   if (kind === 'max') {
     return (
       <div className="space-y-8">
+        {/* Os golpes Max, que qualquer Pokémon usa, vêm antes; os G-Max exclusivos, por último. */}
+        {second.length > 0 && (
+          <Group title="Golpes Max" note="Qualquer Pokémon em Dynamax: o golpe de dano de cada tipo vira o golpe Max desse tipo.">
+            {second.map((move) => (
+              <SpecialMoveCard
+                key={move.name}
+                name={move.name}
+                type={move.type}
+                effect={move.effect}
+                facts={[['Poder', move.name === 'Max Guard' ? 'Status' : BY_BASE_POWER]]}
+              />
+            ))}
+          </Group>
+        )}
         {first.length > 0 && (
           <Group title="Golpes G-Max" note="Exclusivos das formas Gigantamax: substituem o golpe Max do mesmo tipo.">
             {first.map((move) => (
@@ -63,19 +77,6 @@ function SpecialMoves({ kind, filters, entryByName, onSelectPokemon, onClearFilt
                 facts={[['Poder', move.power ? `${move.power}, fixo` : BY_BASE_POWER]]}
                 users={usersOf(move.users, entryByName)}
                 onSelectPokemon={onSelectPokemon}
-              />
-            ))}
-          </Group>
-        )}
-        {second.length > 0 && (
-          <Group title="Golpes Max" note="Qualquer Pokémon em Dynamax: o golpe de dano de cada tipo vira o golpe Max desse tipo.">
-            {second.map((move) => (
-              <SpecialMoveCard
-                key={move.name}
-                name={move.name}
-                type={move.type}
-                effect={move.effect}
-                facts={[['Poder', move.name === 'Max Guard' ? 'Status' : BY_BASE_POWER]]}
               />
             ))}
           </Group>

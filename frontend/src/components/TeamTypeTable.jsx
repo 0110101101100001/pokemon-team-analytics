@@ -41,7 +41,7 @@ function TeamTypeTable({ team }) {
 
   return (
     <div>
-      <div className="rounded-md border border-umber/20 bg-paper/70 max-lg:overflow-x-auto">
+      <div className="rounded-md border border-umber/20 bg-paper/70 table-scroll max-lg:overflow-x-auto">
         <table className="w-full border-collapse font-reading text-xs text-smeargle-text">
           <thead>
             <tr className="border-b border-umber/20">

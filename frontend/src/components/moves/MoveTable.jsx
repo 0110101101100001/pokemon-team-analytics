@@ -81,7 +81,7 @@ function MoveTable({ moves, openMove, onToggleMove, onSelectMove, entryByName, o
   return (
     <>
       {/* Largura toda: prioridade, alvo, marcas e geração entram conforme a tela cresce. */}
-      <div className="paper-card max-lg:overflow-x-auto">
+      <div className="paper-card table-scroll max-lg:overflow-x-auto">
         <table className="w-full border-collapse font-reading text-sm text-smeargle-text">
           <thead>
             <tr className="border-b border-umber/20 text-left">

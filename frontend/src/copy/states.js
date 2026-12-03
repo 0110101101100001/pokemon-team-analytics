@@ -55,6 +55,7 @@ export const STATES = {
   berries: { title: 'Nenhuma Berry encontrada', description: 'Tente outra função, outro tipo ou só parte do nome.', action: 'Limpar filtros' },
   machines: { title: 'Nenhuma TM encontrada', description: 'Tente outro jogo ou outro tipo de golpe.', action: 'Limpar filtros' },
   megas: { title: 'Nenhuma Mega encontrada', description: 'Tente outro tipo ou só parte do nome.', action: 'Limpar filtros' },
+  gmax: { title: 'Nenhuma forma Gigantamax encontrada', description: 'Tente outro tipo, só parte do nome ou o golpe G-Max.', action: 'Limpar filtros' },
   networkError: {
     title: 'Não deu para carregar',
     description: 'A conexão falhou ou o servidor não respondeu.',

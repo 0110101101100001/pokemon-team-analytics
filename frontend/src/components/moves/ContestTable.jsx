@@ -122,7 +122,7 @@ function ContestTable({ moves, openMove, onToggleMove, onSelectMove, onClearFilt
         <span className="text-vermilion">♥</span> apelo e <span className="text-ink/70">♥</span> jam nos Concursos
         (Ruby, Sapphire, Emerald e ORAS); Super Concurso é o de Diamond, Pearl e Platinum.
       </p>
-      <div className="paper-card max-lg:overflow-x-auto">
+      <div className="paper-card table-scroll max-lg:overflow-x-auto">
         <table className="w-full border-collapse font-reading text-sm text-smeargle-text">
           <thead>
             <tr className="border-b border-umber/20 text-left">

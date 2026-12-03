@@ -16,6 +16,7 @@ import { resolveTrainerPokemon } from '../utils/trainers';
 import BrushLoader from '../components/BrushLoader';
 
 const MegaGrid = lazy(() => import('../components/MegaGrid'));
+const GmaxGrid = lazy(() => import('../components/GmaxGrid'));
 
 // megas.json só é baixado quando a aba Megas abre.
 function useMegaModule(enabled) {
@@ -24,6 +25,18 @@ function useMegaModule(enabled) {
     if (!enabled || module) return;
     let alive = true;
     import('../utils/megas').then((loaded) => alive && setModule(loaded));
+    return () => { alive = false; };
+  }, [enabled, module]);
+  return module;
+}
+
+// A lista Gigantamax só é carregada quando a aba abre.
+function useGmaxModule(enabled) {
+  const [module, setModule] = useState(null);
+  useEffect(() => {
+    if (!enabled || module) return;
+    let alive = true;
+    import('../data/gmaxForms').then((loaded) => alive && setModule(loaded));
     return () => { alive = false; };
   }, [enabled, module]);
   return module;
@@ -109,8 +122,9 @@ function PokedexSection({
   }, [clearFilters, setSearchTerm]);
   const { setCollection } = pokedex;
   const showAll = useCallback(() => setCollection('all'), [setCollection]);
-  // Megas e Primais ficam nos filtros avançados: o botão troca a grade pelas fichas das Megas e volta para Todos.
-  const toggleMegas = useCallback(() => setCollection(collection === 'megas' ? 'all' : 'megas'), [collection, setCollection]);
+  // Megas e Primais e Gigantamax ficam nos filtros avançados: cada botão troca a grade pelas fichas e volta para Todos.
+  const specialView = collection === 'megas' || collection === 'gmax' ? collection : null;
+  const toggleSpecial = useCallback((value) => setCollection(collection === value ? 'all' : value), [collection, setCollection]);
   const isRegional = scope === 'regional';
   const regional = useRegionalDex(isRegional ? dex.slug : null);
 
@@ -127,8 +141,9 @@ function PokedexSection({
   // Favoritos e histórico são listas de nomes; na grade viram as mesmas entradas da Pokédex,
   // na ordem da coleção (mais recentes primeiro). A busca e os filtros valem sobre a coleção.
   const showingMegas = collection === 'megas';
+  const showingGmax = collection === 'gmax';
   const baseList = useMemo(() => {
-    if (collection === 'all' || collection === 'megas') return scopedList;
+    if (collection === 'all' || collection === 'megas' || collection === 'gmax') return scopedList;
     const byName = new Map(scopedList.map((entry) => [entry.name, entry]));
     const names = collection === 'favorites' ? collections.favorites : collections.history.map((visit) => visit.name);
     return names.map((name) => byName.get(name)).filter(Boolean);
@@ -159,6 +174,19 @@ function PokedexSection({
       return (!matchOwn || matchOwn(megaModule.megaAsEntry(mega, baseEntry))) && (!matchBase || matchBase(baseEntry));
     });
   }, [showingMegas, megaModule, activeFilters, createMatcher, searchTerm, resolveBase]);
+
+  // Gigantamax: a busca (forma, forma base ou golpe G-Max) e todos os filtros ativos, pela forma base.
+  const gmaxModule = useGmaxModule(showingGmax);
+  const gmaxForms = useMemo(() => {
+    if (!showingGmax || !gmaxModule) return [];
+    const match = createMatcher(activeFilters);
+    return gmaxModule.filterGmaxForms(gmaxModule.GMAX_FORMS, searchTerm).filter((form) => {
+      if (!match) return true;
+      const baseEntry = resolveBase(form.base);
+      return Boolean(baseEntry) && match(baseEntry);
+    });
+  }, [showingGmax, gmaxModule, activeFilters, createMatcher, searchTerm, resolveBase]);
+  const showingSpecial = showingMegas || showingGmax;
 
 
   // Ordenação e modo valem em todas as coleções. Os atributos base só são baixados quando a ordem ou a Lista pedem.
@@ -191,13 +219,15 @@ function PokedexSection({
     [collections.favorites, collections.history],
   );
 
-  const regionalPending = !showingMegas && isRegional && regional.status !== 'ready';
+  const regionalPending = !showingSpecial && isRegional && regional.status !== 'ready';
   // Numa coleção sem login, carregando, com falha ou vazia, um aviso ocupa o lugar da grade.
-  const collectionBlocked = !regionalPending && collection !== 'all' && !showingMegas && (collections.status !== 'ready' || baseList.length === 0);
-  const count = showingMegas ? megas.length : regionalPending || collectionBlocked ? 0 : filteredList.length;
+  const collectionBlocked = !regionalPending && collection !== 'all' && !showingSpecial && (collections.status !== 'ready' || baseList.length === 0);
+  const count = showingMegas ? megas.length : showingGmax ? gmaxForms.length : regionalPending || collectionBlocked ? 0 : filteredList.length;
   const countWords = showingMegas
     ? { singular: 'Mega encontrada', plural: 'Megas e Primais encontradas' }
-    : { singular: 'Pokémon encontrado', plural: 'Pokémon encontrados' };
+    : showingGmax
+      ? { singular: 'forma Gigantamax encontrada', plural: 'formas Gigantamax encontradas' }
+      : { singular: 'Pokémon encontrado', plural: 'Pokémon encontrados' };
   // A barra de gerações só faz sentido na Pokédex nacional inteira, na ordem dos números.
   const showGenerations = !isRegional && collection === 'all' && !searchTerm.trim()
     && pokedex.activeFilters.length === 0 && sort === 'number';
@@ -230,8 +260,8 @@ function PokedexSection({
             eggGroups={eggGroupNames}
             compareSelecting={compareSelecting}
             onToggleCompareSelecting={onToggleCompareSelecting}
-            megasOn={collection === 'megas'}
-            onToggleMegas={toggleMegas}
+            special={specialView}
+            onToggleSpecial={toggleSpecial}
           />
         </ToolbarRow>
         {pokedex.advancedOpen && (
@@ -240,8 +270,8 @@ function PokedexSection({
             onAddFilter={pokedex.addFilter}
             activeFilters={pokedex.activeFilters}
             onRemoveFilter={pokedex.removeFilter}
-            megasOn={collection === 'megas'}
-            onToggleMegas={toggleMegas}
+            special={specialView}
+            onToggleSpecial={toggleSpecial}
           />
         )}
       </HeaderToolbar>
@@ -260,15 +290,15 @@ function PokedexSection({
       <SectionHeading
         wideSubtitle
         asideBesideTitle
-        title={showingMegas ? 'Megas e Primais' : isRegional ? 'Pokédex Regional' : 'Pokédex Nacional'}
+        title={showingMegas ? 'Megas e Primais' : showingGmax ? 'Gigantamax' : isRegional ? 'Pokédex Regional' : 'Pokédex Nacional'}
         subtitle={(
           <>
             {/* Celular: o contador numa linha só. */}
             <span className="flex min-w-0 items-center gap-1.5 sm:hidden">
               <span className="min-w-0 truncate">
-                <span className="font-mono font-semibold tabular-nums text-ink">{count}</span> {showingMegas ? 'Megas' : 'Pokémon'}
+                <span className="font-mono font-semibold tabular-nums text-ink">{count}</span> {showingMegas ? 'Megas' : showingGmax ? 'formas' : 'Pokémon'}
                 <span className="text-brown">
-                  {showingMegas ? '' : isRegional
+                  {showingSpecial ? '' : isRegional
                     ? ` · ${scopedList.length} entradas regionais`
                     : ` · ${speciesCount} espécies · ${pokemonList.length - speciesCount} formas`}
                 </span>
@@ -280,7 +310,9 @@ function PokedexSection({
                 {' · '}
                 {showingMegas
                   ? 'busca por Mega, Pokémon ou pedra'
-                  : isRegional
+                  : showingGmax
+                    ? 'busca por Pokémon ou golpe G-Max'
+                    : isRegional
                     ? `numeração regional, ${scopedList.length} entradas`
                     : `${speciesCount} espécies e ${pokemonList.length - speciesCount} formas até a 9ª geração`}
               </span>
@@ -304,7 +336,15 @@ function PokedexSection({
         )}
       />
 
-      {showingMegas ? (
+      {showingGmax ? (
+        gmaxModule ? (
+          <Suspense fallback={<BrushLoader label="Carregando as formas Gigantamax..." className="py-16" />}>
+            <GmaxGrid forms={gmaxForms} resolveBase={resolveBase} onSelectPokemon={onSelect} onClearFilters={clearSearch} />
+          </Suspense>
+        ) : (
+          <BrushLoader label="Carregando as formas Gigantamax..." className="py-16" />
+        )
+      ) : showingMegas ? (
         megaModule ? (
           <Suspense fallback={<BrushLoader label="Carregando as Megas..." className="py-16" />}>
             <MegaGrid megas={megas} resolveBase={resolveBase} onSelectPokemon={onSelect} onClearFilters={clearSearch} />

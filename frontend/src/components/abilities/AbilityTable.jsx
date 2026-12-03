@@ -82,7 +82,7 @@ function AbilityTable({ abilities, openAbility, onToggleAbility, onSelectAbility
 
   return (
     <>
-      <div className="paper-card max-lg:overflow-x-auto">
+      <div className="paper-card table-scroll max-lg:overflow-x-auto">
         <table className="w-full border-collapse font-reading text-sm text-smeargle-text">
           <thead>
             <tr className="border-b border-umber/20 text-left">

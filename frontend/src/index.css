@@ -223,6 +223,10 @@
     color: var(--ink-soft) !important;
     opacity: 1;
   }
+  /* Janelas no papel escuro do header (os filtros no celular): o placeholder claro do header, senão some no fundo. */
+  :where([role='dialog'], [role='alertdialog']).bg-header ::placeholder {
+    color: var(--header-placeholder) !important;
+  }
 
   html {
     scrollbar-color: var(--ink-soft) var(--paper-2);
@@ -1658,6 +1662,17 @@
     z-index: 5;
     background-color: var(--surface);
     box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+
+  /*
+    Abaixo do lg a tabela fica numa caixa com rolagem horizontal, e o sticky passa a contar a partir dela (que não rola
+    na vertical): o recuo do header do site empurrava o cabeçalho para o meio das linhas. Ali ele fica no topo da tabela.
+  */
+  @media (max-width: 1023.98px) {
+    .table-scroll .sticky-head-cell,
+    .table-scroll .sticky-head th {
+      top: 0;
+    }
   }
 
   table td.text-right,
