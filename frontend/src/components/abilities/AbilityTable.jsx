@@ -6,6 +6,8 @@ import { CELL, HEAD, MOVE_NAME_BUTTON, ROW } from '../moves/moveTableStyles';
 import { formatSlug } from '../../utils/filters';
 import EmptyState from '../EmptyState';
 import { categoryLabel } from '../../data/abilityCategories';
+import { useEffectTranslation } from '../../hooks/useEffectTranslation';
+import EffectTranslationToggle from '../EffectTranslationToggle';
 
 const COLUMN_COUNT = 4;
 // Linhas montadas por lote; as seguintes entram conforme a tabela rola.
@@ -19,7 +21,8 @@ const HOLDER_COPY = {
 
 const holdersPanelId = (ability) => `tem-${ability}`;
 
-const AbilityRow = memo(function AbilityRow({ ability, open, onToggle, onSelectAbility, loadHolders, entryByName, onSelectPokemon }) {
+// `translated`: o efeito traduzido por IA, ou null para o texto em inglês da PokéAPI.
+const AbilityRow = memo(function AbilityRow({ ability, translated, open, onToggle, onSelectAbility, loadHolders, entryByName, onSelectPokemon }) {
   const { slug, generation, effect, holders, categories, matchedPokemon } = ability;
   const panelId = holdersPanelId(slug);
   return (
@@ -38,7 +41,7 @@ const AbilityRow = memo(function AbilityRow({ ability, open, onToggle, onSelectA
             </span>
           )}
         </td>
-        <td lang="en" className={`${CELL} text-smeargle-textDim max-md:hidden`}>{effect || '—'}</td>
+        <td lang={translated ? 'pt-BR' : 'en'} className={`${CELL} text-smeargle-textDim max-md:hidden`}>{translated?.text || effect || '—'}</td>
         <td className={`${CELL} whitespace-nowrap text-right max-sm:hidden`}>
           <span className="font-mono tabular-nums">{generation}</span>ª
         </td>
@@ -75,6 +78,7 @@ const AbilityRow = memo(function AbilityRow({ ability, open, onToggle, onSelectA
  */
 function AbilityTable({ abilities, openAbility, onToggleAbility, onSelectAbility, loadHolders, entryByName, onSelectPokemon }) {
   const batch = useIncrementalList(abilities, BATCH_SIZE);
+  const translation = useEffectTranslation('ability');
 
   if (abilities.length === 0) {
     return <EmptyState copy="abilities" />;
@@ -88,7 +92,7 @@ function AbilityTable({ abilities, openAbility, onToggleAbility, onSelectAbility
             <tr className="border-b border-umber/20 text-left">
               <th scope="col" className={HEAD}>Habilidade</th>
               <th scope="col" className={`${HEAD} max-md:hidden`}>
-                Efeito <span className="ml-1 font-reading text-xs font-normal text-ink-soft">texto em inglês</span>
+                Efeito <EffectTranslationToggle on={translation.on && translation.ready} onToggle={translation.toggle} className="ml-1" />
               </th>
               <th scope="col" className={`${HEAD} text-right max-sm:hidden`}>Geração</th>
               <th scope="col" className={`${HEAD} text-right`}>Pokémon</th>
@@ -99,6 +103,7 @@ function AbilityTable({ abilities, openAbility, onToggleAbility, onSelectAbility
               <AbilityRow
                 key={ability.slug}
                 ability={ability}
+                translated={translation.translate(ability.slug)}
                 open={ability.slug === openAbility}
                 onToggle={onToggleAbility}
                 onSelectAbility={onSelectAbility}

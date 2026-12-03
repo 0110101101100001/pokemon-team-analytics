@@ -23,6 +23,8 @@ import { createTextMatcher } from '../utils/textMatch';
 import { readStored, writeStored } from '../utils/browserStorage';
 import { moveAccuracyOf, movePowerOf } from '../utils/movePower';
 import { typeLabel } from '../i18n/labels';
+import { useEffectTranslation } from '../hooks/useEffectTranslation';
+import EffectTranslationToggle from '../components/EffectTranslationToggle';
 
 const VIEWS = [
   { value: 'items', label: 'Itens' },
@@ -112,6 +114,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
   const [view, setView] = useState('items');
   const [itemLayout, setItemLayout] = useItemLayout();
   const [itemSort, setItemSort] = useItemSort();
+  const effectTranslation = useEffectTranslation('item');
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('');
   const [category, setCategory] = useState('');
@@ -286,8 +289,13 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
         />
       ) : index.status === 'ready' ? (
         <>
-          {/* Os efeitos da lista vêm do pacote em inglês (public/data/item-effects.json). */}
-          {itemLayout === 'list' && <p className="-mt-2 text-right text-xs italic text-umber sm:-mt-4">Efeitos: texto em inglês</p>}
+          {/* Os efeitos da lista vêm do pacote em inglês (public/data/item-effects.json) ou da tradução feita por IA. */}
+          {itemLayout === 'list' && (
+            <p className="-mt-2 flex items-center justify-end gap-1.5 text-xs text-umber sm:-mt-4">
+              Efeitos:
+              <EffectTranslationToggle on={effectTranslation.on && effectTranslation.ready} onToggle={effectTranslation.toggle} />
+            </p>
+          )}
           <ItemGrid items={items} onSelect={selectItem} view={itemLayout} grouped={itemSort === 'group'} onClearFilters={clearFilters} />
         </>
       ) : index.status === 'error' ? (

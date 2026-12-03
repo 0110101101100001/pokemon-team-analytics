@@ -8,6 +8,8 @@ import { evolutionConditionLabel } from '../utils/itemData';
 import { RARITY_STYLES } from '../utils/encounters';
 import { MOVE_GAMES } from '../utils/moveGames';
 import { useModalBehavior } from '../hooks/useModalBehavior';
+import { useEffectTranslation } from '../hooks/useEffectTranslation';
+import EffectTranslationToggle from './EffectTranslationToggle';
 
 const KINDS = {
   move: { label: 'Golpe', icon: Swords, load: fetchMoveInfo },
@@ -258,15 +260,17 @@ const attributesFor = (info) =>
 
 const LANGUAGE_NOTE = { en: 'texto em inglês' };
 
-function TextBlock({ title, entries }) {
+// `aside`: no lugar da nota do idioma (o botão da tradução, no efeito em batalha).
+function TextBlock({ title, entries, aside = null }) {
   const shown = entries.filter(Boolean);
   if (shown.length === 0) return null;
-  const note = LANGUAGE_NOTE[shown.find((entry) => LANGUAGE_NOTE[entry.lang])?.lang];
+  const note = !aside && LANGUAGE_NOTE[shown.find((entry) => LANGUAGE_NOTE[entry.lang])?.lang];
   return (
     <section className="space-y-1.5">
       <h3 className="flex items-baseline justify-between gap-2 border-b border-ink/30 pb-1 font-reading text-xs font-semibold text-ink-soft">
         {title}
         {note && <span className="font-normal">{note}</span>}
+        {aside}
       </h3>
       {shown.map((entry, index) => (
         <p
@@ -311,6 +315,21 @@ function MoveAbilityModal({ kind, name, onClose, onSelectHolder }) {
   // nos golpes e habilidades a PokéAPI às vezes repete o resumo como efeito completo.
   const repeatsSummary = (kind === 'item' && info?.shortEffect) || info?.effect?.text === info?.shortEffect?.text;
   const detailedEffect = repeatsSummary ? null : info?.effect;
+  // Tradução por IA do efeito curto em inglês. Ligada, ela entra no lugar do resumo e do efeito completo (que não
+  // foi traduzido). Itens sem resumo usam o efeito completo como texto em inglês.
+  const translation = useEffectTranslation(kind);
+  const englishEffect = [info?.shortEffect, info?.effect].find((entry) => entry?.lang === 'en') ?? null;
+  const translatedEffect = englishEffect ? translation.translate(slug, { chance: info.effectChance }) : null;
+  const translationToggle = englishEffect && (translatedEffect || !translation.on) && (
+    <EffectTranslationToggle on={Boolean(translatedEffect)} onToggle={translation.toggle} />
+  );
+  // A descrição dos jogos também tem tradução; o botão é o mesmo (troca os dois textos juntos).
+  const flavorTranslation = useEffectTranslation(kind, 'flavor');
+  const englishDescription = info?.description?.lang === 'en' ? info.description : null;
+  const translatedDescription = englishDescription ? flavorTranslation.translate(slug) : null;
+  const descriptionToggle = englishDescription && (translatedDescription || !flavorTranslation.on) && (
+    <EffectTranslationToggle on={Boolean(translatedDescription)} onToggle={flavorTranslation.toggle} />
+  );
 
   // Portal: fica fora do drawer, que tem rolagem própria e cantos recortados.
   return createPortal(
@@ -380,9 +399,17 @@ function MoveAbilityModal({ kind, name, onClose, onSelectHolder }) {
               </dl>
               {info.kind === 'item' && <ItemAttributes attributes={info.attributes} />}
 
-              <TextBlock title="Descrição" entries={[info.description]} />
-              <TextBlock title="Efeito em batalha" entries={[info.shortEffect, detailedEffect]} />
-              <ChangesSection current={info.shortEffect ?? info.effect} changes={info.changes} />
+              <TextBlock
+                title="Descrição"
+                entries={[translatedDescription ?? info.description]}
+                aside={descriptionToggle}
+              />
+              <TextBlock
+                title="Efeito em batalha"
+                entries={translatedEffect ? [translatedEffect] : [info.shortEffect, detailedEffect]}
+                aside={translationToggle}
+              />
+              <ChangesSection current={translatedEffect ?? info.shortEffect ?? info.effect} changes={info.changes} />
               <EvolutionSection evolutions={info.evolutions} />
               {info.heldBy && <HeldBySection groups={info.heldBy} onSelect={onSelectHolder} />}
 

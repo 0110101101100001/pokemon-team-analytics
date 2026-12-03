@@ -8,6 +8,7 @@ import { categoryLabel } from '../../data/itemCategories';
 import { itemName } from '../../utils/itemNames';
 import { tidyEffectText } from '../../utils/effectText';
 import EmptyState from '../EmptyState';
+import { useEffectTranslation } from '../../hooks/useEffectTranslation';
 
 const BATCH_SIZE = 60;
 
@@ -65,9 +66,9 @@ function useItemEffects(needed) {
 
 /**
  * Linha do modo Lista: sprite e nome e, ao lado (no celular, embaixo), o efeito em até duas linhas.
- * O texto vem da PokéAPI só em inglês, por isso o lang="en".
+ * O texto vem da PokéAPI só em inglês (lang="en"), ou da tradução feita por IA (lang="pt-BR").
  */
-const ItemRow = memo(function ItemRow({ item, effect, onSelect }) {
+const ItemRow = memo(function ItemRow({ item, effect, lang = 'en', onSelect }) {
   return (
     <li>
       <button
@@ -79,7 +80,7 @@ const ItemRow = memo(function ItemRow({ item, effect, onSelect }) {
           <ItemSprite name={item.name} size={30} />
         </span>
         <span className="min-w-0 truncate font-reading text-[15px] font-semibold text-ink">{itemName(item.name)}</span>
-        <span lang="en" className="line-clamp-2 min-h-[2.75em] font-reading text-[13px] leading-snug text-ink-soft sm:text-sm">
+        <span lang={lang} className="line-clamp-2 min-h-[2.75em] font-reading text-[13px] leading-snug text-ink-soft sm:text-sm">
           {tidyEffectText(effect) ?? (effect === undefined ? '' : '—')}
         </span>
       </button>
@@ -114,6 +115,20 @@ function withTitles(items, renderItem, grouped) {
 function ItemGrid({ items, onSelect, view = 'list', grouped = false, onClearFilters }) {
   const batch = useIncrementalList(items, BATCH_SIZE);
   const effects = useItemEffects(view === 'list');
+  // Com a tradução ligada, o efeito traduzido por IA entra no lugar do inglês (os itens fora de batalha não têm).
+  const { translate } = useEffectTranslation('item');
+  const renderRow = (item) => {
+    const translated = translate(item.name);
+    return (
+      <ItemRow
+        key={item.name}
+        item={item}
+        effect={translated ? translated.text : effects ? (effects[item.name] ?? null) : undefined}
+        lang={translated ? 'pt-BR' : 'en'}
+        onSelect={onSelect}
+      />
+    );
+  };
 
   if (items.length === 0) {
     return <EmptyState copy="items" action={onClearFilters && { onClick: onClearFilters }} />;
@@ -123,7 +138,7 @@ function ItemGrid({ items, onSelect, view = 'list', grouped = false, onClearFilt
     <>
       {view === 'list' ? (
         <ul className="flex flex-col gap-1.5">
-          {withTitles(batch.visible, (item) => <ItemRow key={item.name} item={item} effect={effects ? (effects[item.name] ?? null) : undefined} onSelect={onSelect} />, grouped)}
+          {withTitles(batch.visible, renderRow, grouped)}
         </ul>
       ) : (
         <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">

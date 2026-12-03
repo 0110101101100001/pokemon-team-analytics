@@ -45,6 +45,8 @@ import { defensiveProfile } from '../data/typeChart';
 import { activeMoveGame, gamesWithMoves, groupByGeneration, versionGroupsOf } from '../utils/moveGames';
 import { formatPercent } from '../utils/formatPercent';
 import { moveName } from '../utils/moveNames';
+import { useEffectTranslation } from '../hooks/useEffectTranslation';
+import EffectTranslationToggle from './EffectTranslationToggle';
 import { RecordCloseButton, RecordNav } from './layout/RecordModal';
 import { POKEAPI_STAT_KEYS, STAT_KEYS, STAT_NAMES, formatEvSpread } from '../i18n/labels';
 
@@ -430,6 +432,24 @@ function useStickyHeaderHeight(rootRef) {
   }, [rootRef]);
 }
 
+// Efeito da linha aberta: o texto da PokéAPI ou, com a tradução ligada, a tradução feita por IA.
+function MoveEffectText({ move }) {
+  const translation = useEffectTranslation('move');
+  const english = move.effect.lang === 'en';
+  const translated = english ? translation.translate(move.name, { chance: move.effectChance }) : null;
+  const effect = translated ?? move.effect;
+  return (
+    <>
+      <span lang={effect.lang}>{effect.text}</span>
+      {english && (translated || !translation.on) ? (
+        <EffectTranslationToggle on={Boolean(translated)} onToggle={translation.toggle} className="ml-1.5 align-middle" />
+      ) : (
+        effect.lang !== 'pt-BR' && <span className="ml-1.5 text-xs italic text-umber">(texto em inglês)</span>
+      )}
+    </>
+  );
+}
+
 /**
  * Linha de um golpe na aba Golpes e, aberta, a linha de baixo com o efeito. O botão no fim da linha abre e fecha
  * (aria-expanded/aria-controls); o texto em inglês vem marcado com o idioma.
@@ -458,14 +478,7 @@ function MoveRows({ move, columns, expanded, onToggle, children }) {
       {expanded && (
         <tr id={panelId} className="bg-page/60">
           <td colSpan={columns} className="px-3 pb-3 pt-0 font-reading text-[13px] leading-snug text-ink-soft">
-            {move.effect ? (
-              <>
-                <span lang={move.effect.lang}>{move.effect.text}</span>
-                {move.effect.lang !== 'pt-BR' && (
-                  <span className="ml-1.5 text-xs italic text-umber">(texto em inglês)</span>
-                )}
-              </>
-            ) : 'Sem descrição do efeito na PokéAPI.'}
+            {move.effect ? <MoveEffectText move={move} /> : 'Sem descrição do efeito na PokéAPI.'}
           </td>
         </tr>
       )}
@@ -653,6 +666,7 @@ export default function PokemonDrawer({
       accuracy: data?.accuracy ?? null,
       pp: data?.pp ?? null,
       effect: moveShortEffect(data),
+      effectChance: data?.effect_chance ?? null,
     })))).then((rows) => {
       if (!active) return;
       setMoveset(rows);

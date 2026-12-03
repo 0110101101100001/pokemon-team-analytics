@@ -10,11 +10,16 @@ import { usePreferenceSaver, usePreferences } from '../../preferences/usePrefere
 import { SECTIONS } from '../../navigation/sections';
 import { fetchTrainers, subscribeTrainers } from '../../services/trainers';
 import { gamesOf } from '../../utils/trainers';
+import { setEffectTranslationDefault, useEffectTranslationDefault } from '../../hooks/useEffectTranslation';
 
 const LEVEL_OPTIONS = LEVELS.map((level) => ({ value: level, label: `Nível ${level}` }));
 const HOME_OPTIONS = SECTIONS.map((section) => ({ value: section.path, label: section.label }));
 // '' no select = null na conta: a Pokédex lembra a última escolha deste navegador.
 const VIEW_OPTIONS = [{ value: '', label: 'A última usada' }, ...VIEWS];
+const TEXT_LANGUAGES = [
+  { value: 'en', label: 'Original em inglês' },
+  { value: 'pt', label: 'PT-BR (IA)' },
+];
 
 /** Select da página de Preferências, com rótulo e nota embaixo. */
 function SelectField({ label, note, value, onChange, children }) {
@@ -52,6 +57,7 @@ function PreferencesPanel() {
   const { values } = usePreferences();
   const [status, save] = usePreferenceSaver();
   const games = useLeagueGames();
+  const translationDefault = useEffectTranslationDefault();
   const gameId = useId();
   const homeId = useId();
 
@@ -188,6 +194,22 @@ function PreferencesPanel() {
           {values.compare_view === 'hexagon'
             ? 'Um hexágono com todos os Pokémon sobrepostos, e os números em uma tabela ao lado.'
             : 'Uma barra por Pokémon em cada atributo.'}
+        </p>
+      </PanelSection>
+
+      <PanelSection
+        title="Textos da PokéAPI"
+        description="Efeitos e descrições de golpes, habilidades e itens. Esta escolha fica salva neste navegador."
+      >
+        <ChoiceGroup
+          label="Idioma padrão"
+          options={TEXT_LANGUAGES}
+          value={translationDefault ? 'pt' : 'en'}
+          onChange={(language) => setEffectTranslationDefault(language === 'pt')}
+        />
+        <p className="mt-1.5 text-xs text-umber">
+          A tradução para o português foi feita por IA a partir do texto em inglês. O botão ao lado de cada texto troca o
+          idioma até você fechar a aba.
         </p>
       </PanelSection>
 

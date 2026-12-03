@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { fetchMoveInfo } from '../../services/api';
+import { useEffectTranslation } from '../../hooks/useEffectTranslation';
+import EffectTranslationToggle from '../EffectTranslationToggle';
 
 const LANGUAGE_NOTE = { en: 'texto em inglês' };
 
@@ -27,16 +29,20 @@ export function MoveEffectToggle({ label, open, panelId, onToggle }) {
  * do idioma.
  */
 export function MoveEffectRow({ id, slug, columns }) {
-  const [state, setState] = useState({ status: 'loading', effect: null });
+  const [state, setState] = useState({ status: 'loading', effect: null, chance: null });
+  const translation = useEffectTranslation('move');
   useEffect(() => {
     let active = true;
     fetchMoveInfo(slug)
-      .then((info) => active && setState({ status: 'ready', effect: info.shortEffect ?? info.effect ?? null }))
-      .catch(() => active && setState({ status: 'error', effect: null }));
+      .then((info) => active && setState({ status: 'ready', effect: info.shortEffect ?? info.effect ?? null, chance: info.effectChance }))
+      .catch(() => active && setState({ status: 'error', effect: null, chance: null }));
     return () => { active = false; };
   }, [slug]);
 
-  const { status, effect } = state;
+  const { status, chance } = state;
+  const translated = state.effect?.lang === 'en' ? translation.translate(slug, { chance }) : null;
+  const effect = translated ?? state.effect;
+  const canTranslate = state.effect?.lang === 'en' && (translated || !translation.on);
   return (
     <tr id={id} className="bg-olive/10">
       <td colSpan={columns} className="px-3 pb-3 pt-0 font-reading text-[13px] leading-snug text-ink-soft" aria-live="polite">
@@ -46,7 +52,11 @@ export function MoveEffectRow({ id, slug, columns }) {
         {status === 'ready' && effect && (
           <>
             <span lang={effect.lang}>{effect.text}</span>
-            {LANGUAGE_NOTE[effect.lang] && <span className="ml-1.5 text-xs italic text-umber">({LANGUAGE_NOTE[effect.lang]})</span>}
+            {canTranslate ? (
+              <EffectTranslationToggle on={Boolean(translated)} onToggle={translation.toggle} className="ml-1.5 align-middle" />
+            ) : (
+              LANGUAGE_NOTE[effect.lang] && <span className="ml-1.5 text-xs italic text-umber">({LANGUAGE_NOTE[effect.lang]})</span>
+            )}
           </>
         )}
       </td>
