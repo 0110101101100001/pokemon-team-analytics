@@ -1,5 +1,5 @@
 import { memo, useMemo } from 'react';
-import { ArrowLeftRight, Eraser } from 'lucide-react';
+import { Eraser } from 'lucide-react';
 import { TYPE_NAMES, defensiveProfile } from '../../data/typeChart';
 import { capitalize } from '../../utils/typeColors';
 
@@ -50,15 +50,6 @@ function DefenseCalculator({ first, second, onChange }) {
         <TypeSelect label="Tipo 2 (opcional)" value={second} optional exclude={first} onChange={(value) => onChange({ first, second: value })} />
       </div>
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => onChange({ first: second, second: first })}
-          disabled={!first || !second}
-          className="btn-outline !min-h-9 !px-3 !py-1 !text-xs disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
-          Trocar tipos
-        </button>
         <button
           type="button"
           onClick={() => onChange({ first: '', second: '' })}

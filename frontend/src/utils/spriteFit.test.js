@@ -2,28 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { spriteScale } from './spriteFit';
 
 const BLOB = { w: 106, h: 96 };
+const FILLED = 96 * 0.72;
 const size = (side) => spriteScale({ w: side, h: side }, BLOB) * side;
 
 describe('spriteScale', () => {
-  it('amplia os pequenos, mais quanto menores', () => {
-    expect(size(40)).toBeGreaterThan(40);
-    expect(spriteScale({ w: 15, h: 15 }, BLOB)).toBeGreaterThan(spriteScale({ w: 40, h: 40 }, BLOB));
+  it('deixa todos grandes, pequenos ou não', () => {
+    for (const side of [10, 20, 30, 40, 50, 60, 69, 90]) expect(size(side)).toBeGreaterThanOrEqual(FILLED * 0.88);
   });
 
-  it('prefere um múltiplo inteiro quando fica perto', () => {
-    // fit = 69.12 / 20 ≈ 3.46; 3.46^0.6 ≈ 2.1 → 2
-    expect(spriteScale({ w: 20, h: 20 }, BLOB)).toBe(2);
+  it('prefere um múltiplo inteiro logo abaixo quando fica perto', () => {
+    // 69.12 / 22 ≈ 3.14 → 3; 69.12 / 20 ≈ 3.46, e 3 ficaria 13% abaixo: fica 3.46.
+    expect(spriteScale({ w: 22, h: 22 }, BLOB)).toBe(3);
+    expect(spriteScale({ w: 20, h: 20 }, BLOB)).toBeCloseTo(FILLED / 20, 5);
   });
 
-  it('os grandes continuam encolhendo para caber na mancha', () => {
-    expect(spriteScale({ w: 96, h: 90 }, BLOB)).toBeCloseTo((96 * 0.72) / 90, 5);
-  });
-
-  it('não iguala os tamanhos: a ordem se mantém (o arredondamento para inteiro mexe em poucos pixels)', () => {
-    const sides = [10, 20, 30, 40, 50, 60, 69];
-    const sizes = sides.map(size);
-    sizes.slice(1).forEach((value, i) => expect(value).toBeGreaterThanOrEqual(sizes[i] * 0.95));
-    expect(sizes[0]).toBeLessThan(sizes[sizes.length - 1]);
+  it('os grandes encolhem para caber na mancha', () => {
+    expect(spriteScale({ w: 96, h: 90 }, BLOB)).toBeCloseTo(FILLED / 90, 5);
   });
 
   it('nunca passa da mancha', () => {

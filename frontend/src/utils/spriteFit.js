@@ -1,24 +1,20 @@
 import { opaqueBounds } from './heightScale';
 
-// Quanto da mancha um Pokémon grande ocupa, na dimensão que encosta primeiro.
+// Quanto da mancha o sprite ocupa, na dimensão que encosta primeiro.
 const FILL = 0.72;
-// Quanto do caminho até FILL um Pokémon menor anda (expoente da escala): 0 deixaria no tamanho original, 1 igualaria
-// todos. Assim o pequeno cresce bem mais que o médio, e nenhum chega ao tamanho dos grandes.
-const GROWTH = 0.6;
-// Uma escala inteira (pixels quadrados) vale se ficar a até 12% da calculada.
+// Uma escala inteira (pixels quadrados) vale se ficar a até 12% abaixo da calculada.
 const INTEGER_TOLERANCE = 0.12;
 
 /**
- * Escala do sprite recortado (`box`: { w, h } dos pixels opacos) na mancha (`blob`: { w, h }). Os tamanhos não são
- * igualados: os grandes (que já ocupam FILL da mancha) encolhem para FILL, como antes; os menores crescem por
- * fit^GROWTH, preferindo um múltiplo inteiro próximo.
+ * Escala do sprite recortado (`box`: { w, h } dos pixels opacos) na mancha (`blob`: { w, h }): todos ficam grandes,
+ * ocupando FILL da mancha, venha o sprite com muita ou pouca margem (o Rattata de Alola vem bem menor que o Rattata).
+ * Os que crescem preferem um múltiplo inteiro logo abaixo, para os pixels ficarem iguais.
  */
 export function spriteScale(box, blob) {
   const fit = Math.min((blob.w * FILL) / box.w, (blob.h * FILL) / box.h);
   if (fit <= 1) return fit;
-  const scale = fit ** GROWTH;
-  const integer = Math.round(scale);
-  return integer >= 1 && integer <= fit && Math.abs(integer / scale - 1) <= INTEGER_TOLERANCE ? integer : scale;
+  const integer = Math.floor(fit);
+  return fit - integer <= fit * INTEGER_TOLERANCE ? integer : fit;
 }
 
 // Caixa opaca de cada URL já medida (ou null, se o canvas não pôde ler os pixels). Vale para a sessão inteira: a

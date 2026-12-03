@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Check } from 'lucide-react';
 import { TypeStamp } from './PokemonTypeBadge';
 import FavoriteButton from './FavoriteButton';
@@ -47,14 +47,25 @@ function CardSprite({ src: requested, priority }) {
 
 const MissingSprite = () => <span aria-hidden="true" className="font-serif text-5xl font-bold text-ink/45">?</span>;
 
-// Mancha do card no desktop (lg): 80% da área do sprite (96px), proporção 1,1.
+// Mancha do card: 80% da altura da área do sprite, proporção 1,1. A área tem 104px no celular, 150px do sm ao lg e
+// 96px no desktop.
+const PHONE_BLOB = { w: 91, h: 83 };
+const TABLET_BLOB = { w: 132, h: 120 };
 const DESKTOP_BLOB = { w: 85, h: 77 };
 
+const TABLET_QUERY = '(min-width: 640px)';
+const subscribeTablet = (onChange) => {
+  const list = window.matchMedia(TABLET_QUERY);
+  list.addEventListener('change', onChange);
+  return () => list.removeEventListener('change', onChange);
+};
+const readTablet = () => window.matchMedia(TABLET_QUERY).matches;
+
 /**
- * Sprite do card no desktop: recortado nos pixels opacos; os pequenos crescem em múltiplo inteiro e os grandes cabem
- * na mancha (spriteFit.js), sem igualar o tamanho de todos. O recorte é uma janela (overflow hidden) sobre a imagem original, deslocada;
- * a caixa de cada URL é medida uma vez por sessão. `blob`: a área onde o sprite tem de caber (a lista usa uma menor). Enquanto a medida não sai a imagem fica invisível, e se o canvas
- * não puder ler os pixels, o sprite aparece como no tablet.
+ * Sprite recortado nos pixels opacos e ampliado até ocupar a mancha (spriteFit.js), para todos ficarem grandes mesmo
+ * quando a PokéAPI entrega o sprite com muita margem. O recorte é uma janela (overflow hidden) sobre a imagem original,
+ * deslocada; a caixa de cada URL é medida uma vez por sessão. `blob`: a área onde o sprite tem de caber. Enquanto a
+ * medida não sai a imagem fica invisível, e se o canvas não puder ler os pixels, o sprite aparece sem recorte.
  */
 export function FittedSprite({ src: requested, priority = false, blob = DESKTOP_BLOB }) {
   const [src, onError] = useSpriteSource(requested);
@@ -116,6 +127,7 @@ function PokemonCard({
   onToggleRegistered,
 }) {
   const name = displayName(pokemon);
+  const tablet = useSyncExternalStore(subscribeTablet, readTablet, () => false);
   // Com o modo Pokédex ligado (`registered` booleano), quem não está registrado aparece a lápis.
   const sketched = registered === false;
   const compareDisabled = compareFull && !isCompared;
@@ -176,9 +188,7 @@ function PokemonCard({
       */}
       <div className="pointer-events-none relative isolate z-20 my-1 flex h-[104px] items-center justify-center sm:h-[150px] lg:my-0 lg:h-[96px]" style={risoStyleFor(types[0] ?? 'normal')}>
         <span aria-hidden="true" className="blob absolute -z-10 h-[80%] aspect-[1.1]" style={blobStyle(id ?? number, types[0])} />
-        {desktop
-          ? <FittedSprite src={thumbnailSpriteUrl(id ?? number)} priority={priority} />
-          : <CardSprite src={thumbnailSpriteUrl(id ?? number)} priority={priority} />}
+        <FittedSprite src={thumbnailSpriteUrl(id ?? number)} priority={priority} blob={desktop ? DESKTOP_BLOB : tablet ? TABLET_BLOB : PHONE_BLOB} />
         {onToggleRegistered && registered !== null && (
           <DexRegisterButton
             className="pointer-events-auto absolute -bottom-1 -right-1.5"
