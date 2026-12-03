@@ -1,4 +1,4 @@
-import { hasWrongGen5Sprite, spriteCdnUrl } from '../services/sprites';
+import { hasSwappedGen5Front, hasWrongGen5Sprite, spriteCdnUrl } from '../services/sprites';
 
 /*
   Sprites por geração (modal da ficha): cada entrada aponta para um nó do objeto `sprites` de /pokemon/{id} da PokéAPI.
@@ -128,7 +128,9 @@ export function spriteGroups(sprites, { shiny = false, back = false, pokemonId =
 
   // A entrada do jogo em um gênero; null se a API não tem esse sprite (ou ele é de outro Pokémon).
   const build = (entry, female) => {
-    const fields = fieldsFor(facing, color, female);
+    // O animado de frente de Black/White do Typhlosion de Hisui vem com normal e shiny trocados: pede o outro.
+    const swapped = entry.id === 'black-white-animated' && !back && hasSwappedGen5Front(pokemonId);
+    const fields = fieldsFor(facing, swapped ? (shiny ? 'normal' : 'shiny') : color, female);
     const id = female ? `${entry.id}-female` : entry.id;
     const node = nodeAt(sprites, entry.path);
     const staticFields = entry.transparent ? fields.transparent : fields.plain;

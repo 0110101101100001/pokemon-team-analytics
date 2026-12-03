@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BarChart3, BookOpen, Check, Images, MoreHorizontal, NotebookPen, Scale, Search, Sparkles, Swords, Volume2, X,
+  BarChart3, BookOpen, Check, ChevronDown, Images, NotebookPen, Scale, Search, Sparkles, Swords,
 } from 'lucide-react';
 import PokemonTypeBadge, { TYPE_INK } from './PokemonTypeBadge';
 import PokemonEncounters from './PokemonEncounters';
@@ -11,7 +11,7 @@ import PokemonBuilds from './PokemonBuilds';
 import FavoriteButton from './FavoriteButton';
 import { capitalize } from '../utils/typeColors';
 import {
-  fetchEvolutionChain, fetchMove, fetchPokemonDetail, fetchPokemonSpecies, movePowerOf, thumbnailSpriteUrl,
+  fetchEvolutionChain, fetchMove, fetchPokemonDetail, moveShortEffect, fetchPokemonSpecies, movePowerOf, thumbnailSpriteUrl,
 } from '../services/api';
 import { fetchSmogonNames, fetchSmogonStats } from '../services/smogonMeta';
 import { blobStyle } from '../utils/blob';
@@ -27,8 +27,7 @@ import SpeciesFacts from './SpeciesFacts';
 import HeightScale from './HeightScale';
 import GameSpritesModal from './GameSpritesModal';
 import SheetTabs from './sheet/SheetTabs';
-import SheetMoreMenu from './sheet/SheetMoreMenu';
-import { useCryPlayer } from '../hooks/useCryPlayer';
+import ActionsMenu from './sheet/ActionsMenu';
 import { useLoadedSprite } from '../hooks/useLoadedSprite';
 import { isLengthMeasured } from '../utils/heightNote';
 import { SPRITES_BASE } from '../services/sprites';
@@ -38,6 +37,7 @@ import { gmaxMoveFor } from '../data/gmaxMoves';
 import { zMovesFor } from '../data/zMoves';
 import SpecialMoveCard from './moves/SpecialMoveCard';
 import { DAMAGE_CLASS_LABELS, MOVE_NAME_BUTTON } from './moves/moveTableStyles';
+import CategoryLabel from './moves/CategoryLabel';
 import { teamSlotFor } from '../utils/teamScore';
 import { COMPARE_LIMIT } from '../utils/compare';
 import { BrushHighlight } from './InkDecor';
@@ -45,18 +45,12 @@ import { defensiveProfile } from '../data/typeChart';
 import { activeMoveGame, gamesWithMoves, groupByGeneration, versionGroupsOf } from '../utils/moveGames';
 import { formatPercent } from '../utils/formatPercent';
 import { moveName } from '../utils/moveNames';
+import { RecordCloseButton, RecordNav } from './layout/RecordModal';
+import { POKEAPI_STAT_KEYS, STAT_KEYS, STAT_NAMES, formatEvSpread } from '../i18n/labels';
 
 /* ---------------------------------------------------------------- dados estáticos */
 
 
-const STAT_LABELS = {
-  hp: 'HP',
-  attack: 'Ataque',
-  defense: 'Defesa',
-  'special-attack': 'Atq. Esp.',
-  'special-defense': 'Def. Esp.',
-  speed: 'Velocidade',
-};
 
 const SMOGON_TIERS = [
   { value: 'gen9ou', label: 'Gen 9 OU' },
@@ -75,15 +69,19 @@ const LEARN_METHODS = [
   { value: 'egg', label: 'Ovo' },
 ];
 const LEARN_METHOD_SET = new Set(LEARN_METHODS.map((m) => m.value));
+// Golpes que só o Move Reminder ensina (na PokéAPI, o método "reminder": hoje Legends: Z-A). Não têm aba própria:
+// entram em "Por nível", no fim da lista, marcados como "Rem.".
+const REMINDER = 'reminder';
+const COLLECTED_METHODS = new Set([...LEARN_METHOD_SET, REMINDER]);
 // Abas extras, logo depois de "Ovo": o golpe Z exclusivo (quando a forma tem) e o golpe G-Max (formas Gigantamax).
 const Z_METHOD = { value: 'z', label: 'Z exclusivo' };
 const GMAX_METHOD = { value: 'gmax', label: 'G-Max' };
 
 const TABS = [
   { value: 'overview', label: 'Resumo', icon: BookOpen },
-  { value: 'competitive', label: 'Competitivo', icon: BarChart3 },
   { value: 'moves', label: 'Golpes', icon: Swords },
   { value: 'builds', label: 'Builds', icon: NotebookPen },
+  { value: 'competitive', label: 'Competitivo', icon: BarChart3 },
 ];
 
 const EFFECTIVENESS_ROWS = {
@@ -146,16 +144,20 @@ function collectLearnset(moves, versionGroups) {
   const learnset = [];
   for (const { move, version_group_details } of moves) {
     for (const vgd of version_group_details) {
-      const method = vgd.move_learn_method.name;
-      if (!groups.has(vgd.version_group.name) || !LEARN_METHOD_SET.has(method)) continue;
-      const level = method === 'level-up' ? vgd.level_learned_at : null;
-      const id = `${move.name}-${method}-${level}`;
+      const source = vgd.move_learn_method.name;
+      if (!groups.has(vgd.version_group.name) || !COLLECTED_METHODS.has(source)) continue;
+      const reminder = source === REMINDER;
+      const method = reminder ? 'level-up' : source;
+      const level = method === 'level-up' && !reminder ? vgd.level_learned_at : null;
+      const id = `${move.name}-${source}-${level}`;
       if (seen.has(id)) continue;
       seen.add(id);
-      learnset.push({ id, name: move.name, url: move.url, learn_method: method, level });
+      learnset.push({ id, name: move.name, url: move.url, learn_method: method, level, reminder });
     }
   }
-  return learnset;
+  // Um golpe que também se aprende por nível aparece só com o nível.
+  const byLevel = new Set(learnset.filter((entry) => entry.learn_method === 'level-up' && !entry.reminder).map((entry) => entry.name));
+  return learnset.filter((entry) => !entry.reminder || !byLevel.has(entry.name));
 }
 
 // Fraquezas e resistências da forma, pela tabela de tipos do site (data/typeChart.js): sem pedir os tipos à PokéAPI.
@@ -193,60 +195,15 @@ const TEAM_BUTTON = {
   full: { action: 'Time completo', short: 'Completo', title: 'O time já tem 6 Pokémon: remova um no Team Builder' },
 };
 
-/**
- * Botão da ficha que alterna o Pokémon no Team Builder: adiciona, e um novo clique tira do time.
- * Com o time cheio (e o Pokémon fora dele) fica desativado.
- */
-/** Ícone que dá um pulo a cada toque no botão (a chave nova reinicia a animação). */
-function BumpIcon({ bumps, icon: Icon }) {
-  return (
-    <span key={bumps} className={`inline-flex ${bumps ? 'animate-bubble-pop motion-reduce:animate-none' : ''}`}>
-      <Icon className="h-4 w-4" aria-hidden="true" />
-    </span>
-  );
-}
-
-function TeamToggleButton({ entry, team, onToggle }) {
-  const [bumps, setBumps] = useState(0);
-  const status = teamSlotFor(team, entry);
-  const { action, short, title } = TEAM_BUTTON[status];
-  const Icon = status === 'taken' ? Check : Swords;
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        setBumps((count) => count + 1);
-        onToggle(entry);
-      }}
-      disabled={status === 'full'}
-      aria-pressed={status === 'taken'}
-      aria-label={action.replace('{name}', formatFormName(entry.name))}
-      title={title}
-      className={`${ROUND_BUTTON} px-3 text-xs font-bold disabled:cursor-default ${
-        // A ação principal da ficha: preenchida na cor de destaque enquanto o Pokémon não está no time.
-        status === 'taken'
-          ? 'border-olive bg-olive/15 text-olive-ink hover:bg-olive/25'
-          : status === 'full'
-            ? `${ROUND_IDLE} opacity-50`
-            : 'border-ink bg-accent-fill text-accent-on hover:bg-[var(--accent-fill-hover)]'
-      }`}
-    >
-      <BumpIcon bumps={bumps} icon={Icon} />
-      <span className="hidden sm:inline">{short}</span>
-    </button>
-  );
-}
-
 // Alvo de toque de 44 × 44 da barra de topo do celular.
 const MOBILE_ICON_BUTTON = 'inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink transition-colors hover:bg-ink/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt';
 
 const TEAM_MENU_LABEL = { ok: 'Adicionar ao time', taken: 'Tirar do time', full: 'Adicionar ao time' };
 
 /**
- * Itens do menu "Mais ações" (celular): as mesmas ações dos botões do desktop, com ícone e texto. Time e comparar só
- * aparecem para Pokémon que estão na grade, como no desktop.
+ * Itens do menu "…" da ficha: Time e Comparar (só para Pokémon que estão na grade), Sprites e a troca de gênero.
  */
-function moreItems({ entry, name, team, compared, onToggleTeam, onToggleCompare, onOpenSprites, cry }) {
+function moreItems({ entry, name, team, compared, onToggleTeam, onToggleCompare, onOpenSprites, gender }) {
   const items = [];
   if (onToggleTeam && entry) {
     const status = teamSlotFor(team, entry);
@@ -274,42 +231,8 @@ function moreItems({ entry, name, team, compared, onToggleTeam, onToggleCompare,
     });
   }
   items.push({ key: 'sprites', label: 'Sprites', icon: Images, onSelect: onOpenSprites });
-  items.push({
-    key: 'cry',
-    label: 'Ouvir o cry',
-    icon: Volume2,
-    disabled: !cry.src,
-    hint: cry.status === 'error' ? 'Cry indisponível; toque para tentar de novo' : undefined,
-    onSelect: cry.play,
-  });
+  if (gender) items.push({ key: 'gender', label: gender.label, onSelect: gender.toggle });
   return items;
-}
-
-/** Alterna o Pokémon na comparação (até quatro); com a lista cheia e ele fora dela, fica desativado. */
-function CompareToggleButton({ name, compared, onToggle }) {
-  const [bumps, setBumps] = useState(0);
-  const selected = compared.includes(name);
-  const full = !selected && compared.length >= COMPARE_LIMIT;
-  const label = formatFormName(name);
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        setBumps((count) => count + 1);
-        onToggle(name);
-      }}
-      disabled={full}
-      aria-pressed={selected}
-      aria-label={selected ? `Tirar ${label} da comparação` : `Comparar ${label}`}
-      title={full ? `A comparação já tem ${COMPARE_LIMIT} Pokémon: tire um para incluir este` : undefined}
-      className={`${ROUND_BUTTON} px-3 text-xs font-bold disabled:cursor-default ${
-        selected ? 'border-paint-cobalt bg-paint-cobalt/15 text-accent-text hover:bg-paint-cobalt/25' : `${ROUND_IDLE} disabled:opacity-50`
-      }`}
-    >
-      <BumpIcon bumps={bumps} icon={Scale} />
-      <span className="hidden sm:inline">{selected ? 'Comparando' : 'Comparar'}</span>
-    </button>
-  );
 }
 
 function TabStroke({ active }) {
@@ -425,7 +348,7 @@ const SectionCard = memo(function SectionCard({ title, action, className = '', c
 const StatBar = memo(function StatBar({ name, value }) {
   return (
     <div className="flex items-center gap-3 text-xs">
-      <span className="w-20 font-semibold text-brown">{STAT_LABELS[name] ?? capitalize(name)}</span>
+      <span className="w-32 shrink-0 font-semibold text-brown">{STAT_NAMES[POKEAPI_STAT_KEYS[name]] ?? capitalize(name)}</span>
       <div className="brush-bar-track flex-1">
         <div className="brush-bar" style={{ width: `max(${(value / 255) * 100}%, 4px)`, backgroundColor: `var(--stat-${name}, var(--stat-hp))` }} />
       </div>
@@ -465,7 +388,6 @@ const UsageChip = memo(function UsageChip({ name, pct, onSelect }) {
 
 // `pct` já vem em percentual (os valores de `smogon.spreads` somam 100).
 const SpreadCard = memo(function SpreadCard({ index, nature, evs, pct }) {
-  const [hp, atk, def, spa, spd, spe] = evs;
   return (
     <div className="p-3 rounded-md border border-ink/12 bg-paper">
       <div className="flex items-center justify-between mb-1.5 text-xs font-bold text-ink">
@@ -476,16 +398,86 @@ const SpreadCard = memo(function SpreadCard({ index, nature, evs, pct }) {
         <span className="font-reading text-xs font-semibold text-ink-soft">{nature}</span>
       </div>
       <p className="text-xs font-mono text-umber bg-page p-1.5 rounded-md">
-        {hp} HP / {atk} Atk / {def} Def / {spa} SpA / {spd} SpD / {spe} Spe
+        {formatEvSpread(Object.fromEntries(STAT_KEYS.map((key, i) => [key, evs[i]])))}
       </p>
     </div>
   );
 });
 
+/**
+ * Altura do que gruda no topo da ficha (o cabeçalho no desktop; a barra e as abas no celular), publicada em
+ * --sheet-sticky-h no contêiner que rola: os cabeçalhos de tabela grudam logo abaixo. Devolve o ref do contêiner.
+ */
+function useStickyHeaderHeight(rootRef) {
+  const cleanup = useRef(null);
+  return useCallback((root) => {
+    cleanup.current?.();
+    cleanup.current = null;
+    rootRef.current = root;
+    const header = root?.querySelector(':scope > header');
+    if (!header) return;
+    const update = () => {
+      const split = getComputedStyle(header).display === 'contents';
+      const tabs = header.querySelector('[role="tablist"]');
+      const height = split ? (header.firstElementChild?.offsetHeight ?? 0) + (tabs?.offsetHeight ?? 0) : header.offsetHeight;
+      root.style.setProperty('--sheet-sticky-h', `${height}px`);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    [...header.children].forEach((child) => observer.observe(child));
+    cleanup.current = () => observer.disconnect();
+  }, [rootRef]);
+}
+
+/**
+ * Linha de um golpe na aba Golpes e, aberta, a linha de baixo com o efeito. O botão no fim da linha abre e fecha
+ * (aria-expanded/aria-controls); o texto em inglês vem marcado com o idioma.
+ */
+function MoveRows({ move, columns, expanded, onToggle, children }) {
+  const panelId = `efeito-${move.id}`;
+  const label = `${expanded ? 'Esconder' : 'Ver'} o efeito de ${moveName(move.name)}`;
+  return (
+    <>
+      <tr className={`transition-colors hover:bg-page/60 ${expanded ? 'bg-page/60' : ''}`}>
+        {children}
+        <td className="py-1 pr-2 text-right">
+          <button
+            type="button"
+            onClick={() => onToggle(move.id)}
+            aria-expanded={expanded}
+            aria-controls={panelId}
+            aria-label={label}
+            title={label}
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm text-umber transition-colors hover:bg-olive/15 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          >
+            <ChevronDown className={`h-4 w-4 transition-transform motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+          </button>
+        </td>
+      </tr>
+      {expanded && (
+        <tr id={panelId} className="bg-page/60">
+          <td colSpan={columns} className="px-3 pb-3 pt-0 font-reading text-[13px] leading-snug text-ink-soft">
+            {move.effect ? (
+              <>
+                <span lang={move.effect.lang}>{move.effect.text}</span>
+                {move.effect.lang !== 'pt-BR' && (
+                  <span className="ml-1.5 text-xs italic text-umber">(texto em inglês)</span>
+                )}
+              </>
+            ) : 'Sem descrição do efeito na PokéAPI.'}
+          </td>
+        </tr>
+      )}
+    </>
+  );
+}
+
 /* ---------------------------------------------------------------- drawer */
 
 export default function PokemonDrawer({
   pokemonName, onClose, onSmogonDataFound, favorites, gridEntries, onToggleFavorite, team, onToggleTeam, compared, onToggleCompare, onSelectPokemon,
+  encounterGame = null, navProps = {},
 }) {
   const [detail, setDetail] = useState(null);
   const [species, setSpecies] = useState(null);
@@ -502,13 +494,20 @@ export default function PokemonDrawer({
   const [femaleId, setFemaleId] = useState(null);
   // Sprites por geração: o modal só monta (e só baixa imagens) depois do clique.
   const [spritesOpen, setSpritesOpen] = useState(false);
-  // Menu "Mais ações" da barra de topo no celular; o cry dele usa a mesma lógica do botão do desktop.
-  const [moreOpen, setMoreOpen] = useState(false);
-  const cry = useCryPlayer({ criesUrl: detail?.cries?.latest, pokemonId: detail?.id });
   // Aba de abertura (Preferências): lida em cada troca de Pokémon, sem refazer o carregamento quando muda.
   const startTab = useRef(preferences.sheet_tab);
-  startTab.current = preferences.sheet_tab;
+  // Vindo do "Onde encontrar" de um item, a ficha abre no Resumo, onde ficam os locais de encontro.
+  startTab.current = encounterGame ? 'overview' : preferences.sheet_tab;
   const [activeTab, setActiveTab] = useState(preferences.sheet_tab);
+  // Golpes com a linha do efeito aberta (aba Golpes).
+  const [expandedMoves, setExpandedMoves] = useState(() => new Set());
+  const toggleMoveEffect = useCallback((id) => setExpandedMoves((current) => {
+    const next = new Set(current);
+    if (!next.delete(id)) next.add(id);
+    return next;
+  }), []);
+  // O contêiner que rola a ficha (preenchido por useStickyHeaderHeight).
+  const scrollRootRef = useRef(null);
 
   const [smogon, setSmogon] = useState(null);
   const [smogonLoading, setSmogonLoading] = useState(false);
@@ -526,7 +525,7 @@ export default function PokemonDrawer({
   const [learnMoves, setLearnMoves] = useState(null);
   // Jogo escolhido no filtro; vale enquanto o Pokémon estiver nele (senão, o mais novo em que ele está).
   const [chosenGame, setChosenGame] = useState(null);
-  const moveGames = useMemo(() => gamesWithMoves(learnMoves, LEARN_METHOD_SET), [learnMoves]);
+  const moveGames = useMemo(() => gamesWithMoves(learnMoves, COLLECTED_METHODS), [learnMoves]);
   const activeGame = activeMoveGame(moveGames, chosenGame);
   const moveGameGroups = useMemo(() => groupByGeneration(moveGames), [moveGames]);
 
@@ -653,6 +652,7 @@ export default function PokemonDrawer({
       power: movePowerOf(data),
       accuracy: data?.accuracy ?? null,
       pp: data?.pp ?? null,
+      effect: moveShortEffect(data),
     })))).then((rows) => {
       if (!active) return;
       setMoveset(rows);
@@ -679,6 +679,8 @@ export default function PokemonDrawer({
   const handleTabChange = useCallback((tab) => {
     setActiveTab(tab);
     if (tab === 'moves') setMovesVisited(true);
+    // A subaba nova começa do topo da ficha, não no meio do conteúdo da anterior.
+    scrollRootRef.current?.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
   const toggleShiny = useCallback(() => setShiny((s) => !s), []);
@@ -717,6 +719,14 @@ export default function PokemonDrawer({
   const openAbility = useCallback((name) => setInfoEntry({ kind: 'ability', name }), []);
   const openMove = useCallback((name) => setInfoEntry({ kind: 'move', name }), []);
   const openItem = useCallback((name) => setInfoEntry({ kind: 'item', name }), []);
+  // Na mesma ficha, um link de encontro (de um item aberto aqui) volta para o Resumo.
+  useEffect(() => {
+    if (encounterGame) setActiveTab('overview');
+  }, [encounterGame]);
+  const selectHolder = useCallback((name, game) => {
+    setInfoEntry(null);
+    onSelectPokemon?.(name, { encounterGame: game });
+  }, [onSelectPokemon]);
   const closeInfo = useCallback(() => setInfoEntry(null), []);
 
   // As abas Z e G-Max só existem nas formas que têm o golpe; trocando para outra forma, volta para "Por nível".
@@ -736,7 +746,7 @@ export default function PokemonDrawer({
       .sort((a, b) => (a.level ?? Infinity) - (b.level ?? Infinity) || a.name.localeCompare(b.name));
   }, [moveset, activeLearnMethod, movesetSearch]);
   const byLevel = activeLearnMethod === 'level-up';
-  const moveColumns = byLevel ? 7 : 6;
+  const moveColumns = byLevel ? 8 : 7;
 
   const heroSources = useMemo(
     () => (detail ? heroSpriteSources(detail, { shiny, style: preferences.sprite_style, female, back }) : []),
@@ -744,6 +754,7 @@ export default function PokemonDrawer({
   );
 
   const spreads = useMemo(() => topSpreads(smogon?.spreads, 2), [smogon]);
+  const scrollRef = useStickyHeaderHeight(scrollRootRef);
 
   /* ------------------------------------------------------------ estados vazios */
 
@@ -782,20 +793,46 @@ export default function PokemonDrawer({
   // que só existem dentro da ficha, contam para o Pokémon que abriu a ficha.
   const favoriteName = gridEntries?.has(currentFormName) ? currentFormName : pokemonName;
 
+  // Shiny só com o ícone (aria-label e title dizem a ação), no celular e no desktop.
+  const shinyLabel = shiny ? 'Ver cor normal' : 'Ver shiny';
+  const shinyButton = (base) => (
+    <button
+      type="button"
+      onClick={toggleShiny}
+      onPointerEnter={preloadOtherColorNow}
+      onPointerDown={preloadOtherColorNow}
+      onFocus={preloadOtherColorNow}
+      aria-pressed={shiny}
+      aria-label={shinyLabel}
+      title={shinyLabel}
+      className={`${base} ${shiny ? 'border-paint-ochre bg-secondary-icon/15 text-ochre-deep' : ''}`}
+    >
+      <Sparkles className="h-4 w-4" aria-hidden="true" />
+    </button>
+  );
+  const menuItems = moreItems({
+    entry: gridEntries?.get(favoriteName),
+    name: favoriteName,
+    team,
+    compared,
+    onToggleTeam,
+    onToggleCompare,
+    onOpenSprites: () => setSpritesOpen(true),
+    gender: genderDiff ? { label: genderLabel, toggle: toggleFemale } : null,
+  });
+
   return (
-    <div className="relative flex h-full flex-col overflow-y-auto bg-page" style={PAPER_BG}>
+    <div ref={scrollRef} className="relative flex h-full flex-col overflow-y-auto bg-page" style={PAPER_BG}>
       {/*
         Cabeçalho fixo. No desktop gruda inteiro no topo. No celular (abaixo de sm) ele some do layout (`contents`):
         a barra de topo e as abas grudam sozinhas no scroll da ficha, e o bloco do título rola junto com o conteúdo.
       */}
       <header className="sticky top-0 z-20 border-b-[1.5px] border-ink bg-paper max-sm:contents" style={PAPER_BG}>
         <div className="sticky top-0 z-30 flex min-h-14 shrink-0 items-center gap-0.5 border-b border-line bg-surface px-1 pt-[env(safe-area-inset-top)] sm:hidden">
-          <button type="button" onClick={onClose} aria-label="Fechar a ficha" className={MOBILE_ICON_BUTTON}>
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
-          <p className="min-w-0 flex-1 truncate px-1 font-reading text-sm text-ink">
+          <p className="min-w-0 flex-1 truncate px-3 font-reading text-sm text-ink">
             <span className="font-semibold">{displayName}</span>
           </p>
+          {/* Celular: Favorito, Shiny, Cry, ‹ › e "…" (Time, Comparar, Sprites); o nome trunca antes. */}
           {onToggleFavorite && (
             <FavoriteButton
               name={favoriteName}
@@ -805,46 +842,15 @@ export default function PokemonDrawer({
               variant="bar"
             />
           )}
-          <button
-            type="button"
-            onClick={toggleShiny}
-            onPointerDown={preloadOtherColorNow}
-            onFocus={preloadOtherColorNow}
-            aria-pressed={shiny}
-            aria-label="Shiny"
-            className={`${MOBILE_ICON_BUTTON} ${shiny ? 'bg-secondary-icon/15 text-ochre-deep' : ''}`}
-          >
-            <Sparkles className="h-5 w-5" aria-hidden="true" />
-          </button>
-          {genderDiff && (
-            <button
-              type="button"
-              onClick={toggleFemale}
-              aria-label={genderLabel}
-              title={genderLabel}
-              className={`${MOBILE_ICON_BUTTON} font-serif text-xl font-bold`}
-              style={{ color: female ? 'var(--gender-female)' : 'var(--gender-male)' }}
-            >
-              <span aria-hidden="true">{female ? '♀' : '♂'}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            // Foco explícito: no toque (Safari) o botão não recebe foco, e é para ele que o foco volta ao fechar.
-            onClick={(event) => {
-              event.currentTarget.focus();
-              setMoreOpen(true);
-            }}
-            aria-haspopup="dialog"
-            aria-expanded={moreOpen}
-            aria-label="Mais ações"
-            className={MOBILE_ICON_BUTTON}
-          >
-            <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
-          </button>
+          {shinyButton(MOBILE_ICON_BUTTON)}
+          <PokemonCry iconOnly criesUrl={detail.cries?.latest} pokemonId={detail.id} label="Ouvir cry" className="max-sm:h-11 max-sm:w-11 max-sm:border-0 max-sm:bg-transparent" />
+          <RecordNav compact {...navProps} />
+          <ActionsMenu items={menuItems} buttonClassName={MOBILE_ICON_BUTTON} />
+          {/* O fechar fica no mesmo canto em todas as fichas: em cima, à direita. */}
+          <RecordCloseButton onClose={onClose} label="Fechar a ficha" />
         </div>
 
-        <div className="flex shrink-0 items-center gap-x-4 gap-y-2 px-4 py-4 sm:flex-nowrap sm:gap-4 sm:px-5 sm:pb-3 sm:pt-4">
+        <div className="flex shrink-0 items-center gap-x-4 gap-y-2 px-4 py-4 sm:gap-4 sm:px-5 sm:pb-3 sm:pt-4">
           {/* A mesma mancha do card da Pokédex (forma, giro e cor do sprite), no lugar do círculo. */}
           <div className="relative isolate flex h-[104px] w-[104px] shrink-0 items-center justify-center sm:h-24 sm:w-24">
             <span aria-hidden="true" className="blob absolute -z-10 h-[92%] aspect-[1.1]" style={blobStyle(detail.id, currentTypes[0])} />
@@ -879,16 +885,39 @@ export default function PokemonDrawer({
                 </>
               )}
             </p>
-            <h2
-              title={displayName}
-              className="line-clamp-2 break-words font-serif text-[clamp(1.3rem,6.2vw,1.65rem)] font-black leading-tight tracking-tight text-ink sm:text-3xl"
-            >
-              {/* A pincelada na tinta do tipo, como nos títulos das seções do site. */}
-              <span className="relative isolate">
-                <BrushHighlight color={primaryInk.border} />
-                {displayName}
-              </span>
-            </h2>
+            {/* Nome à esquerda e as ações à direita na mesma linha, centradas na altura do nome. */}
+            <div className="flex items-center gap-3">
+              <h2
+                title={displayName}
+                // Trunca com reticências em vez de quebrar; o pb dá lugar à pincelada abaixo da linha de base.
+                className="min-w-0 flex-1 truncate pb-[0.3em] font-serif text-[clamp(1.3rem,6.2vw,1.65rem)] font-black leading-tight tracking-tight text-ink sm:text-3xl"
+              >
+                {/* A pincelada na tinta do tipo, como nos títulos das seções do site. */}
+                <span className="relative isolate">
+                  {/* Abaixo da linha de base: a pincelada sublinha o nome sem passar por cima das letras. */}
+                  <BrushHighlight color={primaryInk.border} className="!-bottom-[0.26em] !h-[0.34em]" />
+                  {displayName}
+                </span>
+              </h2>
+              {/* Ações do sm em diante; no celular ficam na barra de topo. */}
+              <div className="hidden shrink-0 items-center gap-2 sm:flex">
+                {onToggleFavorite && (
+                  <FavoriteButton
+                    name={favoriteName}
+                    label={formatFormName(favoriteName)}
+                    active={favorites?.has(favoriteName) ?? false}
+                    onToggle={onToggleFavorite}
+                    variant="header"
+                  />
+                )}
+                {shinyButton(`${ROUND_BUTTON} w-9 ${shiny ? '' : ROUND_IDLE}`)}
+                <PokemonCry iconOnly criesUrl={detail.cries?.latest} pokemonId={detail.id} label="Ouvir cry" />
+                <ActionsMenu items={menuItems} buttonClassName={`${ROUND_BUTTON} ${ROUND_IDLE} w-9`} />
+                <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-line" />
+                <RecordNav compact {...navProps} />
+                <RecordCloseButton onClose={onClose} label="Fechar a ficha" />
+              </div>
+            </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               {currentTypes.map((type) => <PokemonTypeBadge key={type} type={type} />)}
               {/* Formas num seletor junto aos tipos: em botões, um Pikachu ocupava três linhas da ficha. */}
@@ -911,73 +940,6 @@ export default function PokemonDrawer({
             {smogonListed === false && <p className="mt-1.5 font-reading text-xs text-umber">Sem estatísticas de uso na Smogon</p>}
           </div>
 
-          {/* Ações do desktop; no celular elas ficam na barra de topo e no menu "Mais ações". */}
-          <div className="hidden items-center justify-end gap-2 sm:flex sm:shrink-0 sm:self-start">
-            {onToggleFavorite && (
-              <FavoriteButton
-                name={favoriteName}
-                label={formatFormName(favoriteName)}
-                active={favorites?.has(favoriteName) ?? false}
-                onToggle={onToggleFavorite}
-                variant="header"
-              />
-            )}
-            {onToggleTeam && gridEntries?.has(favoriteName) && (
-              <TeamToggleButton entry={gridEntries.get(favoriteName)} team={team} onToggle={onToggleTeam} />
-            )}
-            {onToggleCompare && gridEntries?.has(favoriteName) && (
-              <CompareToggleButton name={favoriteName} compared={compared} onToggle={onToggleCompare} />
-            )}
-            <button
-              type="button"
-              onClick={() => setSpritesOpen(true)}
-              aria-label="Sprites"
-              title="Sprites"
-              className={`${ROUND_BUTTON} ${ROUND_IDLE} px-3 text-xs font-bold`}
-            >
-              <Images className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden lg:inline">Sprites</span>
-            </button>
-            <button
-              type="button"
-              onClick={toggleShiny}
-              onPointerEnter={preloadOtherColorNow}
-              onPointerDown={preloadOtherColorNow}
-              onFocus={preloadOtherColorNow}
-              aria-pressed={shiny}
-              title={shiny ? 'Ver cor normal' : 'Ver versão shiny'}
-              className={`${ROUND_BUTTON} px-3 text-xs font-bold ${
-                shiny ? 'border-paint-ochre bg-secondary-icon/15 text-ochre-deep shadow-[2px_2px_0_color-mix(in_srgb,var(--secondary-icon)_30%,transparent)]' : ROUND_IDLE
-              }`}
-            >
-              <Sparkles className="w-4 h-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Shiny</span>
-            </button>
-            {/* Só nos Pokémon com diferença visível entre os gêneros: o botão diz qual está na tela e troca para o outro. */}
-            {genderDiff && (
-              <button
-                type="button"
-                onClick={toggleFemale}
-                aria-label={genderLabel}
-                title={genderLabel}
-                className={`${ROUND_BUTTON} ${ROUND_IDLE} px-3 text-xs font-bold`}
-              >
-                <span aria-hidden="true" className="font-serif text-base leading-none" style={{ color: female ? 'var(--gender-female)' : 'var(--gender-male)' }}>
-                  {female ? '♀' : '♂'}
-                </span>
-                <span aria-hidden="true" className="hidden lg:inline">{female ? 'Fêmea' : 'Macho'}</span>
-              </button>
-            )}
-            <PokemonCry criesUrl={detail.cries?.latest} pokemonId={detail.id} label={`Ouvir o cry de ${displayName}`} />
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Fechar"
-              className={`${ROUND_BUTTON} ${ROUND_IDLE} w-9`}
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
         </div>
 
         {/* No celular a faixa de abas gruda logo abaixo da barra de topo (56px + a área segura do topo). */}
@@ -1030,8 +992,8 @@ export default function PokemonDrawer({
                 )}
               </SectionCard>
 
-              {/* Coluna em flex: a escala estica até o fim do card, que tem a altura dos Atributos base ao lado. */}
-              <SectionCard title="Altura e peso" className="flex flex-col">
+              {/* Com a própria altura: o card não estica até a dos Atributos base ao lado. */}
+              <SectionCard title="Altura e peso" className="flex flex-col self-start">
                 <div className="grid grid-cols-2 gap-2">
                   <div className="flex items-center gap-2 p-2.5 rounded-md bg-paper/80 border border-ink/10">
                     <div>
@@ -1097,6 +1059,7 @@ export default function PokemonDrawer({
                   currentSpecies={species?.name}
                   currentForm={detail.name}
                   currentFormId={detail.id}
+                  shiny={shiny}
                   onSelectPokemon={onSelectPokemon}
                 />
               ) : (
@@ -1104,7 +1067,7 @@ export default function PokemonDrawer({
               )}
             </SectionCard>
 
-            <PokemonEncounters pokemonId={detail.id} />
+            <PokemonEncounters pokemonId={detail.id} focusKey={encounterGame} />
           </>
         )}
 
@@ -1149,7 +1112,7 @@ export default function PokemonDrawer({
                     <div>
                       <span className={`mb-2 block ${LABEL}`}>Itens mais usados</span>
                       <div className="flex flex-wrap gap-1.5">
-                        {topEntries(smogon.items, 3).map(([name, pct]) => <UsageChip key={name} name={name} pct={pct} />)}
+                        {topEntries(smogon.items, 3).map(([name, pct]) => <UsageChip key={name} name={name} pct={pct} onSelect={openItem} />)}
                       </div>
                     </div>
                   </div>
@@ -1274,9 +1237,9 @@ export default function PokemonDrawer({
               </div>
             )}
             {activeLearnMethod !== GMAX_METHOD.value && activeLearnMethod !== Z_METHOD.value && (
-              <div className="overflow-x-auto rounded-md border border-ink/12 bg-paper">
+              <div className="rounded-md border border-ink/12 bg-paper">
                 <table className="w-full text-left border-collapse">
-                  <thead>
+                  <thead className="sticky-head">
                     {/* O método já é o filtro: só "Por nível" precisa de uma coluna para dizer quando. */}
                     <tr className="border-b border-ink/15 bg-page font-reading text-xs font-bold text-sepia">
                       {byLevel && <th className="py-2.5 px-3">Nível</th>}
@@ -1286,6 +1249,7 @@ export default function PokemonDrawer({
                       <th className="py-2.5 px-3 text-right">Poder</th>
                       <th className="py-2.5 px-3 text-right">Precisão</th>
                       <th className="py-2.5 px-3 text-right max-sm:hidden">PP</th>
+                      <th className="w-10 py-2.5 pr-2"><span className="sr-only">Efeito</span></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-ink/10">
@@ -1295,9 +1259,13 @@ export default function PokemonDrawer({
                       <tr><td colSpan={moveColumns} className="py-8 text-center text-xs text-umber">Nenhum golpe para este filtro.</td></tr>
                     ) : (
                       visibleMoves.map((move) => (
-                        <tr key={move.id} className="hover:bg-page/60 transition-colors">
+                        <MoveRows key={move.id} move={move} columns={moveColumns} expanded={expandedMoves.has(move.id)} onToggle={toggleMoveEffect}>
                           {byLevel && (
-                            <td className="whitespace-nowrap py-2.5 px-3 text-xs font-semibold text-umber">{move.level > 0 ? `Nv. ${move.level}` : 'Inicial'}</td>
+                            <td className="whitespace-nowrap py-2.5 px-3 text-xs font-semibold text-umber">
+                              {move.reminder ? (
+                                <abbr title="Só com o Move Reminder" className="no-underline">Rem.</abbr>
+                              ) : move.level > 0 ? `Nv. ${move.level}` : 'Inicial'}
+                            </td>
                           )}
                           <td className="py-2.5 px-3">
                             <button
@@ -1309,11 +1277,11 @@ export default function PokemonDrawer({
                             </button>
                           </td>
                           <td className="py-2.5 px-3"><PokemonTypeBadge type={move.type} /></td>
-                          <td className="py-2.5 px-3 text-xs font-medium text-umber max-sm:hidden">{DAMAGE_CLASS_LABELS[move.damage_class] ?? move.damage_class}</td>
+                          <td className="py-2.5 px-3 text-xs font-medium text-umber max-sm:hidden"><CategoryLabel category={move.damage_class} /></td>
                           <td className="py-2.5 px-3 text-right text-xs font-bold text-ink">{move.power ?? '—'}</td>
                           <td className="py-2.5 px-3 text-right text-xs font-bold text-ink">{move.accuracy ? `${move.accuracy}%` : '—'}</td>
                           <td className="py-2.5 px-3 text-right text-xs font-bold text-ink max-sm:hidden">{move.pp ?? '—'}</td>
-                        </tr>
+                        </MoveRows>
                       ))
                     )}
                   </tbody>
@@ -1337,29 +1305,16 @@ export default function PokemonDrawer({
         )}
       </div>
 
-      {infoEntry && <MoveAbilityModal kind={infoEntry.kind} name={infoEntry.name} onClose={closeInfo} />}
-      {moreOpen && (
-        <SheetMoreMenu
-          onClose={() => setMoreOpen(false)}
-          items={moreItems({
-            entry: gridEntries?.get(favoriteName),
-            name: favoriteName,
-            team,
-            compared,
-            onToggleTeam,
-            onToggleCompare,
-            onOpenSprites: () => setSpritesOpen(true),
-            cry,
-          })}
-        />
-      )}
+
+      {infoEntry && <MoveAbilityModal kind={infoEntry.kind} name={infoEntry.name} onClose={closeInfo} onSelectHolder={onSelectPokemon ? selectHolder : undefined} />}
       {spritesOpen && (
         <GameSpritesModal
           sprites={detail.sprites}
           pokemonId={detail.id}
           name={displayName}
           number={species?.id ?? detail.id}
-          initialShiny={shiny}
+          shiny={shiny}
+          onToggleShiny={toggleShiny}
           onClose={() => setSpritesOpen(false)}
         />
       )}

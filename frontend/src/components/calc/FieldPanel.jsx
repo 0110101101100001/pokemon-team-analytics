@@ -9,7 +9,7 @@ const terrainLabel = (value) => TERRAINS.find((terrain) => terrain.value === val
 
 const ROOMS = [
   { key: 'magicRoom', label: 'Magic Room', hint: 'Desliga os itens' },
-  { key: 'wonderRoom', label: 'Wonder Room', hint: 'Troca Def e SpD' },
+  { key: 'wonderRoom', label: 'Wonder Room', hint: 'Troca Def e DefE' },
   { key: 'gravity', label: 'Gravity', hint: 'Todos no chão' },
   { key: 'trickRoom', label: 'Trick Room', hint: 'O mais lento age primeiro' },
 ];
@@ -159,7 +159,7 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
 
   return (
     <section className="paper-card space-y-2.5 p-3.5 sm:p-4" aria-label="Campo de batalha">
-      <h3 className="font-hand text-xl leading-none text-sepia">Campo de batalha</h3>
+      <h2 className="font-hand text-xl leading-none text-sepia">Campo de batalha</h2>
 
       <div className="grid grid-cols-2 gap-2">
         <div key={flashKey(flash, 'weather')} className={`min-w-0 rounded-sm ${flashClass(flash, 'weather')}`}>

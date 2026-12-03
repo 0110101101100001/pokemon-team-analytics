@@ -1,5 +1,6 @@
 import berries from './berries.json';
 import { DRIVE_TYPES, MEMORY_TYPES, PLATE_TYPES } from './formItems';
+import { typeLabel } from '../i18n/labels';
 // Itens, habilidades e grupos de golpes que a calculadora de dano sabe aplicar.
 // Slugs da PokéAPI. O que não estiver aqui pode ser escolhido, mas não altera a conta.
 
@@ -61,15 +62,14 @@ export const RESIST_BERRIES = {
   'roseli-berry': 'fairy',
 };
 
-const typeLabel = (type) => type.charAt(0).toUpperCase() + type.slice(1);
-const slugLabel = (slug) => slug.split('-').map(typeLabel).join(' ');
+const slugLabel = (slug) => slug.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
 
 export const ITEM_GROUPS = [
   {
     label: 'Ataque',
     items: [
       ['choice-band', 'Choice Band · Atk ×1,5'],
-      ['choice-specs', 'Choice Specs · SpA ×1,5'],
+      ['choice-specs', 'Choice Specs · AtqE ×1,5'],
       ['life-orb', 'Life Orb · dano ×1,3'],
       ['expert-belt', 'Expert Belt · super efetivo ×1,2'],
       ['muscle-band', 'Muscle Band · físico ×1,1'],
@@ -88,8 +88,8 @@ export const ITEM_GROUPS = [
   {
     label: 'Defesa',
     items: [
-      ['eviolite', 'Eviolite · Def e SpD ×1,5'],
-      ['assault-vest', 'Assault Vest · SpD ×1,5'],
+      ['eviolite', 'Eviolite · Def e DefE ×1,5'],
+      ['assault-vest', 'Assault Vest · DefE ×1,5'],
       ['air-balloon', 'Air Balloon · imune a Ground'],
       ['heavy-duty-boots', 'Heavy-Duty Boots · ignora hazards'],
       ['safety-goggles', 'Safety Goggles · ignora a areia'],
@@ -141,7 +141,7 @@ export const ABILITY_EFFECTS = {
   'mega-launcher': 'pulsos ×1,5',
   'tinted-lens': 'pouco efetivo ×2',
   sniper: 'crítico ×2,25',
-  'solar-power': 'SpA ×1,5 no sol',
+  'solar-power': 'AtqE ×1,5 no sol',
   'sand-force': 'Rock/Ground/Steel ×1,3 na areia',
   'water-bubble': 'Water ×2 · Fire recebido ×0,5',
   transistor: 'Electric ×1,3',
@@ -192,7 +192,7 @@ export const ABILITY_EFFECTS = {
   'quick-feet': 'Spe ×1,5 com status',
   'surge-surfer': 'Spe ×2 no Electric Terrain',
   'gorilla-tactics': 'Atk ×1,5',
-  'flower-gift': 'Atk e SpD ×1,5 no sol',
+  'flower-gift': 'Atq e DefE ×1,5 no sol',
   'slow-start': 'Atk e Spe ×0,5',
   'toxic-boost': 'físico ×1,5 envenenado',
   'flare-boost': 'especial ×1,5 queimado',
@@ -210,13 +210,13 @@ export const ABILITY_EFFECTS = {
   protean: 'STAB em todos os golpes',
   libero: 'STAB em todos os golpes',
   'orichalcum-pulse': 'traz sol · Atk ×1,33 no sol',
-  'hadron-engine': 'traz Electric Terrain · SpA ×1,33 nele',
+  'hadron-engine': 'traz Electric Terrain · AtqE ×1,33 nele',
   protosynthesis: 'maior atributo ×1,3 no sol (Spe ×1,5)',
   'quark-drive': 'maior atributo ×1,3 no Electric Terrain (Spe ×1,5)',
   'sword-of-ruin': 'Def do oponente ×0,75',
-  'beads-of-ruin': 'SpD do oponente ×0,75',
+  'beads-of-ruin': 'DefE do oponente ×0,75',
   'tablets-of-ruin': 'Atk do oponente ×0,75',
-  'vessel-of-ruin': 'SpA do oponente ×0,75',
+  'vessel-of-ruin': 'AtqE do oponente ×0,75',
   'fairy-aura': 'Fairy em campo ×1,33',
   'dark-aura': 'Dark em campo ×1,33',
   'aura-break': 'inverte as auras (×0,75)',

@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildFromSet, buildToShowdown, defaultBuildName, evSummary, isFutureBuild, parseShowdown, setFromBuild, speciesName,
-  validateBuild,
-} from './builds';
+import { buildFromSet, buildToShowdown, defaultBuildName, evSummary, isFutureBuild, parseShowdown, setFromBuild, speciesName, validateBuild, entryForBuild } from './builds';
 import { createBattleSet } from './stats';
 
 const SMEARGLE = {
@@ -127,5 +124,14 @@ describe('resumos', () => {
 
   it('nome padrão: "<Espécie> – <Nature>"', () => {
     expect(defaultBuildName(SMEARGLE)).toBe('Smeargle – Jolly');
+  });
+});
+
+describe('entryForBuild', () => {
+  const pool = [{ name: 'garchomp' }, { name: 'aegislash-shield' }, { name: 'aegislash-blade' }];
+  it('acha a espécie pelo nome exato ou pela primeira forma', () => {
+    expect(entryForBuild(pool, 'garchomp')).toBe(pool[0]);
+    expect(entryForBuild(pool, 'aegislash')).toBe(pool[1]);
+    expect(entryForBuild(pool, 'mew')).toBeNull();
   });
 });

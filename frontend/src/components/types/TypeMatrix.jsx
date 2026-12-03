@@ -1,6 +1,6 @@
 import { memo, useCallback, useRef, useState } from 'react';
 import { TYPE_ABBREVIATIONS, TYPE_CHART, TYPE_NAMES } from '../../data/typeChart';
-import { capitalize } from '../../utils/typeColors';
+import { typeLabel } from '../../i18n/labels';
 
 const SIZE = TYPE_NAMES.length;
 
@@ -15,12 +15,12 @@ const VALUE_INFO = {
 /** "Fire → Grass: 2× (super efetivo)", o texto do destaque e do tooltip de uma célula. */
 export function cellSummary(attack, defense) {
   const info = VALUE_INFO[TYPE_CHART[attack][defense]];
-  return `${capitalize(attack)} → ${capitalize(defense)}: ${info.short} (${info.meaning})`;
+  return `${typeLabel(attack)} → ${typeLabel(defense)}: ${info.short} (${info.meaning})`;
 }
 
 const cellLabel = (attack, defense) => {
   const info = VALUE_INFO[TYPE_CHART[attack][defense]];
-  return `${capitalize(attack)} contra ${capitalize(defense)}: ${info.words}, ${info.meaning}`;
+  return `${typeLabel(attack)} contra ${typeLabel(defense)}: ${info.words}, ${info.meaning}`;
 };
 
 // Até onde o cabeçalho mostra a abreviação: as linhas trocam pelo nome a partir do sm; as colunas, só no 2xl.
@@ -31,7 +31,7 @@ const LABEL_BREAKPOINTS = {
 
 /** Botão de tipo dos cabeçalhos: o chip do tipo, abreviado onde a tela é estreita, e o nome inteiro no tooltip. */
 function HeaderChip({ type, axis, selected, highlighted, onSelect }) {
-  const name = capitalize(type);
+  const name = typeLabel(type);
   const labels = LABEL_BREAKPOINTS[axis];
   return (
     <button
@@ -101,16 +101,22 @@ function TypeMatrix({ selected, onSelectType }) {
       <p aria-hidden="true" className="mb-2 min-h-5 font-reading text-sm text-ink">
         {readout ?? <span className="text-ink-soft">Passe o mouse ou use as setas em uma célula para ler o confronto.</span>}
       </p>
-      {/* A rolagem fica na caixa da matriz: os cabeçalhos grudam nela, e a página não rola para os lados. */}
-      <div className="max-h-[min(78vh,44rem)] w-fit max-w-full overflow-auto rounded-md border border-line bg-surface [scrollbar-width:thin]">
+      {/*
+        Sem rolagem vertical própria: a linha dos defensores gruda sob o header do site enquanto a página rola. Abaixo
+        do lg a matriz não cabe e rola para os lados dentro da caixa, com a coluna dos atacantes presa à esquerda.
+      */}
+      <div className="w-fit max-w-full rounded-md border border-line bg-surface max-lg:overflow-x-auto max-lg:[scrollbar-width:thin]">
         <table className="border-separate border-spacing-0 font-mono text-sm" onMouseLeave={() => setSpot(null)} onBlur={leaveTable}>
-          <caption className="sr-only">
-            Tabela de tipos: as linhas são o tipo do ataque e as colunas o tipo do defensor. Use as setas para andar
-            entre as células, Enter para ver o resumo do tipo atacante e Shift+Enter para o do defensor.
+          <caption className="caption-top border-b border-line px-2 py-1.5 text-left font-reading text-sm font-semibold text-ink">
+            Dano causado (atacante)
+            <span className="sr-only">
+              : as linhas são o tipo do ataque e as colunas o tipo do defensor. Use as setas para andar entre as células,
+              Enter para ver o resumo do tipo atacante e Shift+Enter para o do defensor.
+            </span>
           </caption>
           <thead>
             <tr>
-              <th scope="col" className="sticky left-0 top-0 z-30 border-b border-r border-line bg-surface px-2 py-1.5 text-left align-bottom font-reading text-xs font-semibold leading-tight text-muted">
+              <th scope="col" className="sticky left-0 top-[var(--app-header-h,0px)] z-30 border-b border-r border-line bg-surface px-2 py-1.5 text-left align-bottom font-reading text-xs font-semibold leading-tight text-muted">
                 <span className="block whitespace-nowrap"><span className="sm:hidden">Atq.</span><span className="hidden sm:inline">Ataque</span> ↓</span>
                 <span className="block whitespace-nowrap"><span className="sm:hidden">Def.</span><span className="hidden sm:inline">Defesa</span> →</span>
               </th>
@@ -118,7 +124,7 @@ function TypeMatrix({ selected, onSelectType }) {
                 <th
                   key={type}
                   scope="col"
-                  className="type-cell sticky top-0 z-20 border-b border-line px-0.5 py-1.5 text-center"
+                  className="type-cell sticky top-[var(--app-header-h,0px)] z-20 border-b border-line px-0.5 py-1.5 text-center"
                   data-hl={spot?.col === col}
                 >
                   <HeaderChip type={type} axis="col" selected={selected === type} highlighted={spot?.col === col} onSelect={onSelectType} />
@@ -147,7 +153,7 @@ function TypeMatrix({ selected, onSelectType }) {
                       onMouseEnter={() => setSpot({ row, col })}
                       onFocus={() => { setSpot({ row, col }); setCursor({ row, col }); }}
                       onKeyDown={(event) => handleKey(event, row, col)}
-                      className="type-cell h-8 w-9 min-w-9 border-b border-r border-line/50 text-center font-bold focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-paint-cobalt sm:h-9 sm:w-10 lg:w-12"
+                      className="type-cell h-8 w-9 min-w-9 border-b border-r border-line/50 text-center font-bold focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-paint-cobalt sm:h-9 sm:w-10 lg:w-11 xl:w-12"
                     >
                       <span aria-hidden="true">{VALUE_INFO[value].symbol}</span>
                     </td>

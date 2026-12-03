@@ -22,6 +22,7 @@ import { itemName } from '../utils/itemNames';
 import { createTextMatcher } from '../utils/textMatch';
 import { readStored, writeStored } from '../utils/browserStorage';
 import { moveAccuracyOf, movePowerOf } from '../utils/movePower';
+import { typeLabel } from '../i18n/labels';
 
 const VIEWS = [
   { value: 'items', label: 'Itens' },
@@ -69,10 +70,26 @@ const machinesOf = (gameId) =>
 const ITEM_LAYOUT_KEY = 'smearglepedia-items-view';
 
 function useItemLayout() {
-  const [layout, setLayout] = useState(() => (readStored(ITEM_LAYOUT_KEY) === 'list' ? 'list' : 'grid'));
+  // Lista por padrão: o efeito de cada item fica à vista (os cards só mostram nome e sprite).
+  const [layout, setLayout] = useState(() => (readStored(ITEM_LAYOUT_KEY) === 'grid' ? 'grid' : 'list'));
   useEffect(() => writeStored(ITEM_LAYOUT_KEY, layout), [layout]);
   return [layout, setLayout];
 }
+
+// Ordem dos itens: alfabética por padrão; "Por grupo" volta à ordem dos grupos com o título de cada categoria.
+const ITEM_SORT_KEY = 'smearglepedia-items-sort';
+const ITEM_SORTS = [
+  { value: 'alpha', label: 'Ordenar: A–Z' },
+  { value: 'group', label: 'Ordenar: por grupo' },
+];
+const nameCollator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
+
+function useItemSort() {
+  const [sort, setSort] = useState(() => (readStored(ITEM_SORT_KEY) === 'group' ? 'group' : 'alpha'));
+  useEffect(() => writeStored(ITEM_SORT_KEY, sort), [sort]);
+  return [sort, setSort];
+}
+
 
 
 // Índice dos itens, baixado na primeira vez que a visão Itens abre; `retry` volta para 'idle' e busca de novo.
@@ -94,6 +111,7 @@ function useItemIndex(enabled) {
 export default function ItemsSection({ entryByName, onSelectPokemon }) {
   const [view, setView] = useState('items');
   const [itemLayout, setItemLayout] = useItemLayout();
+  const [itemSort, setItemSort] = useItemSort();
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('');
   const [category, setCategory] = useState('');
@@ -124,11 +142,15 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
 
   const items = useMemo(() => {
     const matches = createTextMatcher(deferredQuery);
-    return index.items.filter((item) =>
+    const filtered = index.items.filter((item) =>
       (!group || item.group === group) &&
       (!category || item.category === category) &&
       matches(item.name, itemName(item.name)));
-  }, [index.items, group, category, deferredQuery]);
+    // O índice já vem na ordem dos grupos; a alfabética pede uma cópia ordenada pelo nome exibido.
+    return itemSort === 'group'
+      ? filtered
+      : [...filtered].sort((a, b) => nameCollator.compare(itemName(a.name), itemName(b.name)));
+  }, [index.items, group, category, deferredQuery, itemSort]);
 
   const gameMachines = useMemo(() => machinesOf(gameId), [gameId]);
   const machines = useMemo(() => {
@@ -176,7 +198,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
   const filterControls = (
     <>
           {showingItems ? (
-            <div className={`grid ${group ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]'} gap-1.5 max-sm:grid-cols-1 sm:gap-2 lg:contents`}>
+            <div className={`grid ${group ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]'} gap-1.5 max-sm:grid-cols-1 sm:gap-2 lg:contents`}>
               <HeaderSelect label="Filtrar por grupo de itens" value={group} onChange={handleGroup} className="lg:w-44 lg:shrink-0">
                 <option value="" className={OPTION_CLASS}>Todos os grupos</option>
                 {groups.map(({ id, label }) => (
@@ -190,6 +212,10 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
                   {categories.map((name) => <option key={name} value={name} className={OPTION_CLASS}>{categoryLabel(name)}</option>)}
                 </HeaderSelect>
               )}
+              {/* Ordem da lista: alfabética ou pelos grupos (com o título de cada categoria). */}
+              <HeaderSelect label="Ordenar os itens" value={itemSort} onChange={(e) => setItemSort(e.target.value)} className="lg:w-44 lg:shrink-0">
+                {ITEM_SORTS.map(({ value, label }) => <option key={value} value={value} className={OPTION_CLASS}>{label}</option>)}
+              </HeaderSelect>
               <ViewToggle value={itemLayout} onChange={setItemLayout} className="w-[5.5rem] sm:w-auto" />
             </div>
           ) : showingBerries ? (
@@ -200,7 +226,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
               </HeaderSelect>
               <HeaderSelect label="Filtrar Berries pelo tipo do Natural Gift" value={moveType} onChange={(e) => setMoveType(e.target.value)} className="lg:w-44 lg:shrink-0">
                 <option value="" className={OPTION_CLASS}>Natural Gift: todos</option>
-                {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type} className={OPTION_CLASS}>{formatSlug(type)}</option>)}
+                {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type} className={OPTION_CLASS}>{typeLabel(type)}</option>)}
               </HeaderSelect>
             </div>
           ) : (
@@ -210,7 +236,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
               </HeaderSelect>
               <HeaderSelect label="Filtrar por tipo do golpe" value={moveType} onChange={(e) => setMoveType(e.target.value)}>
                 <option value="" className={OPTION_CLASS}>Todos os tipos</option>
-                {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type} className={OPTION_CLASS}>{formatSlug(type)}</option>)}
+                {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type} className={OPTION_CLASS}>{typeLabel(type)}</option>)}
               </HeaderSelect>
             </div>
           )}
@@ -222,7 +248,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
       <HeaderToolbar>
         <ToolbarRow rowFrom="lg">
           {/* Celular: as visões numa linha e a busca com o botão de filtros na de baixo. */}
-          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2 lg:contents">
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2 lg:contents">
             <HeaderSegmented label="Visão dos itens" options={VIEWS} value={view} onChange={setView} className="shrink-0" />
             <div className="flex min-w-0 flex-1 gap-1.5 lg:contents">
               <HeaderSearch
@@ -259,14 +285,26 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
           onClearFilters={() => setMoveType('')}
         />
       ) : index.status === 'ready' ? (
-        <ItemGrid items={items} onSelect={selectItem} view={itemLayout} onClearFilters={clearFilters} />
+        <>
+          {/* Os efeitos da lista vêm do pacote em inglês (public/data/item-effects.json). */}
+          {itemLayout === 'list' && <p className="-mt-2 text-right text-xs italic text-umber sm:-mt-4">Efeitos: texto em inglês</p>}
+          <ItemGrid items={items} onSelect={selectItem} view={itemLayout} grouped={itemSort === 'group'} onClearFilters={clearFilters} />
+        </>
       ) : index.status === 'error' ? (
         <LoadError onRetry={index.retry} />
       ) : (
         <BrushLoader label="Carregando os itens..." className="py-16" />
       )}
 
-      {detail && <MoveAbilityModal kind={detail.kind} name={detail.name} onClose={closeDetail} />}
+      {detail && (
+        <MoveAbilityModal
+          kind={detail.kind}
+          name={detail.name}
+          onClose={closeDetail}
+          // O Pokémon que segura o item abre a ficha dele no "Onde encontrar" daquele jogo.
+          onSelectHolder={onSelectPokemon ? (pokemon, game) => { closeDetail(); onSelectPokemon(pokemon, { encounterGame: game }); } : undefined}
+        />
+      )}
     </div>
   );
 }

@@ -38,3 +38,13 @@ describe('links da Liga', () => {
     expect(trainerBattleFromHash('#/pokedex')).toBeNull();
   });
 });
+
+describe('legacyRedirect', () => {
+  it('troca #/movimentos por #/golpes e mantém o resto', async () => {
+    const { legacyRedirect, sectionFromPath } = await import('./sections');
+    expect(legacyRedirect('#/movimentos')).toBe('#/golpes');
+    expect(legacyRedirect('#/movimentos?pokemon=pikachu')).toBe('#/golpes?pokemon=pikachu');
+    expect(legacyRedirect('#/golpes')).toBeNull();
+    expect(sectionFromPath('movimentos').id).toBe('moves');
+  });
+});

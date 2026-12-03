@@ -1,14 +1,15 @@
 import { memo, useCallback } from 'react';
-import { Loader2, TriangleAlert } from 'lucide-react';
+import { Eraser, Loader2, TriangleAlert } from 'lucide-react';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import SuggestField from '../SuggestField';
 import StatSpreadEditor from '../battle/StatSpreadEditor';
 import { fetchItemNames, fetchMoveSummary, officialSpriteUrl } from '../../services/api';
 import { formatSlug } from '../../utils/filters';
-import { TERA_TYPES, clampLevel } from '../../utils/stats';
+import { TERA_TYPES, clampLevel, createBattleSet } from '../../utils/stats';
 import { usePokemonBattleData } from '../../hooks/usePokemonBattleData';
 import SaveBuildButton from '../builds/SaveBuildButton';
 import { buildFromSet, speciesName } from '../../utils/builds';
+import { typeLabel } from '../../i18n/labels';
 
 const DAMAGE_CLASS_LABELS = { physical: 'Físico', special: 'Especial', status: 'Status' };
 const MOVE_SLOTS = [0, 1, 2, 3];
@@ -56,6 +57,9 @@ function TeamMemberEditor({ member, onChange }) {
     }
     fetchMoveSummary(slug).then((summary) => summary && place(summary));
   }, [id, onChange]);
+
+  // Volta ao set vazio (sem item, golpes, EVs; natureza neutra), mantendo o nível.
+  const clearSet = useCallback(() => patch({ ...createBattleSet(), level: set.level }), [patch, set.level]);
 
   // Sem habilidade escolhida vale a primeira da espécie, a mesma que o campo mostra.
   const getBuild = useCallback(
@@ -128,11 +132,12 @@ function TeamMemberEditor({ member, onChange }) {
               <span className="paper-label">Tera</span>
               <select
                 value={set.teraType ?? ''}
+                data-type={set.teraType || undefined}
                 onChange={(e) => patch({ teraType: e.target.value || null })}
                 className="paper-field cursor-pointer"
               >
-                <option value="">Sem Tera</option>
-                {TERA_TYPES.map((type) => <option key={type} value={type}>{formatSlug(type)}</option>)}
+                <option value="" className="bg-paper text-ink">Sem Tera</option>
+                {TERA_TYPES.map((type) => <option key={type} value={type} data-type={type}>{typeLabel(type)}</option>)}
               </select>
             </label>
           </div>
@@ -142,7 +147,8 @@ function TeamMemberEditor({ member, onChange }) {
               Golpes
               {battle.status === 'loading' && <Loader2 className="h-3 w-3 animate-spin" aria-label="carregando golpes" />}
             </span>
-            <ul className="space-y-1">
+            {/* Os quatro golpes em 2×2, como no jogo. */}
+            <ul className="grid grid-cols-1 gap-x-3 gap-y-1 sm:grid-cols-2">
               {MOVE_SLOTS.map((index) => (
                 <MoveField key={index} index={index} move={set.moves[index]} learnset={battle.learnset} onPick={pickMove} />
               ))}
@@ -152,7 +158,11 @@ function TeamMemberEditor({ member, onChange }) {
 
         <StatSpreadEditor baseStats={battle.baseStats} set={set} onChange={patch} />
       </div>
-      <div className="mt-4 flex justify-end border-t border-sepia/25 pt-3">
+      <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-sepia/25 pt-3">
+        <button type="button" onClick={clearSet} className="btn-outline cursor-pointer font-serif">
+          <Eraser className="h-4 w-4" aria-hidden="true" />
+          Limpar set
+        </button>
         <SaveBuildButton getBuild={getBuild} />
       </div>
     </section>

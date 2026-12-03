@@ -12,6 +12,7 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { SORTS } from '../utils/pokedexView';
 import ViewToggle from './layout/ViewToggle';
 import BottomSheet from './layout/BottomSheet';
+import { typeLabel } from '../i18n/labels';
 
 // No celular os selects de filtro dividem a linha em três (6 colunas, 2 cada); do sm em diante, uma coluna cada.
 // Numa linha só (xl), todos os selects com a mesma largura: os sublinhados ficam do mesmo tamanho.
@@ -134,7 +135,7 @@ function ScopeSelects({ regional, gameId, onGameChange, onAddFilter, typesFull, 
         className={itemClassName}
       >
         {TYPE_NAMES.map((type) => (
-          <option key={type} value={type} data-type={type} className={OPTION_CLASS}>{formatSlug(type)}</option>
+          <option key={type} value={type} data-type={type} className={OPTION_CLASS}>{typeLabel(type)}</option>
         ))}
       </HeaderSelect>
     </>
@@ -276,7 +277,7 @@ function FiltersBar({
     <div className="flex w-full flex-col xl:flex-row xl:items-center xl:gap-4">
       <div className="flex items-center gap-1.5 sm:gap-2 xl:contents">
         <HeaderSegmented label="Recorte da Pokédex" options={SCOPES} value={scope} onChange={onScopeChange} className="shrink-0" />
-        <label className="relative w-full min-w-0 xl:max-w-[520px] xl:flex-[1_1_360px]">
+        <label data-toolbar-search className="relative w-full min-w-0 xl:max-w-[520px] xl:flex-[1_1_360px]">
           <Search className="absolute left-1 top-1/2 -translate-y-1/2 w-4 h-4 text-header-ink/85" aria-hidden="true" />
           <input
             ref={searchRef}
@@ -294,7 +295,7 @@ function FiltersBar({
 
       <div
         className={`flex items-center gap-1.5 transition-[max-height,opacity,margin] sm:grid duration-200 motion-reduce:transition-none max-sm:overflow-hidden sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_minmax(0,1fr)_auto_auto] sm:gap-2 sm:max-xl:mt-2 xl:ml-auto xl:flex xl:gap-3 ${
-          filtersHidden ? 'max-sm:invisible max-sm:mt-0 max-sm:max-h-0 max-sm:opacity-0' : 'max-sm:mt-1.5 max-sm:max-h-[5.25rem]'
+          filtersHidden ? 'max-sm:invisible max-sm:mt-0 max-sm:max-h-0 max-sm:opacity-0' : 'max-sm:mt-0.5 max-sm:max-h-[5.25rem]'
         }`}
       >
       <ScopeSelects

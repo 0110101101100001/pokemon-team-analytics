@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Calculator, ChevronLeft, ChevronRight, Loader2, TriangleAlert, X } from 'lucide-react';
+import { Calculator, Loader2, TriangleAlert } from 'lucide-react';
 import MoveAbilityModal from '../MoveAbilityModal';
 import TrainerSprite from './TrainerSprite';
 import BattlePicker from './BattlePicker';
 import TrainerTeam from './TrainerTeam';
 import { SpecialtyStamp, trainerBlobStyle } from './TrainerCard';
 import { fetchTrainerTeams } from '../../services/trainers';
-import { trapFocus, useModalBehavior } from '../../hooks/useModalBehavior';
+import RecordModal, { RecordCloseButton, RecordNav, RecordNavFooter } from '../layout/RecordModal';
 import { calculatorTrainerHref } from '../../navigation/sections';
 import {
-  battleEntriesOf, battleKey, gameListOf, hasTeamVariants, positionLabel, resolveTrainerPokemon, roleLabel,
+  battleEntriesOf, battleKey, gameGroupsOf, gameListOf, hasTeamVariants, positionLabel, resolveTrainerPokemon, roleLabel,
 } from '../../utils/trainers';
 
 const LABEL = 'font-reading text-xs font-semibold text-ink-soft';
@@ -116,9 +115,11 @@ function TeamStatus({ status, onRetry }) {
  * variante do time (Rivais); os fatos e o time valem para a batalha escolhida. Remontado a cada treinador (key); o
  * modal em volta, não. Tocar num Pokémon abre a ficha dele por cima; tocar num golpe abre o golpe.
  */
-function TrainerSheet({ trainer, initialBattleId, entryByName, onSelectPokemon, onSelectMove, titleId, closeButton, nav }) {
+function TrainerSheet({ trainer, initialBattleId, entryByName, onSelectPokemon, onSelectMove, titleId, closeButton, navProps }) {
   const initial = trainer.battles.find((candidate) => candidate.id === initialBattleId) ?? trainer.battles[0];
   const games = useMemo(() => gameListOf(trainer.battles), [trainer.battles]);
+  // Jogos com o mesmo time num chip só ("Red / Blue"); o jogo escolhido é o primeiro do grupo.
+  const gameGroups = useMemo(() => gameGroupsOf(trainer.battles), [trainer.battles]);
   const [game, setGame] = useState(() => (games.includes(initial.gameList[0]) ? initial.gameList[0] : games[0]));
   const [selectedKey, setSelectedKey] = useState(() => battleKey(initial));
   const teams = useBattleTeams(trainer.battles);
@@ -157,25 +158,28 @@ function TrainerSheet({ trainer, initialBattleId, entryByName, onSelectPokemon, 
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          {nav && <div className="flex gap-1.5 max-sm:hidden">{nav}</div>}
+          <div className="flex gap-1.5 max-sm:hidden"><RecordNav {...navProps} /></div>
           {closeButton}
         </div>
       </header>
 
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 pb-6 pt-4 sm:px-6">
-        {games.length > 1 && (
+        {gameGroups.length > 1 && (
           <ChoiceGroup title="Jogo" label="Escolher o jogo" scroll>
-            {games.map((candidate) => (
-              <button
-                key={candidate}
-                type="button"
-                aria-pressed={candidate === game}
-                onClick={() => setGame(candidate)}
-                className={`${PILL} ${candidate === game ? PILL_ON : PILL_OFF}`}
-              >
-                {candidate}
-              </button>
-            ))}
+            {gameGroups.map((group) => {
+              const active = group.games.includes(game);
+              return (
+                <button
+                  key={group.label}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setGame(group.games[0])}
+                  className={`${PILL} ${active ? PILL_ON : PILL_OFF}`}
+                >
+                  {group.label}
+                </button>
+              );
+            })}
           </ChoiceGroup>
         )}
 
@@ -216,22 +220,17 @@ function TrainerSheet({ trainer, initialBattleId, entryByName, onSelectPokemon, 
         </section>
       </div>
 
-      {nav && (
-        <footer className="flex shrink-0 gap-2 border-t-[1.5px] border-ink px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 sm:hidden">
-          {nav}
-        </footer>
-      )}
+      <RecordNavFooter {...navProps} />
     </>
   );
 }
 
-const NAV_BUTTON = 'inline-flex h-9 cursor-pointer items-center gap-1 rounded-sm border-[1.5px] border-ink/40 bg-paper px-2.5 font-reading text-sm text-ink transition-colors hover:border-ink hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text disabled:cursor-default disabled:opacity-40 max-sm:h-11 max-sm:flex-1 max-sm:justify-center';
-const isTypingTarget = (element) => ['INPUT', 'TEXTAREA', 'SELECT'].includes(element?.tagName);
+const asRecord = (trainer) => trainer && { key: trainer.slug, name: trainer.name };
 
 /**
- * Ficha do treinador em modal (bottom sheet de altura quase total no celular): cabeçalho fixo e um único corpo que
- * rola. Com mais de um treinador na lista atual, Anterior e Próximo (e ← →, fora dos seletores) andam por ela na ordem
- * da listagem, sem fechar o modal. `previous`/`next`: { slug, name } ou null.
+ * Ficha do treinador na moldura comum das fichas (RecordModal; bottom sheet de altura quase total no celular):
+ * cabeçalho fixo e um único corpo que rola. Com mais de um treinador na lista atual, Anterior e Próximo (e ← →, fora
+ * dos seletores) andam por ela na ordem da listagem, sem fechar o modal. `previous`/`next`: { slug, name } ou null.
  */
 export default function TrainerModal({
   trainer, initialBattleId, entryByName, onSelectPokemon, onClose, previous = null, next = null, onNavigate,
@@ -239,65 +238,26 @@ export default function TrainerModal({
   const [move, setMove] = useState(null);
   const titleId = useId();
   const closeRef = useRef(null);
-  const dialogRef = useRef(null);
-  useModalBehavior(onClose, closeRef);
-  // Ao trocar de treinador o conteúdo é remontado e o botão em foco some: o foco fica no diálogo, para ← → seguirem.
+  const contentRef = useRef(null);
+  // Ao trocar de treinador o conteúdo é remontado e o botão em foco some: o foco vai para o fechar, para ← → seguirem.
   const firstSlug = useRef(trainer.slug);
   useEffect(() => {
     if (trainer.slug === firstSlug.current) return;
-    if (!dialogRef.current?.contains(document.activeElement)) dialogRef.current?.focus({ preventScroll: true });
+    if (!contentRef.current?.contains(document.activeElement)) closeRef.current?.focus({ preventScroll: true });
   }, [trainer.slug]);
 
-  const hasNav = Boolean(previous || next);
-  const onKeyDown = (event) => {
-    trapFocus(event, dialogRef.current);
-    if (!hasNav || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
-    if (event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(event.target) || event.target.closest?.('[data-arrow-keys]')) return;
-    const target = event.key === 'ArrowLeft' ? previous : next;
-    if (!target) return;
-    event.preventDefault();
-    onNavigate(target.slug);
-  };
+  const navProps = { previous: asRecord(previous), next: asRecord(next), onNavigate };
 
-  const nav = hasNav && (
-    <>
-      <button type="button" onClick={() => onNavigate(previous.slug)} disabled={!previous} title={previous?.name} className={NAV_BUTTON}>
-        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-        Anterior
-      </button>
-      <button type="button" onClick={() => onNavigate(next.slug)} disabled={!next} title={next?.name} className={NAV_BUTTON}>
-        Próximo
-        <ChevronRight className="h-4 w-4" aria-hidden="true" />
-      </button>
-    </>
-  );
-
-  const closeButton = (
-    <button
-      ref={closeRef}
-      type="button"
-      onClick={onClose}
-      aria-label="Fechar"
-      className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink bg-paper text-ink transition-colors hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text max-sm:h-11 max-sm:w-11"
+  return (
+    <RecordModal
+      labelledBy={titleId}
+      onClose={onClose}
+      initialFocusRef={closeRef}
+      {...navProps}
+      overlayClassName="p-4 max-sm:items-end max-sm:p-0 sm:p-6"
+      className="paper-card max-h-[90vh] w-full max-w-4xl shadow-panel max-sm:h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)] max-sm:max-h-none max-sm:rounded-b-none max-sm:border-b-0"
     >
-      <X className="h-5 w-5" aria-hidden="true" />
-    </button>
-  );
-
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[45] flex items-center justify-center bg-scrim p-4 animate-fade-in motion-reduce:animate-none max-sm:items-end max-sm:p-0 md:bg-scrim/80 sm:p-6"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        tabIndex={-1}
-        onKeyDown={onKeyDown}
-        className="paper-card relative flex max-h-[90vh] focus:outline-none w-full max-w-4xl flex-col shadow-panel animate-bubble-pop motion-reduce:animate-none max-sm:h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)] max-sm:max-h-none max-sm:rounded-b-none max-sm:border-b-0"
-      >
+      <div ref={contentRef} className="contents">
         <TrainerSheet
           key={trainer.slug}
           trainer={trainer}
@@ -306,13 +266,12 @@ export default function TrainerModal({
           onSelectPokemon={onSelectPokemon}
           onSelectMove={setMove}
           titleId={titleId}
-          closeButton={closeButton}
-          nav={nav}
+          closeButton={<RecordCloseButton onClose={onClose} buttonRef={closeRef} />}
+          navProps={navProps}
         />
       </div>
 
       {move && <MoveAbilityModal kind="move" name={move} onClose={() => setMove(null)} />}
-    </div>,
-    document.body,
+    </RecordModal>
   );
 }

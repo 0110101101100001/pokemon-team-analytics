@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import { thumbnailSpriteUrl } from '../../services/api';
 import { formatSlug } from '../../utils/filters';
@@ -7,12 +7,19 @@ import { TEAM_SIZE } from '../../utils/teamScore';
 
 const SLOTS = Array.from({ length: TEAM_SIZE }, (_, index) => index);
 
-const TeamSlot = memo(function TeamSlot({ pokemon, selected, onSelect, onRemove }) {
+const TeamSlot = memo(function TeamSlot({ pokemon, selected, onSelect, onRemove, onAdd, position }) {
   if (!pokemon) {
     return (
-      // Vaga livre: baixa quando o time está vazio; numa linha com Pokémon, estica até a altura dos cards.
-      <li className="h-full min-h-14 rounded-sketch border-2 border-dashed border-umber/25">
-        <span className="sr-only">Vaga livre</span>
+      // Vaga livre: o "+" leva à busca de Pokémon. Baixa com o time vazio; numa linha com Pokémon, estica até os cards.
+      <li className="h-full min-h-14">
+        <button
+          type="button"
+          onClick={onAdd}
+          aria-label={`Vaga ${position} livre: adicionar Pokémon`}
+          className="flex h-full min-h-14 w-full cursor-pointer items-center justify-center rounded-sketch border-2 border-dashed border-umber/30 text-umber transition-colors hover:border-ink/60 hover:bg-paper/60 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+        >
+          <Plus className="h-6 w-6" aria-hidden="true" />
+        </button>
       </li>
     );
   }
@@ -47,7 +54,7 @@ const TeamSlot = memo(function TeamSlot({ pokemon, selected, onSelect, onRemove 
   );
 });
 
-function TeamSlots({ team, selectedId, onSelect, onRemove }) {
+function TeamSlots({ team, selectedId, onSelect, onRemove, onAdd }) {
   return (
     <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
       {SLOTS.map((index) => (
@@ -57,6 +64,8 @@ function TeamSlots({ team, selectedId, onSelect, onRemove }) {
           selected={team[index]?.id === selectedId}
           onSelect={onSelect}
           onRemove={onRemove}
+          onAdd={onAdd}
+          position={index + 1}
         />
       ))}
     </ul>

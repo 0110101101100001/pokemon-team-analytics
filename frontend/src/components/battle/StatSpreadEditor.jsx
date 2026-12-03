@@ -12,6 +12,18 @@ const HEAD_CLASS = 'pb-1 text-xs font-bold text-umber';
 const natureLabel = ({ name, plus, minus }) =>
   plus ? `${formatSlug(name)} (+${STAT_LABELS[plus]} −${STAT_LABELS[minus]})` : `${formatSlug(name)} (neutra)`;
 
+// Atalhos de EV ao lado do slider: zerar ou investir o máximo num atributo.
+const EV_SHORTCUTS = [0, MAX_EV];
+const SHORTCUT_CLASS =
+  'h-7 min-w-9 cursor-pointer rounded-sm border border-ink/30 px-1.5 font-mono text-xs tabular-nums text-ink transition-colors hover:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-default disabled:opacity-40';
+
+// ↑ verde no atributo que a natureza sobe, ↓ vermelho no que ela baixa.
+function NatureMark({ nature, stat }) {
+  if (nature.plus === stat) return <span className="ml-1 text-good" title="A natureza sobe este atributo">↑</span>;
+  if (nature.minus === stat) return <span className="ml-1 text-danger" title="A natureza baixa este atributo">↓</span>;
+  return null;
+}
+
 const totalClass = (nature, key) => {
   if (nature.plus === key) return 'text-good';
   if (nature.minus === key) return 'text-danger';
@@ -50,10 +62,14 @@ function StatSpreadEditor({ baseStats, set, onChange }) {
             <th scope="col" className={`${HEAD_CLASS} w-12 text-right`}>Total</th>
           </tr>
         </thead>
-        <tbody>
-          {STAT_KEYS.map((key) => (
-            <tr key={key}>
-              <th scope="row" className="text-left font-reading text-sm font-semibold text-smeargle-text">{STAT_LABELS[key]}</th>
+        {STAT_KEYS.map((key) => (
+          // Cada atributo em dois níveis: os números e, embaixo, o slider de EVs (de 4 em 4) com os atalhos 0 e 252.
+          <tbody key={key}>
+            <tr>
+              <th scope="row" className="text-left font-reading text-sm font-semibold text-smeargle-text">
+                {STAT_LABELS[key]}
+                <NatureMark nature={nature} stat={key} />
+              </th>
               <td className="text-center font-mono text-sm tabular-nums text-smeargle-textDim">{baseStats?.[key] ?? '—'}</td>
               <td>
                 <input
@@ -82,8 +98,36 @@ function StatSpreadEditor({ baseStats, set, onChange }) {
               </td>
               <td className={`text-right font-mono text-base font-bold tabular-nums ${totalClass(nature, key)}`}>{stats?.[key] ?? '—'}</td>
             </tr>
-          ))}
-        </tbody>
+            <tr>
+              <td colSpan={5} className="pb-1.5">
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="range"
+                    min={0}
+                    max={MAX_EV}
+                    step={4}
+                    value={set.evs[key]}
+                    onChange={(e) => setEv(key, e.target.value)}
+                    aria-label={`EVs de ${STAT_LABELS[key]} (slider)`}
+                    className="h-7 min-w-0 flex-1 cursor-pointer accent-[var(--accent)]"
+                  />
+                  {EV_SHORTCUTS.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setEv(key, value)}
+                      disabled={set.evs[key] === value}
+                      aria-label={`${value} EVs em ${STAT_LABELS[key]}`}
+                      className={SHORTCUT_CLASS}
+                    >
+                      {value}
+                    </button>
+                  ))}
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        ))}
       </table>
 
       <div className="mt-1.5 flex items-center gap-2">

@@ -2,6 +2,7 @@ import { supabase } from './supabase';
 import { HIDDEN_ITEM_CATEGORIES } from '../data/itemCategories';
 import { readCached, writeCached } from './persistentCache';
 import { evolutionsByItem } from '../utils/itemData';
+import { groupHeldByVersion } from '../utils/encounters';
 import { movePowerOf } from '../utils/movePower';
 import { SPRITES_BASE, spriteCdnUrl } from './sprites';
 import { tidyEffectText } from '../utils/effectText';
@@ -179,8 +180,8 @@ export function animatedSpriteUrl(id, { shiny = false } = {}) {
   return `${SPRITES_BASE}/pokemon/versions/generation-v/black-white/animated/${shiny ? 'shiny/' : ''}${id}.gif`;
 }
 
-export function thumbnailSpriteUrl(nameOrId) {
-  return `${SPRITES_BASE}/pokemon/${nameOrId}.png`;
+export function thumbnailSpriteUrl(nameOrId, { shiny = false } = {}) {
+  return `${SPRITES_BASE}/pokemon/${shiny ? 'shiny/' : ''}${nameOrId}.png`;
 }
 
 export const TIERS = [
@@ -275,37 +276,12 @@ export async function fetchItemIndex() {
     .filter((item) => !HIDDEN_ITEM_CATEGORIES.has(item.category));
 }
 
-/**
- * Onde um item aparece segurado por Pokémon selvagens, por versão: [{ versions, holders: [{ name, id, rarity }] }].
- * Versões com exatamente os mesmos Pokémon e chances ficam juntas, na ordem de lançamento.
- * É o único dado de "onde encontrar" que a PokéAPI tem: locais no chão e lojas não existem na API.
- */
-function groupHeldBy(heldByPokemon) {
-  const holdersByVersion = new Map();
-  for (const { pokemon, version_details: details } of heldByPokemon) {
-    for (const { rarity, version } of details) {
-      const entry = holdersByVersion.get(version.name) ?? { id: idFromUrl(version.url), holders: [] };
-      entry.holders.push({ name: pokemon.name, id: idFromUrl(pokemon.url), rarity });
-      holdersByVersion.set(version.name, entry);
-    }
-  }
-
-  const groups = new Map();
-  const versions = [...holdersByVersion].sort(([, a], [, b]) => a.id - b.id);
-  for (const [version, { holders }] of versions) {
-    holders.sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name));
-    const key = holders.map((holder) => `${holder.name}:${holder.rarity}`).join(',');
-    const group = groups.get(key) ?? { versions: [], holders };
-    group.versions.push(version);
-    groups.set(key, group);
-  }
-  return [...groups.values()];
-}
-
 /* ---------------------------------------------------------------- golpes e habilidades (textos) */
 
-// A PokéAPI grafa os códigos de idioma em minúsculas ("pt-br"), por isso a comparação ignora caixa.
+// A PokéAPI grafa os códigos de idioma em minúsculas ("pt-br"), por isso a comparação ignora caixa. Sem texto em
+// português, vale o inglês.
 const LANGUAGE_PRIORITY = ['pt-br', 'pt', 'en'];
+const HTML_LANG = { 'pt-br': 'pt-BR', pt: 'pt-BR', en: 'en' };
 
 // Os textos dos jogos trazem hifens opcionais e quebras de linha do layout original;
 // só as linhas em branco (parágrafos) são mantidas.
@@ -318,22 +294,36 @@ const cleanGameText = (text) =>
     .join('\n\n');
 
 /**
- * Escolhe o texto em pt-BR, depois pt, depois inglês. Dentro do idioma vale a entrada mais
- * recente (as listas vêm em ordem cronológica de jogo). `translated` é false quando só há inglês.
+ * Escolhe o texto em pt-BR, depois pt e inglês. Dentro do idioma vale a entrada mais recente (as listas vêm
+ * em ordem cronológica de jogo). `lang` é o código HTML do texto; `translated` é true só em português.
  */
-function pickLocalized(entries, field) {
-  for (const language of LANGUAGE_PRIORITY) {
+function pickLocalized(entries, field, languages = LANGUAGE_PRIORITY) {
+  for (const language of languages) {
     const entry = entries?.findLast((e) => e.language.name.toLowerCase() === language && e[field]);
-    if (entry) return { text: tidyEffectText(cleanGameText(entry[field])), translated: language !== 'en' };
+    if (entry) {
+      return { text: tidyEffectText(cleanGameText(entry[field])), lang: HTML_LANG[language], translated: HTML_LANG[language] === 'pt-BR' };
+    }
   }
   return null;
 }
+
+// Nomes de golpes, itens e habilidades ficam em inglês, como no competitivo.
+const englishName = (names) => pickLocalized(names, 'name', ['en']);
 
 /** "King's Shield" → "kings-shield", "As One (Glastrier)" → "as-one-glastrier"; slugs passam intactos. */
 export const toPokeApiSlug = (name) =>
   name.toLowerCase().replace(/['’.:]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-const fallbackName = (slug) => ({ text: slug.replace(/-/g, ' '), translated: false });
+const fallbackName = (slug) => ({ text: slug.replace(/-/g, ' '), lang: 'en', translated: false });
+
+/**
+ * Efeito curto de um golpe (dados brutos de fetchMove) para a linha expandida das tabelas: { text, lang }, em pt,
+ * es ou inglês, com a chance do efeito secundário já no texto; null sem texto.
+ */
+export function moveShortEffect(data) {
+  const entry = pickLocalized(data?.effect_entries, 'short_effect');
+  return entry && { ...entry, text: entry.text.replace(/\$effect_chance/g, data.effect_chance ?? '') };
+}
 
 /** Dados de um golpe prontos para exibição. Rejeita se o golpe não existir. */
 export async function fetchMoveInfo(slug) {
@@ -344,7 +334,7 @@ export async function fetchMoveInfo(slug) {
 
   return {
     kind: 'move',
-    name: pickLocalized(data.names, 'name') ?? fallbackName(slug),
+    name: englishName(data.names) ?? fallbackName(slug),
     description: pickLocalized(data.flavor_text_entries, 'flavor_text'),
     shortEffect: withChance(pickLocalized(data.effect_entries, 'short_effect')),
     effect: withChance(pickLocalized(data.effect_entries, 'effect')),
@@ -375,14 +365,18 @@ export async function fetchItemInfo(slug) {
   const data = await cachedJson(`${POKEAPI_BASE}/item/${encodeURIComponent(itemSlug(slug))}`);
   return {
     kind: 'item',
-    name: pickLocalized(data.names, 'name') ?? fallbackName(slug),
+    name: englishName(data.names) ?? fallbackName(slug),
     // Nos itens o texto do jogo vem em `text`, não em `flavor_text`.
     description: pickLocalized(data.flavor_text_entries, 'text'),
     shortEffect: pickLocalized(data.effect_entries, 'short_effect'),
     effect: pickLocalized(data.effect_entries, 'effect'),
     sprite: spriteCdnUrl(data.sprites?.default) ?? null,
     category: data.category?.name ?? null,
-    heldBy: groupHeldBy(data.held_by_pokemon ?? []),
+    // Poder e efeito extra do Fling, e os atributos ("consumable", "usable-in-battle"...).
+    flingPower: data.fling_power ?? null,
+    flingEffect: data.fling_effect?.name ?? null,
+    attributes: (data.attributes ?? []).map((attribute) => attribute.name),
+    heldBy: groupHeldByVersion(data.held_by_pokemon),
     evolutions: await evolutionsByItem(data.name),
   };
 }
@@ -392,11 +386,17 @@ export async function fetchAbilityInfo(slug) {
   const data = await cachedJson(`${POKEAPI_BASE}/ability/${encodeURIComponent(slug)}`);
   return {
     kind: 'ability',
-    name: pickLocalized(data.names, 'name') ?? fallbackName(slug),
+    name: englishName(data.names) ?? fallbackName(slug),
     description: pickLocalized(data.flavor_text_entries, 'flavor_text'),
     shortEffect: pickLocalized(data.effect_entries, 'short_effect'),
     effect: pickLocalized(data.effect_entries, 'effect'),
     generation: data.generation?.name ?? null,
     pokemonCount: data.pokemon?.length ?? 0,
+    // Efeitos antigos: cada um vale até o version group em que mudou. A PokéAPI lista do mais antigo ao mais
+    // recente; aqui vem do mais recente ao mais antigo, logo depois do efeito atual.
+    changes: (data.effect_changes ?? [])
+      .map((change) => ({ versionGroup: change.version_group?.name ?? null, effect: pickLocalized(change.effect_entries, 'effect') }))
+      .filter((change) => change.effect)
+      .reverse(),
   };
 }

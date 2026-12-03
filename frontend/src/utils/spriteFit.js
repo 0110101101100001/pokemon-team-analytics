@@ -1,5 +1,16 @@
 import { opaqueBounds } from './heightScale';
 
+/**
+ * Múltiplo do tamanho natural para o conteúdo (`content`: { w, h }) caber numa caixa de `fit` px: o maior inteiro
+ * que cabe (até `maxScale`); se nem 1× cabe, divide por um inteiro (½, ⅓). Assim os pixels ficam sempre quadrados.
+ */
+export function integerScale(content, fit, maxScale = 4) {
+  const side = Math.max(content.w, content.h);
+  if (side <= 0) return 1;
+  if (side > fit) return 1 / Math.ceil(side / fit);
+  return Math.max(1, Math.min(maxScale, Math.floor(fit / side)));
+}
+
 // Quanto da mancha o sprite ocupa, na dimensão que encosta primeiro.
 const FILL = 0.72;
 // Uma escala inteira (pixels quadrados) vale se ficar a até 12% abaixo da calculada.

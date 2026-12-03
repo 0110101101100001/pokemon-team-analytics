@@ -2,9 +2,10 @@ import { memo, useCallback, useEffect, useState } from 'react';
 import { Check, ClipboardCopy, Loader2, Package, TriangleAlert } from 'lucide-react';
 import PokemonTypeBadge from './PokemonTypeBadge';
 import { itemSpriteUrl } from '../services/api';
-import { fetchSmogonSets, formatStatSpread, toShowdownText } from '../utils/smogonSets';
+import { fetchSmogonSets, toShowdownText } from '../utils/smogonSets';
+import { formatEvSpread, formatStatLine } from '../i18n/labels';
 import { usePreferences } from '../preferences/usePreferences';
-import { FORMAT_BUILD_TIERS } from '../preferences/preferences';
+import { FORMAT_BUILD_TIERS, FORMATS } from '../preferences/preferences';
 import SaveBuildButton from './builds/SaveBuildButton';
 import { parseShowdown } from '../utils/builds';
 import { MOVE_NAME_BUTTON } from './moves/moveTableStyles';
@@ -47,7 +48,7 @@ function ItemIcon({ name }) {
 
 function Field({ label, children }) {
   return (
-    <div className="flex items-baseline gap-2 text-xs">
+    <div className="flex items-center gap-2 text-xs">
       <dt className="w-20 shrink-0 text-xs font-semibold text-umber">{label}</dt>
       <dd className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">{children}</dd>
     </div>
@@ -100,10 +101,10 @@ const BuildCard = memo(function BuildCard({ pokemonName, set, onOpenItem, onOpen
         )}
         {set.natures.length > 0 && <Field label="Natureza"><Options values={set.natures} /></Field>}
         {set.evs.length > 0 && (
-          <Field label="EVs"><Options values={set.evs} render={formatStatSpread} /></Field>
+          <Field label="EVs"><Options values={set.evs} render={formatEvSpread} /></Field>
         )}
         {set.ivs.length > 0 && (
-          <Field label="IVs"><Options values={set.ivs} render={formatStatSpread} /></Field>
+          <Field label="IVs"><Options values={set.ivs} render={formatStatLine} /></Field>
         )}
         {set.teraTypes.length > 0 && (
           <Field label="Tera">
@@ -178,6 +179,9 @@ function PokemonBuilds({ variety, pokemonLabel, onOpenItem, onOpenAbility, onOpe
     ?.map((key) => tiers.find((entry) => entry.tier === key))
     .find(Boolean);
   const current = tiers.find((entry) => entry.tier === tier) ?? preferred ?? tiers[0];
+  // O formato preferido da conta não tem builds para ele: diz qual está aparecendo no lugar.
+  const preferredLabel = FORMATS.find((option) => option.value === preferences.default_format)?.label;
+  const missingPreferred = !tier && !preferred && preferredLabel;
 
   return (
     <div className="space-y-3">
@@ -198,7 +202,14 @@ function PokemonBuilds({ variety, pokemonLabel, onOpenItem, onOpenAbility, onOpe
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      {missingPreferred && (
+        <p role="status" className="font-reading text-sm text-ink-soft">
+          Sem builds em {preferredLabel}; mostrando {current.label}.
+        </p>
+      )}
+
+      {/* Colunas de pelo menos 22rem: uma build sozinha ocupa a largura toda. */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-3">
         {current.sets.map((set) => (
           <BuildCard
             key={set.name}

@@ -19,7 +19,7 @@ import { PHAZE_MOVES, PIVOT_MOVES, trapReason } from '../utils/switching';
 import { simulateTurn } from '../utils/turn';
 import { fetchMoveSummary } from '../services/api';
 import { useAppActions } from '../components/builds/appActions';
-import { setFromBuild } from '../utils/builds';
+import { entryForBuild, setFromBuild } from '../utils/builds';
 import { normalizeBattleSet } from '../utils/stats';
 import { preferencesStore } from '../preferences/usePreferences';
 import { PRIMAL_WEATHERS, TERRAIN_ABILITIES, WEATHER_ABILITIES, WEATHER_SUPPRESSORS } from '../data/battleModifiers';
@@ -170,11 +170,6 @@ function resultHint(sides) {
   return 'Nenhum dos golpes escolhidos causa dano (são todos de status).';
 }
 
-// A entrada da Pokédex da build: o nome exato ou, para espécies que só existem com forma ("aegislash"), a primeira forma.
-function entryForBuild(pool, slug) {
-  return pool.find((entry) => entry.name === slug) ?? pool.find((entry) => entry.name.startsWith(`${slug}-`)) ?? null;
-}
-
 export default function DamageCalculatorSection({ pool, team, session, onLogin, pendingBuild = null, onBuildLoaded }) {
   const { notify } = useAppActions();
   const [sides, setSides] = useState(() => [createSide(), createSide()]);
@@ -271,8 +266,9 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
     pickTurnMove(index, null);
     restoreTerrain();
   }, [pickTurnMove, restoreTerrain]);
-  const addReserve = useCallback((index, pokemon) => {
-    const reserve = sideFromPokemon(pokemon, null, handPicked());
+  // Sem `set`, a reserva entra com o padrão da conta; com `set` (de uma build salva), com ele.
+  const addReserve = useCallback((index, pokemon, set = null) => {
+    const reserve = sideFromPokemon(pokemon, set, set ? undefined : handPicked());
     setSides((current) => current.map((side, i) => (
       i === index && side.bench.length < MAX_RESERVES ? { ...side, bench: [...side.bench, reserve] } : side
     )));
@@ -308,27 +304,37 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
   // Cada build (pelo id) é montada uma vez; avisar o App só depois, senão a limpeza cancelaria a busca dos golpes.
   const loadedBuild = useRef(null);
   const mounted = useRef(true);
-  useEffect(() => () => { mounted.current = false; }, []);
   useEffect(() => {
-    if (!pendingBuild || pool.length === 0 || loadedBuild.current === pendingBuild.id) return;
-    loadedBuild.current = pendingBuild.id;
-    const { build } = pendingBuild;
+    // Volta a true na remontagem (o StrictMode desmonta e monta de novo): senão a build chegaria e seria descartada.
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  // Põe uma build salva no lado `index` (em campo ou, com `asReserve`, nas reservas), com os golpes buscados na
+  // PokéAPI. Resolve quando termina (ou desiste).
+  const loadBuild = useCallback((index, build, { asReserve = false } = {}) => {
     const { speciesSlug, moveSlugs, set } = setFromBuild(build);
     const entry = entryForBuild(pool, speciesSlug);
     if (!entry) {
       notify(`Não encontrei ${build.species} na Pokédex.`, { tone: 'info' });
-      onBuildLoaded?.();
-      return;
+      return Promise.resolve();
     }
-    Promise.all(moveSlugs.map((slug) => fetchMoveSummary(slug).catch(() => null))).then((moves) => {
-      onBuildLoaded?.();
+    return Promise.all(moveSlugs.map((slug) => fetchMoveSummary(slug).catch(() => null))).then((moves) => {
       if (!mounted.current) return;
-      pickPokemon(0, entry, normalizeBattleSet({ ...set, moves }));
+      const battleSet = normalizeBattleSet({ ...set, moves });
+      if (asReserve) addReserve(index, entry, battleSet);
+      else pickPokemon(index, entry, battleSet);
       const missing = moveSlugs.length - moves.filter(Boolean).length;
       const unknown = missing === 1 ? '1 golpe não foi reconhecido' : `${missing} golpes não foram reconhecidos`;
-      notify(missing ? `Build carregada; ${unknown}.` : 'Build carregada na calculadora.', { tone: missing ? 'info' : 'success' });
+      const done = asReserve ? 'Build adicionada às reservas' : 'Build carregada na calculadora';
+      notify(missing ? `${done}; ${unknown}.` : `${done}.`, { tone: missing ? 'info' : 'success' });
     });
-  }, [pendingBuild, pool, pickPokemon, notify, onBuildLoaded]);
+  }, [pool, pickPokemon, addReserve, notify]);
+
+  useEffect(() => {
+    if (!pendingBuild || pool.length === 0 || loadedBuild.current === pendingBuild.id) return;
+    loadedBuild.current = pendingBuild.id;
+    loadBuild(0, pendingBuild.build).then(() => onBuildLoaded?.());
+  }, [pendingBuild, pool, loadBuild, onBuildLoaded]);
 
   const patchField = useCallback((changes) => setField((current) => ({ ...current, ...changes })), []);
   const patchFieldSide = useCallback((index, changes) => {
@@ -343,10 +349,12 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
     },
     move: (slotIndex, changes) => patchMove(index, slotIndex, changes),
     pick: (pokemon, set, team) => pickPokemon(index, pokemon, set, team),
+    loadBuild: (build) => loadBuild(index, build),
+    loadReserveBuild: (build) => loadBuild(index, build, { asReserve: true }),
     bring: (uid) => bringReserve(index, uid),
     addReserve: (pokemon) => addReserve(index, pokemon),
     removeReserve: (uid) => removeReserve(index, uid),
-  })), [patchSide, patchMove, pickPokemon, bringReserve, addReserve, removeReserve, restoreTerrain]);
+  })), [patchSide, patchMove, pickPokemon, loadBuild, bringReserve, addReserve, removeReserve, restoreTerrain]);
 
   const ready = sides.every((side, index) => side.pokemon && battles[index].baseStats);
 
@@ -569,6 +577,7 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
         <div className={`${fighters.every(Boolean) ? '' : 'order-last lg:order-none'} space-y-3 lg:col-span-2 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:block xl:space-y-3`}>
           <div className="space-y-3">
             <TurnPanel
+              locked={!fighters.every(Boolean)}
               sides={sides}
               picks={turnPicks}
               incoming={incoming}
@@ -626,6 +635,9 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
             loggedIn={Boolean(session)}
             teamsOpen={index === 0}
             onLogin={onLogin}
+            userId={session?.user?.id ?? null}
+            onLoadBuild={handlers[index].loadBuild}
+            onLoadReserveBuild={handlers[index].loadReserveBuild}
             extraSource={meta.trainers && (
               <TrainerTeamPicker pool={pool} activeMember={`${sides[index].teamKey}|${sides[index].teamIndex}`} initialBattleId={trainerBattleId} onPick={handlers[index].pick} />
             )}

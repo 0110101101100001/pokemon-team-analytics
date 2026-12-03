@@ -15,7 +15,9 @@ import { formatSlug } from '../../utils/filters';
 import { itemName } from '../../utils/itemNames';
 import { MAX_EV_TOTAL, STAT_LABELS, calcStats, clampLevel, evTotal } from '../../utils/stats';
 import SaveBuildButton from '../builds/SaveBuildButton';
+import SavedBuildPicker from './SavedBuildPicker';
 import { buildFromSet, speciesName } from '../../utils/builds';
+import { typeLabel } from '../../i18n/labels';
 
 const SELECT = 'paper-field h-9 min-w-0 cursor-pointer px-2 text-[13px]';
 const MAX_STAGE = BOOST_STAGES[0];
@@ -118,17 +120,19 @@ function LevelInput({ level, onChange }) {
  * Um lado da calculadora: o Pokémon (pela busca ou do time), Mega/Primal, Tera, nível, habilidade, item, status,
  * os estágios de cada atributo, os quatro golpes e, recolhidos, natureza, EVs e IVs.
  */
-function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMove, moveTypes, ownTypes, hpPreview, ability, speed, faster, airborne, pool, teams, loggedIn, teamsOpen, extraSource, planned, inBattle, onBring, onAddReserve, onRemoveReserve, onChange, onMoveChange, onPick, onLogin, className = '' }) {
+function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMove, moveTypes, ownTypes, hpPreview, ability, speed, faster, airborne, pool, teams, loggedIn, teamsOpen, userId = null, onLoadBuild, onLoadReserveBuild, extraSource, planned, inBattle, onBring, onAddReserve, onRemoveReserve, onChange, onMoveChange, onPick, onLogin, className = '' }) {
   const { pokemon, set, boosts } = side;
+  // Tipo Tera escolhido; lados antigos só tinham `tera` (o ativo).
+  const teraChoice = side.teraType || side.tera || '';
 
   const patchSet = useCallback((changes) => onChange({ set: { ...set, ...changes } }), [set, onChange]);
   // Na calculadora item, habilidade, Tera e golpes moram no lado; o set guarda nível, natureza, EVs e IVs.
   const getBuild = useCallback(() => buildFromSet(speciesName(pokemon.name), set, {
     item: side.item,
     ability,
-    teraType: side.tera || set.teraType || null,
+    teraType: side.teraType || side.tera || set.teraType || null,
     moves: side.moves.map((slot) => slot.move),
-  }), [pokemon, set, side.item, side.tera, side.moves, ability]);
+  }), [pokemon, set, side.item, side.teraType, side.tera, side.moves, ability]);
   const stats = useMemo(() => (battle.baseStats ? calcStats(battle.baseStats, set) : null), [battle.baseStats, set]);
 
   const boosted = BOOST_KEYS.some((key) => boosts[key] !== 0);
@@ -141,7 +145,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
   return (
     <section className={`paper-card p-4 sm:p-5 ${className}`} aria-label={title}>
       <header className="mb-3">
-        <h3 className="font-serif text-xl font-black tracking-tight text-ink">{title}</h3>
+        <h2 className="font-serif text-xl font-black tracking-tight text-ink">{title}</h2>
       </header>
 
       <PokemonPicker pool={pool} onPick={onPick} label={pickerPlaceholder} placeholder="Nome ou número..." />
@@ -156,6 +160,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
         onLogin={onLogin}
       />
 
+      {onLoadBuild && <SavedBuildPicker pool={pool} userId={userId} onLoad={onLoadBuild} onLogin={onLogin} />}
       {extraSource}
 
       {pokemon && (
@@ -172,8 +177,8 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                   <PokemonTypeBadge key={type} type={type} className={side.tera && side.tera !== 'stellar' ? 'line-through opacity-50' : ''} />
                 ))}
                 {side.tera && (
-                  <span className="inline-flex items-center rounded-sm border border-paint-magenta/50 bg-paint-magenta/10 px-1.5 py-0.5 text-xs font-bold text-paint-magenta">
-                    Tera {formatSlug(side.tera)}
+                  <span className="type-chip" data-type={side.tera}>
+                    Tera {side.tera === 'stellar' ? 'Stellar' : typeLabel(side.tera)}
                   </span>
                 )}
                 {AIRBORNE_LABELS[airborne] && (
@@ -210,6 +215,9 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
             onBring={onBring}
             onAdd={onAddReserve}
             onRemove={onRemoveReserve}
+            userId={userId}
+            onAddBuild={onLoadReserveBuild}
+            onLogin={onLogin}
           />
 
           <div className="grid grid-cols-2 gap-2">
@@ -227,13 +235,32 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
               </select>
             </Field>
             <Field label="Tera">
-              <select value={side.tera} onChange={(e) => onChange({ tera: e.target.value })} className={SELECT}>
-                <option value="">Sem Terastal</option>
-                {TYPE_NAMES.map((type) => <option key={type} value={type}>Tera {formatSlug(type)}</option>)}
-                <option value="stellar">Tera Stellar</option>
+              <select
+                value={teraChoice}
+                data-type={teraChoice || undefined}
+                onChange={(e) => onChange({ teraType: e.target.value, tera: side.tera ? e.target.value : '' })}
+                className={SELECT}
+              >
+                <option value="" className="bg-paper text-ink">Sem tipo Tera</option>
+                {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type}>Tera {typeLabel(type)}</option>)}
+                <option value="stellar" data-type="stellar">Tera Stellar</option>
               </select>
             </Field>
           </div>
+
+          {/* Escolher o tipo não terastaliza: este botão liga e desliga. Trocar o tipo com ele ligado segue ligado. */}
+          <button
+            type="button"
+            onClick={() => onChange({ teraType: teraChoice, tera: side.tera ? '' : teraChoice })}
+            disabled={!teraChoice}
+            aria-pressed={Boolean(side.tera)}
+            title={!teraChoice ? 'Escolha um tipo Tera primeiro' : side.tera ? 'Desfazer a Terastalização' : `Terastalizar em ${formatSlug(teraChoice)}`}
+            className={`inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-sm border-[1.5px] px-2.5 font-reading text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-50 ${
+              side.tera ? 'border-paint-magenta bg-paint-magenta/15 text-paint-magenta' : 'border-ink/40 bg-paper text-ink hover:border-ink'
+            }`}
+          >
+            {side.tera ? 'Terastalizado' : 'Terastalizar'}
+          </button>
 
           {stats && (
             <>

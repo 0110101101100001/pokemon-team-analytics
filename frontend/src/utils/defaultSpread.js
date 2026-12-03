@@ -4,6 +4,7 @@ import { fetchSmogonNames, fetchSmogonStats } from '../services/smogonMeta';
 import { baseStatsOf, loadBattleData } from './battleData';
 import { resolveSmogonName } from './smogon';
 import { MAX_EV, NATURES, STAT_KEYS, createBattleSet, evTotal, withSpread } from './stats';
+import { setFromUsage } from './sketchSets';
 
 /** Set vazio de quem entra no time escolhido à mão, já no nível da preferência "Nível dos Pokémon novos". */
 export function newMemberSet() {
@@ -72,5 +73,40 @@ export function applyDefaultSpread(setTeam, member) {
       )));
     })
     // Sem os dados, o membro fica com o set vazio, como antes.
+    .catch(() => {});
+}
+
+/** Set ainda sem item, habilidade escolhida nem golpes: o pré-preenchimento só entra num set assim. */
+const emptyChoices = (set) => !set.item && !set.ability && set.moves.every((move) => !move);
+
+/**
+ * Item, habilidade e os quatro golpes mais usados na Smogon (tier do formato padrão; sem dados nele, o OU), ou null
+ * quando o Pokémon não aparece nas estatísticas. EVs e natureza ficam com a preferência (applyDefaultSpread).
+ */
+export async function fetchSmogonChoices(entry) {
+  const name = resolveSmogonName(entry, await fetchSmogonNames());
+  if (!name) return null;
+  const preferred = FORMAT_STATS_TIER[preferencesStore.getState().values.default_format] ?? 'gen9ou';
+  for (const tier of new Set([preferred, 'gen9ou'])) {
+    const stat = await fetchSmogonStats(name, tier);
+    if (!stat || !Object.keys(stat.moves).length) continue;
+    const { item, ability, moves } = setFromUsage(stat, await loadBattleData());
+    return { item, ability, moves };
+  }
+  return null;
+}
+
+/**
+ * Quem entra no time escolhido à mão já vem com o set mais usado da Smogon (item, habilidade, golpes), se a pessoa
+ * ainda não escolheu nada disso. "Limpar set" no editor volta ao set vazio.
+ */
+export function applySmogonChoices(setTeam, member) {
+  fetchSmogonChoices(member)
+    .then((choices) => {
+      if (!choices) return;
+      setTeam((current) => current.map((existing) => (
+        existing.id === member.id && emptyChoices(existing.set) ? { ...existing, set: { ...existing.set, ...choices } } : existing
+      )));
+    })
     .catch(() => {});
 }

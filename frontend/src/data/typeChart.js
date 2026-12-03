@@ -8,11 +8,7 @@ export const TYPE_NAMES = [
 ];
 
 /** Abreviação de 3 letras de cada tipo, para cabeçalhos estreitos. */
-export const TYPE_ABBREVIATIONS = {
-  normal: 'NOR', fire: 'FIR', water: 'WAT', electric: 'ELE', grass: 'GRA', ice: 'ICE',
-  fighting: 'FIG', poison: 'POI', ground: 'GRO', flying: 'FLY', psychic: 'PSY', bug: 'BUG',
-  rock: 'ROC', ghost: 'GHO', dragon: 'DRA', dark: 'DAR', steel: 'STE', fairy: 'FAI',
-};
+export { TYPE_ABBREVIATIONS } from '../i18n/labels';
 
 // Tipo atacante → defensores com multiplicador diferente de 1.
 const RELATIONS = {

@@ -24,6 +24,22 @@ const pikachu = {
 };
 
 describe('heroSpriteSources', () => {
+  it('destroca o animado de Black/White do Typhlosion de Hisui (normal e shiny vêm invertidos na PokéAPI)', () => {
+    const animated = `${RAW}/versions/generation-v/black-white/animated`;
+    const typhlosion = {
+      id: 10233,
+      species: { url: 'https://pokeapi.co/api/v2/pokemon-species/157/' },
+      sprites: { versions: { 'generation-v': { 'black-white': { animated: {
+        front_default: `${animated}/10233.gif`, front_shiny: `${animated}/shiny/10233.gif`,
+        back_default: `${animated}/back/10233.gif`, back_shiny: `${animated}/back/shiny/10233.gif`,
+      } } } } },
+    };
+    expect(heroSpriteSources(typhlosion, { style: '2d-animated' })[0]).toMatch(/animated\/shiny\/10233\.gif$/);
+    expect(heroSpriteSources(typhlosion, { style: '2d-animated', shiny: true })[0]).toMatch(/animated\/10233\.gif$/);
+    // As costas estão certas.
+    expect(heroSpriteSources(typhlosion, { style: '2d-animated', back: true })[0]).toMatch(/animated\/back\/10233\.gif$/);
+  });
+
   it('pula o Black/White animado trocado do Silicobra e mantém os outros depois do nº 649', () => {
     const silicobra = {
       id: 843,

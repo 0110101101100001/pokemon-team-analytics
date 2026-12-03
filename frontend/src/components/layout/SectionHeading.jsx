@@ -18,10 +18,10 @@ export default function SectionHeading({ title, subtitle, aside, wideSubtitle = 
       }`}
     >
       <div className={beside ? 'max-sm:contents' : ''}>
-        <h2 className="relative isolate inline-block font-serif text-[clamp(1.4rem,6.5vw,1.75rem)] font-black leading-tight tracking-tight text-ink max-sm:justify-self-start sm:text-4xl">
+        <h1 className="relative isolate inline-block font-serif text-[clamp(1.4rem,6.5vw,1.75rem)] font-black leading-tight tracking-tight text-ink max-sm:justify-self-start sm:text-4xl">
           <BrushHighlight color={pigment} />
           {title}
-        </h2>
+        </h1>
         {subtitle && (
           <p className={`mt-1.5 text-sm text-brown ${wideSubtitle ? '' : 'max-w-prose'} ${beside ? 'max-sm:col-span-2 max-sm:row-start-2 max-sm:mt-0 max-sm:min-w-0' : ''}`}>
             {subtitle}

@@ -239,6 +239,20 @@ export function gameListOf(battles) {
   return [...games].sort((a, b) => gameRank(a) - gameRank(b) || a.localeCompare(b));
 }
 
+/**
+ * Os jogos das batalhas agrupados quando têm exatamente as mesmas batalhas (o mesmo time): [{ games, label }],
+ * com label "Red / Blue", em ordem de lançamento. Um chip por grupo na ficha do treinador.
+ */
+export function gameGroupsOf(battles) {
+  const groups = new Map();
+  for (const game of gameListOf(battles)) {
+    const signature = battles.filter((battle) => battle.gameList.includes(game)).map((battle) => battle.id).sort().join('|');
+    if (!groups.has(signature)) groups.set(signature, []);
+    groups.get(signature).push(game);
+  }
+  return [...groups.values()].map((games) => ({ games, label: games.join(' / ') }));
+}
+
 /** Jogos individuais presentes nos treinadores, em ordem de lançamento. */
 export const gamesOf = (trainers) => gameListOf(trainers.flatMap((trainer) => trainer.battles));
 
@@ -273,6 +287,33 @@ export function matchingBattles(trainer, filters) {
   if (groups.length === 0) return trainer.battles;
   return trainer.battles.filter((battle) =>
     groups.every((group) => battleValues[group](battle).some((value) => filters[group].includes(value))));
+}
+
+/**
+ * Com filtros ligados, a ordem vem da batalha que passou neles, não da estreia do treinador: em HeartGold/SoulSilver
+ * os líderes de Kanto seguem a ordem dos ginásios desse jogo (Janine no lugar de Koga, Blue no fim). `entries`:
+ * [{ trainer, battles }] com as batalhas já filtradas (a primeira é a mais cedo); a lista volta ordenada.
+ */
+export function sortByMatchedBattle(entries) {
+  const keyOf = ({ trainer, battles: [battle] }) => ({
+    generation: battle.generation,
+    rank: roleRank(battle.role),
+    follower: FACTION_LEADERS.has(trainer.slug) ? 0 : 1,
+    release: releaseRank(battle.gameList[0]),
+    stage: battle.stage.rank,
+    order: battle.order,
+  });
+  return entries
+    .map((entry) => [entry, keyOf(entry)])
+    .sort(([a, first], [b, other]) =>
+      first.generation - other.generation
+      || first.rank - other.rank
+      || first.follower - other.follower
+      || first.release - other.release
+      || first.stage - other.stage
+      || first.order - other.order
+      || a.trainer.name.localeCompare(b.trainer.name))
+    .map(([entry]) => entry);
 }
 
 /** Filtro de treinador pelo nome (busca de utils/textMatch.js). */

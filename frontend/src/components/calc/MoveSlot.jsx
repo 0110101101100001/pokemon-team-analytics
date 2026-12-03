@@ -5,14 +5,14 @@ import { fetchMoveSummary } from '../../services/api';
 import { defaultHits } from './calcState';
 import { GMAX_OUTCOMES } from '../../data/gmaxMoves';
 import { effectiveMode } from '../../utils/dynamax';
-import { formatSlug } from '../../utils/filters';
 import { POWERED_MODES, canPowerUp, poweredMove } from '../../utils/poweredMoves';
+import { typeLabel } from '../../i18n/labels';
 
 const CATEGORY_LABELS = { physical: 'Físico', special: 'Especial', status: 'Status' };
 
 const modeTitle = (mode, label, gmaxMove) => {
   if (!mode) return 'Usar o golpe normal';
-  if (mode === 'gmax') return `Golpes do tipo ${formatSlug(gmaxMove.type)} viram ${gmaxMove.name}; os outros viram o Max do tipo`;
+  if (mode === 'gmax') return `Golpes do tipo ${typeLabel(gmaxMove.type)} viram ${gmaxMove.name}; os outros viram o Max do tipo`;
   return `Usar como golpe ${label}`;
 };
 

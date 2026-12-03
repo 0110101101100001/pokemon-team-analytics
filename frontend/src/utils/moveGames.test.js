@@ -43,6 +43,14 @@ describe('moveGames', () => {
     expect(activeMoveGame([], 'x-y')).toBeNull();
   });
 
+  it('abre no jogo mais novo que não seja um Legends', () => {
+    const games = gamesWithMoves([move('legends-za', 'legends-arceus', 'scarlet-violet', 'sword-shield')]);
+    expect(activeMoveGame(games, null)).toBe('scarlet-violet');
+    expect(activeMoveGame(games, 'legends-za')).toBe('legends-za');
+    expect(activeMoveGame(gamesWithMoves([move('legends-arceus', 'brilliant-diamond-shining-pearl')]), null)).toBe('brilliant-diamond-shining-pearl');
+    expect(activeMoveGame(gamesWithMoves([move('legends-arceus')]), null)).toBe('legends-arceus');
+  });
+
   it('agrupa por geração na ordem da lista', () => {
     const groups = groupByGeneration(gamesWithMoves([move('scarlet-violet'), move('legends-arceus'), move('sword-shield'), move('x-y')]));
     expect(groups.map((group) => [group.generation, group.games.map((game) => game.value)])).toEqual([

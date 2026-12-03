@@ -9,29 +9,94 @@ import { blobStyle } from '../utils/blob';
 import { thumbnailSpriteUrl } from '../services/api';
 import { STAT_KEYS, STAT_LABELS, STAT_SHORT } from '../utils/pokedexView';
 
-const MAX_STAT = 255;
-export const LIST_ROW_HEIGHT = 56; // a linha (48) + o espaço até a próxima (8)
+// As barras vão até 150 (quase todo atributo base fica abaixo disso); acima, a barra enche e ganha uma ponta escura.
+const STAT_SCALE = 150;
+export const LIST_ROW_HEIGHT = 72; // a linha (64) + o espaço até a próxima (8)
 const LIST_SPRITE_BOX = { w: 46, h: 46 };
+// A cor de cada atributo (tokens --stat-*, themes.css), a mesma das barras da ficha.
+const STAT_COLORS = {
+  hp: 'var(--stat-hp)', atk: 'var(--stat-attack)', def: 'var(--stat-defense)',
+  spa: 'var(--stat-special-attack)', spd: 'var(--stat-special-defense)', spe: 'var(--stat-speed)',
+};
 
-/** Total e seis mini-barras (HP a Velocidade). Sem os atributos ainda carregados, um traço no lugar. */
+/**
+ * Colunas da lista, iguais na linha e no cabeçalho: Nº, sprite, nome, tipos, total, barras (lg+) e ações.
+ * No celular os tipos ficam empilhados e o total e as barras saem.
+ */
+export const LIST_COLUMNS =
+  'grid-cols-[2.5rem_3.5rem_minmax(0,1fr)_auto_auto] sm:grid-cols-[3.75rem_3.5rem_minmax(0,1fr)_11rem_3rem_7rem] lg:grid-cols-[3.75rem_3.5rem_minmax(0,1fr)_11rem_3rem_13rem_7rem]';
+const LIST_GAP = 'gap-x-2 sm:gap-x-3 lg:gap-x-4';
+
+/** Total e seis barras (HP a Velocidade) de 32px. Sem os atributos ainda carregados, um traço no lugar. */
 function StatSummary({ stats }) {
-  if (!stats) return <span className="w-10 text-right font-mono text-xs text-ink-soft">—</span>;
+  if (!stats) {
+    return (
+      <>
+        <span className="text-right font-mono text-sm text-ink-soft max-sm:hidden">—</span>
+        <span className="max-lg:hidden" />
+      </>
+    );
+  }
   const detail = STAT_KEYS.map((key) => `${STAT_LABELS[key]} ${stats[key]}`).join(' · ');
   return (
-    <span className="flex items-center gap-2.5" title={detail}>
-      <span className="sr-only">{`Total ${stats.total}: ${detail}`}</span>
-      <span aria-hidden="true" className="w-10 text-right font-mono text-sm font-bold tabular-nums text-ink">{stats.total}</span>
-      <span aria-hidden="true" className="hidden items-end gap-[3px] lg:flex">
+    <>
+      <span className="text-right font-mono text-sm font-bold tabular-nums text-ink max-sm:hidden" title={detail}>
+        <span className="sr-only">{`Total ${stats.total}: ${detail}`}</span>
+        <span aria-hidden="true">{stats.total}</span>
+      </span>
+      <span aria-hidden="true" className="grid grid-cols-6 gap-1 max-lg:hidden" title={detail}>
         {STAT_KEYS.map((key) => (
           <span key={key} className="flex flex-col items-center gap-0.5">
-            <span className="flex h-5 w-2.5 items-end overflow-hidden rounded-sm bg-line/70">
-              <span className="block w-full rounded-sm bg-accent" style={{ height: `${Math.max(8, (stats[key] / MAX_STAT) * 100)}%` }} />
+            <span className="relative flex h-8 w-full items-end overflow-hidden rounded-sm bg-line/60">
+              <span
+                className="block w-full rounded-sm"
+                style={{ height: `${Math.max(6, Math.min(1, stats[key] / STAT_SCALE) * 100)}%`, backgroundColor: STAT_COLORS[key] }}
+              />
+              {stats[key] > STAT_SCALE && <span className="absolute inset-x-0 top-0 h-1 bg-ink/70" />}
             </span>
-            <span className="font-mono text-[8px] leading-none text-ink-soft">{STAT_SHORT[key]}</span>
+            <span className="font-mono text-[11px] leading-none text-ink-soft">{STAT_SHORT[key]}</span>
           </span>
         ))}
       </span>
-    </span>
+    </>
+  );
+}
+
+// Cabeçalho da lista: cada coluna ordenável é um botão ligado ao mesmo estado do select "Ordenar".
+const HEADER_SORTS = [
+  { label: 'Nº', sorts: ['number', 'number-desc'], className: '' },
+  { label: 'Nome', sorts: ['name', 'name-desc'], className: 'col-start-3' },
+  { label: 'Tipo', sorts: ['type'], className: '' },
+  // Coluna alinhada à direita: a seta vai antes do nome, para "Total" ficar em cima dos números.
+  { label: 'Total', sorts: ['total', 'total-asc'], className: 'flex-row-reverse justify-self-end' },
+];
+const ARROWS = { number: '↑', 'number-desc': '↓', name: '↑', 'name-desc': '↓', type: '↑', total: '↓', 'total-asc': '↑' };
+
+export function PokemonListHeader({ sort, onSortChange, className = '', style }) {
+  return (
+    <div role="group" aria-label="Ordenar a lista" className={`grid items-center ${LIST_COLUMNS} ${LIST_GAP} border-b-[1.5px] border-ink bg-page pb-1.5 pl-2 pr-0.5 pt-2 max-sm:hidden lg:pl-3 ${className}`} style={style}>
+      {HEADER_SORTS.map(({ label, sorts, className: column }) => {
+        const active = sorts.includes(sort);
+        // Nº, Nome e Total alternam entre as duas direções a cada clique; Tipo só liga a própria ordem.
+        const next = active && sorts.length > 1 ? sorts[(sorts.indexOf(sort) + 1) % sorts.length] : sorts[0];
+        return (
+          <button
+            key={label}
+            type="button"
+            onClick={() => onSortChange(next)}
+            aria-pressed={active}
+            aria-label={`Ordenar por ${label}${active ? ` (${ARROWS[sort] === '↓' ? 'decrescente' : 'crescente'})` : ''}`}
+            className={`flex h-8 cursor-pointer items-center gap-1 rounded-sm font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+              active ? 'font-bold text-ink' : 'text-ink-soft hover:text-ink'
+            } ${column}`}
+          >
+            {label}
+            <span aria-hidden="true" className={`font-mono text-xs ${active ? '' : 'opacity-0'}`}>{active ? ARROWS[sort] : '↑'}</span>
+          </button>
+        );
+      })}
+      <span className="flex h-8 items-center font-reading text-sm text-ink-soft max-lg:hidden">Atributos base</span>
+    </div>
   );
 }
 
@@ -40,7 +105,7 @@ function StatSummary({ stats }) {
  * favoritar ficam por cima, com áreas de toque de 40 × 40.
  */
 function PokemonListRow({
-  pokemon, id, number, types = [], index, stats, isSelected, registered = null, desktop = false, selecting = false,
+  pokemon, id, number, types = [], index, stats, isSelected, registered = null, selecting = false,
   isFavorite, isCompared, compareFull, onSelect, onToggleFavorite, onToggleCompare, onToggleRegistered,
 }) {
   const name = pokemon.replace(/-/g, ' ');
@@ -50,7 +115,7 @@ function PokemonListRow({
       data-selected={isSelected}
       data-sketched={sketched || undefined}
       data-card-index={index}
-      className="print-card list-row grid h-16 select-none grid-cols-[2.5rem_3rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 pl-2 pr-0.5 sm:h-12 sm:grid-cols-[3.75rem_2.5rem_minmax(0,1fr)_auto_auto_auto] sm:gap-x-3 lg:h-14 lg:gap-x-4 lg:pl-3"
+      className={`print-card list-row grid h-16 select-none items-center pl-2 pr-0.5 lg:pl-3 ${LIST_COLUMNS} ${LIST_GAP}`}
     >
       <button
         type="button"
@@ -61,30 +126,18 @@ function PokemonListRow({
       />
       <span className="font-mono text-xs font-bold tabular-nums text-ink sm:text-xs">{String(number).padStart(4, '0')}</span>
       {/* A mesma mancha do card, em miniatura, atrás do sprite. */}
-      <span className="relative isolate flex h-12 w-12 items-center justify-center sm:h-10 sm:w-10">
+      <span className="relative isolate flex h-14 w-14 items-center justify-center">
         <span aria-hidden="true" className="blob absolute -z-10 h-[86%] aspect-[1.1]" style={blobStyle(id ?? number, types[0])} />
-        {desktop ? (
-          // No desktop, o sprite recortado e ampliado como no card, numa caixa de 40px (até ~33px de Pokémon).
-          <FittedSprite src={thumbnailSpriteUrl(id ?? number)} blob={LIST_SPRITE_BOX} />
-        ) : (
-          <img
-            src={thumbnailSpriteUrl(id ?? number)}
-            alt=""
-            width={48}
-            height={48}
-            loading="lazy"
-            decoding="async"
-            className="card-sprite h-12 w-12 object-contain [image-rendering:pixelated] sm:h-10 sm:w-10"
-          />
-        )}
+        {/* O sprite recortado em 1× (ou ½ se não couber em 56px): pixels sempre quadrados. */}
+        <FittedSprite src={thumbnailSpriteUrl(id ?? number)} blob={LIST_SPRITE_BOX} />
       </span>
       <h3 className="truncate font-serif text-base font-bold capitalize text-ink">{name}</h3>
       {/* No celular os tipos ficam empilhados e os atributos saem: a linha tem nº, sprite, nome, tipos e favoritar. */}
-      <span className="flex flex-col items-end gap-0.5 sm:flex-row sm:items-center sm:gap-1">
+      <span className="flex flex-col items-end gap-0.5 sm:flex-row sm:items-center sm:justify-start sm:gap-1">
         {types.map((type) => <TypeStamp key={type} type={type} />)}
       </span>
-      <span className="max-sm:hidden"><StatSummary stats={stats} /></span>
-      <span className="relative z-20 flex items-center">
+      <StatSummary stats={stats} />
+      <span className="relative z-20 flex items-center justify-end">
         {onToggleRegistered && registered !== null && (
           <DexRegisterButton name={pokemon} label={name} active={registered} onToggle={onToggleRegistered} />
         )}

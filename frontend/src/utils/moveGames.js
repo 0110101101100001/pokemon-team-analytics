@@ -48,9 +48,18 @@ export function gamesWithMoves(moves, methods = null) {
   return MOVE_GAMES.filter((game) => game.groups.some((group) => present.has(group)));
 }
 
-/** O jogo escolhido, se o Pokémon estiver nele; senão, o mais novo em que ele está (ou null, sem nenhum). */
-export const activeMoveGame = (games, chosen) =>
-  (games.some((game) => game.value === chosen) ? chosen : games[0]?.value ?? null);
+// Os Legends aprendem golpes de outro jeito (sem TMs nem ovos, com o "mestre dos golpes"): só abrem a aba
+// quando o Pokémon não está em nenhum outro jogo.
+const NOT_DEFAULT = new Set(['legends-arceus', 'legends-za']);
+
+/**
+ * O jogo escolhido, se o Pokémon estiver nele; senão, o mais novo em que ele está, pulando Legends: Arceus e
+ * Legends: Z-A enquanto houver outro (ou null, sem nenhum).
+ */
+export const activeMoveGame = (games, chosen) => {
+  if (games.some((game) => game.value === chosen)) return chosen;
+  return (games.find((game) => !NOT_DEFAULT.has(game.value)) ?? games[0])?.value ?? null;
+};
 
 /** Os jogos agrupados por geração, para os <optgroup> do filtro: [{ generation, games }]. */
 export function groupByGeneration(games) {

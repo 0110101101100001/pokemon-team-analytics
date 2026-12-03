@@ -1,17 +1,8 @@
 import { withMaxPower } from './movePower';
 
-export const STAT_KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+import { POKEAPI_STAT_KEYS, STAT_KEYS } from '../i18n/labels';
 
-export const STAT_LABELS = { hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe' };
-
-const POKEAPI_STAT_KEYS = {
-  hp: 'hp',
-  attack: 'atk',
-  defense: 'def',
-  'special-attack': 'spa',
-  'special-defense': 'spd',
-  speed: 'spe',
-};
+export { STAT_KEYS, STAT_LABELS } from '../i18n/labels';
 
 /** `stats` de /pokemon → { hp, atk, def, spa, spd, spe }. */
 export const toBaseStats = (pokeApiStats) =>

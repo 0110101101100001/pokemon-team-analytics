@@ -41,7 +41,7 @@ function pivotLabel(evidence, baseStats) {
 // "Wallbreaker" sem item de Choice: o atributo que o justifica ("SpA base 133").
 function offenseStat(baseStats) {
   if (!baseStats || Math.max(baseStats.atk, baseStats.spa) < WALLBREAKER_BASE_STAT) return null;
-  return baseStats.spa > baseStats.atk ? `SpA base ${baseStats.spa}` : `Atk base ${baseStats.atk}`;
+  return baseStats.spa > baseStats.atk ? `AtqE base ${baseStats.spa}` : `Atq base ${baseStats.atk}`;
 }
 
 /**

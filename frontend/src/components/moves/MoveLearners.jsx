@@ -45,7 +45,9 @@ function toLearners(list, entryByName, methods) {
       const number = entry?.number ?? (id <= DEX_SIZE ? id : null);
       const method = methods?.[id];
       return {
-        name, id, number, hidden, method, badges: learnBadges(method, gameLabel), types: entry?.types ?? [], label: formatSlug(name),
+        name, id, number, hidden, method, badges: learnBadges(method, gameLabel), types: entry?.types ?? [],
+        // A forma padrão leva o nome da espécie ("mimikyu-disguised" → "Mimikyu"); as outras formas, o nome completo.
+        label: formatSlug(id <= DEX_SIZE && entry?.species ? entry.species : name),
       };
     })
     .sort((a, b) => (a.number ?? Infinity) - (b.number ?? Infinity) || a.id - b.id);

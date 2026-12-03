@@ -3,8 +3,8 @@ import PokemonTypeBadge from '../PokemonTypeBadge';
 import { thumbnailSpriteUrl } from '../../services/api';
 import { TYPE_NAMES, effectiveness } from '../../data/typeChart';
 import { formatSlug } from '../../utils/filters';
-import { capitalize } from '../../utils/typeColors';
 import { moveName } from '../../utils/moveNames';
+import { typeLabel } from '../../i18n/labels';
 
 // Super efetivo em verde (--good) e resistido em vermelho (--danger), iguais em todos os temas.
 const TIERS = {
@@ -93,7 +93,7 @@ function MoveCoverage({ team }) {
 
       {walls.length > 0 && (
         <p className="mt-3 font-hand text-lg leading-tight text-vermilion-deep">
-          nenhum golpe passa de resistido contra: {walls.map((row) => capitalize(row.type)).join(', ')}
+          nenhum golpe passa de resistido contra: {walls.map((row) => typeLabel(row.type)).join(', ')}
         </p>
       )}
       <p className="mt-2 font-serif text-xs text-smeargle-textDim/70">

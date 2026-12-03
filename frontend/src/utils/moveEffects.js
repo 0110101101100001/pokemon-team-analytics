@@ -1,3 +1,4 @@
+import { STAT_LABELS } from '../i18n/labels';
 import { GMAX_OUTCOMES } from '../data/gmaxMoves';
 import { SCREEN_BREAKERS, activeItem, isGrounded } from './damage';
 import { durationOf, withTimer } from './durations';
@@ -140,7 +141,6 @@ const HP_COST = { 'belly-drum': 1 / 2, 'fillet-away': 1 / 2, 'clangorous-soul': 
 export const isFieldMove = (slug) => Boolean(WEATHER_MOVES[slug] || TERRAIN_MOVES[slug] || USER_SIDE_MOVES[slug] || ROOM_MOVES[slug])
   || ['stealth-rock', 'spikes', 'toxic-spikes', 'sticky-web', 'defog'].includes(slug);
 
-const STAT_LABELS = { atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe' };
 const STATUS_LABELS = { paralysis: 'paralisado', sleep: 'dormindo', freeze: 'congelado', burn: 'queimado', poison: 'envenenado', toxic: 'muito envenenado' };
 const WEATHER_LABELS = { sun: 'sol', rain: 'chuva', sand: 'tempestade de areia', snow: 'neve' };
 const TERRAIN_LABELS = { electric: 'Electric Terrain', grassy: 'Grassy Terrain', misty: 'Misty Terrain', psychic: 'Psychic Terrain' };

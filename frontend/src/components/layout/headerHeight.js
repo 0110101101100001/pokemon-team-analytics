@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 // Altura do header fixo, que muda quando ele recolhe ao rolar ou quando a seção desenha filtros nele.
 // Fica numa variável CSS (--app-header-h, para o que gruda logo abaixo dele) e num estado lido pelo JS
@@ -23,14 +23,43 @@ const subscribe = (listener) => {
 export const getHeaderHeight = () => height;
 export const useHeaderHeight = () => useSyncExternalStore(subscribe, getHeaderHeight, () => FALLBACK);
 
-/** Mede o header (ResizeObserver: sem trabalho na rolagem) e publica a altura. */
-export function useMeasureHeader(ref) {
+/**
+ * Mede o header (ResizeObserver: sem trabalho na rolagem) e publica a altura. O header é fixo: a altura aberta vira
+ * a reserva (--app-header-reserve) que ocupa o lugar dele no documento, e só muda com o header aberto. Assim o
+ * recolher ao rolar não muda a altura da página nem empurra a rolagem.
+ */
+export function useMeasureHeader(ref, collapsed, expectsToolbar = false) {
+  // Lido no callback do observer, que roda logo depois do commit: um efeito ainda não teria o valor novo.
+  const collapsedRef = useRef(collapsed);
+  collapsedRef.current = collapsed;
+  const expectsToolbarRef = useRef(expectsToolbar);
+  expectsToolbarRef.current = expectsToolbar;
   useEffect(() => {
     const node = ref.current;
     if (!node) return undefined;
-    publish(node.getBoundingClientRect().height);
-    const observer = new ResizeObserver(([entry]) => publish(entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height));
+    const update = (next) => {
+      publish(next);
+      // Seção com filtros cujo código ainda carrega: o header está sem eles, e a reserva fica no valor de antes.
+      const waiting = expectsToolbarRef.current && !node.querySelector('[data-toolbar-slot]')?.childElementCount;
+      if (!collapsedRef.current && !waiting) document.documentElement.style.setProperty('--app-header-reserve', `${Math.round(next)}px`);
+    };
+    update(node.getBoundingClientRect().height);
+    const observer = new ResizeObserver(([entry]) => update(entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height));
     observer.observe(node);
     return () => observer.disconnect();
   }, [ref]);
+}
+
+// Altura esperada do header aberto em cada seção (medida em 375px e em 1280px), para a reserva começar certa antes
+// da primeira medida: sem ela, a página desce ou sobe quando o header termina de montar.
+const PHONE_ESTIMATE = { pokedex: 137, items: 137, moves: 91, abilities: 91, trainers: 91 };
+const WIDE_ESTIMATE = { pokedex: 136, items: 136, moves: 136, abilities: 136, trainers: 136 };
+
+/** Só no primeiro carregamento (a variável ainda não existe): põe na reserva a altura esperada da seção. */
+export function seedHeaderReserve(sectionId) {
+  const root = document.documentElement;
+  if (root.style.getPropertyValue('--app-header-reserve')) return;
+  const phone = window.matchMedia('(max-width: 639px)').matches;
+  const estimate = phone ? PHONE_ESTIMATE[sectionId] ?? 42 : WIDE_ESTIMATE[sectionId] ?? 60;
+  root.style.setProperty('--app-header-reserve', `${estimate}px`);
 }

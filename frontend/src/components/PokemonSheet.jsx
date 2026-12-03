@@ -1,6 +1,6 @@
-import { Suspense, lazy, useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useMemo } from 'react';
 import { SmeargleSway } from './SmeargleLoader';
-import { useModalBehavior } from '../hooks/useModalBehavior';
+import RecordModal from './layout/RecordModal';
 import { formatSlug } from '../utils/filters';
 import { preloadHeroSprite } from '../services/sprites';
 import { preferencesStore } from '../preferences/usePreferences';
@@ -12,42 +12,41 @@ function DrawerFallback() {
   return <SmeargleSway label="Carregando..." className="h-full" />;
 }
 
+const asRecord = (name) => name && { key: name, name: formatSlug(name) };
+
 /**
- * A ficha do Pokémon em modal: Esc fecha, a página por trás não rola e o foco volta ao card ao fechar. No celular ocupa
- * a tela inteira (100dvh, que acompanha a barra do navegador); do sm em diante, é uma janela no meio da tela.
+ * A ficha do Pokémon na moldura comum das fichas (RecordModal): Esc fecha, a página por trás não rola, o foco volta ao
+ * card ao fechar e Anterior/Próximo (← →) andam pela Pokédex em ordem de número. No celular ocupa a tela inteira
+ * (100dvh, que acompanha a barra do navegador); do sm em diante, é uma janela no meio da tela.
  */
 export default function PokemonSheet({ pokemonName, onClose, ...drawerProps }) {
-  const dialogRef = useRef(null);
-  useModalBehavior(onClose, dialogRef);
-
   // O sprite começa a baixar já na abertura, junto com o código da ficha e os dados da PokéAPI, em vez de esperar
   // os dois. O número vem da grade; o estilo e o shiny, das preferências (os mesmos que a ficha vai usar).
-  const { gridEntries } = drawerProps;
+  const { gridEntries, onSelectPokemon } = drawerProps;
   useEffect(() => {
     const id = gridEntries?.get(pokemonName)?.id;
     const { shiny_sprites: shiny, sprite_style: style } = preferencesStore.getState().values;
     preloadHeroSprite(id, { shiny, style });
   }, [pokemonName, gridEntries]);
 
+  const order = useMemo(() => (gridEntries ? [...gridEntries.keys()] : []), [gridEntries]);
+  const index = order.indexOf(pokemonName);
+  const previous = index > 0 ? asRecord(order[index - 1]) : null;
+  const next = index >= 0 && index < order.length - 1 ? asRecord(order[index + 1]) : null;
+  const navProps = { previous, next, onNavigate: onSelectPokemon };
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-0 animate-fade-in motion-reduce:animate-none md:bg-scrim/80 sm:p-6"
-      onClick={onClose}
+    <RecordModal
+      label={`Ficha de ${formatSlug(pokemonName)}`}
+      onClose={onClose}
+      {...navProps}
+      overlayClassName="p-0 sm:p-6"
+      className="h-[100dvh] w-full max-w-5xl overflow-hidden bg-page shadow-panel sm:h-[85vh] sm:rounded-md sm:border-[1.5px] sm:border-ink"
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Ficha de ${formatSlug(pokemonName)}`}
-        tabIndex={-1}
-        className="flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden bg-page shadow-panel animate-bubble-pop focus:outline-none motion-reduce:animate-none sm:h-[85vh] sm:rounded-md sm:border-[1.5px] sm:border-ink"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <Suspense fallback={<DrawerFallback />}>
-          {/* A chave remonta a ficha ao trocar de Pokémon (pela árvore evolutiva): volta ao topo e à aba inicial. */}
-          <PokemonDrawer key={pokemonName} pokemonName={pokemonName} onClose={onClose} {...drawerProps} />
-        </Suspense>
-      </div>
-    </div>
+      <Suspense fallback={<DrawerFallback />}>
+        {/* A chave remonta a ficha ao trocar de Pokémon (pela árvore evolutiva): volta ao topo e à aba inicial. */}
+        <PokemonDrawer key={pokemonName} pokemonName={pokemonName} onClose={onClose} navProps={navProps} {...drawerProps} />
+      </Suspense>
+    </RecordModal>
   );
 }

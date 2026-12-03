@@ -6,21 +6,24 @@ export const VIEW_STORAGE_KEY = 'smearglepedia-pokedex-view';
 export const SORT_PARAM = 'sort';
 export const VIEW_PARAM = 'view';
 
-export const STAT_KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
-export const STAT_LABELS = { hp: 'HP', atk: 'Ataque', def: 'Defesa', spa: 'Sp. Atq', spd: 'Sp. Def', spe: 'Velocidade' };
-export const STAT_SHORT = { hp: 'HP', atk: 'Atq', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Vel' };
+import { STAT_KEYS, typeLabel } from '../i18n/labels';
+
+export { STAT_KEYS, STAT_NAMES as STAT_LABELS, STAT_LABELS as STAT_SHORT } from '../i18n/labels';
 
 // `stat`: a ordenação usa atributos base (baixados à parte, em public/data/base-stats.json).
 export const SORTS = [
   { value: 'number', label: 'Nº' },
+  { value: 'number-desc', label: 'Nº decrescente' },
   { value: 'name', label: 'Nome A–Z' },
   { value: 'name-desc', label: 'Nome Z–A' },
-  { value: 'total', label: 'Total de stats ↓', stat: 'total' },
+  { value: 'type', label: 'Tipo A–Z' },
+  { value: 'total', label: 'Total de atributos ↓', stat: 'total' },
+  { value: 'total-asc', label: 'Total de atributos ↑', stat: 'total', ascending: true },
   { value: 'hp', label: 'HP ↓', stat: 'hp' },
   { value: 'attack', label: 'Ataque ↓', stat: 'atk' },
   { value: 'defense', label: 'Defesa ↓', stat: 'def' },
-  { value: 'sp-attack', label: 'Sp. Atq ↓', stat: 'spa' },
-  { value: 'sp-defense', label: 'Sp. Def ↓', stat: 'spd' },
+  { value: 'sp-attack', label: 'Ataque Especial ↓', stat: 'spa' },
+  { value: 'sp-defense', label: 'Defesa Especial ↓', stat: 'spd' },
   { value: 'speed', label: 'Velocidade ↓', stat: 'spe' },
 ];
 export const VIEWS = [
@@ -96,15 +99,31 @@ const nameOf = (entry) => formatSlug(entry.name);
 /**
  * A lista na ordem escolhida. 'number' devolve a própria lista: a ordem natural dela (a Pokédex, com as formas junto
  * da espécie, ou a ordem da coleção: favoritos e histórico do mais recente ao mais antigo).
- * Nas ordens por atributo, o maior vem primeiro e o empate segue o número; sem os atributos carregados
+ * 'number-desc' é essa ordem ao contrário. Nas ordens por atributo, o maior vem primeiro (em 'total-asc', o menor) e o
+ * empate segue o número; sem os atributos carregados
  * (`baseStats` null) ou sem dado do Pokémon, ele vai para o fim.
  */
 export function sortEntries(list, sort, baseStats) {
   const option = sortOf(sort);
   if (!option || option.value === 'number') return list;
+  if (option.value === 'number-desc') return [...list].reverse();
   if (option.value === 'name') return [...list].sort((a, b) => collator.compare(nameOf(a), nameOf(b)) || byNumber(a, b));
   if (option.value === 'name-desc') return [...list].sort((a, b) => collator.compare(nameOf(b), nameOf(a)) || byNumber(a, b));
+  if (option.value === 'type') {
+    const typeKey = (entry) => (entry.types ?? []).map(typeLabel);
+    return [...list].sort((a, b) => {
+      const [a1 = '', a2 = ''] = typeKey(a);
+      const [b1 = '', b2 = ''] = typeKey(b);
+      return collator.compare(a1, b1) || collator.compare(a2, b2) || byNumber(a, b);
+    });
+  }
   if (!baseStats) return list;
-  const value = (entry) => statsOf(baseStats, entry.id)?.[option.stat] ?? -1;
-  return [...list].sort((a, b) => value(b) - value(a) || byNumber(a, b));
+  const value = (entry) => statsOf(baseStats, entry.id)?.[option.stat] ?? null;
+  return [...list].sort((a, b) => {
+    const va = value(a);
+    const vb = value(b);
+    // Sem dado vai para o fim nas duas direções.
+    if (va === null || vb === null) return (va === null) - (vb === null) || byNumber(a, b);
+    return (option.ascending ? va - vb : vb - va) || byNumber(a, b);
+  });
 }

@@ -16,7 +16,7 @@ describe('rolePhrases', () => {
     expect(rolePhrases(GHOLDENGO_ROLES, { set, smogonStat: GHOLDENGO_STAT, baseStats: BASE_STATS })).toEqual([
       'Speed Control (Choice Scarf em outros sets)',
       'Setup Sweeper (Nasty Plot)',
-      'Wallbreaker (SpA base 133)',
+      'Wallbreaker (AtqE base 133)',
       'Recovery (Recover)',
     ]);
   });

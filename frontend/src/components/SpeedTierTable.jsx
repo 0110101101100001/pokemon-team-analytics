@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { Gauge, Wind } from 'lucide-react';
 import BrushLoader from './BrushLoader';
 import { thumbnailSpriteUrl } from '../services/api';
@@ -67,10 +67,13 @@ function Summary({ speed, place, total }) {
   );
 }
 
+// As mesmas colunas no cabeçalho, nas linhas do meta e na linha do próprio Pokémon.
+const ROW_COLUMNS = 'grid grid-cols-[1.5rem_minmax(0,1fr)_2.75rem_2.75rem] items-center gap-2 px-2 sm:grid-cols-[2rem_minmax(0,1fr)_4rem_3.5rem_5.5rem]';
+
 function MetaRow({ tier, position, onSelect }) {
   const name = formatSlug(tier.entryName);
   return (
-    <li className="grid grid-cols-[1.5rem_minmax(0,1fr)_2.75rem_2.75rem] items-center gap-2 px-2 py-1 sm:grid-cols-[2rem_minmax(0,1fr)_4rem_3.5rem_5.5rem]">
+    <li className={`${ROW_COLUMNS} py-1`}>
       <span className="font-mono text-xs tabular-nums text-ink-soft">{position}</span>
       <button
         type="button"
@@ -90,14 +93,17 @@ function MetaRow({ tier, position, onSelect }) {
   );
 }
 
-const OwnRow = ({ rowRef, name, id, speed }) => (
-  <li ref={rowRef} className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-2 rounded-sm border-[1.5px] sm:grid-cols-[2rem_minmax(0,1fr)_auto] border-vermilion bg-vermilion/10 px-2 py-1">
-    <span aria-hidden="true" className="font-serif text-sm font-black text-vermilion">▶</span>
+// Sem posição nem uso próprios: "—" nas duas colunas, para a velocidade ficar alinhada com as outras linhas.
+const OwnRow = ({ name, id, speed }) => (
+  <li className={`${ROW_COLUMNS} rounded-sm border-[1.5px] border-vermilion bg-vermilion/10 py-1`}>
+    <span className="font-mono text-xs tabular-nums text-vermilion" aria-label="Sem posição">—</span>
     <span className="flex min-w-0 items-center gap-1.5">
       <img src={thumbnailSpriteUrl(id)} alt="" width={32} height={32} className="h-8 w-8 shrink-0 object-contain [image-rendering:pixelated]" />
       <span className="truncate font-reading text-sm font-semibold text-ink">{name}</span>
     </span>
-    <span className="font-mono text-sm font-black tabular-nums text-vermilion">{speed}</span>
+    <span className="hidden text-right font-mono text-xs tabular-nums text-ink-soft sm:block">—</span>
+    <span className="text-right font-mono text-sm font-black tabular-nums text-vermilion">{speed}</span>
+    <span className="text-right font-mono text-xs tabular-nums text-ink-soft">—</span>
   </li>
 );
 
@@ -115,8 +121,6 @@ function SpeedTierTable({ tier, pokemonName, pokemonId, baseSpeed, ownSpreads, e
   const investment = choice && (choice !== 'common' || ownSpread) ? choice : fallback;
   const [scarf, setScarf] = useState(false);
   const [tailwind, setTailwind] = useState(false);
-  const listRef = useRef(null);
-  const ownRef = useRef(null);
 
   const spread = (investment === 'common' ? ownSpread : INVESTMENTS[investment].spread) ?? INVESTMENTS.max.spread;
   const speed = boostedSpeed(speedStat(baseSpeed, spread, tierLevel(tier)), { scarf, tailwind });
@@ -128,16 +132,8 @@ function SpeedTierTable({ tier, pokemonName, pokemonId, baseSpeed, ownSpreads, e
   const insertAt = others.findIndex((candidate) => candidate.speed <= speed);
   const ownIndex = insertAt === -1 ? others.length : insertAt;
 
-  // Mantém a linha destacada à vista dentro da lista, sem rolar a ficha inteira.
-  useLayoutEffect(() => {
-    const list = listRef.current;
-    const row = ownRef.current;
-    if (!list || !row) return;
-    list.scrollTop = row.offsetTop - list.clientHeight / 2 + row.clientHeight / 2;
-  }, [ownIndex, status, tier]);
-
   const ownName = formatSlug(pokemonName);
-  const ownRow = <OwnRow key="own" rowRef={ownRef} name={ownName} id={pokemonId} speed={speed} />;
+  const ownRow = <OwnRow key="own" name={ownName} id={pokemonId} speed={speed} />;
 
   return (
     <section className="space-y-3 rounded-md border border-ink/12 bg-paper p-4">
@@ -174,14 +170,15 @@ function SpeedTierTable({ tier, pokemonName, pokemonId, baseSpeed, ownSpreads, e
       {status === 'ready' && others.length > 0 && (
         <>
           <Summary speed={speed} place={place} total={others.length} />
-          <div className="grid grid-cols-[1.5rem_minmax(0,1fr)_2.75rem_2.75rem] gap-2 border-b border-ink/25 px-2 pb-1 sm:grid-cols-[2rem_minmax(0,1fr)_4rem_3.5rem_5.5rem]">
+          {/* O cabeçalho gruda sob o topo da ficha; a lista rola com a própria ficha, sem rolagem aninhada. */}
+          <div className={`${ROW_COLUMNS} sticky top-[var(--sheet-sticky-h,0px)] z-10 border-b border-ink/25 bg-paper pb-1 pt-2`}>
             <span className={LABEL}>#</span>
             <span className={LABEL}>Pokémon</span>
             <span className={`hidden text-right sm:block ${LABEL}`}>Uso</span>
             <span className={`text-right ${LABEL}`}>Vel.</span>
             <span className={`text-right ${LABEL}`}>Scarf</span>
           </div>
-          <ol ref={listRef} className="relative max-h-96 space-y-0.5 overflow-y-auto overscroll-contain">
+          <ol className="space-y-0.5">
             {others.flatMap((candidate, index) => {
               const row = <MetaRow key={candidate.name} tier={candidate} position={index + 1} onSelect={onSelectPokemon} />;
               return index === ownIndex ? [ownRow, row] : [row];

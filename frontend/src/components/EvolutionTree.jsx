@@ -8,6 +8,7 @@ import {
   REGIONS, applyRegionalLine, detectRegion, inferredRegion, layoutEvolutionChain, withEvolutionConditions,
 } from '../utils/evolution';
 import BrushLoader from './BrushLoader';
+import Sprite from './Sprite';
 
 const BADGE_ICONS = {
   level: TrendingUp,
@@ -33,13 +34,14 @@ const BADGE_ICONS = {
 
 // Tinta das setas: um token de tema, aplicado por `style` (o atributo stroke não lê variáveis CSS).
 const INK = 'var(--muted)';
-const NODE_W = 88;
-const ROW_H = 108;
+// O PNG da PokéAPI tem 96px e aparece em 1×: a caixa do sprite tem 96 + a borda.
+const NODE_W = 104;
+const ROW_H = 152;
 const GAP = 184;
 const PAD_X = 8;
 const PAD_TOP = 26;
 const PAD_BOTTOM = 6;
-const SPRITE_R = 28;
+const SPRITE_R = 50;
 const SPRITE_CY = SPRITE_R;
 const LABEL_SPAN = 0.68;
 const STAGE_LABELS = ['Forma base', '1ª evolução', '2ª evolução', '3ª evolução'];
@@ -76,7 +78,7 @@ const EvolutionBadge = memo(function EvolutionBadge({ icon, text }) {
 // Espécies cuja variedade padrão tem outro nome ("lycanroc" → "lycanroc-midday") só abrem pelo nome da variedade.
 const defaultVarietyOf = (species) => species?.varieties?.find((v) => v.is_default)?.pokemon.name;
 
-const SpeciesNode = memo(function SpeciesNode({ node, current, onSelect }) {
+const SpeciesNode = memo(function SpeciesNode({ node, current, shiny = false, onSelect }) {
   const regional = Boolean(node.regionLabel);
   const ring = current
     ? 'border-olive shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_18%,transparent)]'
@@ -107,14 +109,7 @@ const SpeciesNode = memo(function SpeciesNode({ node, current, onSelect }) {
         }`}
         style={{ width: SPRITE_R * 2, height: SPRITE_R * 2 }}
       >
-        <img
-          src={thumbnailSpriteUrl(node.spriteId ?? node.speciesId)}
-          alt=""
-          width={48}
-          height={48}
-          loading="lazy"
-          className="object-contain md:drop-shadow-sm"
-        />
+        <Sprite src={thumbnailSpriteUrl(node.spriteId ?? node.speciesId, { shiny })} natural={96} scale={1} />
         {regional && (
           <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-1.5 rounded-sm bg-olive-deep text-xs font-bold text-page shadow-2xs">
             {node.regionLabel}
@@ -154,7 +149,8 @@ function useChainSpecies(baseLayout) {
   return state.key === key ? state.speciesByName : null;
 }
 
-function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, onSelectPokemon }) {
+// `shiny`: com o shiny ligado na ficha, a árvore inteira aparece shiny.
+function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, shiny = false, onSelectPokemon }) {
   const uid = useId();
   const baseLayout = useMemo(() => layoutEvolutionChain(chain), [chain]);
   const speciesByName = useChainSpecies(baseLayout);
@@ -200,7 +196,7 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, onSe
     return (
       <div className="flex items-center gap-4 py-2">
         <div className="relative shrink-0" style={{ width: NODE_W, height: ROW_H - PAD_TOP + 8 }}>
-          <SpeciesNode node={{ ...layout.nodes[0], stage: 0, row: 0 }} current />
+          <SpeciesNode node={{ ...layout.nodes[0], stage: 0, row: 0 }} current shiny={shiny} />
         </div>
         <p className="text-xs text-umber">Esta espécie não evolui.</p>
       </div>
@@ -280,7 +276,7 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, onSe
         })}
 
         {layout.nodes.map((node) => (
-          <SpeciesNode key={node.id} node={node} current={node.id === currentSpecies} onSelect={handleSelect} />
+          <SpeciesNode key={node.id} node={node} current={node.id === currentSpecies} shiny={shiny} onSelect={handleSelect} />
         ))}
       </div>
       </div>

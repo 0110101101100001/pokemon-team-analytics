@@ -1,16 +1,8 @@
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { fetchPokemonEncounters } from '../services/api';
-import { groupEncountersByVersion } from '../utils/encounters';
+import { RARITY_STYLES, groupEncountersByVersion } from '../utils/encounters';
 import BrushLoader from './BrushLoader';
-
-const RARITY_STYLES = {
-  guaranteed: 'bg-ink text-page border-ink',
-  common: 'bg-olive/15 text-olive-ink border-olive/30',
-  uncommon: 'bg-secondary-icon/20 text-umber border-secondary-icon/40',
-  rare: 'bg-danger/10 text-danger border-danger/25',
-  'very-rare': 'bg-danger/20 font-bold text-danger border-danger/50',
-};
 
 const EncounterLocation = memo(function EncounterLocation({ location }) {
   return (
@@ -46,7 +38,7 @@ const EncounterGroup = memo(function EncounterGroup({ group, open, onToggle }) {
   const panelId = `encounters-${group.key}`;
 
   return (
-    <div className="rounded-md border border-ink/15 bg-paper overflow-hidden">
+    <div data-encounter-group={group.key} className="scroll-mt-28 rounded-md border border-ink/15 bg-paper overflow-hidden">
       <button
         type="button"
         onClick={() => onToggle(group.key)}
@@ -73,9 +65,11 @@ const EncounterGroup = memo(function EncounterGroup({ group, open, onToggle }) {
   );
 });
 
-function PokemonEncounters({ pokemonId }) {
+/** `focusKey`: jogo que abre já aberto, com a seção rolada até ele (vindo do "Onde encontrar" de um item). */
+function PokemonEncounters({ pokemonId, focusKey = null }) {
   const [state, setState] = useState({ status: 'loading', groups: [] });
   const [openKey, setOpenKey] = useState(null);
+  const rootRef = useRef(null);
 
   useEffect(() => {
     if (!pokemonId) return;
@@ -98,8 +92,19 @@ function PokemonEncounters({ pokemonId }) {
 
   const { status, groups } = state;
 
+  // Com os jogos carregados, abre o pedido e rola até ele (ou até a seção, se o Pokémon não aparece nesse jogo).
+  useEffect(() => {
+    if (!focusKey || status !== 'ready') return;
+    const found = groups.some((group) => group.key === focusKey);
+    if (found) setOpenKey(focusKey);
+    requestAnimationFrame(() => {
+      const target = (found && rootRef.current?.querySelector(`[data-encounter-group="${focusKey}"]`)) || rootRef.current;
+      target?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  }, [focusKey, status, groups]);
+
   return (
-    <div className="paper-card paper-card-quiet space-y-3 p-4 sm:p-5">
+    <div ref={rootRef} className="paper-card paper-card-quiet scroll-mt-28 space-y-3 p-4 sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-serif text-base font-bold tracking-tight text-ink">Onde encontrar</h3>
         {status === 'ready' && groups.length > 0 && (

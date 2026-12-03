@@ -68,6 +68,10 @@
     --type-steel-text: var(--fixed-light);
     --type-fairy: #b9708f;
     --type-fairy-text: var(--fixed-dark);
+    /* Tera Stellar: um degradê com tipos escuros (texto claro passa em todos); a lista do select só aceita cor sólida. */
+    --type-stellar: #4a4fa0;
+    --type-stellar-text: var(--fixed-light);
+    --type-stellar-gradient: linear-gradient(90deg, #2f5f8a, #4a4fa0 25%, #6b3a7d 45%, #a74b70 65%, #b8402a 85%, #56643a);
     /* Tubos de tinta do ateliê. */
     --paint-pistachio: var(--header-underline);
     --paint-cobalt: var(--focus);
@@ -84,6 +88,8 @@
 
   html {
     scroll-behavior: smooth;
+    /* O header é fixo: âncoras e foco param abaixo dele. */
+    scroll-padding-top: var(--app-header-h, 136px);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1097,95 +1103,138 @@
     color: var(--chip-text);
   }
 
+  /* Select que mostra um tipo escolhido (o Tera da Calculadora): o campo fechado ganha a cor do tipo. */
+  select[data-type] {
+    background-color: var(--chip-bg);
+    color: var(--chip-text);
+    border-color: var(--chip-bg);
+  }
+
   .type-chip[data-type='normal'],
-  option[data-type='normal'] {
+  option[data-type='normal'],
+  select[data-type='normal'] {
     --chip-bg: var(--type-normal);
     --chip-text: var(--type-normal-text);
   }
   .type-chip[data-type='fire'],
-  option[data-type='fire'] {
+  option[data-type='fire'],
+  select[data-type='fire'] {
     --chip-bg: var(--type-fire);
     --chip-text: var(--type-fire-text);
   }
   .type-chip[data-type='water'],
-  option[data-type='water'] {
+  option[data-type='water'],
+  select[data-type='water'] {
     --chip-bg: var(--type-water);
     --chip-text: var(--type-water-text);
   }
   .type-chip[data-type='electric'],
-  option[data-type='electric'] {
+  option[data-type='electric'],
+  select[data-type='electric'] {
     --chip-bg: var(--type-electric);
     --chip-text: var(--type-electric-text);
   }
   .type-chip[data-type='grass'],
-  option[data-type='grass'] {
+  option[data-type='grass'],
+  select[data-type='grass'] {
     --chip-bg: var(--type-grass);
     --chip-text: var(--type-grass-text);
   }
   .type-chip[data-type='ice'],
-  option[data-type='ice'] {
+  option[data-type='ice'],
+  select[data-type='ice'] {
     --chip-bg: var(--type-ice);
     --chip-text: var(--type-ice-text);
   }
   .type-chip[data-type='fighting'],
-  option[data-type='fighting'] {
+  option[data-type='fighting'],
+  select[data-type='fighting'] {
     --chip-bg: var(--type-fighting);
     --chip-text: var(--type-fighting-text);
   }
   .type-chip[data-type='poison'],
-  option[data-type='poison'] {
+  option[data-type='poison'],
+  select[data-type='poison'] {
     --chip-bg: var(--type-poison);
     --chip-text: var(--type-poison-text);
   }
   .type-chip[data-type='ground'],
-  option[data-type='ground'] {
+  option[data-type='ground'],
+  select[data-type='ground'] {
     --chip-bg: var(--type-ground);
     --chip-text: var(--type-ground-text);
   }
   .type-chip[data-type='flying'],
-  option[data-type='flying'] {
+  option[data-type='flying'],
+  select[data-type='flying'] {
     --chip-bg: var(--type-flying);
     --chip-text: var(--type-flying-text);
   }
   .type-chip[data-type='psychic'],
-  option[data-type='psychic'] {
+  option[data-type='psychic'],
+  select[data-type='psychic'] {
     --chip-bg: var(--type-psychic);
     --chip-text: var(--type-psychic-text);
   }
   .type-chip[data-type='bug'],
-  option[data-type='bug'] {
+  option[data-type='bug'],
+  select[data-type='bug'] {
     --chip-bg: var(--type-bug);
     --chip-text: var(--type-bug-text);
   }
   .type-chip[data-type='rock'],
-  option[data-type='rock'] {
+  option[data-type='rock'],
+  select[data-type='rock'] {
     --chip-bg: var(--type-rock);
     --chip-text: var(--type-rock-text);
   }
   .type-chip[data-type='ghost'],
-  option[data-type='ghost'] {
+  option[data-type='ghost'],
+  select[data-type='ghost'] {
     --chip-bg: var(--type-ghost);
     --chip-text: var(--type-ghost-text);
   }
   .type-chip[data-type='dragon'],
-  option[data-type='dragon'] {
+  option[data-type='dragon'],
+  select[data-type='dragon'] {
     --chip-bg: var(--type-dragon);
     --chip-text: var(--type-dragon-text);
   }
   .type-chip[data-type='dark'],
-  option[data-type='dark'] {
+  option[data-type='dark'],
+  select[data-type='dark'] {
     --chip-bg: var(--type-dark);
     --chip-text: var(--type-dark-text);
   }
   .type-chip[data-type='steel'],
-  option[data-type='steel'] {
+  option[data-type='steel'],
+  select[data-type='steel'] {
     --chip-bg: var(--type-steel);
     --chip-text: var(--type-steel-text);
   }
   .type-chip[data-type='fairy'],
-  option[data-type='fairy'] {
+  option[data-type='fairy'],
+  select[data-type='fairy'] {
     --chip-bg: var(--type-fairy);
     --chip-text: var(--type-fairy-text);
+  }
+  .type-chip[data-type='stellar'],
+  option[data-type='stellar'],
+  select[data-type='stellar'] {
+    --chip-bg: var(--type-stellar);
+    --chip-text: var(--type-stellar-text);
+  }
+  .type-chip[data-type='stellar'] {
+    background-image: var(--type-stellar-gradient);
+  }
+  /* No select, o degradê vai por baixo da gota do marcador (clara, como o texto). */
+  select[data-type='stellar'] {
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath fill='%23F7F1E5' d='M1 2.5C4 1.6 8 1.4 11 2.2c.9.3 1 1.2.4 1.9L7 9.4c-.6.7-1.5.7-2-.1L.6 4.2C.1 3.5.3 2.7 1 2.5z'/%3E%3C/svg%3E"),
+      var(--type-stellar-gradient);
+    background-repeat: no-repeat;
+    background-position: right 0.5rem center, 0 0;
+    background-size: 0.7rem 0.6rem, 100% 100%;
   }
 
   /* Carimbo (selo Smogon): retângulo com contorno e uma cor só, sem fundo. */
@@ -1508,5 +1557,122 @@
     opacity: 0.22;
     -webkit-mask: var(--silhouette) center / 80px 80px no-repeat;
     mask: var(--silhouette) center / 80px 80px no-repeat;
+  }
+}
+
+/*
+  Header recolhido numa seção com filtros: ficam só a navegação e a busca, em uma linha de no máximo 72px. A busca é o
+  campo marcado com data-toolbar-search; o resto da toolbar some até o header abrir de novo (o painel de filtros
+  avançados aberto mantém a toolbar inteira). Fora de camada, para valer sobre os utilitários de display.
+*/
+.app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters)) {
+  --collapsed-search-w: min(330px, 42vw);
+}
+
+.app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters))
+  [data-toolbar-slot] *:not([data-toolbar-search], [data-toolbar-search] *, :has([data-toolbar-search])) {
+  display: none !important;
+}
+
+.app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters)) [data-toolbar-slot] > * {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* Celular: a navegação mora na barra de baixo, então o header recolhido é só a busca. */
+@media (max-width: 639px) {
+  .app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters)) .header-bar {
+    display: none;
+  }
+
+  .app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters)) .header-tools {
+    padding-block: 4px;
+  }
+}
+
+@media (min-width: 640px) {
+  /* A busca sobe para a linha da navegação, no canto direito, sobre o papel escuro. */
+  .app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters)) .header-tools {
+    --header: inherit;
+    --header-ink: inherit;
+    --header-solid: inherit;
+    --header-underline: inherit;
+    --header-accent-text: inherit;
+    --header-placeholder: inherit;
+    --field-border: inherit;
+    --control-border: inherit;
+    --kbd-text: inherit;
+    --kbd-border: inherit;
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    z-index: 20;
+    width: var(--collapsed-search-w);
+    color: inherit;
+    background: transparent;
+  }
+
+  .app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters)) .header-tools::before,
+  .app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters)) .header-tools::after {
+    display: none;
+  }
+
+  .app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters)) .header-tools > .page-container {
+    width: 100%;
+    padding-bottom: 0;
+  }
+
+  .app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters)) [data-toolbar-slot] {
+    margin-top: 0;
+  }
+
+  /* A conta some enquanto a busca ocupa o lugar dela; no xl a caixa mantém a largura e o menu não sai do lugar. */
+  .app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters)) .header-actions {
+    visibility: hidden;
+  }
+}
+
+/* Abaixo do xl o menu tem linha própria: recolhido, a logo e a conta saem e o menu sobe, com folga para a busca. */
+@media (min-width: 640px) and (max-width: 1279px) {
+  .app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters)) :is(.header-brand, .header-actions) {
+    display: none;
+  }
+
+  .app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters)) .header-nav {
+    padding-right: calc(var(--collapsed-search-w) - clamp(16px, 3vw, 48px));
+  }
+}
+
+/*
+  Cabeçalho de tabela que gruda enquanto a página (ou a ficha) rola: abaixo do header do site ou, dentro da ficha, do
+  topo dela (--sheet-sticky-h, medido em PokemonDrawer). Sem rolagem própria na tabela. Números das tabelas: algarismos
+  de largura fixa.
+*/
+@layer components {
+  .sticky-head-cell,
+  .sticky-head th {
+    position: sticky;
+    top: var(--sheet-sticky-h, var(--app-header-h, 0px));
+    z-index: 5;
+    background-color: var(--surface);
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+
+  table td.text-right,
+  table th.text-right {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/*
+  Telas de toque: todo controle tem pelo menos 44px de altura (abas de geração, chips, botões de ícone). Fora de camada,
+  para valer sobre h-8/h-9 dos utilitários. `data-touch-compact` dispensa um controle que já fica dentro de uma área
+  de toque maior.
+*/
+@media (pointer: coarse) {
+  :is(button, select, summary, [role='button'], [role='tab'], a.btn-action, a.btn-outline):not([data-touch-compact]) {
+    min-height: 44px;
   }
 }

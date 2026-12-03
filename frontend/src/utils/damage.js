@@ -499,6 +499,8 @@ export function calculateDamage({ attacker: user, defender: target, move, field,
     max: rolls.at(-1) * hits + (extraRolls?.at(-1) ?? 0),
     typeMultiplier,
     stab,
+    // Multiplicador do STAB (1 = sem; 1,5; 2 com Tera do mesmo tipo ou Adaptability; 2,25; 1,2 no Tera Stellar).
+    stabMultiplier: Math.round((stabMod / ONE) * 100) / 100,
     crit,
     hp,
     moveType,

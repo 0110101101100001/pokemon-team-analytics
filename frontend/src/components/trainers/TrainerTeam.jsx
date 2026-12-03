@@ -3,29 +3,28 @@ import { FittedSprite } from '../PokemonCard';
 import MOVE_LIST from '../../data/moves.json';
 import { thumbnailSpriteUrl, toPokeApiSlug } from '../../services/api';
 import { DAMAGE_CLASS_LABELS } from '../moves/moveTableStyles';
-import { formatSlug } from '../../utils/filters';
+import { typeLabel } from '../../i18n/labels';
 
 // Tipo e categoria de cada golpe (data/moves.json: [slug, tipo, categoria, ...]), sem ir à PokéAPI.
 const MOVE_INFO = new Map(MOVE_LIST.map(([slug, type, damageClass]) => [slug, { type, damageClass }]));
 // Área do sprite no card do time: 64px, o Pokémon recortado ocupa ~70% dela.
 const SPRITE_BOX = { w: 64, h: 64 };
 
-/** Golpe do time: chip com a faixa na cor do tipo; abre a ficha do golpe. */
+/** Golpe do time: chip tingido com a cor do tipo (borda grossa à esquerda e fundo claro); abre a ficha do golpe. */
 function MoveChip({ name, onSelect }) {
   const info = MOVE_INFO.get(toPokeApiSlug(name));
-  const detail = info ? `${formatSlug(info.type)} · ${DAMAGE_CLASS_LABELS[info.damageClass] ?? info.damageClass}` : null;
+  const detail = info ? `${typeLabel(info.type)} · ${DAMAGE_CLASS_LABELS[info.damageClass] ?? info.damageClass}` : null;
   return (
     <button
       type="button"
       onClick={() => onSelect(name)}
       title={detail ? `${name} (${detail})` : name}
-      className="flex h-9 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-sm border border-ink/25 bg-surface px-2 text-left font-reading text-[13px] text-ink transition-colors hover:border-ink hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text max-sm:h-11"
+      className="flex h-9 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-sm border border-l-4 border-ink/25 px-2 text-left font-reading text-[13px] text-ink transition-[filter,border-color] hover:border-ink hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text max-sm:h-11"
+      style={info ? {
+        borderLeftColor: `var(--type-${info.type})`,
+        backgroundColor: `color-mix(in srgb, var(--type-${info.type}) 14%, var(--surface))`,
+      } : { backgroundColor: 'var(--surface)' }}
     >
-      <span
-        aria-hidden="true"
-        className="h-4 w-1 shrink-0 rounded-full"
-        style={{ backgroundColor: info ? `var(--type-${info.type})` : 'var(--border)' }}
-      />
       <span className="min-w-0 truncate">{name}</span>
       {detail && <span className="sr-only">, {detail}</span>}
     </button>

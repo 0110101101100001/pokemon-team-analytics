@@ -54,15 +54,16 @@ function Illustration() {
  * Estado sem conteúdo: lista vazia, busca sem resultado, falha de rede, página inexistente. Os textos vêm de
  * copy/states.js pela chave `copy` (`values` preenche os marcadores); a ilustração é a mesma em todos.
  * `action`: { onClick } ou { href }, com o rótulo do próprio estado; sem `action` (ou sem rótulo), sem botão.
- * `role`: 'status' (vazio) ou 'alert' (erro). `children` entra depois do botão (a busca da 404).
+ * `role`: 'status' (vazio) ou 'alert' (erro). `children` entra depois do botão (a busca da 404). `titleAs`: 'h1' quando o
+ * estado é a página inteira (404).
  */
-function EmptyState({ copy = 'pokedexSearch', values, action, role = 'status', className = 'py-16', children }) {
+function EmptyState({ copy = 'pokedexSearch', values, action, role = 'status', className = 'py-16', titleAs: Title = 'p', children }) {
   const text = stateCopy(copy, values);
   const label = action?.label ?? text.action;
   return (
     <div role={role} className={`col-span-full flex flex-col items-center justify-center text-center ${className}`}>
       <Illustration />
-      <p className="mt-4 font-serif text-xl font-bold leading-tight text-ink">{text.title}</p>
+      <Title className="mt-4 font-serif text-xl font-bold leading-tight text-ink">{text.title}</Title>
       {text.description && <p className="mt-1.5 max-w-sm font-reading text-sm text-ink-soft">{text.description}</p>}
       {action && label && (action.href
         ? <a href={action.href} className="btn-action mt-5">{label}</a>

@@ -1,10 +1,12 @@
 import { memo, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, Languages, Loader2, Package, Sparkles, Swords, TriangleAlert, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Loader2, Package, Sparkles, Swords, TriangleAlert, X } from 'lucide-react';
 import PokemonTypeBadge from './PokemonTypeBadge';
 import { fetchAbilityInfo, fetchItemInfo, fetchMoveInfo, thumbnailSpriteUrl, toPokeApiSlug } from '../services/api';
 import { formatSlug } from '../utils/filters';
 import { evolutionConditionLabel } from '../utils/itemData';
+import { RARITY_STYLES } from '../utils/encounters';
+import { MOVE_GAMES } from '../utils/moveGames';
 import { useModalBehavior } from '../hooks/useModalBehavior';
 
 const KINDS = {
@@ -54,60 +56,165 @@ const ATTRIBUTES = {
   ],
   item: (info) => [
     ['Categoria', info.category && formatSlug(info.category)],
+    ['Fling', info.flingPower && (
+      <>
+        Poder {info.flingPower}
+        {info.flingEffect && (
+          <span className="block font-reading text-xs font-normal text-ink-soft">{FLING_EFFECTS[info.flingEffect] ?? formatSlug(info.flingEffect)}</span>
+        )}
+      </>
+    )],
   ],
 };
 
-// Nomes das versões como aparecem nas capas; o restante vem do slug ("omega-ruby" → "Omega Ruby").
-const VERSION_LABELS = {
-  firered: 'FireRed',
-  leafgreen: 'LeafGreen',
-  heartgold: 'HeartGold',
-  soulsilver: 'SoulSilver',
-  xd: 'XD',
-  'red-japan': 'Red (JP)',
-  'green-japan': 'Green (JP)',
-  'blue-japan': 'Blue (JP)',
-  'lets-go-pikachu': "Let's Go Pikachu",
-  'lets-go-eevee': "Let's Go Eevee",
-  'the-isle-of-armor-sword': 'Isle of Armor (Sword)',
-  'the-isle-of-armor-shield': 'Isle of Armor (Shield)',
-  'the-crown-tundra-sword': 'Crown Tundra (Sword)',
-  'the-crown-tundra-shield': 'Crown Tundra (Shield)',
-  'the-teal-mask-scarlet': 'Teal Mask (Scarlet)',
-  'the-teal-mask-violet': 'Teal Mask (Violet)',
-  'the-indigo-disk-scarlet': 'Indigo Disk (Scarlet)',
-  'the-indigo-disk-violet': 'Indigo Disk (Violet)',
-  'legends-za': 'Legends: Z-A',
-  'legends-arceus': 'Legends: Arceus',
-  'black-2': 'Black 2',
-  'white-2': 'White 2',
+
+// O que acontece com o alvo quando o item é arremessado com Fling.
+const FLING_EFFECTS = {
+  'badly-poison': 'Envenena gravemente o alvo',
+  burn: 'Queima o alvo',
+  'berry-effect': 'O alvo recebe o efeito da Berry',
+  'herb-effect': 'O alvo recebe o efeito da erva',
+  paralyze: 'Paralisa o alvo',
+  poison: 'Envenena o alvo',
+  flinch: 'Faz o alvo recuar',
 };
 
-const versionLabel = (slug) => VERSION_LABELS[slug] ?? formatSlug(slug);
+// Atributos do item na PokéAPI que viram etiqueta; os outros (holdable, countable, underground...) ficam de fora.
+const ITEM_ATTRIBUTES = {
+  consumable: 'Consumível',
+  'usable-in-battle': 'Usável em batalha',
+  'usable-overworld': 'Usável fora de batalha',
+};
 
-/** Pokémon selvagens que seguram o item em cada jogo, com a chance de estar segurando. */
-function HeldBySection({ groups }) {
+/** Etiquetas curtas com o que se pode fazer com o item. */
+function ItemAttributes({ attributes }) {
+  const shown = (attributes ?? []).filter((name) => ITEM_ATTRIBUTES[name]);
+  if (shown.length === 0) return null;
+  return (
+    <ul aria-label="Atributos do item" className="flex flex-wrap gap-1.5">
+      {shown.map((name) => (
+        <li key={name} className="rounded-sm border-[1.5px] border-ink/50 bg-paper-2 px-2 py-0.5 font-reading text-xs font-semibold text-ink">
+          {ITEM_ATTRIBUTES[name]}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Um jogo do "Onde encontrar" do item: fechado mostra o nome e quantos Pokémon; aberto, quem segura e a chance. */
+function HeldByGame({ group, open, onToggle, onSelect }) {
+  const panelId = useId();
+  const count = group.holders.length;
+  return (
+    <li className="overflow-hidden rounded-sm border-[1.5px] border-ink/70 bg-paper-2">
+      <button
+        type="button"
+        onClick={() => onToggle(group.key)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left transition-colors hover:bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-text"
+      >
+        <span className="font-reading text-sm font-semibold text-ink">{group.label}</span>
+        <span className="flex shrink-0 items-center gap-2">
+          <span className="font-reading text-xs text-ink-soft">{count} Pokémon</span>
+          <ChevronDown className={`h-4 w-4 text-ink-soft transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </span>
+      </button>
+      {open && (
+        <ul id={panelId} className="grid grid-cols-1 gap-1.5 border-t border-ink/15 p-2 sm:grid-cols-2">
+          {group.holders.map(({ name, id, chance, rarity, exclusiveTo }) => {
+            const content = (
+              <>
+              <img src={thumbnailSpriteUrl(id)} alt="" width={32} height={32} loading="lazy" decoding="async" className="h-8 w-8 shrink-0 object-contain [image-rendering:pixelated]" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-reading text-sm font-semibold text-ink">{formatSlug(name)}</span>
+                {exclusiveTo && <span className="block font-reading text-xs text-ink-soft">Só em {exclusiveTo.join(', ')}</span>}
+              </span>
+              <span className={`shrink-0 rounded-sketch border px-1.5 py-0.5 text-xs font-semibold ${RARITY_STYLES[rarity.tone]}`}>
+                {rarity.label} <span className="font-mono tabular-nums">{chance}%</span>
+              </span>
+              </>
+            );
+            const box = 'flex w-full items-center gap-2 rounded-sm border border-ink/15 bg-paper px-2 py-1.5 text-left';
+            return (
+              <li key={name}>
+                {/* Clicando, abre a ficha do Pokémon no "Onde encontrar", já neste jogo. */}
+                {onSelect ? (
+                  <button
+                    type="button"
+                    onClick={() => onSelect(name, group.key)}
+                    title={`Onde encontrar ${formatSlug(name)} em ${group.label}`}
+                    className={`${box} cursor-pointer transition-colors hover:border-ink hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text`}
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <div className={box}>{content}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+/**
+ * Onde encontrar o item: os Pokémon selvagens que o seguram, jogo a jogo, do mais antigo ao mais novo, como o
+ * "Onde encontrar" dos Pokémon. A PokéAPI não tem os itens no chão nem os das lojas; só este dado.
+ */
+function HeldBySection({ groups, onSelect }) {
+  const [openKey, setOpenKey] = useState(null);
+  const toggle = (key) => setOpenKey((current) => (current === key ? null : key));
   if (groups.length === 0) return null;
   return (
     <section className="space-y-2">
-      <h3 className="border-b border-ink/30 pb-1 font-reading text-xs font-semibold text-ink-soft">Onde encontrar</h3>
-      <p className="font-reading text-sm text-ink-soft">Segurado por Pokémon selvagens; capture ou use Thief/Covet para pegar.</p>
-      <ul className="space-y-2">
-        {groups.map(({ versions, holders }) => (
-          <li key={versions.join(',')} className="rounded-sm border-[1.5px] border-ink/70 bg-paper-2 px-3 py-2">
-            <p className="font-reading text-sm font-semibold text-ink">{versions.map(versionLabel).join(' · ')}</p>
-            <ul className="mt-1.5 flex flex-wrap gap-1.5">
-              {holders.map(({ name, id, rarity }) => (
-                <li key={name} className="flex items-center gap-1 rounded-sm border-[1.5px] border-ink/50 bg-paper py-0.5 pl-0.5 pr-2">
-                  <img src={thumbnailSpriteUrl(id)} alt="" width={24} height={24} loading="lazy" decoding="async" className="h-6 w-6 object-contain" />
-                  <span className="font-reading text-sm font-medium text-ink">{formatSlug(name)}</span>
-                  <span className="font-mono text-xs font-bold tabular-nums text-accent-text">{rarity}%</span>
-                </li>
-              ))}
-            </ul>
-          </li>
+      <div className="flex items-baseline justify-between gap-2 border-b border-ink/30 pb-1">
+        <h3 className="font-reading text-xs font-semibold text-ink-soft">Onde encontrar</h3>
+        <span className="font-reading text-xs text-ink-soft">{groups.length} {groups.length === 1 ? 'jogo' : 'jogos'}</span>
+      </div>
+      <p className="font-reading text-sm text-ink-soft">Segurado por Pokémon selvagens: capture ou use Thief/Covet para pegar.</p>
+      <ul className="space-y-1.5">
+        {groups.map((group) => (
+          <HeldByGame key={group.key} group={group} open={openKey === group.key} onToggle={toggle} onSelect={onSelect} />
         ))}
       </ul>
+    </section>
+  );
+}
+
+// Nome do jogo de um version group da PokéAPI ("black-white" → "Black / White").
+const versionGroupLabel = (group) => MOVE_GAMES.find((game) => game.groups.includes(group))?.label ?? formatSlug(group);
+
+/**
+ * Como a habilidade mudou entre os jogos: primeiro o efeito de hoje, depois os antigos, do mais recente ao mais
+ * antigo ("Antes de Black / White: ...").
+ */
+function ChangesSection({ current, changes }) {
+  if (!changes?.length) return null;
+  const entries = [
+    { key: 'now', label: 'Hoje', effect: current },
+    ...changes.map((change) => ({
+      key: change.versionGroup,
+      label: change.versionGroup ? `Antes de ${versionGroupLabel(change.versionGroup)}` : 'Antes',
+      effect: change.effect,
+    })),
+  ].filter((entry) => entry.effect);
+  return (
+    <section className="space-y-2">
+      <h3 className="flex items-baseline justify-between gap-2 border-b border-ink/30 pb-1 font-reading text-xs font-semibold text-ink-soft">
+        Mudanças entre gerações
+        {entries.some((entry) => entry.effect.lang === 'en') && <span className="font-normal">texto em inglês</span>}
+      </h3>
+      <ol className="space-y-1.5">
+        {entries.map(({ key, label, effect }, index) => (
+          <li key={key} className={`rounded-sm border-[1.5px] px-3 py-2 ${index === 0 ? 'border-ink/70 bg-paper-2' : 'border-ink/25 bg-paper'}`}>
+            <p className={`font-reading text-xs font-semibold ${index === 0 ? 'text-ink' : 'text-ink-soft'}`}>{label}</p>
+            <p lang={effect.lang} className="mt-0.5 font-reading text-sm leading-relaxed text-ink">{effect.text}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -149,16 +256,22 @@ function EvolutionSection({ evolutions }) {
 const attributesFor = (info) =>
   ATTRIBUTES[info.kind](info).filter(([, value]) => value != null && value !== false);
 
+const LANGUAGE_NOTE = { en: 'texto em inglês' };
+
 function TextBlock({ title, entries }) {
   const shown = entries.filter(Boolean);
   if (shown.length === 0) return null;
+  const note = LANGUAGE_NOTE[shown.find((entry) => LANGUAGE_NOTE[entry.lang])?.lang];
   return (
     <section className="space-y-1.5">
-      <h3 className="border-b border-ink/30 pb-1 font-reading text-xs font-semibold text-ink-soft">{title}</h3>
+      <h3 className="flex items-baseline justify-between gap-2 border-b border-ink/30 pb-1 font-reading text-xs font-semibold text-ink-soft">
+        {title}
+        {note && <span className="font-normal">{note}</span>}
+      </h3>
       {shown.map((entry, index) => (
         <p
           key={entry.text}
-          lang={entry.translated ? 'pt-BR' : 'en'}
+          lang={entry.lang}
           className={`whitespace-pre-line font-reading text-[15px] leading-relaxed ${
             index === 0 && shown.length > 1 ? 'font-semibold text-ink' : 'text-ink'
           }`}
@@ -174,7 +287,7 @@ function TextBlock({ title, entries }) {
  * Modal de detalhes de um golpe, habilidade ou item. `name` aceita o slug da PokéAPI ("kings-shield")
  * ou o nome de exibição da Smogon ("King's Shield").
  */
-function MoveAbilityModal({ kind, name, onClose }) {
+function MoveAbilityModal({ kind, name, onClose, onSelectHolder }) {
   const { label, icon: Icon, load } = KINDS[kind];
   const slug = toPokeApiSlug(name);
   const [state, setState] = useState({ status: 'loading', info: null });
@@ -193,9 +306,7 @@ function MoveAbilityModal({ kind, name, onClose }) {
   useModalBehavior(onClose, closeRef);
 
   const { status, info } = state;
-  const title = info?.name ?? { text: formatSlug(slug), translated: false };
-  const texts = info ? [info.name, info.description, info.shortEffect, info.effect].filter(Boolean) : [];
-  const untranslated = texts.some((entry) => !entry.translated);
+  const title = info?.name ?? { text: formatSlug(slug), lang: 'en' };
   // Nos itens o efeito completo só repete o resumo com o contexto de uso na frente ("Used on a party Pokémon: ...");
   // nos golpes e habilidades a PokéAPI às vezes repete o resumo como efeito completo.
   const repeatsSummary = (kind === 'item' && info?.shortEffect) || info?.effect?.text === info?.shortEffect?.text;
@@ -225,7 +336,7 @@ function MoveAbilityModal({ kind, name, onClose }) {
             <p className="font-hand text-lg leading-none text-ink-soft">{label}</p>
             <h2
               id={titleId}
-              lang={title.translated ? 'pt-BR' : 'en'}
+              lang={title.lang}
               className="mt-0.5 font-serif text-2xl font-black capitalize leading-tight tracking-tight text-ink"
             >
               {title.text}
@@ -267,21 +378,16 @@ function MoveAbilityModal({ kind, name, onClose }) {
                   </div>
                 ))}
               </dl>
+              {info.kind === 'item' && <ItemAttributes attributes={info.attributes} />}
 
               <TextBlock title="Descrição" entries={[info.description]} />
               <TextBlock title="Efeito em batalha" entries={[info.shortEffect, detailedEffect]} />
+              <ChangesSection current={info.shortEffect ?? info.effect} changes={info.changes} />
               <EvolutionSection evolutions={info.evolutions} />
-              {info.heldBy && <HeldBySection groups={info.heldBy} />}
+              {info.heldBy && <HeldBySection groups={info.heldBy} onSelect={onSelectHolder} />}
 
               {!info.description && !info.shortEffect && !info.effect && (
                 <p className="font-reading text-sm text-ink-soft">A PokéAPI ainda não tem descrição para este registro.</p>
-              )}
-
-              {untranslated && (
-                <p className="flex items-start gap-1.5 border-t border-ink/30 pt-3 font-reading text-xs leading-snug text-ink-soft">
-                  <Languages className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  A PokéAPI ainda não tem tradução em português para este texto; ele aparece em inglês.
-                </p>
               )}
             </>
           )}

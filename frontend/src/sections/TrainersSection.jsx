@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import LoadError from '../components/LoadError';
 import { ActiveFilters } from '../components/FiltersBar';
 import GenerationNav, { jumpBarHeight, scrollToElement } from '../components/GenerationNav';
-import BrushLoader from '../components/BrushLoader';
-import TrainerCard from '../components/trainers/TrainerCard';
+import TrainerCard, { TrainerCardSkeleton } from '../components/trainers/TrainerCard';
+import GenerationPlate from '../components/GenerationPlate';
 import TrainerModal from '../components/trainers/TrainerModal';
 import { HeaderSearch, HeaderSelect, OPTION_CLASS } from '../components/layout/HeaderControls';
 import HeaderToolbar from '../components/layout/HeaderToolbar';
@@ -16,18 +16,20 @@ import { getHeaderHeight } from '../components/layout/headerHeight';
 import { useHashOverlay, useHashRoute } from '../hooks/useHashPath';
 import { formatHash, navigateHash } from '../navigation/hashRoute';
 import { trainerHref } from '../navigation/sections';
-import { formatSlug } from '../utils/filters';
 import { usePreferences } from '../preferences/usePreferences';
 import EmptyState from '../components/EmptyState';
 import {
-  FILTER_GROUPS, MIXED_TYPE, REGIONS, createNameMatcher, gamesOf, matchingBattles, regionGeneration, regionsOf, roleLabel, rolesOf,
+  FILTER_GROUPS, MIXED_TYPE, REGIONS, createNameMatcher, gamesOf, matchingBattles, regionGeneration, regionsOf, roleLabel, rolesOf, sortByMatchedBattle,
 } from '../utils/trainers';
+import { typeLabel } from '../i18n/labels';
 
 const SEARCH_DEBOUNCE_MS = 200;
 const NO_STATUS = {};
 const EMPTY_FILTERS = Object.fromEntries(FILTER_GROUPS.map((group) => [group, []]));
 
 const option = (value, label, type) => ({ value, label, type });
+// Filtros de um valor só: escolher outro troca o atual em vez de somar (o jogo).
+const SINGLE_GROUPS = new Set(['game']);
 
 // Jogos e papéis vêm dos próprios treinadores; região e tipo têm opções fixas.
 const filterSelects = (games, roles) => [
@@ -36,7 +38,7 @@ const filterSelects = (games, roles) => [
   {
     group: 'type',
     placeholder: 'Tipo',
-    options: [...TYPE_NAMES.map((type) => option(type, formatSlug(type), type)), option(MIXED_TYPE, 'Vários tipos')],
+    options: [...TYPE_NAMES.map((type) => option(type, typeLabel(type), type)), option(MIXED_TYPE, 'Vários tipos')],
   },
   { group: 'role', placeholder: 'Papel', options: roles.map((role) => option(role, roleLabel(role))) },
 ];
@@ -104,7 +106,7 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
     const game = preferences.default_league_game;
     if (preferredGameApplied.current || !game || !games.includes(game)) return;
     preferredGameApplied.current = true;
-    setFilters((current) => (current.game.includes(game) ? current : { ...current, game: [...current.game, game] }));
+    setFilters((current) => ({ ...current, game: [game] }));
   }, [games, preferences.default_league_game]);
   const labels = useMemo(() => Object.fromEntries(selects.map(({ group, options }) => [
     group,
@@ -113,10 +115,13 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
 
   const visible = useMemo(() => {
     const matchesName = createNameMatcher(debouncedQuery);
-    return trainers
+    const matched = trainers
       .filter(matchesName)
       .map((trainer) => ({ trainer, battles: matchingBattles(trainer, filters) }))
       .filter(({ battles }) => battles.length > 0);
+    // Sem filtro vale a ordem de estreia (groupTrainers); com filtro, a ordem das batalhas que passaram nele.
+    const filtered = FILTER_GROUPS.some((group) => filters[group].length > 0);
+    return filtered ? sortByMatchedBattle(matched) : matched;
   }, [trainers, debouncedQuery, filters]);
 
   // Cada treinador entra na região da primeira batalha que passou nos filtros.
@@ -150,7 +155,10 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
     const { value } = e.target;
     e.target.value = '';
     if (!value) return;
-    setFilters((current) => (current[group].includes(value) ? current : { ...current, [group]: [...current[group], value] }));
+    setFilters((current) => {
+      if (SINGLE_GROUPS.has(group)) return { ...current, [group]: [value] };
+      return current[group].includes(value) ? current : { ...current, [group]: [...current[group], value] };
+    });
   }, []);
 
   const removeFilter = useCallback((key) => {
@@ -189,19 +197,38 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
   // Os mesmos selects na barra (sm+) e no sheet de filtros do celular.
   const filterControls = (
     <>
-            {selects.map(({ group, placeholder, options }) => (
-              <HeaderSelect
-                key={group}
-                label={`Filtrar por ${placeholder.toLowerCase()}`}
-                placeholder={placeholder}
-                onChange={addFilter(group)}
-                className="lg:w-36 lg:shrink-0"
-              >
-                {options.map(({ value, label, type }) => (
-                  <option key={value} value={value} data-type={type} disabled={filters[group].includes(value)} className={OPTION_CLASS}>{label}</option>
-                ))}
-              </HeaderSelect>
-            ))}
+            {selects.map(({ group, placeholder, options }) => {
+              // O jogo mostra o escolhido no próprio campo e troca ao escolher outro; "Todos os jogos" limpa.
+              if (SINGLE_GROUPS.has(group)) {
+                return (
+                  <HeaderSelect
+                    key={group}
+                    label={`Filtrar por ${placeholder.toLowerCase()}`}
+                    value={filters[group][0] ?? ''}
+                    onChange={(e) => setFilters((current) => ({ ...current, [group]: e.target.value ? [e.target.value] : [] }))}
+                    className="lg:w-36 lg:shrink-0"
+                  >
+                    <option value="" className={OPTION_CLASS}>Todos os jogos</option>
+                    {options.map(({ value, label, type }) => (
+                      <option key={value} value={value} data-type={type} className={OPTION_CLASS}>{label}</option>
+                    ))}
+                  </HeaderSelect>
+                );
+              }
+              return (
+                <HeaderSelect
+                  key={group}
+                  label={`Filtrar por ${placeholder.toLowerCase()}`}
+                  placeholder={placeholder}
+                  onChange={addFilter(group)}
+                  className="lg:w-36 lg:shrink-0"
+                >
+                  {options.map(({ value, label, type }) => (
+                    <option key={value} value={value} data-type={type} disabled={filters[group].includes(value)} className={OPTION_CLASS}>{label}</option>
+                  ))}
+                </HeaderSelect>
+              );
+            })}
     </>
   );
 
@@ -246,7 +273,17 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
         </div>
       )}
 
-      {status === 'loading' && <BrushLoader label="Carregando os treinadores..." className="py-16" />}
+      {/* Esqueleto no formato da primeira região: a grade de verdade entra no mesmo lugar, sem empurrar nada. */}
+      {status === 'loading' && (
+        <div role="status" aria-label="Carregando os treinadores...">
+          <div aria-hidden="true" className="mb-4 border-b border-ink/15 pb-2">
+            <span className="block h-6 w-56 animate-pulse rounded-sm bg-line/70 motion-reduce:animate-none sm:h-7" />
+          </div>
+          <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {Array.from({ length: 10 }, (_, index) => <TrainerCardSkeleton key={index} />)}
+          </ul>
+        </div>
+      )}
 
       {status === 'error' && (
         <LoadError onRetry={retry} />
@@ -272,7 +309,15 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
           ref={(node) => { if (node) regionRefs.current.set(region, node); else regionRefs.current.delete(region); }}
           style={{ scrollMarginTop: `calc(var(--app-header-h, 160px) + ${jumpBarHeight() + JUMP_GAP}px)` }}
         >
-          <h3 className="section-title">{region}</h3>
+          <GenerationPlate
+            as="div"
+            className="mb-4"
+            generation={regionGeneration(region) ?? entries[0].battles[0].generation}
+            region={region}
+            count={entries.length}
+            unit={entries.length === 1 ? 'treinador' : 'treinadores'}
+            blurb={false}
+          />
           <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {entries.map(({ trainer }) => (
               <TrainerCard key={trainer.slug} trainer={trainer} region={region} entryByName={entryByName} onOpen={openTrainer} />

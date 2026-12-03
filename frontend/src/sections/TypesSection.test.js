@@ -21,9 +21,9 @@ describe('defenseTypesFromParams', () => {
 
 describe('cellSummary', () => {
   it('descreve o confronto da célula', () => {
-    expect(cellSummary('fire', 'grass')).toBe('Fire → Grass: 2× (super efetivo)');
-    expect(cellSummary('normal', 'ghost')).toBe('Normal → Ghost: 0× (sem efeito)');
-    expect(cellSummary('water', 'water')).toBe('Water → Water: ½× (pouco efetivo)');
-    expect(cellSummary('fire', 'normal')).toBe('Fire → Normal: 1× (normal)');
+    expect(cellSummary('fire', 'grass')).toBe('Fogo → Planta: 2× (super efetivo)');
+    expect(cellSummary('normal', 'ghost')).toBe('Normal → Fantasma: 0× (sem efeito)');
+    expect(cellSummary('water', 'water')).toBe('Água → Água: ½× (pouco efetivo)');
+    expect(cellSummary('fire', 'normal')).toBe('Fogo → Normal: 1× (normal)');
   });
 });

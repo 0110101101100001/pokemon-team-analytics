@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
 import { Eraser } from 'lucide-react';
 import { TYPE_NAMES, defensiveProfile } from '../../data/typeChart';
-import { capitalize } from '../../utils/typeColors';
+import { typeLabel } from '../../i18n/labels';
 
 // Grupos da defesa combinada, do pior ao melhor; as faixas usam as cores fixas de efetividade (themes.css).
 const GROUPS = [
@@ -20,7 +20,7 @@ function TypeSelect({ label, value, onChange, optional = false, exclude = null }
       <select value={value} onChange={(event) => onChange(event.target.value)} className="paper-field cursor-pointer">
         <option value="">{optional ? '—' : 'Escolha um tipo'}</option>
         {TYPE_NAMES.filter((type) => type !== exclude).map((type) => (
-          <option key={type} value={type}>{capitalize(type)}</option>
+          <option key={type} value={type}>{typeLabel(type)}</option>
         ))}
       </select>
     </label>
@@ -40,7 +40,7 @@ function DefenseCalculator({ first, second, onChange }) {
 
   return (
     <section aria-labelledby="tipos-defesa" className="paper-card space-y-4 p-4 sm:p-5">
-      <h3 id="tipos-defesa" className="section-title !mb-0">Calculadora de defesa</h3>
+      <h2 id="tipos-defesa" className="section-title !mb-0">Calculadora de defesa</h2>
       <p className="font-reading text-sm text-ink-soft">
         Escolha um ou dois tipos para ver quanto dano cada tipo de ataque causa nessa combinação.
       </p>
@@ -71,7 +71,7 @@ function DefenseCalculator({ first, second, onChange }) {
               </dt>
               <dd className="flex min-h-6 flex-wrap gap-1.5">
                 {profile[key].length
-                  ? profile[key].map((type) => <span key={type} className="type-chip !text-xs" data-type={type}>{capitalize(type)}</span>)
+                  ? profile[key].map((type) => <span key={type} className="type-chip !text-xs" data-type={type}>{typeLabel(type)}</span>)
                   : <span className="font-reading text-sm text-ink-soft">nenhum</span>}
               </dd>
             </div>

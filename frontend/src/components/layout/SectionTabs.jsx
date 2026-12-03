@@ -16,7 +16,7 @@ const firstOfGroup = groupSections[0]?.id;
 function SectionLink({ section, active, compact }) {
   const { label, shortLabel, icon: Icon, pigment } = section;
   return (
-    <a href={sectionHref(section)} aria-current={active ? 'page' : undefined} className={`${LINK_CLASS} ${stateClass(active)}`}>
+    <a href={sectionHref(section)} aria-label={label} aria-current={active ? 'page' : undefined} className={`${LINK_CLASS} ${stateClass(active)}`}>
       <Icon className="h-4 w-4 shrink-0" style={active ? { color: pigment } : undefined} aria-hidden="true" />
       <span className={`truncate text-xs leading-none sm:text-[13px] lg:hidden ${compact ? 'sr-only' : ''}`}>{shortLabel}</span>
       <span className="hidden whitespace-nowrap text-[15px] leading-none lg:inline">{label}</span>

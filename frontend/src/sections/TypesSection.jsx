@@ -67,7 +67,7 @@ export default function TypesSection({ onShowPokemon }) {
       <div className="grid items-start gap-6 min-[1400px]:grid-cols-[auto_minmax(0,1fr)]">
       <section aria-labelledby="tipos-matriz" className="min-w-0 space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-          <h3 id="tipos-matriz" className="section-title !mb-0">Matriz de efetividade</h3>
+          <h2 id="tipos-matriz" className="section-title !mb-0">Matriz de efetividade</h2>
           <ul className="flex flex-wrap gap-x-3 gap-y-1 font-reading text-xs text-ink-soft" aria-label="Legenda da matriz">
             <li className="flex items-center gap-1.5"><span className="type-cell inline-flex h-5 w-6 items-center justify-center rounded-sm font-mono font-bold" data-value="2">2</span>super efetivo</li>
             <li className="flex items-center gap-1.5"><span className="type-cell inline-flex h-5 w-6 items-center justify-center rounded-sm font-mono font-bold" data-value="0.5">½</span>pouco efetivo</li>

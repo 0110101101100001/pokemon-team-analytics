@@ -13,9 +13,9 @@ import SectionHeading, { ResultCount } from '../components/layout/SectionHeading
 import MOVE_LIST from '../data/moves.json';
 import { TYPE_NAMES, movePowerOf } from '../services/api';
 import { moveAccuracyOf } from '../utils/movePower';
-import { formatSlug } from '../utils/filters';
 import { createTextMatcher } from '../utils/textMatch';
 import { GENERATIONS, MOVE_FLAGS, POWER_RANGES, TARGET_GROUPS, matchesMoveFilters } from '../utils/moveFilters';
+import { typeLabel } from '../i18n/labels';
 
 // moves.json (scripts/build-moves.mjs): [slug, tipo, categoria, poder, precisão, PP, geração, prioridade, alvo, marcas].
 const MOVES = MOVE_LIST.map(([slug, type, damageClass, power, accuracy, pp, generation, priority, target, flags]) => ({
@@ -30,12 +30,26 @@ const specialTotal = (kind) => {
 const TOTALS = { learnable: MOVES.length, contest: CONTEST_MOVES.length, max: specialTotal('max'), z: specialTotal('z') };
 
 const FLAG_BUTTON =
-  'h-9 cursor-pointer whitespace-nowrap rounded-sm border-[1.5px] px-2.5 font-reading text-sm text-header-ink transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-pistachio/70';
+  'h-9 cursor-pointer whitespace-nowrap rounded-sm border-[1.5px] px-2.5 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2';
+// `page`: na página, acima da tabela; `header`: no sheet de filtros do celular, que usa as cores do header.
+const FLAG_TONES = {
+  page: {
+    base: 'focus-visible:ring-paint-cobalt',
+    on: 'border-ink bg-ink font-semibold text-page',
+    off: 'border-ink/40 bg-transparent text-ink hover:border-ink',
+  },
+  header: {
+    base: 'focus-visible:ring-paint-pistachio/70',
+    on: 'border-header-ink bg-header-ink font-semibold text-header',
+    off: 'border-[color:var(--control-border)] text-header-ink hover:border-header-ink',
+  },
+};
 
-/** Marcas do golpe (contato, som, prioridade...): botões que se somam, os ligados com contorno pistache. */
-function FlagToggles({ value, onToggle }) {
+/** Marcas do golpe (contato, som, prioridade...): botões que se somam; o ligado fica preenchido. */
+function FlagToggles({ value, onToggle, tone = 'page', className = '' }) {
+  const colors = FLAG_TONES[tone];
   return (
-    <div role="group" aria-label="Marcas do golpe" className="flex flex-wrap items-center gap-1.5">
+    <div role="group" aria-label="Marcas do golpe" className={`flex flex-wrap items-center gap-1.5 ${className}`}>
       {MOVE_FLAGS.map((flag) => {
         const selected = value.includes(flag.value);
         return (
@@ -44,11 +58,7 @@ function FlagToggles({ value, onToggle }) {
             type="button"
             aria-pressed={selected}
             onClick={() => onToggle(flag.value)}
-            className={`${FLAG_BUTTON} ${
-              selected
-                ? 'border-paint-pistachio bg-header-solid font-semibold'
-                : 'border-[color:var(--control-border)] hover:border-header-ink'
-            }`}
+            className={`${FLAG_BUTTON} ${colors.base} ${selected ? colors.on : colors.off}`}
           >
             {flag.label}
           </button>
@@ -158,7 +168,7 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
     <>
             <HeaderSelect label="Filtrar por tipo do golpe" value={moveType} onChange={(e) => setMoveType(e.target.value)} className="lg:w-44 lg:shrink-0">
               <option value="" className={OPTION_CLASS}>Todos os tipos</option>
-              {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type} className={OPTION_CLASS}>{formatSlug(type)}</option>)}
+              {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type} className={OPTION_CLASS}>{typeLabel(type)}</option>)}
             </HeaderSelect>
             {/* Golpes Z e Max tomam a categoria do golpe base: o filtro só vale para os comuns. Nos Concursos, vira a categoria do Concurso. */}
             {contest ? (
@@ -200,19 +210,14 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
       <HeaderToolbar>
         <ToolbarRow rowFrom="lg">
           <div className="flex gap-1.5 lg:contents">
-            <HeaderSearch label="Pesquisar golpe por nome" placeholder="Nome do golpe..." value={query} onChange={handleQuery} />
+            <HeaderSearch label="Pesquisar golpe por nome" placeholder="Nome do golpe..." value={query} onChange={handleQuery} className="min-w-[200px] lg:flex-1" />
             <MobileFilters count={filterCount} onClear={clearFilters}>
               {filterControls}
-              {learnable && <FlagToggles value={flags} onToggle={toggleFlag} />}
+              {learnable && <FlagToggles value={flags} onToggle={toggleFlag} tone="header" />}
             </MobileFilters>
           </div>
           <div className={`grid grid-cols-2 gap-1.5 max-sm:hidden sm:gap-2 lg:contents ${learnable ? 'sm:grid-cols-3' : ''}`}>{filterControls}</div>
         </ToolbarRow>
-        {learnable && (
-          <div className="mt-2 pb-1 max-sm:hidden">
-            <FlagToggles value={flags} onToggle={toggleFlag} />
-          </div>
-        )}
       </HeaderToolbar>
 
       <SectionHeading
@@ -221,6 +226,7 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
       />
 
       <KindTabs value={kind} onChange={setKind} />
+      {learnable && <FlagToggles value={flags} onToggle={toggleFlag} className="max-sm:hidden" />}
 
       {contest && <ContestTable moves={contestMoves} openMove={openMove} onToggleMove={toggleMove} onSelectMove={setDetail} onClearFilters={clearFilters} />}
       {special && (

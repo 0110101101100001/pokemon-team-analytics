@@ -22,6 +22,11 @@ export const LAST_GEN5_NUMBER = 649;
 const WRONG_GEN5_SPRITES = new Set([843]);
 export const hasWrongGen5Sprite = (speciesNumber) => WRONG_GEN5_SPRITES.has(speciesNumber);
 
+// Formas cujo animado de frente de Black/White vem com normal e shiny trocados na PokéAPI (conferido contra o
+// Showdown e o HOME): Typhlosion de Hisui (o normal é roxo, o shiny azul). As costas e o 2D parado estão certos.
+const SWAPPED_GEN5_FRONT = new Set([10233]);
+export const hasSwappedGen5Front = (id) => SWAPPED_GEN5_FRONT.has(id);
+
 /** Número da espécie de uma resposta de /pokemon (formas têm id próprio, acima de 10000), ou o próprio id. */
 export const speciesNumberOf = (detail) => Number(detail.species?.url?.match(/\/(\d+)\/?$/)?.[1]) || detail.id;
 
@@ -76,7 +81,11 @@ function facingSources(detail, sprites, { shiny, style, female, facing }) {
   const { id } = detail;
 
   const flat2d = pick(sprites) ?? `${POKEMON}/${variant}${id}.png`;
-  const gen5 = pick(gen5Node) ?? (number <= LAST_GEN5_NUMBER ? `${POKEMON}/versions/generation-v/black-white/animated/${variant}${id}.gif` : null);
+  // Com os arquivos trocados, o shiny pede o "normal" e vice-versa.
+  const gen5Shiny = !isBack && hasSwappedGen5Front(id) ? !shiny : shiny;
+  const gen5Variant = `${isBack ? 'back/' : ''}${gen5Shiny ? 'shiny/' : ''}`;
+  const gen5 = spriteCdnUrl(gen5Shiny ? gen5Node?.[`${facing}_shiny`] : gen5Node?.[`${facing}_default`])
+    ?? (number <= LAST_GEN5_NUMBER ? `${POKEMON}/versions/generation-v/black-white/animated/${gen5Variant}${id}.gif` : null);
   const showdown = pick(other.showdown) ?? `${POKEMON}/other/showdown/${variant}${id}.gif`;
   const artwork = isBack ? null : pick(other['official-artwork']) ?? `${POKEMON}/other/official-artwork/${variant}${id}.png`;
 

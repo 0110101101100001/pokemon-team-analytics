@@ -16,7 +16,7 @@ function NotFoundSection({ onSearch }) {
     if (term.trim()) onSearch(term.trim());
   };
   return (
-    <EmptyState copy="notFound" role="status" className="py-20" action={POKEDEX}>
+    <EmptyState copy="notFound" role="status" className="py-20" action={POKEDEX} titleAs="h1">
       <form onSubmit={submit} role="search" className="mt-6 flex w-full max-w-sm items-end gap-2">
         <label htmlFor={fieldId} className="min-w-0 flex-1 text-left">
           <span className="mb-1 block font-reading text-sm text-ink-soft">{COPY.searchLabel}</span>

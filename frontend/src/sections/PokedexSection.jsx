@@ -29,6 +29,17 @@ function useMegaModule(enabled) {
   return module;
 }
 
+/** { index, top } do primeiro card (ou linha) da Pokédex visível abaixo do header, ou null no topo da página. */
+function firstVisibleCard() {
+  if (window.scrollY <= 0) return null;
+  const headerBottom = document.querySelector('header.app-header')?.getBoundingClientRect().bottom ?? 0;
+  const card = [...document.querySelectorAll('[data-card-index]')]
+    .map((node) => ({ node, rect: node.getBoundingClientRect() }))
+    .filter(({ rect }) => rect.bottom > headerBottom + 8)
+    .sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left)[0];
+  return card ? { index: Number(card.node.dataset.cardIndex), top: card.rect.top } : null;
+}
+
 const REGIONAL_NOTICES = {
   loading: { icon: Loader2, iconClass: 'animate-spin', text: 'Carregando a Pokédex regional...' },
   error: { icon: TriangleAlert, iconClass: 'text-vermilion-deep', text: 'Não foi possível carregar esta Pokédex regional agora. Tente de novo em instantes.' },
@@ -152,6 +163,12 @@ function PokedexSection({
 
   // Ordenação e modo valem em todas as coleções. Os atributos base só são baixados quando a ordem ou a Lista pedem.
   const { sort, view, setSort, setView } = pokedexView;
+  // Primeiro card visível antes de trocar Grade/Lista: a grade remontada volta a ele (PokemonGrid, `anchor`).
+  const [viewAnchor, setViewAnchor] = useState(null);
+  const changeView = useCallback((next) => {
+    setViewAnchor(firstVisibleCard());
+    setView(next);
+  }, [setView]);
   const baseStats = useBaseStats(viewNeedsStats(pokedexView));
   const sortedList = useMemo(() => sortEntries(filteredList, sort, baseStats), [filteredList, sort, baseStats]);
   const suggestion = useMemo(
@@ -204,7 +221,7 @@ function PokedexSection({
             sort={sort}
             onSortChange={setSort}
             view={view}
-            onViewChange={setView}
+            onViewChange={changeView}
             compact={collapsed}
             typesFull={typeFilterCount(pokedex.activeFilters) >= MAX_TYPE_FILTERS}
             activeFilters={pokedex.activeFilters}
@@ -312,6 +329,9 @@ function PokedexSection({
           key={view}
           pokemonList={sortedList}
           view={view}
+          sort={sort}
+          onSortChange={setSort}
+          anchor={viewAnchor}
           showGenerations={showGenerations}
           baseStats={baseStats}
           selectedName={selectedName}

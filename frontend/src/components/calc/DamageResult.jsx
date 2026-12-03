@@ -27,7 +27,7 @@ function DamageResult({ entry, hint }) {
   }
 
   const { attackerName, defenderName, move, result, ko } = entry;
-  const { rolls, extraRolls, hits, min, max, hp, typeMultiplier, stab, crit, reason, variablePower } = result;
+  const { rolls, extraRolls, hits, min, max, hp, typeMultiplier, stabMultiplier = 1, crit, reason, variablePower } = result;
 
   return (
     <section className="paper-card px-4 pb-3.5 pt-5" aria-label="Resultado" aria-live="polite">
@@ -63,7 +63,7 @@ function DamageResult({ entry, hint }) {
           <p className="mt-1 font-serif text-base font-bold text-ink">{ko.text}</p>
           <p className="font-reading text-xs text-smeargle-textDim">
             {variablePower && `Poder ${variablePower.power} (${variablePower.note}) · `}
-            {variablePower ? effectLabel(typeMultiplier) : capitalize(effectLabel(typeMultiplier))}{stab ? ' · com STAB' : ''}{hits > 1 ? ` · ${hits} acertos` : ''}{extraRolls ? ' · Parental Bond (2º acerto ×0,25)' : ''}
+            {variablePower ? effectLabel(typeMultiplier) : capitalize(effectLabel(typeMultiplier))}{stabMultiplier > 1 ? ` · STAB ×${String(stabMultiplier).replace('.', ',')}` : ''}{hits > 1 ? ` · ${hits} acertos` : ''}{extraRolls ? ' · Parental Bond (2º acerto ×0,25)' : ''}
           </p>
 
           {/* Barra de HP do alvo: o trecho escuro cai sempre; o listrado depende do fator aleatório. */}

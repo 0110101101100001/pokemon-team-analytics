@@ -62,13 +62,14 @@ export function actionName(side, pick) {
 }
 
 /** Ação de um lado para o turno: um golpe ou uma troca; desmaiado, só o substituto. */
-function MovePick({ label, side, value, trapped, onChange }) {
+function MovePick({ label, side, value, trapped, onChange, locked = false, describedBy }) {
   const down = side.currentHp === 0;
   const moves = down ? [] : side.moves.map((slot, index) => [index, slot.move]).filter(([, move]) => move);
   const reserves = standingReserves(side);
   const known = moves.some(([index]) => index === value) || reserves.some((member) => switchPick(member.uid) === value);
   let placeholder = 'Escolha um golpe';
-  if (down) placeholder = reserves.length ? 'Escolha o substituto' : 'Sem reservas';
+  if (locked) placeholder = 'Escolha os dois Pokémon';
+  else if (down) placeholder = reserves.length ? 'Escolha o substituto' : 'Sem reservas';
   else if (side.bide) placeholder = 'Bide (acumulando)';
 
   return (
@@ -80,7 +81,8 @@ function MovePick({ label, side, value, trapped, onChange }) {
           const next = e.target.value;
           onChange(next === '' ? null : next.startsWith(SWITCH) ? next : Number(next));
         }}
-        disabled={(moves.length === 0 && reserves.length === 0) || (Boolean(side.bide) && !down)}
+        disabled={locked || (moves.length === 0 && reserves.length === 0) || (Boolean(side.bide) && !down)}
+        aria-describedby={locked ? describedBy : undefined}
         className={`${SELECT} w-full disabled:cursor-not-allowed`}
       >
         <option value="">{placeholder}</option>
@@ -139,7 +141,7 @@ export function turnReady(sides, picks, trapped = [null, null]) {
  * Turno a turno: um golpe de cada lado e o botão de passar o turno, que tira do HP o dano médio na ordem do jogo.
  * Embaixo, o registro: o último turno aberto e os anteriores recolhidos; "Recomeçar" volta ao estado do início.
  */
-function TurnPanel({ sides, picks, incoming, trapped, error, turn, history, names, onPick, onIncoming, onPass, onReset }) {
+function TurnPanel({ sides, picks, incoming, trapped, error, turn, history, names, onPick, onIncoming, onPass, onReset, locked = false }) {
   const { chosen, replacing, over, ready } = turnReady(sides, picks, trapped);
   const leaving = [0, 1].filter((index) => mayLeave(sides, picks, index) && standingReserves(sides[index]).length > 0);
   const [latest, ...older] = history;
@@ -147,7 +149,7 @@ function TurnPanel({ sides, picks, incoming, trapped, error, turn, history, name
   return (
     <section className="paper-card px-4 pb-3.5 pt-4" aria-label="Turno">
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="font-serif text-lg font-bold leading-none text-ink">Turno {turn + 1}</h3>
+        <h2 className="font-serif text-lg font-bold leading-none text-ink">Turno {turn + 1}</h2>
         {history.length > 0 && (
           <button
             type="button"
@@ -160,9 +162,15 @@ function TurnPanel({ sides, picks, incoming, trapped, error, turn, history, name
         )}
       </div>
 
+      {/* Sem os dois Pokémon não há golpe para escolher: os campos ficam desativados e a frase diz por quê. */}
+      {locked && (
+        <p id="turno-bloqueado" className="mt-2 font-reading text-sm text-ink-soft">
+          Escolha o seu Pokémon e o do oponente acima para liberar os golpes.
+        </p>
+      )}
       <div className="mt-2.5 grid grid-cols-2 gap-2">
-        <MovePick label="Seu golpe" side={sides[0]} value={picks[0]} trapped={trapped[0]} onChange={(slot) => onPick(0, slot)} />
-        <MovePick label="Golpe do oponente" side={sides[1]} value={picks[1]} trapped={trapped[1]} onChange={(slot) => onPick(1, slot)} />
+        <MovePick label="Seu golpe" side={sides[0]} value={picks[0]} trapped={trapped[0]} locked={locked} describedBy="turno-bloqueado" onChange={(slot) => onPick(0, slot)} />
+        <MovePick label="Golpe do oponente" side={sides[1]} value={picks[1]} trapped={trapped[1]} locked={locked} describedBy="turno-bloqueado" onChange={(slot) => onPick(1, slot)} />
         {leaving.map((index) => (
           <div key={index} className={index ? 'col-start-2' : 'col-start-1'}>
             <IncomingPick
@@ -175,7 +183,7 @@ function TurnPanel({ sides, picks, incoming, trapped, error, turn, history, name
         ))}
       </div>
 
-      <button type="button" onClick={onPass} disabled={!ready} className="btn-action mt-3 w-full">
+      <button type="button" onClick={onPass} disabled={locked || !ready} className="btn-action mt-3 w-full">
         <SkipForward className="h-4 w-4" aria-hidden="true" />
         {replacing && !over ? 'Colocar em campo' : 'Passar o turno'}
       </button>

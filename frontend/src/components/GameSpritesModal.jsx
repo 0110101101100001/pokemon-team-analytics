@@ -164,10 +164,10 @@ const SpriteSlot = memo(function SpriteSlot({ entry, alt, reduceMotion, onFail }
  * mais), agrupados por geração, com alternância de shiny e de costas (as artes não têm costas e somem). Abre por cima da ficha; Esc e clique fora fecham e o foco
  * volta ao botão que o abriu. `pokemonId` é o id da forma aberta: arquivo de outro Pokémon não aparece.
  */
-function GameSpritesModal({ sprites, pokemonId, name, number, initialShiny = false, onClose }) {
+function GameSpritesModal({ sprites, pokemonId, name, number, shiny = false, onToggleShiny, onClose }) {
   const closeRef = useRef(null);
   const dialogRef = useRef(null);
-  const [shiny, setShiny] = useState(initialShiny);
+  // O shiny é o mesmo da ficha: alternar aqui alterna lá (e na linha e no card do Pokémon).
   const [back, setBack] = useState(false);
   const [failed, setFailed] = useState(() => new Set());
   useModalBehavior(onClose, closeRef);
@@ -212,7 +212,7 @@ function GameSpritesModal({ sprites, pokemonId, name, number, initialShiny = fal
           <button
             type="button"
             aria-pressed={shiny}
-            onClick={() => setShiny((current) => !current)}
+            onClick={onToggleShiny}
             className={`inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] px-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               shiny ? 'border-accent-text bg-accent/15 text-ink' : 'border-ink/60 text-ink hover:bg-ink/5'
             }`}

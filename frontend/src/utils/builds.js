@@ -78,6 +78,11 @@ export function buildFromSet(species, set, overrides = {}) {
   };
 }
 
+/** A entrada da Pokédex da build: o nome exato ou, para espécies que só existem com forma ("aegislash"), a primeira forma. */
+export function entryForBuild(pool, slug) {
+  return pool.find((entry) => entry.name === slug) ?? pool.find((entry) => entry.name.startsWith(`${slug}-`)) ?? null;
+}
+
 /**
  * Build salva → set do site. Os golpes saem como slugs (`moveSlugs`): quem carrega busca os dados de cada um.
  * Tera desconhecido vira null; o resto é saneado pelo normalizeBattleSet de quem usar.

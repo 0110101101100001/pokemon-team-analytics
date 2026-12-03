@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MIXED_TYPE, battleGroupsOf, battleEntriesOf, hasTeamVariants, teamVariantsOf, createNameMatcher, gamesOf, groupTrainers, matchingBattles, moveSlug, resolveTrainerPokemon,
-  trainerMemberSet, trainerSpriteUrl, gameLabelsOf, gameListOf, regionGeneration, regionsOf, unknownTrainerValues,
+  trainerMemberSet, trainerSpriteUrl, gameLabelsOf, gameListOf, regionGeneration, regionsOf, sortByMatchedBattle, unknownTrainerValues,
 } from './trainers';
 
 const row = (fields) => ({
@@ -380,5 +380,21 @@ describe('unknownTrainerValues', () => {
     expect(unknownTrainerValues(rows)).toEqual({
       region: ['Orre'], role: ['Cipher'], battle_gimmick: ['Shadow'], battle_stage: ['Epilogue'], games_json: ['Colosseum'],
     });
+  });
+});
+
+describe('sortByMatchedBattle', () => {
+  it('ordena pelos ginásios do jogo filtrado, não pela estreia do treinador', () => {
+    const hgss = { games_label: 'HeartGold / SoulSilver', generation: 4 };
+    const list = groupTrainers([
+      row({ trainer_slug: 'brock', trainer_name: 'Brock', order: 1 }),
+      row({ trainer_slug: 'brock', trainer_name: 'Brock', ...hgss, order: 14 }),
+      row({ trainer_slug: 'surge', trainer_name: 'Lt. Surge', order: 3 }),
+      row({ trainer_slug: 'surge', trainer_name: 'Lt. Surge', ...hgss, order: 9 }),
+      row({ trainer_slug: 'janine', trainer_name: 'Janine', ...hgss, order: 12 }),
+    ]);
+    const filters = { region: [], game: ['HeartGold'], type: [], role: [] };
+    const matched = list.map((trainer) => ({ trainer, battles: matchingBattles(trainer, filters) }));
+    expect(sortByMatchedBattle(matched).map(({ trainer }) => trainer.name)).toEqual(['Lt. Surge', 'Janine', 'Brock']);
   });
 });

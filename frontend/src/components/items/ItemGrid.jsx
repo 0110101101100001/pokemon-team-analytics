@@ -79,7 +79,7 @@ const ItemRow = memo(function ItemRow({ item, effect, onSelect }) {
           <ItemSprite name={item.name} size={30} />
         </span>
         <span className="min-w-0 truncate font-reading text-[15px] font-semibold text-ink">{itemName(item.name)}</span>
-        <span lang="en" className="line-clamp-2 font-reading text-[13px] leading-snug text-ink-soft sm:text-sm">
+        <span lang="en" className="line-clamp-2 min-h-[2.75em] font-reading text-[13px] leading-snug text-ink-soft sm:text-sm">
           {tidyEffectText(effect) ?? (effect === undefined ? '' : '—')}
         </span>
       </button>
@@ -91,13 +91,15 @@ const ItemRow = memo(function ItemRow({ item, effect, onSelect }) {
 function CategoryTitle({ category, first }) {
   return (
     <li className={`col-span-full ${first ? '' : 'pt-4'}`}>
-      <h3 className="font-serif text-lg font-bold text-ink">{categoryLabel(category)}</h3>
+      <h2 className="font-serif text-lg font-bold text-ink">{categoryLabel(category)}</h2>
     </li>
   );
 }
 
-// Os itens já chegam ordenados por categoria: cada uma ganha um título antes do primeiro item dela.
-function withTitles(items, renderItem) {
+// Na ordem por grupo, os itens chegam ordenados por categoria: cada uma ganha um título antes do primeiro item dela.
+// Na alfabética, sem títulos.
+function withTitles(items, renderItem, grouped) {
+  if (!grouped) return items.map(renderItem);
   return items.flatMap((item, index) => {
     const node = renderItem(item);
     if (index > 0 && items[index - 1].category === item.category) return [node];
@@ -109,7 +111,7 @@ function withTitles(items, renderItem) {
  * Itens em Grade (cards) ou Lista (linhas), em lotes: os próximos só são montados quando o fim da lista se aproxima.
  * A categoria aparece uma vez, como título, e não em cada item.
  */
-function ItemGrid({ items, onSelect, view = 'grid', onClearFilters }) {
+function ItemGrid({ items, onSelect, view = 'list', grouped = false, onClearFilters }) {
   const batch = useIncrementalList(items, BATCH_SIZE);
   const effects = useItemEffects(view === 'list');
 
@@ -121,11 +123,11 @@ function ItemGrid({ items, onSelect, view = 'grid', onClearFilters }) {
     <>
       {view === 'list' ? (
         <ul className="flex flex-col gap-1.5">
-          {withTitles(batch.visible, (item) => <ItemRow key={item.name} item={item} effect={effects ? (effects[item.name] ?? null) : undefined} onSelect={onSelect} />)}
+          {withTitles(batch.visible, (item) => <ItemRow key={item.name} item={item} effect={effects ? (effects[item.name] ?? null) : undefined} onSelect={onSelect} />, grouped)}
         </ul>
       ) : (
         <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-          {withTitles(batch.visible, (item) => <ItemCard key={item.name} item={item} onSelect={onSelect} />)}
+          {withTitles(batch.visible, (item) => <ItemCard key={item.name} item={item} onSelect={onSelect} />, grouped)}
         </ul>
       )}
       <ShowMoreButton list={batch} className="mt-8" />

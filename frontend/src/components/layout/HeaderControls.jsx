@@ -42,7 +42,7 @@ export function HeaderSelect({ label, placeholder, value, onChange, disabled = f
 
 export function HeaderSearch({ label, placeholder, value, onChange, className = 'min-w-0 lg:flex-1' }) {
   return (
-    <label className={`relative block w-full ${className}`}>
+    <label data-toolbar-search className={`relative block w-full ${className}`}>
       <Search className={`${ICON_CLASS} left-1`} aria-hidden="true" />
       <input
         type="search"

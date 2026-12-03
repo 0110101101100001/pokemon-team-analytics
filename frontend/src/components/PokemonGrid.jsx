@@ -1,7 +1,7 @@
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { measureElement } from '@tanstack/react-virtual';
 import PokemonCard from './PokemonCard';
-import PokemonListRow, { LIST_ROW_HEIGHT } from './PokemonListRow';
+import PokemonListRow, { LIST_ROW_HEIGHT, PokemonListHeader } from './PokemonListRow';
 import GenerationNav, { GENERATION_SECTIONS, jumpBarHeight } from './GenerationNav';
 import GenerationPlate from './GenerationPlate';
 import { COMPARE_LIMIT } from '../utils/compare';
@@ -146,6 +146,9 @@ function PokemonGrid({
   onClearSearch,
   selecting = false,
   view = 'grid',
+  sort,
+  onSortChange,
+  anchor = null,
   showGenerations = false,
   baseStats = null,
   registered = null,
@@ -228,6 +231,29 @@ function PokemonGrid({
   virtualizer.shouldAdjustScrollPositionOnItemSizeChange = (item, _delta, instance) =>
     !jumpingRef.current && item.start < instance.getScrollOffset() + instance.scrollAdjustments;
 
+  // Troca de Grade para Lista (ou o contrário): a grade remonta, e o card que estava no topo volta à mesma altura da
+  // tela. `anchor`: { index, top } do primeiro card visível antes da troca.
+  useLayoutEffect(() => {
+    if (!anchor || window.scrollY <= scrollMargin) return;
+    // Primeiro para perto (a linha no topo), depois o ajuste fino quando o card estiver montado.
+    const [offset] = virtualizer.getOffsetForIndex(rowOf[anchor.index] ?? 0, 'start') ?? [null];
+    if (offset == null) return;
+    window.scrollTo({ top: offset, behavior: 'instant' });
+    let frames = 0;
+    const settle = () => {
+      const card = listRef.current?.querySelector(`[data-card-index="${anchor.index}"]`);
+      if (card) {
+        const delta = card.getBoundingClientRect().top - anchor.top;
+        if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+        return;
+      }
+      if ((frames += 1) < 10) requestAnimationFrame(settle);
+    };
+    requestAnimationFrame(settle);
+    // Só na montagem: a âncora vale para a troca que remontou a grade.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const lastColumns = useRef(columns);
   useLayoutEffect(() => {
     if (lastColumns.current === columns) return;
@@ -296,6 +322,15 @@ function PokemonGrid({
         />
       )}
 
+      {list && total > 0 && onSortChange && (
+        <PokemonListHeader
+          sort={sort}
+          onSortChange={onSortChange}
+          className="sticky z-10 mb-2"
+          style={{ top: `calc(var(--app-header-h, 0px) + ${barHeight}px)` }}
+        />
+      )}
+
       {total === 0 ? (
         <EmptyState
           className="py-24"
@@ -348,7 +383,6 @@ function PokemonGrid({
                     number={number}
                     types={types}
                     stats={statsOf(baseStats, id)}
-                    desktop={desktop}
                     isSelected={selectedName === name}
                     registered={registered ? registered.has(name) : null}
                     onToggleRegistered={onToggleRegistered}

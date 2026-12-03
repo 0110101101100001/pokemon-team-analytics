@@ -1,8 +1,9 @@
 // Desenho comum às tabelas de golpes (TMs em Itens e a aba Golpes).
 
-export const DAMAGE_CLASS_LABELS = { physical: 'Físico', special: 'Especial', status: 'Status' };
-export const HEAD = 'px-3 pb-1.5 pt-3 font-hand text-lg font-semibold leading-none text-umber';
+export { DAMAGE_CLASS_LABELS } from '../../i18n/labels';
+// O cabeçalho gruda sob o header do site (index.css, .sticky-head) enquanto a página rola.
+export const HEAD = 'sticky-head-cell px-3 pb-1.5 pt-3 font-hand text-lg font-semibold leading-none text-umber';
 export const CELL = 'px-3 py-1.5';
 export const ROW = 'border-b border-sepia/10 transition-colors last:border-0 hover:bg-olive/10';
 export const MOVE_NAME_BUTTON =
-  'cursor-pointer rounded-md font-semibold underline-offset-4 transition-colors hover:text-olive-ink hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
+  'cursor-pointer rounded-md text-left font-semibold underline-offset-4 transition-colors hover:text-olive-ink hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';

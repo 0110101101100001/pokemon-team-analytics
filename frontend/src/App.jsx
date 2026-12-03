@@ -15,7 +15,7 @@ import PokemonSheet, { loadPokemonDrawer } from "./components/PokemonSheet";
 import { HeaderContext } from "./components/layout/headerContext";
 import PokedexSection from "./sections/PokedexSection";
 import { DESKTOP_QUERY, PRIORITY_CARDS } from "./components/PokemonGrid";
-import { DEFAULT_SECTION, SECTIONS, sectionFromPath, sectionHref } from "./navigation/sections";
+import { DEFAULT_SECTION, LEGACY_PATHS, SECTIONS, legacyRedirect, sectionFromPath, sectionHref } from "./navigation/sections";
 import { useHashOverlay, useHashRoute } from "./hooks/useHashPath";
 import { formatHash, navigateHash, parseHash } from "./navigation/hashRoute";
 import { isAccountTab } from "./components/account/accountTabs";
@@ -68,6 +68,8 @@ const CompareModal = lazy(() => import("./components/compare/CompareModal"));
 
 const APP_NAME = "Smearglepedia";
 const POKEMON_PARAM = "pokemon";
+// Jogo do "Onde encontrar" que a ficha abre já aberto (o item segurado leva direto ao Pokémon naquele jogo).
+const ENCOUNTER_PARAM = "encontro";
 // Configurações da conta abertas, e em qual aba: `?conta=perfil|times|aparencia`.
 const ACCOUNT_PARAM = "conta";
 // Tetos da abertura: quanto a sessão e as preferências da conta podem segurar a tela de carregamento, e quanto o
@@ -108,7 +110,14 @@ export default function App() {
   const route = useHashRoute();
   const section = sectionFromPath(route.segments[0]);
   // Um primeiro segmento que não é de nenhuma seção abre a 404 (o header segue marcando a Pokédex).
-  const notFound = Boolean(route.segments[0]) && !SECTIONS.some((candidate) => candidate.path === route.segments[0]);
+  const notFound = Boolean(route.segments[0])
+    && !LEGACY_PATHS[route.segments[0]]
+    && !SECTIONS.some((candidate) => candidate.path === route.segments[0]);
+  // `#/movimentos` (links antigos) vira `#/golpes` sem criar entrada no histórico.
+  useEffect(() => {
+    const target = legacyRedirect(window.location.hash);
+    if (target) navigateHash(target, { replace: true });
+  }, [route]);
   // Página inicial da conta: só quando o site abriu sem seção no endereço, e uma vez por carregamento.
   const openedWithoutSection = useRef(!parseHash(window.location.hash).segments[0]);
   // A ficha aberta mora no endereço (`?pokemon=garchomp`): o link abre a ficha e o botão voltar a fecha.
@@ -170,10 +179,12 @@ export default function App() {
   const headerContext = useMemo(() => ({ slot: toolbarSlot, collapsed }), [toolbarSlot, collapsed]);
 
   // O hash sem o parâmetro da ficha; os outros segmentos (o treinador aberto, por exemplo) continuam.
-  const hashWithPokemon = useCallback((name) => {
+  const hashWithPokemon = useCallback((name, encounterGame = null) => {
     const params = new URLSearchParams(route.params);
     if (name) params.set(POKEMON_PARAM, name);
     else params.delete(POKEMON_PARAM);
+    if (name && encounterGame) params.set(ENCOUNTER_PARAM, encounterGame);
+    else params.delete(ENCOUNTER_PARAM);
     return formatHash(route.segments.length ? route.segments : [section.path], params);
   }, [route, section]);
 
@@ -195,8 +206,9 @@ export default function App() {
   const createTeam = useCallback(() => navigateHash("#/times", { replace: true }), []);
 
   // Trocar de Pokémon com a ficha já aberta (evolução, forma) não empilha histórico: voltar fecha a ficha.
-  const handleSelect = useCallback((name) => {
-    sheet.open(hashWithPokemon(name), { replace: Boolean(selectedPokemon) });
+  // `options.encounterGame`: abre a ficha no "Onde encontrar", com esse jogo aberto.
+  const handleSelect = useCallback((name, options) => {
+    sheet.open(hashWithPokemon(name, options?.encounterGame), { replace: Boolean(selectedPokemon) });
     recordView(name);
   }, [sheet, hashWithPokemon, selectedPokemon, recordView]);
   const handleCloseModal = useCallback(() => sheet.close(hashWithPokemon(null)), [sheet, hashWithPokemon]);
@@ -221,11 +233,8 @@ export default function App() {
     navigateHash(sectionHref(DEFAULT_SECTION));
   }, [setPokedexSearch, setCollection]);
 
-  // Sem login, o coração leva ao cadastro em vez de falhar em silêncio.
-  const handleToggleFavorite = useCallback(
-    (name) => (session ? toggleFavorite(name) : openAuth()),
-    [session, toggleFavorite, openAuth],
-  );
+  // Sem login, o favorito fica no navegador (useUserCollections) e sobe para a conta ao entrar.
+  const handleToggleFavorite = toggleFavorite;
 
   const notify = useCallback((message, { tone = "success", action = null } = {}) => {
     setToast({ id: Date.now(), message, tone, action });
@@ -479,7 +488,8 @@ export default function App() {
           Sem manchas soltas nas margens: elas eram cortadas pelos cards e criavam rolagem horizontal a 1280px.
           O único padrão de fundo é a trama de pontos da página (body), repetida e atrás de tudo.
         */}
-        <main className="page-container relative pt-4 pb-16 sm:pt-10 lg:pt-5">
+        {/* Pelo menos a altura da tela: enquanto a seção carrega, o rodapé fica abaixo da dobra e não salta. */}
+        <main className="page-container relative min-h-[calc(100dvh-var(--app-header-reserve,136px))] pt-4 pb-16 sm:pt-10 lg:pt-5">
           <div key={notFound ? "not-found" : section.id} className="relative animate-section-in motion-reduce:animate-none">
             <Suspense fallback={<SectionFallback />}>{renderSection()}</Suspense>
           </div>
@@ -522,6 +532,7 @@ export default function App() {
             compared={compared}
             onToggleCompare={toggleCompare}
             onSelectPokemon={handleSelect}
+            encounterGame={route.params.get(ENCOUNTER_PARAM)}
           />
         )}
       </div>

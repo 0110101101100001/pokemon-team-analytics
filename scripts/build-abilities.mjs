@@ -58,18 +58,34 @@ async function readCsv(name) {
 // "Raises Speed by one stage\nafter each turn." → uma linha só.
 const oneLine = (text) => text.replace(/\s+/g, ' ').trim();
 
-const [abilities, prose, pokemonAbilities] = await Promise.all(['abilities', 'ability_prose', 'pokemon_abilities'].map(readCsv));
+const [abilities, prose, pokemonAbilities, pokemon] = await Promise.all(
+  ['abilities', 'ability_prose', 'pokemon_abilities', 'pokemon'].map(readCsv),
+);
+
+// Espécie e forma padrão de cada Pokémon: as formas que repetem a habilidade da espécie (Totem, Gigantamax, as
+// cores de Minior, os Rotom...) não contam como outro Pokémon.
+const formOf = new Map(pokemon.map((row) => [Number(row.id), { species: row.species_id, isDefault: row.is_default === '1' }]));
 
 const effectOf = new Map(
   prose.filter((row) => row.local_language_id === ENGLISH).map((row) => [row.ability_id, oneLine(row.short_effect)]),
 );
 
-// [id do Pokémon, 1 se oculta]; o mesmo Pokémon não repete a habilidade.
-const holdersOf = new Map();
+// [id do Pokémon, 1 se oculta]: uma forma por espécie em cada habilidade, a padrão quando ela tem a habilidade (senão,
+// a de menor id). Uma forma com habilidade que a espécie não tem continua (Mega Garchomp com Sand Force).
+const bySpecies = new Map();
 for (const { pokemon_id: pokemonId, ability_id: abilityId, is_hidden: hidden } of pokemonAbilities) {
-  const holders = holdersOf.get(abilityId) ?? [];
-  if (!holders.some(([id]) => id === Number(pokemonId))) holders.push([Number(pokemonId), Number(hidden)]);
-  holdersOf.set(abilityId, holders);
+  const id = Number(pokemonId);
+  const form = formOf.get(id) ?? { species: `pokemon-${id}`, isDefault: true };
+  const key = `${abilityId}|${form.species}`;
+  const current = bySpecies.get(key);
+  const better = !current
+    || (form.isDefault && !current.isDefault)
+    || (form.isDefault === current.isDefault && id < current.id);
+  if (better) bySpecies.set(key, { abilityId, id, hidden: Number(hidden), isDefault: form.isDefault });
+}
+const holdersOf = new Map();
+for (const { abilityId, id, hidden } of bySpecies.values()) {
+  holdersOf.set(abilityId, [...(holdersOf.get(abilityId) ?? []), [id, hidden]]);
 }
 
 // [slug, geração, efeito curto em inglês, [[id do Pokémon, oculta], ...]], em ordem alfabética.

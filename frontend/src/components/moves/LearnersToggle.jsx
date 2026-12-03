@@ -19,7 +19,7 @@ export function LearnersToggle({ move, open, panelId, onToggle, count, label = `
       }`}
     >
       <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      {count != null && <span className="font-mono tabular-nums">{count}</span>}
+      {count != null && <span className="min-w-[3ch] text-right font-mono tabular-nums">{count}</span>}
       <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
     </button>
   );

@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { turnsLeft } from '../../utils/durations';
+import { STAT_LABELS } from '../../i18n/labels';
 
 // Status como selo cheio na cor do tipo que combina com ele (queimadura = Fire, veneno = Poison…).
 const STATUS_CHIPS = {
@@ -10,7 +11,6 @@ const STATUS_CHIPS = {
   sleep: ['SLP', 'psychic', 'dormindo'],
   freeze: ['FRZ', 'ice', 'congelado'],
 };
-const STAT_LABELS = { atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe' };
 const CONDITION_LABELS = {
   leechSeed: 'Leech Seed',
   reflect: 'Reflect',

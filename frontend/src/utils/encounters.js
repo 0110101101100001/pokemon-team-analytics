@@ -1,5 +1,18 @@
-// Ordem = do jogo mais recente para o mais antigo; define a ordem do acordeão.
+// Lista do jogo mais recente para o mais antigo; o acordeão mostra na ordem cronológica (a lista ao contrário).
 const VERSION_GROUPS = [
+  { key: 'legends-za', label: 'Legends: Z-A', versions: ['legends-za'] },
+  {
+    key: 'indigo-disk',
+    label: 'Scarlet & Violet · Indigo Disk',
+    versions: ['the-indigo-disk-scarlet', 'the-indigo-disk-violet'],
+    versionLabels: ['Scarlet', 'Violet'],
+  },
+  {
+    key: 'teal-mask',
+    label: 'Scarlet & Violet · Teal Mask',
+    versions: ['the-teal-mask-scarlet', 'the-teal-mask-violet'],
+    versionLabels: ['Scarlet', 'Violet'],
+  },
   { key: 'scarlet-violet', label: 'Scarlet & Violet', versions: ['scarlet', 'violet'] },
   { key: 'legends-arceus', label: 'Legends: Arceus', versions: ['legends-arceus'] },
   { key: 'bdsp', label: 'Brilliant Diamond & Shining Pearl', versions: ['brilliant-diamond', 'shining-pearl'] },
@@ -27,6 +40,8 @@ const VERSION_GROUPS = [
   { key: 'platinum', label: 'Platinum', versions: ['platinum'] },
   { key: 'diamond-pearl', label: 'Diamond & Pearl', versions: ['diamond', 'pearl'] },
   { key: 'frlg', label: 'FireRed & LeafGreen', versions: ['firered', 'leafgreen'] },
+  { key: 'xd', label: 'XD: Gale of Darkness', versions: ['xd'] },
+  { key: 'colosseum', label: 'Colosseum', versions: ['colosseum'] },
   { key: 'emerald', label: 'Emerald', versions: ['emerald'] },
   { key: 'ruby-sapphire', label: 'Ruby & Sapphire', versions: ['ruby', 'sapphire'] },
   { key: 'crystal', label: 'Crystal', versions: ['crystal'] },
@@ -71,6 +86,7 @@ const METHOD_LABELS = {
   'roaming-grass': 'Errante (grama)',
   'roaming-water': 'Errante (água)',
   'sos-encounter': 'Chamada SOS',
+  sos: 'Chamada SOS',
   'island-scan': 'Island Scan',
   'npc-trade': 'Troca com NPC',
   gift: 'Presente',
@@ -85,6 +101,15 @@ const titleCase = (slug) =>
 const formatLocationName = (areaName) => titleCase(areaName.replace(/-area$/, ''));
 
 const methodLabel = (method) => METHOD_LABELS[method] ?? titleCase(method);
+
+// Cores das etiquetas de chance (Garantido, Comum, ...), nos encontros e nos itens segurados.
+export const RARITY_STYLES = {
+  guaranteed: 'bg-ink text-page border-ink',
+  common: 'bg-olive/15 text-olive-ink border-olive/30',
+  uncommon: 'bg-secondary-icon/20 text-umber border-secondary-icon/40',
+  rare: 'bg-danger/10 text-danger border-danger/25',
+  'very-rare': 'bg-danger/20 font-bold text-danger border-danger/50',
+};
 
 export function rarityOf(chance) {
   if (chance >= 100) return { label: 'Garantido', tone: 'guaranteed' };
@@ -137,6 +162,8 @@ function finalizeLocation(location, group) {
  * As chances do mesmo método são somadas por versão (cada slot de encontro conta)
  * e, entre versões do mesmo par, fica a maior.
  */
+const chronological = (order) => (order >= VERSION_GROUPS.length ? Number.MAX_SAFE_INTEGER : VERSION_GROUPS.length - order);
+
 export function groupEncountersByVersion(encounters) {
   const groups = new Map();
 
@@ -164,12 +191,54 @@ export function groupEncountersByVersion(encounters) {
   }
 
   return [...groups.values()]
-    .sort((a, b) => a.order - b.order)
+    // Cronológica: do mais antigo ao mais recente; versões desconhecidas (order = VERSION_GROUPS.length) no fim.
+    .sort((a, b) => chronological(a.order) - chronological(b.order))
     .map((group) => ({
       key: group.key,
       label: group.label,
       locations: [...group.locations.values()]
         .map((location) => finalizeLocation(location, group))
         .sort((a, b) => a.name.localeCompare(b.name)),
+    }));
+}
+
+// Formas que só existem em batalha: não aparecem soltas no mapa. A PokéAPI repete nelas o item da forma base
+// (Mega Absol "segurando" Life Orb em ORAS), então elas ficam de fora.
+const BATTLE_ONLY_FORM = /-(mega(-[xyz])?|primal|gmax|eternamax|totem(-[a-z]+)?)$/;
+
+const idFromUrl = (url) => Number(url?.match(/\/(\d+)\/?$/)?.[1]);
+
+/**
+ * Agrupa o `held_by_pokemon` de um item da PokéAPI por par de jogos, como os encontros: do mais antigo ao mais
+ * recente. Em cada jogo, os Pokémon selvagens que seguram o item, com a maior chance entre as versões e, quando só
+ * uma versão do par tem, "Só em ...". Formas de batalha (Mega, Gigantamax, Primal, Totem) ficam de fora.
+ */
+export function groupHeldByVersion(heldByPokemon) {
+  const groups = new Map();
+  for (const { pokemon, version_details: details } of heldByPokemon ?? []) {
+    if (BATTLE_ONLY_FORM.test(pokemon.name)) continue;
+    for (const { rarity, version } of details) {
+      const meta = resolveVersion(version.name);
+      if (!groups.has(meta.key)) groups.set(meta.key, { ...meta, holders: new Map() });
+      const group = groups.get(meta.key);
+      const holder = group.holders.get(pokemon.name) ?? { name: pokemon.name, id: idFromUrl(pokemon.url), chance: 0, versions: new Set() };
+      holder.chance = Math.max(holder.chance, rarity);
+      holder.versions.add(version.name);
+      group.holders.set(pokemon.name, holder);
+    }
+  }
+  return [...groups.values()]
+    .sort((a, b) => chronological(a.order) - chronological(b.order))
+    .map((group) => ({
+      key: group.key,
+      label: group.label,
+      holders: [...group.holders.values()]
+        .map(({ versions, chance, ...holder }) => ({
+          ...holder,
+          chance,
+          rarity: rarityOf(chance),
+          exclusiveTo: versions.size < group.versions.length ? [...versions].map((v) => resolveVersion(v).versionLabel) : null,
+        }))
+        .sort((a, b) => b.chance - a.chance || a.name.localeCompare(b.name)),
     }));
 }

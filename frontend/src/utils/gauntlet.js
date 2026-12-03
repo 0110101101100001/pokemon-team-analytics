@@ -1,3 +1,4 @@
+import { STAT_LABELS } from '../i18n/labels';
 import { createField, createSideConditions, defaultHits } from '../components/calc/calcState';
 import { baseStatsOf, weightOf } from './battleData';
 import { calcSpeed, calculateDamage, isCalculable } from './damage';
@@ -48,7 +49,7 @@ export const SETUP_BOOSTS = {
   'Tidy Up': { atk: 1, spe: 1 },
 };
 
-const BOOST_LABELS = { atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe' };
+const BOOST_LABELS = STAT_LABELS;
 
 /** Lado no formato de calculateDamage a partir de uma entrada da Pokédex, do set e dos atributos base. */
 export function combatantOf(entry, set, baseStats, { boosts = NO_BOOSTS, tera = '', weight = null } = {}) {

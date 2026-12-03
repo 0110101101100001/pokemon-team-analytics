@@ -1,3 +1,4 @@
+import { typeLabel } from '../i18n/labels';
 export const formatSlug = (slug) =>
   slug.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
 
@@ -169,6 +170,6 @@ export function createFilter(type, value) {
   if (FIXED_FILTERS[type]) {
     return { type, value, label: FIXED_FILTERS[type].find((option) => option.value === value)?.label ?? value };
   }
-  const name = type === 'eggGroup' ? eggGroupLabel(value) : formatSlug(value);
+  const name = type === 'eggGroup' ? eggGroupLabel(value) : type === 'type' ? typeLabel(value) : formatSlug(value);
   return { type, value, label: `${LABEL_PREFIX[type]}: ${name}` };
 }

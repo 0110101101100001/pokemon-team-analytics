@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
-import { BookOpen, Crosshair, PenLine, Scale, ShieldHalf, Sparkles } from 'lucide-react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { BookOpen, Crosshair, PenLine, Save, Scale, ShieldHalf, Sparkles } from 'lucide-react';
 import PokemonPicker from '../components/battle/PokemonPicker';
 import CandidateCompare from '../components/team/CandidateCompare';
 import CollectionPicks from '../components/team/CollectionPicks';
@@ -13,15 +13,18 @@ import TeamSuggestions from '../components/team/TeamSuggestions';
 import TeamManagerModal from '../components/TeamManagerModal';
 import TeamTypeTable from '../components/TeamTypeTable';
 import { normalizeBattleSet } from '../utils/stats';
-import { applyDefaultSpread, newMemberSet } from '../utils/defaultSpread';
+import { entryForBuild, setFromBuild } from '../utils/builds';
+import { fetchMoveSummary } from '../services/api';
+import { useAppActions } from '../components/builds/appActions';
+import { applyDefaultSpread, applySmogonChoices, newMemberSet } from '../utils/defaultSpread';
 import { fromStoredTeam } from '../utils/savedTeams';
 import { TEAM_SIZE, speciesOf, teamSlotFor } from '../utils/teamScore';
 
-// Abas na ordem de uso: primeiro analisar o time como está, depois decidir quem entra (o próximo Pokémon, a dúvida
-// entre candidatos e, por fim, o time inteiro de uma vez).
+// Abas na ordem de uso: primeiro analisar o time como está (as fraquezas antes da cobertura dos golpes), depois decidir
+// quem entra (o próximo Pokémon, a dúvida entre candidatos e, por fim, o time inteiro de uma vez).
 const PANELS = [
-  { key: 'coverage', label: 'Cobertura', icon: Crosshair },
   { key: 'defense', label: 'Fraquezas', icon: ShieldHalf },
+  { key: 'coverage', label: 'Cobertura', icon: Crosshair },
   { key: 'suggestions', label: 'Sugestões', icon: Sparkles },
   { key: 'compare', label: 'Comparar', icon: Scale },
   { key: 'sketch', label: 'Esboço', icon: PenLine },
@@ -29,8 +32,9 @@ const PANELS = [
 
 export default function TeamBuilderSection({ team, onTeamChange, pool, session, collections, entryByName }) {
   const [selectedId, setSelectedId] = useState(null);
-  const [panel, setPanel] = useState('coverage');
+  const [panel, setPanel] = useState('defense');
   const [managerOpen, setManagerOpen] = useState(false);
+  const { notify } = useAppActions();
 
   const isFull = team.length >= TEAM_SIZE;
   const selected = team.find((member) => member.id === selectedId) ?? team[0] ?? null;
@@ -40,9 +44,33 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
   const addPokemon = useCallback((pokemon) => {
     const joins = teamSlotFor(team, pokemon) === 'ok';
     onTeamChange((current) => (teamSlotFor(current, pokemon) === 'ok' ? [...current, { ...pokemon, set: newMemberSet() }] : current));
-    if (joins) applyDefaultSpread(onTeamChange, pokemon);
+    if (joins) {
+      applyDefaultSpread(onTeamChange, pokemon);
+      applySmogonChoices(onTeamChange, pokemon);
+    }
     setSelectedId(pokemon.id);
   }, [team, onTeamChange]);
+
+  // Build salva: entra com o set dela (item, habilidade, natureza, EVs, IVs, Tera e golpes), sem a distribuição padrão.
+  // Os golpes vêm da PokéAPI, como na Calculadora.
+  const addBuild = useCallback(async (build) => {
+    const { speciesSlug, moveSlugs, set } = setFromBuild(build);
+    const entry = entryForBuild(pool, speciesSlug);
+    if (!entry) {
+      notify(`Não encontrei ${build.species} na Pokédex.`, { tone: 'info' });
+      return;
+    }
+    if (teamSlotFor(team, entry) !== 'ok') {
+      notify(team.length >= TEAM_SIZE ? 'O time já tem seis Pokémon.' : `${build.species} já está no time.`, { tone: 'info' });
+      return;
+    }
+    const moves = await Promise.all(moveSlugs.map((slug) => fetchMoveSummary(slug).catch(() => null)));
+    const member = { ...entry, set: normalizeBattleSet({ ...set, moves }) };
+    onTeamChange((current) => (teamSlotFor(current, member) === 'ok' ? [...current, member] : current));
+    setSelectedId(member.id);
+    const missing = moveSlugs.length - moves.filter(Boolean).length;
+    if (missing) notify(missing === 1 ? 'Build adicionada; 1 golpe não foi reconhecido.' : `Build adicionada; ${missing} golpes não foram reconhecidos.`, { tone: 'info' });
+  }, [pool, team, onTeamChange, notify]);
 
   // Candidato escolhido na comparação: entra na vaga nova ou no lugar de quem sai, com o set que foi testado.
   const placeCandidate = useCallback((pokemon, replaceIndex) => {
@@ -74,13 +102,20 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
     setSelectedId(null);
   }, [pool, onTeamChange]);
 
-  // Com o esboço aplicado o time fica completo: a análise volta para a cobertura dos golpes.
+  // Com o esboço aplicado o time fica completo: a análise volta para a primeira aba, as fraquezas.
   const loadSketch = useCallback((members) => {
     loadTeam(members);
-    setPanel('coverage');
+    setPanel('defense');
   }, [loadTeam]);
 
   const getTeam = useCallback(() => team, [team]);
+  // O "+" de uma vaga livre leva o foco à busca de Pokémon.
+  const pickerRef = useRef(null);
+  const focusPicker = useCallback(() => {
+    const input = pickerRef.current?.querySelector('input');
+    input?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    input?.focus({ preventScroll: true });
+  }, []);
   const openManager = useCallback(() => setManagerOpen(true), []);
   const closeManager = useCallback(() => setManagerOpen(false), []);
 
@@ -93,36 +128,45 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
     return null;
   };
   const isPanelDisabled = (key) => disabledReason(key) != null;
-  const activePanel = isPanelDisabled(panel) ? 'coverage' : panel;
+  const activePanel = isPanelDisabled(panel) ? 'defense' : panel;
 
   return (
     <div className="space-y-4 sm:space-y-6">
       <SectionHeading
-        title={(
-          <>
-            Montar time
-            <span className="ml-2 font-sans text-xs font-semibold text-smeargle-textDim/70">{team.length}/{TEAM_SIZE}</span>
-          </>
+        title="Montar time"
+        subtitle={(
+          // Fora da pincelada do título, em 14px: quantos Pokémon o time já tem.
+          <span className="font-reading text-sm text-ink-soft">
+            <span className="font-mono font-bold tabular-nums text-ink">{team.length}/{TEAM_SIZE}</span> Pokémon no time
+          </span>
         )}
         aside={(
           <div className="flex flex-wrap gap-2">
-            <CopyShowdownButton getTeam={getTeam} disabled={team.length === 0} className="btn-outline cursor-pointer font-serif" />
+            {/* Copiar e Salvar só fazem sentido com alguém no time; "Meus times" abre também com o time vazio. */}
+            <CopyShowdownButton getTeam={getTeam} disabled={team.length === 0} className="btn-outline cursor-pointer font-serif disabled:cursor-not-allowed disabled:opacity-50" />
             <button
               type="button"
               onClick={openManager}
-              className="btn-outline cursor-pointer font-serif"
+              disabled={team.length === 0}
+              title={team.length === 0 ? 'Adicione um Pokémon para salvar o time.' : undefined}
+              className="btn-outline cursor-pointer font-serif disabled:cursor-not-allowed disabled:opacity-50"
             >
+              <Save className="h-4 w-4" aria-hidden="true" />
+              Salvar
+            </button>
+            <button type="button" onClick={openManager} className="btn-outline cursor-pointer font-serif">
               <BookOpen className="h-4 w-4" aria-hidden="true" />
-              Salvar / Meus times
+              Meus times
             </button>
           </div>
         )}
       />
 
-      <TeamSlots team={team} selectedId={selected?.id} onSelect={setSelectedId} onRemove={removePokemon} />
+      <TeamSlots team={team} selectedId={selected?.id} onSelect={setSelectedId} onRemove={removePokemon} onAdd={focusPicker} />
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="space-y-4">
+          <div ref={pickerRef}>
           <PokemonPicker
             pool={pool}
             onPick={addPokemon}
@@ -131,12 +175,15 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
             label="Adicionar Pokémon ao time"
             placeholder={isFull ? 'Time completo: remova um Pokémon para trocar' : 'Adicionar por nome ou número...'}
           />
+          </div>
           <CollectionPicks
             collections={collections}
             entryByName={entryByName}
             takenSpecies={takenSpecies}
             disabled={isFull}
             onPick={addPokemon}
+            userId={session?.user?.id ?? null}
+            onPickBuild={addBuild}
           />
           {selected ? (
             <TeamMemberEditor key={selected.id} member={selected} onChange={updateSet} />

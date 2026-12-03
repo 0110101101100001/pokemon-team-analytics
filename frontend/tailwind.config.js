@@ -127,6 +127,9 @@ export default {
       },
       animation: {
         'fade-in': 'fadeIn 0.25s ease-out',
+        // Fichas (RecordModal): no máximo 200ms, fundo e janela juntos.
+        'scrim-in': 'fadeIn 0.15s ease-out',
+        'modal-in': 'bubblePop 0.18s cubic-bezier(0.22, 1, 0.36, 1)',
         'sheet-up': 'sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1)',
         'bubble-pop': 'bubblePop 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
         'loader-sweep': 'loaderSweep 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite',

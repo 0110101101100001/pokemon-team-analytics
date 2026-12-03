@@ -1,31 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { spriteScale } from './spriteFit';
+import { integerScale } from './spriteFit';
 
-const BLOB = { w: 106, h: 96 };
-const FILLED = 96 * 0.72;
-const size = (side) => spriteScale({ w: side, h: side }, BLOB) * side;
+const square = (side) => ({ w: side, h: side });
 
-describe('spriteScale', () => {
-  it('deixa todos grandes, pequenos ou não', () => {
-    for (const side of [10, 20, 30, 40, 50, 60, 69, 90]) expect(size(side)).toBeGreaterThanOrEqual(FILLED * 0.88);
+describe('integerScale', () => {
+  it('usa o maior múltiplo inteiro que cabe na caixa', () => {
+    expect(integerScale(square(40), 96)).toBe(2);
+    expect(integerScale(square(30), 96)).toBe(3);
+    expect(integerScale(square(48), 96)).toBe(2);
+    expect(integerScale(square(49), 96)).toBe(1);
   });
 
-  it('prefere um múltiplo inteiro logo abaixo quando fica perto', () => {
-    // 69.12 / 22 ≈ 3.14 → 3; 69.12 / 20 ≈ 3.46, e 3 ficaria 13% abaixo: fica 3.46.
-    expect(spriteScale({ w: 22, h: 22 }, BLOB)).toBe(3);
-    expect(spriteScale({ w: 20, h: 20 }, BLOB)).toBeCloseTo(FILLED / 20, 5);
+  it('respeita o teto de ampliação', () => {
+    expect(integerScale(square(10), 96)).toBe(4);
+    expect(integerScale(square(10), 96, 2)).toBe(2);
   });
 
-  it('os grandes encolhem para caber na mancha', () => {
-    expect(spriteScale({ w: 96, h: 90 }, BLOB)).toBeCloseTo(FILLED / 90, 5);
+  it('o que não cabe em 1× é dividido por um inteiro', () => {
+    expect(integerScale(square(96), 48)).toBe(1 / 2);
+    expect(integerScale(square(96), 40)).toBe(1 / 3);
   });
 
-  it('nunca passa da mancha', () => {
-    for (let w = 4; w <= 96; w += 3) {
-      for (let h = 4; h <= 96; h += 5) {
-        const scale = spriteScale({ w, h }, BLOB);
-        expect(w * scale).toBeLessThanOrEqual(BLOB.w * 0.721);
-        expect(h * scale).toBeLessThanOrEqual(BLOB.h * 0.721);
+  it('nunca passa da caixa e nunca usa fração que não seja 1/n', () => {
+    for (let w = 4; w <= 140; w += 3) {
+      for (let h = 4; h <= 140; h += 5) {
+        const scale = integerScale({ w, h }, 96);
+        expect(Math.max(w, h) * scale).toBeLessThanOrEqual(96);
+        expect(Number.isInteger(scale) || Number.isInteger(1 / scale)).toBe(true);
       }
     }
   });

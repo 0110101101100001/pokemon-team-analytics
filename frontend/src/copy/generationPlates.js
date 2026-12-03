@@ -13,6 +13,11 @@ export const GENERATION_PLATES = {
 };
 
 // Os três iniciais de cada geração (número da Pokédex), em silhueta à direita da placa.
+// Regiões que dividem a geração com outra mas têm iniciais próprios (Hisui: Rowlet, Cyndaquil e Oshawott).
+export const REGION_STARTERS = {
+  Hisui: [722, 155, 501],
+};
+
 export const GENERATION_STARTERS = {
   1: [1, 4, 7],
   2: [152, 155, 158],

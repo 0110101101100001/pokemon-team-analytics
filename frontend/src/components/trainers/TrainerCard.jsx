@@ -63,4 +63,25 @@ function TrainerCard({ trainer, region, entryByName, onOpen }) {
   );
 }
 
+/**
+ * Card vazio com as mesmas medidas do TrainerCard (sprite de 104px, nome, função, batalhas e selo), para a Liga
+ * carregar sem a grade pular quando os dados chegam.
+ */
+export function TrainerCardSkeleton() {
+  const bar = 'mx-auto rounded-sm bg-line/70';
+  return (
+    <li aria-hidden="true" className="print-card flex min-w-0 flex-col p-3 animate-pulse motion-reduce:animate-none sm:p-4">
+      <div className="mb-2 flex h-[104px] items-center justify-center">
+        <span className="h-[72%] aspect-[1.1] rounded-[45%] bg-line/50" />
+      </div>
+      <span className={`${bar} my-[3px] block h-[19px] w-2/3 sm:h-[21px]`} />
+      <span className={`${bar} mt-[3px] block h-[14px] w-4/5`} />
+      <div className="mt-auto space-y-2 pt-3">
+        <span className={`${bar} block h-4 w-1/2`} />
+        <span className={`${bar} block h-6 w-16`} />
+      </div>
+    </li>
+  );
+}
+
 export default memo(TrainerCard);

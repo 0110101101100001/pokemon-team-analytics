@@ -2,6 +2,7 @@ import { memo, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import PokemonPicker from '../battle/PokemonPicker';
 import { MAX_RESERVES } from './calcState';
+import SavedBuildPicker from './SavedBuildPicker';
 import { thumbnailSpriteUrl } from '../../services/api';
 import { formatSlug } from '../../utils/filters';
 
@@ -16,7 +17,7 @@ function memberState({ currentHp, status }) {
  * Reservas do lado: tocar em uma põe o Pokémon em campo antes da batalha começar e, com ela em andamento,
  * escolhe a troca para o próximo turno. `planned` é o uid da troca já escolhida.
  */
-function PartyStrip({ bench, pool, planned, inBattle, onBring, onAdd, onRemove }) {
+function PartyStrip({ bench, pool, planned, inBattle, onBring, onAdd, onRemove, userId = null, onAddBuild, onLogin }) {
   const [adding, setAdding] = useState(false);
   const room = bench.length < MAX_RESERVES;
 
@@ -95,6 +96,18 @@ function PartyStrip({ bench, pool, planned, inBattle, onBring, onAdd, onRemove }
       {adding && room && (
         <div className="mt-2">
           <PokemonPicker pool={pool} onPick={add} label="Adicionar reserva" placeholder="Nome ou número da reserva..." />
+          {/* Ou uma build salva, que entra com o set dela. */}
+          {onAddBuild && (
+            <SavedBuildPicker
+              pool={pool}
+              userId={userId}
+              onLoad={(build) => {
+                setAdding(false);
+                onAddBuild(build);
+              }}
+              onLogin={onLogin}
+            />
+          )}
         </div>
       )}
     </div>

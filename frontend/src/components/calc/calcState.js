@@ -38,7 +38,9 @@ export const createSide = () => ({
   pokemon: null,
   // Mega ou Primal escolhida ("charizard-mega-x"); '' = a forma normal.
   form: '',
-  // Tipo Tera ativo ('' = sem Terastal; 'stellar' = Tera Stellar).
+  // Tipo Tera escolhido ('' = nenhum; 'stellar' = Tera Stellar). Só vale em batalha quando `tera` está ligado.
+  teraType: '',
+  // Tipo Tera ativo: o Pokémon terastalizou ('' = não). Liga e desliga pelo botão "Terastalizar".
   tera: '',
   set: createBattleSet(),
   // Distribuição padrão da conta ('offense' | 'bulk') à espera dos atributos base para virar EVs e natureza.
@@ -66,8 +68,8 @@ export const createSide = () => ({
 });
 
 /**
- * Lado montado a partir de um Pokémon do Team Builder: traz o set, o item, a habilidade, o Tera e os golpes.
- * O Tera do set já entra ativo, como no fim do turno em que o Pokémon terastaliza.
+ * Lado montado a partir de um Pokémon do Team Builder: traz o set, o item, a habilidade, o tipo Tera e os golpes.
+ * O tipo Tera vem escolhido, mas o Pokémon entra sem terastalizar: quem liga é o botão "Terastalizar".
  */
 export function sideFromPokemon(pokemon, set = null, { level = null, spread = 'none' } = {}) {
   const side = createSide();
@@ -81,7 +83,7 @@ export function sideFromPokemon(pokemon, set = null, { level = null, spread = 'n
     set,
     item: set.item ?? '',
     ability: set.ability ?? '',
-    tera: set.teraType ?? '',
+    teraType: set.teraType ?? '',
     moves: side.moves.map((slot, index) => createMoveSlot(withMaxPower(set.moves?.[index] ?? null))),
   };
 }

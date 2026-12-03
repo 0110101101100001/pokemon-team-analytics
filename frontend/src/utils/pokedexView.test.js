@@ -35,6 +35,9 @@ describe('sortEntries', () => {
   it('atributo: maior primeiro, sem dados no fim, sem mexer na lista original', () => {
     const copy = [...list];
     expect(names(sortEntries(list, 'total', baseStats))).toEqual(['charizard-mega-x', 'charizard', 'pikachu', 'bulbasaur', 'sem-dados']);
+    // Ao contrário: o menor primeiro, e quem não tem dado continua no fim.
+    expect(names(sortEntries(list, 'total-asc', baseStats))).toEqual(['bulbasaur', 'pikachu', 'charizard', 'charizard-mega-x', 'sem-dados']);
+    expect(sortEntries(list, 'number-desc', null).map((entry) => entry.name)).toEqual([...list].reverse().map((entry) => entry.name));
     expect(names(sortEntries(list, 'speed', baseStats)).slice(0, 2)).toEqual(['charizard', 'charizard-mega-x']); // empate: número, depois id
     expect(list).toEqual(copy);
   });
@@ -77,7 +80,7 @@ describe('estado da visualização', () => {
 
   it('só as ordens por atributo precisam dos atributos', () => {
     expect(SORTS.filter((sort) => sortNeedsStats(sort.value)).map((sort) => sort.value))
-      .toEqual(['total', 'hp', 'attack', 'defense', 'sp-attack', 'sp-defense', 'speed']);
+      .toEqual(['total', 'total-asc', 'hp', 'attack', 'defense', 'sp-attack', 'sp-defense', 'speed']);
   });
 
   it('statsOf soma o total', () => {

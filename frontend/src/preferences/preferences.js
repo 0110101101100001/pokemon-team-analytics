@@ -25,9 +25,9 @@ export const SPRITE_STYLES = [
 // Aba em que a ficha do Pokémon abre.
 export const SHEET_TABS = [
   { value: 'overview', label: 'Resumo' },
-  { value: 'competitive', label: 'Competitivo' },
   { value: 'moves', label: 'Golpes' },
   { value: 'builds', label: 'Builds' },
+  { value: 'competitive', label: 'Competitivo' },
 ];
 export const UNIT_SYSTEMS = [
   { value: 'metric', label: 'Metros e quilos' },
@@ -85,7 +85,7 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   sheet_tab: 'overview',
   units: 'metric',
   damage_display: 'percent',
-  default_spread: 'none',
+  default_spread: 'smogon',
   high_contrast: false,
 });
 

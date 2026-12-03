@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import PokemonTypeBadge from './PokemonTypeBadge';
-import { capitalize } from '../utils/typeColors';
+import { typeLabel } from '../i18n/labels';
 
 const LABEL = 'block text-xs font-semibold text-umber';
 
@@ -20,7 +20,7 @@ function GmaxMoveCard({ move, formLabel }) {
         <div className="rounded-md border border-ink/10 bg-paper/80 p-2.5">
           <dt className={LABEL}>Quando entra</dt>
           <dd className="text-xs font-bold text-ink">
-            {formLabel} usa um golpe de dano do tipo {capitalize(move.type)}: ele vira {move.name} no lugar do golpe Max.
+            {formLabel} usa um golpe de dano do tipo {typeLabel(move.type)}: ele vira {move.name} no lugar do golpe Max.
           </dd>
         </div>
         <div className="rounded-md border border-ink/10 bg-paper/80 p-2.5">

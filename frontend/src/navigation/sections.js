@@ -5,7 +5,7 @@ import { formatHash, parseHash } from './hashRoute';
 // `title` e `description` (opcionais) vão para o <title> e a meta description quando a aba está aberta.
 export const SECTIONS = [
   { id: 'pokedex', path: 'pokedex', label: 'Pokédex', shortLabel: 'Pokédex', icon: BookOpen, pigment: '#A4C294' },
-  { id: 'moves', path: 'movimentos', label: 'Golpes', shortLabel: 'Golpes', icon: Disc3, pigment: '#F2D27A' },
+  { id: 'moves', path: 'golpes', label: 'Golpes', shortLabel: 'Golpes', icon: Disc3, pigment: '#F2D27A' },
   { id: 'abilities', path: 'habilidades', label: 'Habilidades', shortLabel: 'Habilid.', icon: Sparkles, pigment: '#E89A8A' },
   { id: 'items', path: 'itens', label: 'Itens', shortLabel: 'Itens', icon: Backpack, pigment: '#F0B37E' },
   {
@@ -25,6 +25,10 @@ export const SECTIONS = [
 
 export const DEFAULT_SECTION = SECTIONS[0];
 
+// Seções que desenham filtros no header (HeaderToolbar). Enquanto o código delas carrega, o header ainda não tem os
+// filtros: a reserva de altura espera por eles, para a página não descer quando chegam.
+export const TOOLBAR_SECTIONS = new Set(['pokedex', 'moves', 'abilities', 'items', 'trainers']);
+
 /**
  * Abas de consulta agrupadas sob "Referência" no menu do header (do sm em diante), para os rótulos não se
  * espremerem; no celular, a grade de ícones mostra todas. A ordem do grupo é a de SECTIONS.
@@ -36,7 +40,18 @@ export const REFERENCE_GROUP = {
   sectionIds: ['moves', 'abilities', 'items', 'types'],
 };
 
-export const sectionFromPath = (path) => SECTIONS.find((section) => section.path === path) ?? DEFAULT_SECTION;
+// Caminhos antigos que ainda chegam por links salvos: o endereço é trocado pelo novo (sem entrada no histórico).
+export const LEGACY_PATHS = { movimentos: 'golpes' };
+
+/** O hash com o caminho antigo trocado pelo novo (resto do caminho e parâmetros intactos), ou null se já é atual. */
+export function legacyRedirect(hash) {
+  const { segments, params } = parseHash(hash);
+  const target = LEGACY_PATHS[segments[0]];
+  return target ? formatHash([target, ...segments.slice(1)], params) : null;
+}
+
+export const sectionFromPath = (path) =>
+  SECTIONS.find((section) => section.path === (LEGACY_PATHS[path] ?? path)) ?? DEFAULT_SECTION;
 
 export const sectionHref = (section) => `#/${section.path}`;
 

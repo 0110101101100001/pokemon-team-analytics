@@ -1,4 +1,4 @@
-import { capitalize } from '../utils/typeColors';
+import { typeLabel } from '../i18n/labels';
 
 // Cores terrosas por tipo — alinhadas com o tema de tinta/pintura do card
 export const TYPE_INK = {
@@ -26,7 +26,7 @@ export const TYPE_INK = {
 export default function PokemonTypeBadge({ type, className = '' }) {
   return (
     <span className={`type-chip ${className}`} data-type={type}>
-      {capitalize(type)}
+      {typeLabel(type)}
     </span>
   );
 }

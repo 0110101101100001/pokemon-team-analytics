@@ -1,39 +1,27 @@
-import { Suspense, lazy, memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Suspense, lazy, memo, useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import SectionTabs from './SectionTabs';
 import { InkEdge, PaintSpeckle } from '../InkDecor';
 import ProfileAvatar from '../profile/ProfileAvatar';
 import AccountMenu from './AccountMenu';
-import { useMeasureHeader } from './headerHeight';
+import { seedHeaderReserve, useMeasureHeader } from './headerHeight';
 import { useProfilePokemon } from '../../hooks/useProfilePokemon';
 import { profileAccount } from '../../utils/profileAccount';
 import { usePreferences } from '../../preferences/usePreferences';
-import { DEFAULT_SECTION, sectionHref } from '../../navigation/sections';
+import { DEFAULT_SECTION, TOOLBAR_SECTIONS, sectionHref } from '../../navigation/sections';
 import { supabase } from '../../services/supabase';
 import { DEFAULT_THEME, THEME_LOGOS, logosFor } from '../../theme/themes';
 
 // As configurações só abrem por ação do usuário (ou link): ficam fora do pacote inicial.
 const AccountSettings = lazy(() => import('../account/AccountSettings'));
 
-const EASE = 'transition-[padding,margin,width,height,max-height,opacity,font-size] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
-
 /*
-  Marca, por tema (THEME_LOGOS em theme/themes.js): no topo, a logo completa (372 × 96, com 2x); com o header
-  recolhido, e sempre no celular, a logo reduzida (emblema + "Smearglepedia", arquivo 3x de 300 × 64).
-  As duas ficam montadas e já baixadas, sobrepostas, e trocam por opacidade em 200ms; a inativa leva aria-hidden e
-  alt vazio (e `invisible`). As imagens são definidas pela altura; a caixa repete a largura só para animar a troca.
-  Do lg em diante a barra de cima tem ~72px: logo completa com 64px de altura (52px de 1280 a 1339px, onde a linha
-  é mais apertada; de lg a xl o menu desce para a linha de baixo). Recolhido, a logo reduzida com 48px e a barra com
-  ~56px. No tablet (640 a 1023px), 52px nas duas. No celular, clamp(36px, 10vw, 40px) de altura, no máximo a do
-  avatar ao lado (o Sobre vai para a barra de baixo).
+  Marca, por tema (THEME_LOGOS em theme/themes.js): um <picture> só, com a logo completa (372 × 96, com 2x) do sm em
+  diante e a reduzida (emblema + "Smearglepedia", arquivo 3x de 300 × 64) no celular. A caixa tem altura fixa por
+  largura de tela e não muda ao recolher: o header recolhido só encolhe a logo com transform (e, onde ela sai para dar
+  lugar à busca, com opacidade), então nada no layout se mexe durante a animação.
 */
-const PHONE_LOGO = 'h-[clamp(36px,10vw,40px)] w-[calc(clamp(36px,10vw,40px)*4.6875)]';
-const BOX = {
-  collapsed: `${PHONE_LOGO} sm:h-[52px] sm:w-[244px] lg:h-12 lg:w-[225px]`,
-  open: `${PHONE_LOGO} sm:h-[52px] sm:w-[202px] lg:h-16 lg:w-[248px] xl:h-[52px] xl:w-[202px] min-[1340px]:h-16 min-[1340px]:w-[248px]`,
-};
-const SHOWN = 'visible opacity-100 scale-100';
-const HIDDEN = 'invisible opacity-0 scale-95';
-const LAYER = 'transition-[opacity,transform,visibility] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
+const LOGO_SIZE = 'h-[clamp(36px,10vw,40px)] w-auto sm:h-[52px] lg:h-16 xl:h-[52px] min-[1340px]:h-16';
+const LOGO_MOTION = 'origin-left transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
 const BRAND_ALT = 'Smearglepedia — guia de campo competitivo';
 
 // O tema vem do atributo do <html>, que o script do <head> já definiu antes da primeira pintura: a logo nasce
@@ -45,60 +33,26 @@ const subscribeTheme = (onChange) => {
 };
 const readTheme = () => document.documentElement.dataset.theme || DEFAULT_THEME;
 
-const PHONE_QUERY = '(max-width: 639px)';
-const subscribePhone = (onChange) => {
-  const query = window.matchMedia(PHONE_QUERY);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-};
-const readPhone = () => window.matchMedia(PHONE_QUERY).matches;
-const OTHER_LOGO_DELAY_MS = 3000;
-
 function BrandMark({ collapsed }) {
   const theme = useSyncExternalStore(subscribeTheme, readTheme);
-  const phone = useSyncExternalStore(subscribePhone, readPhone);
-  // Arquivo que falhou neste tema: cai para o do Smeargle.
-  const [failed, setFailed] = useState({ logo: null, reducedLogo: null });
-  const pick = (kind) => (failed[kind] === theme ? THEME_LOGOS[DEFAULT_THEME] : logosFor(theme))[kind];
-  const fallBack = (kind) => () => {
-    if (theme !== DEFAULT_THEME) setFailed((current) => ({ ...current, [kind]: theme }));
-  };
-  const full = pick('logo');
-  const reduced = pick('reducedLogo');
-  const reducedActive = collapsed || phone;
-  // Só a versão visível baixa na abertura; a outra entra uns segundos depois, pronta para a troca ao recolher.
-  const [warm, setWarm] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setWarm(true), OTHER_LOGO_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, []);
+  // Tema cujo arquivo falhou: cai para as logos do Smeargle.
+  const [failedTheme, setFailedTheme] = useState(null);
+  const { logo: full, reducedLogo: reduced } = failedTheme === theme ? THEME_LOGOS[DEFAULT_THEME] : logosFor(theme);
 
   return (
-    <span className={`relative block ${EASE} ${collapsed ? BOX.collapsed : BOX.open}`}>
-      {(warm || !reducedActive) && <img
+    <picture>
+      <source media="(max-width: 639px)" srcSet={reduced.src} width={reduced.width} height={reduced.height} />
+      <img
         src={full.src}
         srcSet={`${full.src} 1x, ${full.src2x} 2x`}
-        alt={reducedActive ? '' : BRAND_ALT}
-        aria-hidden={reducedActive || undefined}
+        alt={BRAND_ALT}
         width={full.width}
         height={full.height}
         decoding="async"
-        onError={fallBack('logo')}
-        className={`absolute left-0 top-0 h-full w-auto max-w-none origin-left ${LAYER} ${HIDDEN} ${collapsed ? '' : 'sm:visible sm:scale-100 sm:opacity-100'}`}
-      />}
-      {(warm || reducedActive) && <img
-        src={reduced.src}
-        alt={reducedActive ? 'Smearglepedia' : ''}
-        aria-hidden={reducedActive ? undefined : true}
-        width={reduced.width}
-        height={reduced.height}
-        decoding="async"
-        onError={fallBack('reducedLogo')}
-        className={`absolute left-0 top-0 h-full w-auto max-w-none origin-left ${LAYER} ${SHOWN} ${
-          collapsed ? '' : 'sm:invisible sm:scale-95 sm:opacity-0'
-        }`}
-      />}
-    </span>
+        onError={() => theme !== DEFAULT_THEME && setFailedTheme(theme)}
+        className={`block max-w-none ${LOGO_SIZE} ${LOGO_MOTION} ${collapsed ? 'sm:scale-[0.8]' : ''}`}
+      />
+    </picture>
   );
 }
 
@@ -123,7 +77,9 @@ function AppHeader({
   const account = useMemo(() => profileAccount(profileUser, preferences.display_name), [profileUser, preferences.display_name]);
   const avatarRef = useRef(null);
   const headerRef = useRef(null);
-  useMeasureHeader(headerRef);
+  // Antes do primeiro render: a reserva já nasce com a altura esperada da seção.
+  useState(() => seedHeaderReserve(activeId));
+  useMeasureHeader(headerRef, collapsed, TOOLBAR_SECTIONS.has(activeId));
   const [signingOut, setSigningOut] = useState(false);
 
   const signOut = useCallback(async () => {
@@ -134,8 +90,15 @@ function AppHeader({
   }, [onCloseAccount]);
 
   return (
-    <header ref={headerRef} className="header-paper sticky top-0 z-40 bg-header text-header-ink lg:bg-transparent">
-      <div className="lg:relative lg:isolate lg:z-10">
+    <>
+    {/* O header é fixo; esta reserva ocupa o lugar dele no documento com a altura do header aberto. */}
+    <div aria-hidden="true" className="h-[var(--app-header-reserve,136px)]" />
+    <header
+      ref={headerRef}
+      data-collapsed={collapsed || undefined}
+      className="app-header header-paper fixed inset-x-0 top-0 z-40 bg-header text-header-ink lg:bg-transparent"
+    >
+      <div className="header-bar lg:relative lg:isolate lg:z-10">
       <div aria-hidden="true" className="header-texture pointer-events-none absolute inset-0 -z-10" />
       {/* Respingos no creme da logo, só nas bordas livres: nunca atrás da logo, de texto ou da busca. Somem no celular. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden md:block">
@@ -144,9 +107,9 @@ function AppHeader({
         <PaintSpeckle variant={2} className="absolute right-0 top-[18%] h-8 w-8 translate-x-1/3 -rotate-12 opacity-40" />
         <PaintSpeckle variant={1} className="absolute -bottom-1 right-0 h-7 w-7 translate-x-1/3 rotate-45 opacity-30" />
       </div>
-      <div className={`page-container relative ${EASE} ${collapsed ? 'py-1' : 'py-1.5 sm:py-3 lg:py-1'}`}>
+      <div className={`page-container relative ${collapsed ? 'py-0.5 sm:py-1' : 'py-0.5 sm:py-3 lg:py-1'}`}>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3 xl:flex-nowrap xl:gap-x-3 min-[1536px]:gap-x-6">
-          <h1 className="relative order-1 m-0 min-w-0 sm:shrink-0">
+          <div className={`header-brand relative order-1 min-w-0 sm:shrink-0 ${LOGO_MOTION}`}>
             <a
               href={sectionHref(DEFAULT_SECTION)}
               // No celular a logo tem 36–40px: a camada invisível (after) leva o alvo de toque a 44px.
@@ -154,12 +117,12 @@ function AppHeader({
             >
               <BrandMark collapsed={collapsed} />
             </a>
-          </h1>
+          </div>
 
           {/* No celular a navegação fica na barra de baixo (MobileNav); aqui em cima só a marca e a conta. */}
-          <SectionTabs activeId={activeId} compact={collapsed} className="order-3 w-full max-sm:hidden xl:order-2 xl:w-auto xl:flex-1" />
+          <SectionTabs activeId={activeId} compact={collapsed} className="header-nav order-3 w-full max-sm:hidden xl:order-2 xl:w-auto xl:flex-1" />
 
-          <div className="order-2 ml-auto flex shrink-0 items-center justify-end gap-1 sm:gap-2 xl:order-3 xl:ml-0 xl:w-[261px] xl:gap-1.5 min-[1700px]:gap-2">
+          <div className="header-actions order-2 ml-auto flex shrink-0 items-center justify-end gap-1 sm:gap-2 xl:order-3 xl:ml-0 xl:w-[261px] xl:gap-1.5 min-[1700px]:gap-2">
             {/* Logado: só o avatar, que abre o menu da conta. Visitante: o cartão com o convite e o botão Entrar. */}
             {profileUser ? (
               <AccountMenu
@@ -200,7 +163,7 @@ function AppHeader({
           <div className="relative flow-root">
             <span aria-hidden="true" className="header-brush header-brush-left" />
             <span aria-hidden="true" className="header-brush header-brush-right" />
-            <div ref={toolbarRef} data-toolbar-slot className="mt-1 w-full empty:hidden sm:mt-3 lg:mt-0" />
+            <div ref={toolbarRef} data-toolbar-slot className="mt-0.5 w-full empty:hidden sm:mt-3 lg:mt-0" />
           </div>
         </div>
       </div>
@@ -224,6 +187,7 @@ function AppHeader({
         </Suspense>
       )}
     </header>
+    </>
   );
 }
 
