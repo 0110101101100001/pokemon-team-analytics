@@ -6,7 +6,7 @@ import DexRegisterButton from './DexRegisterButton';
 import { Check } from 'lucide-react';
 import { FittedSprite } from './PokemonCard';
 import { blobStyle } from '../utils/blob';
-import { thumbnailSpriteUrl } from '../services/api';
+import { useGridSprite } from '../hooks/useGridSprite';
 import { STAT_KEYS, STAT_LABELS, STAT_SHORT } from '../utils/pokedexView';
 
 // As barras vão até 150 (quase todo atributo base fica abaixo disso); acima, a barra enche e ganha uma ponta escura.
@@ -108,6 +108,7 @@ function PokemonListRow({
   pokemon, id, number, types = [], index, stats, isSelected, registered = null, selecting = false,
   isFavorite, isCompared, compareFull, onSelect, onToggleFavorite, onToggleCompare, onToggleRegistered,
 }) {
+  const gridSprite = useGridSprite();
   const name = pokemon.replace(/-/g, ' ');
   const sketched = registered === false;
   return (
@@ -128,8 +129,8 @@ function PokemonListRow({
       {/* A mesma mancha do card, em miniatura, atrás do sprite. */}
       <span className="relative isolate flex h-14 w-14 items-center justify-center">
         <span aria-hidden="true" className="blob absolute -z-10 h-[86%] aspect-[1.1]" style={blobStyle(id ?? number, types[0])} />
-        {/* O sprite recortado em 1× (ou ½ se não couber em 56px): pixels sempre quadrados. */}
-        <FittedSprite src={thumbnailSpriteUrl(id ?? number)} blob={LIST_SPRITE_BOX} />
+        {/* O sprite recortado em 1× (ou ½ se não couber em 56px): na pixel art, pixels sempre quadrados. */}
+        <FittedSprite {...gridSprite(id ?? number)} blob={LIST_SPRITE_BOX} />
       </span>
       <h3 className="truncate font-serif text-base font-bold capitalize text-ink">{name}</h3>
       {/* No celular os tipos ficam empilhados e os atributos saem: a linha tem nº, sprite, nome, tipos e favoritar. */}

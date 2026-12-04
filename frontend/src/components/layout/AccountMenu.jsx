@@ -3,8 +3,9 @@ import { BookMarked, ChevronDown, Loader2, LogOut, Palette, Swords, UserRound } 
 import ProfilePhoto from '../profile/ProfilePhoto';
 
 // Itens do menu da conta, na ordem: cada um abre o modal das configurações numa aba (ids de account/accountTabs.js).
+// `menu`: no celular abre na lista de seções (no computador, a aba aparece ao lado da lista de qualquer jeito).
 const TAB_ITEMS = [
-  { tab: 'perfil', label: 'Configurações da conta', icon: UserRound },
+  { tab: 'perfil', label: 'Configurações da conta', icon: UserRound, menu: true },
   { tab: 'times', label: 'Times salvos', icon: Swords },
   { tab: 'builds', label: 'Builds salvas', icon: BookMarked },
   { tab: 'aparencia', label: 'Aparência', icon: Palette },
@@ -132,8 +133,8 @@ function AccountMenu({ profileId, iconStyle, account, compact, onOpenAccount, on
             </span>
           </div>
           <div role="none" className="mb-1 border-t border-line" />
-          {TAB_ITEMS.map(({ tab, label, icon: Icon }) => (
-            <button key={tab} ref={register} type="button" role="menuitem" tabIndex={-1} onClick={() => choose(() => onOpenAccount(tab))} className={ITEM_CLASS}>
+          {TAB_ITEMS.map(({ tab, label, icon: Icon, menu }) => (
+            <button key={tab} ref={register} type="button" role="menuitem" tabIndex={-1} onClick={() => choose(() => onOpenAccount(tab, { menu }))} className={ITEM_CLASS}>
               <Icon className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
               {label}
             </button>

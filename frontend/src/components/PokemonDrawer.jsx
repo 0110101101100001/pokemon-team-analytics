@@ -46,6 +46,9 @@ import { activeMoveGame, gamesWithMoves, groupByGeneration, versionGroupsOf } fr
 import { formatPercent } from '../utils/formatPercent';
 import { moveName } from '../utils/moveNames';
 import { useEffectTranslation } from '../hooks/useEffectTranslation';
+import { useAccurateHeight, useHeightMode } from '../hooks/useHeightMode';
+import { useDataSaver } from '../hooks/useDataSaver';
+import { isGifUrl, useFirstFrame, useReducedMotion } from '../hooks/useReducedMotion';
 import EffectTranslationToggle from './EffectTranslationToggle';
 import { RecordCloseButton, RecordNav } from './layout/RecordModal';
 import { POKEAPI_STAT_KEYS, STAT_KEYS, STAT_NAMES, formatEvSpread } from '../i18n/labels';
@@ -74,7 +77,13 @@ const LEARN_METHOD_SET = new Set(LEARN_METHODS.map((m) => m.value));
 // Golpes que só o Move Reminder ensina (na PokéAPI, o método "reminder": hoje Legends: Z-A). Não têm aba própria:
 // entram em "Por nível", no fim da lista, marcados como "Rem.".
 const REMINDER = 'reminder';
-const COLLECTED_METHODS = new Set([...LEARN_METHOD_SET, REMINDER]);
+// Abas que só aparecem quando o jogo tem golpes por esse método: o tutor (onde estão os golpes exclusivos do Pikachu e
+// do Eevee Partner em Let's Go) e o golpe que vem com a forma ("form-change": o de cada roupa do Pikachu cosplay).
+const OPTIONAL_METHODS = [
+  { value: 'tutor', label: 'Tutor' },
+  { value: 'form-change', label: 'Da forma' },
+];
+const COLLECTED_METHODS = new Set([...LEARN_METHOD_SET, ...OPTIONAL_METHODS.map((m) => m.value), REMINDER]);
 // Abas extras, logo depois de "Ovo": o golpe Z exclusivo (quando a forma tem) e o golpe G-Max (formas Gigantamax).
 const Z_METHOD = { value: 'z', label: 'Z exclusivo' };
 const GMAX_METHOD = { value: 'gmax', label: 'G-Max' };
@@ -134,6 +143,8 @@ function formatFormName(formName) {
     .map(capitalize)
     .join(' ');
 }
+
+const TOTEM_FORM = /-totem(-|$)/;
 
 const getCleanPokemonName = (name) => (name ? name.toLowerCase().trim() : '');
 
@@ -295,15 +306,20 @@ function SpriteSpinner({ active }) {
  * fica até o novo estar decodificado. O texto alternativo nunca toma o lugar da imagem.
  * Com `onFlip`, um clique vira o Pokémon (de costas e de volta), mas só na pixel art: a arte oficial não tem costas,
  * e nela o sprite não é botão. `onPreloadFlip` adianta o lado de lá quando o ponteiro chega no sprite.
+ * Com movimento reduzido (`still`), o GIF aparece parado no primeiro quadro; até ele sair, fica o `placeholder`.
  */
-const HeroSprite = memo(function HeroSprite({ sources, placeholder, alt, onLoad, back = false, onFlip, onPreloadFlip }) {
+const HeroSprite = memo(function HeroSprite({ sources, placeholder, alt, onLoad, back = false, still = false, onFlip, onPreloadFlip }) {
   const { src: loaded, pending } = useLoadedSprite(sources, onLoad);
   const [placeholderFailed, setPlaceholderFailed] = useState(false);
-  const src = loaded ?? (placeholderFailed ? null : placeholder);
+  const freeze = still && isGifUrl(loaded);
+  const frame = useFirstFrame(freeze ? loaded : null, freeze);
+  const fallback = placeholderFailed ? null : placeholder;
+  const src = freeze ? frame ?? fallback : loaded ?? fallback;
   const spinner = <SpriteSpinner active={pending} />;
   if (!src) return <span role="img" aria-label={alt} className="relative block h-full w-full">{spinner}</span>;
-  // Pixel art (2D e os animados) cresce sem borrar; a arte oficial fica lisa.
-  const pixel = isPixelSprite(src);
+  // Pixel art (2D e os animados) cresce sem borrar; a arte oficial fica lisa. O quadro parado vem como data URL:
+  // vale o formato do GIF de origem.
+  const pixel = isPixelSprite(freeze ? loaded : src);
 
   const image = (
     <img
@@ -312,7 +328,7 @@ const HeroSprite = memo(function HeroSprite({ sources, placeholder, alt, onLoad,
       width={80}
       height={80}
       decoding="async"
-      onError={loaded ? undefined : () => setPlaceholderFailed(true)}
+      onError={src === fallback ? () => setPlaceholderFailed(true) : undefined}
       className={`relative h-full w-full object-contain text-transparent ${pixel ? '[image-rendering:pixelated] scale-[1.35]' : ''}`}
     />
   );
@@ -502,9 +518,16 @@ export default function PokemonDrawer({
   const [loading, setLoading] = useState(true);
 
   const { values: preferences } = usePreferences();
+  const accurateMode = useHeightMode() === 'accurate';
+  // Economia de dados: o sprite 2D parado no alto da ficha e nada baixado antes do clique (shiny, costas).
+  const dataSaver = useDataSaver();
+  const heroStyle = dataSaver ? '2d' : preferences.sprite_style;
+  const reduceMotion = useReducedMotion();
+  const accurateHeight = useAccurateHeight(detail?.id, accurateMode);
   const [shiny, setShiny] = useState(preferences.shiny_sprites);
-  // A fêmea vale só para o Pokémon (ou forma) em que foi escolhida: outro id volta ao macho.
-  const [femaleId, setFemaleId] = useState(null);
+  // Troca de macho/fêmea feita na ficha: vale só para o Pokémon (ou forma) em que foi feita; outro id volta ao padrão
+  // das Preferências (abrir na fêmea quando o sprite muda).
+  const [genderChoice, setGenderChoice] = useState(null);
   // Sprites por geração: o modal só monta (e só baixa imagens) depois do clique.
   const [spritesOpen, setSpritesOpen] = useState(false);
   // Aba de abertura (Preferências): lida em cada troca de Pokémon, sem refazer o carregamento quando muda.
@@ -539,7 +562,8 @@ export default function PokemonDrawer({
   // Jogo escolhido no filtro; vale enquanto o Pokémon estiver nele (senão, o mais novo em que ele está).
   const [chosenGame, setChosenGame] = useState(null);
   const moveGames = useMemo(() => gamesWithMoves(learnMoves, COLLECTED_METHODS), [learnMoves]);
-  const activeGame = activeMoveGame(moveGames, chosenGame);
+  // O jogo escolhido aqui vence o das Preferências; sem nenhum dos dois (ou fora dos jogos do Pokémon), o mais recente.
+  const activeGame = activeMoveGame(moveGames, chosenGame ?? preferences.moves_game);
   const moveGameGroups = useMemo(() => groupByGeneration(moveGames), [moveGames]);
 
   // Golpe, habilidade ou item aberto no modal de detalhes: { kind, name } | null
@@ -575,7 +599,8 @@ export default function PokemonDrawer({
         const varieties = s?.varieties ?? [];
         setDetail(d);
         setSpecies(s);
-        setForms(varieties.filter((v) => !v.is_default).map((v) => v.pokemon.name));
+        // Os totem (Mimikyu, Raticate de Alola, Lurantis...) são só a versão maior do chefe de Sun/Moon: ficam fora do seletor.
+        setForms(varieties.filter((v) => !v.is_default && !TOTEM_FORM.test(v.pokemon.name)).map((v) => v.pokemon.name));
         setBaseFormName(varieties.find((v) => v.is_default)?.pokemon.name ?? cleanName);
         setCurrentFormName(cleanName);
         setTypeEffectiveness(effectiveness);
@@ -703,9 +728,9 @@ export default function PokemonDrawer({
   const back = backId != null && backId === detail?.id;
   const toggleBack = useCallback(() => setBackId((current) => (current === detail?.id ? null : detail?.id ?? null)), [detail?.id]);
   const genderDiff = hasFemaleSprite(detail);
-  const female = genderDiff && femaleId === detail.id;
+  const female = genderDiff && (genderChoice?.id === detail.id ? genderChoice.female : preferences.female_sprites);
   const genderLabel = female ? 'Fêmea (trocar para macho)' : 'Macho (trocar para fêmea)';
-  const toggleFemale = useCallback(() => setFemaleId((current) => (current === detail?.id ? null : detail?.id ?? null)), [detail?.id]);
+  const toggleFemale = useCallback(() => setGenderChoice({ id: detail?.id, female: !female }), [detail?.id, female]);
 
   // A outra cor (shiny ou normal) fica pronta antes do clique no botão Shiny:
   // - com prioridade baixa, quando o sprite atual termina de carregar e o navegador fica livre;
@@ -713,21 +738,22 @@ export default function PokemonDrawer({
   // Uma vez por URL (preloadHeroSprite); quem nunca abre uma ficha não baixa nada.
   const detailId = detail?.id;
   const preloadOtherColor = useCallback((priority) => {
-    if (detailId) preloadHeroSprite(detailId, { shiny: !shiny, style: preferences.sprite_style, priority });
-  }, [detailId, shiny, preferences.sprite_style]);
+    if (detailId) preloadHeroSprite(detailId, { shiny: !shiny, style: heroStyle, priority });
+  }, [detailId, shiny, heroStyle]);
   // O outro lado (costas ou frente) também: o clique no sprite vira na hora.
   const preloadFlip = useCallback((priority) => {
-    if (detailId) preloadHeroSprite(detailId, { shiny, style: preferences.sprite_style, back: !back, priority });
-  }, [detailId, shiny, back, preferences.sprite_style]);
+    if (detailId) preloadHeroSprite(detailId, { shiny, style: heroStyle, back: !back, priority });
+  }, [detailId, shiny, back, heroStyle]);
   const preloadFlipNow = useCallback(() => preloadFlip('high'), [preloadFlip]);
   const preloadOtherColorSoon = useCallback(() => {
+    if (dataSaver) return;
     const run = () => {
       preloadOtherColor('low');
       preloadFlip('low');
     };
     if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 2000 });
     else setTimeout(run, 300);
-  }, [preloadOtherColor, preloadFlip]);
+  }, [preloadOtherColor, preloadFlip, dataSaver]);
   const preloadOtherColorNow = useCallback(() => preloadOtherColor('high'), [preloadOtherColor]);
 
   const openAbility = useCallback((name) => setInfoEntry({ kind: 'ability', name }), []);
@@ -748,6 +774,7 @@ export default function PokemonDrawer({
   const zMoves = useMemo(() => zMovesFor(currentFormName), [currentFormName]);
   const learnMethods = [
     ...LEARN_METHODS,
+    ...OPTIONAL_METHODS.filter((method) => moveset.some((move) => move.learn_method === method.value)),
     ...(zMoves.length ? [Z_METHOD] : []),
     ...(gmaxMove ? [GMAX_METHOD] : []),
   ];
@@ -763,8 +790,8 @@ export default function PokemonDrawer({
   const moveColumns = byLevel ? 8 : 7;
 
   const heroSources = useMemo(
-    () => (detail ? heroSpriteSources(detail, { shiny, style: preferences.sprite_style, female, back }) : []),
-    [detail, shiny, preferences.sprite_style, female, back],
+    () => (detail ? heroSpriteSources(detail, { shiny, style: heroStyle, female, back }) : []),
+    [detail, shiny, heroStyle, female, back],
   );
 
   const spreads = useMemo(() => topSpreads(smogon?.spreads, 2), [smogon]);
@@ -796,9 +823,10 @@ export default function PokemonDrawer({
   const primaryInk = TYPE_INK[currentTypes[0]] ?? TYPE_INK.normal;
   // Token do tema (themes.css): acompanha o tema, ao contrário do TYPE_INK fixo.
   const typePaint = `var(--type-${currentTypes[0] ?? 'normal'})`;
-  // Quadrúpedes e serpentiformes: a "altura" oficial é o comprimento do corpo (escala e nota abaixo dela). O shape é
-  // da espécie: as formas alternativas (Alola, Mega...) herdam a regra.
-  const lengthMeasured = isLengthMeasured(species?.shape?.name);
+  // Quadrúpedes e serpentiformes: no modo Pokédex a "altura" oficial é o comprimento do corpo (escala e nota abaixo
+  // dela). O shape é da espécie: as formas alternativas (Alola, Mega...) herdam a regra. A Accurate é sempre em pé.
+  const lengthMeasured = !accurateMode && isLengthMeasured(species?.shape?.name);
+  const pokedexHeightM = detail.height / 10;
   const baseStats = detail.stats.map((s) => ({ name: s.stat.name, value: s.base_stat }));
   const totalStat = baseStats.reduce((sum, s) => sum + s.value, 0);
   const isAlternateForm = Boolean(currentFormName && baseFormName && currentFormName !== baseFormName);
@@ -882,6 +910,7 @@ export default function PokemonDrawer({
                 alt={displayName}
                 onLoad={preloadOtherColorSoon}
                 back={back}
+                still={reduceMotion}
                 onFlip={toggleBack}
                 onPreloadFlip={preloadFlipNow}
               />
@@ -1027,7 +1056,9 @@ export default function PokemonDrawer({
                   </div>
                 </div>
                 <HeightScale
-                  measureM={detail.height / 10}
+                  measureM={accurateHeight.meters ?? pokedexHeightM}
+                  pokedexM={accurateHeight.meters ? pokedexHeightM : null}
+                  ready={accurateHeight.ready}
                   artworkUrl={`${SPRITES_BASE}/pokemon/other/official-artwork/${detail.id}.png`}
                   name={displayName}
                   color={typePaint}

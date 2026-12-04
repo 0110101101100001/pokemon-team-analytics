@@ -163,4 +163,5 @@ const rest = new PostgrestClient(new URL('rest/v1', baseUrl).href, { fetch: fetc
 export const supabase = {
   auth,
   from: (table) => rest.from(table),
+  rpc: (name, args) => rest.rpc(name, args),
 };

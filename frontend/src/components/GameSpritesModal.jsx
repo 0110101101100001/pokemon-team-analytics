@@ -4,6 +4,7 @@ import { Repeat2, Sparkles, X } from 'lucide-react';
 import { spriteGroups } from '../data/spriteGames';
 import { trapFocus, useModalBehavior } from '../hooks/useModalBehavior';
 import { processSprite } from '../utils/spriteImage';
+import { useFirstFrame } from '../hooks/useReducedMotion';
 
 // Espaço de cada sprite (igual em todas as caixas) e a margem interna: o sprite cabe em SLOT_PX - 2 × PAD_PX.
 const SLOT_PX = 136;
@@ -24,34 +25,6 @@ function drawSize(kind, width, height) {
   const fit = Math.min(INNER_PX / width, INNER_PX / height);
   const scale = kind === 'pixel' && fit >= 1 ? Math.floor(fit) : fit;
   return { width: Math.round(width * scale), height: Math.round(height * scale) };
-}
-
-/** Primeiro quadro de um GIF como imagem parada (canvas), para movimento reduzido. Null até ficar pronto. */
-function useFirstFrame(url, enabled, onError) {
-  const [frame, setFrame] = useState(null);
-  useEffect(() => {
-    setFrame(null);
-    if (!enabled || !url) return undefined;
-    let active = true;
-    const image = new Image();
-    image.crossOrigin = 'anonymous';
-    image.onload = () => {
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = image.naturalWidth;
-        canvas.height = image.naturalHeight;
-        canvas.getContext('2d').drawImage(image, 0, 0);
-        if (active) setFrame(canvas.toDataURL());
-      } catch (error) {
-        console.warn('GIF sem leitura de pixels; ele aparece animado:', error);
-        if (active) setFrame(url);
-      }
-    };
-    image.onerror = () => active && onError();
-    image.src = url;
-    return () => { active = false; };
-  }, [url, enabled, onError]);
-  return frame;
 }
 
 /**

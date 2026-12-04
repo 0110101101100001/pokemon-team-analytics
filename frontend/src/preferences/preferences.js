@@ -20,7 +20,14 @@ export const SPRITE_STYLES = [
   { value: '2d', label: '2D', hint: 'O sprite pixelado dos jogos, parado.' },
   { value: '2d-animated', label: '2D animado', hint: 'O animado de Black/White. Depois do nº 649, que ele não cobre, aparece o 2D parado.' },
   { value: '3d-animated', label: '3D animado', hint: 'O modelo 3D animado do Pokémon Showdown.' },
+  { value: 'home', label: 'HOME', hint: 'O modelo 3D do Pokémon HOME, parado e em alta resolução. Ele não tem costas.' },
   { value: 'static', label: 'Estática', hint: 'A arte oficial, em alta resolução.' },
+];
+// Sprite dos cards e da Lista da Pokédex (services/api.js gridSpriteUrl). A economia de dados força a pixel art.
+export const GRID_SPRITE_STYLES = [
+  { value: '2d', label: 'Pixel art', hint: 'O sprite dos jogos, o mais leve.' },
+  { value: 'official', label: 'Arte oficial', hint: 'A ilustração oficial, em alta resolução. Pesa bem mais que a pixel art.' },
+  { value: 'home', label: 'HOME', hint: 'O modelo 3D do Pokémon HOME, parado. Pesa bem mais que a pixel art.' },
 ];
 // Aba em que a ficha do Pokémon abre.
 export const SHEET_TABS = [
@@ -56,17 +63,29 @@ export const FONT_SCALES = [
   { value: 'large', label: 'Grande', percent: 112.5 },
   { value: 'larger', label: 'Maior', percent: 125 },
 ];
+// Sexo do perfil: escolhe a silhueta da escala de altura na ficha.
+export const GENDERS = [
+  { value: 'male', label: 'Masculino' },
+  { value: 'female', label: 'Feminino' },
+];
 export const DISPLAY_NAME_MAX = 40;
+// Altura de quem usa, em cm, para a escala da ficha (mesma faixa da coluna user_settings.height_cm).
+export const HEIGHT_CM_MIN = 50;
+export const HEIGHT_CM_MAX = 250;
 // Teto de user_settings_dex_registered_size (migrações user_settings_sketch_mode e user_settings_dex_mode).
 export const DEX_MAX = 2000;
 
 export const DEFAULT_PREFERENCES = Object.freeze({
   display_name: null,
+  gender: 'male',
+  // null: a escala usa a altura de referência da silhueta.
+  height_cm: null,
   default_format: 'ou',
   default_league_game: null,
   default_level: 100,
   sprite_style: '3d-animated',
   shiny_sprites: false,
+  female_sprites: false,
   home_section: 'pokedex',
   reduce_motion: false,
   font_scale: 'normal',
@@ -83,6 +102,9 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   // null: a Pokédex abre na Nacional; um id de data/games.js abre a Regional desse jogo.
   default_dex_game: null,
   sheet_tab: 'overview',
+  // null: a aba Golpes abre no jogo mais recente do Pokémon.
+  moves_game: null,
+  grid_sprite_style: '2d',
   units: 'metric',
   damage_display: 'percent',
   default_spread: 'smogon',

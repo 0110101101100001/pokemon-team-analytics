@@ -1,5 +1,8 @@
+import { getTypeLanguage, useTypeLanguage } from './typeLanguage';
+
 // Rótulos em pt-BR de tipos, atributos e categorias de golpe. Nomes de golpes, itens e habilidades ficam em inglês
-// (padrão do competitivo) e não passam por aqui.
+// (padrão do competitivo) e não passam por aqui. Os tipos seguem a preferência de idioma (typeLanguage.js): em
+// inglês, o nome é o próprio slug ("fire" → "Fire").
 
 export const TYPE_LABELS = {
   normal: 'Normal',
@@ -31,10 +34,27 @@ export const TYPE_ABBREVIATIONS = {
   fighting: 'LUT', poison: 'VEN', ground: 'TER', flying: 'VOA', psychic: 'PSÍ', bug: 'INS',
   rock: 'PED', ghost: 'FAN', dragon: 'DRA', dark: 'SOM', steel: 'AÇO', fairy: 'FAD',
 };
+// As mesmas siglas em inglês (as do Showdown e das tabelas da comunidade).
+const TYPE_ABBREVIATIONS_EN = {
+  normal: 'NOR', fire: 'FIR', water: 'WAT', electric: 'ELE', grass: 'GRA', ice: 'ICE',
+  fighting: 'FIG', poison: 'POI', ground: 'GRO', flying: 'FLY', psychic: 'PSY', bug: 'BUG',
+  rock: 'ROC', ghost: 'GHO', dragon: 'DRA', dark: 'DAR', steel: 'STE', fairy: 'FAI',
+};
 
 const capitalizeWords = (slug) => slug.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
 
-export const typeLabel = (type) => (type ? TYPE_LABELS[type] ?? capitalizeWords(type) : '');
+/** Nome do tipo no idioma escolhido nas Preferências (ou em `language`, quando um useMemo precisa dele na dependência). */
+export function typeLabel(type, language = getTypeLanguage()) {
+  if (!type) return '';
+  return language === 'en' ? capitalizeWords(type) : TYPE_LABELS[type] ?? capitalizeWords(type);
+}
+
+/** Sigla de três letras do tipo, no idioma escolhido. */
+export const typeAbbreviation = (type) =>
+  (getTypeLanguage() === 'en' ? TYPE_ABBREVIATIONS_EN : TYPE_ABBREVIATIONS)[type] ?? type.slice(0, 3).toUpperCase();
+
+// Componente que mostra nomes de tipos chama useTypeLanguage(): assim ele renderiza de novo quando o idioma muda.
+export { useTypeLanguage };
 
 export const STAT_KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
 

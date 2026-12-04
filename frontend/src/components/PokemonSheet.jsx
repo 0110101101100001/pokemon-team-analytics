@@ -4,6 +4,7 @@ import RecordModal from './layout/RecordModal';
 import { formatSlug } from '../utils/filters';
 import { preloadHeroSprite } from '../services/sprites';
 import { preferencesStore } from '../preferences/usePreferences';
+import { isDataSaverOn } from '../hooks/useDataSaver';
 
 export const loadPokemonDrawer = () => import('./PokemonDrawer');
 const PokemonDrawer = lazy(loadPokemonDrawer);
@@ -21,12 +22,13 @@ const asRecord = (name) => name && { key: name, name: formatSlug(name) };
  */
 export default function PokemonSheet({ pokemonName, onClose, ...drawerProps }) {
   // O sprite começa a baixar já na abertura, junto com o código da ficha e os dados da PokéAPI, em vez de esperar
-  // os dois. O número vem da grade; o estilo e o shiny, das preferências (os mesmos que a ficha vai usar).
+  // os dois. O número vem da grade; o estilo e o shiny, das preferências (os mesmos que a ficha vai usar; com a
+  // economia de dados, o 2D parado).
   const { gridEntries, onSelectPokemon } = drawerProps;
   useEffect(() => {
     const id = gridEntries?.get(pokemonName)?.id;
-    const { shiny_sprites: shiny, sprite_style: style } = preferencesStore.getState().values;
-    preloadHeroSprite(id, { shiny, style });
+    const { shiny_sprites: shiny, sprite_style: chosen } = preferencesStore.getState().values;
+    preloadHeroSprite(id, { shiny, style: isDataSaverOn() ? '2d' : chosen });
   }, [pokemonName, gridEntries]);
 
   const order = useMemo(() => (gridEntries ? [...gridEntries.keys()] : []), [gridEntries]);

@@ -21,7 +21,7 @@ import EmptyState from '../components/EmptyState';
 import {
   FILTER_GROUPS, MIXED_TYPE, REGIONS, createNameMatcher, gamesOf, matchingBattles, regionGeneration, regionsOf, roleLabel, rolesOf, sortByMatchedBattle,
 } from '../utils/trainers';
-import { typeLabel } from '../i18n/labels';
+import { typeLabel, useTypeLanguage } from '../i18n/labels';
 
 const SEARCH_DEBOUNCE_MS = 200;
 const NO_STATUS = {};
@@ -32,13 +32,13 @@ const option = (value, label, type) => ({ value, label, type });
 const SINGLE_GROUPS = new Set(['game']);
 
 // Jogos e papéis vêm dos próprios treinadores; região e tipo têm opções fixas.
-const filterSelects = (games, roles) => [
+const filterSelects = (games, roles, typeLanguage) => [
   { group: 'region', placeholder: 'Região', options: REGIONS.map((region) => option(region, region)) },
   { group: 'game', placeholder: 'Jogo', options: games.map((game) => option(game, game)) },
   {
     group: 'type',
     placeholder: 'Tipo',
-    options: [...TYPE_NAMES.map((type) => option(type, typeLabel(type), type)), option(MIXED_TYPE, 'Vários tipos')],
+    options: [...TYPE_NAMES.map((type) => option(type, typeLabel(type, typeLanguage), type)), option(MIXED_TYPE, 'Vários tipos')],
   },
   { group: 'role', placeholder: 'Papel', options: roles.map((role) => option(role, roleLabel(role))) },
 ];
@@ -97,7 +97,8 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
 
   const games = useMemo(() => gamesOf(trainers), [trainers]);
-  const selects = useMemo(() => filterSelects(games, rolesOf(trainers)), [games, trainers]);
+  const typeLanguage = useTypeLanguage();
+  const selects = useMemo(() => filterSelects(games, rolesOf(trainers), typeLanguage), [games, trainers, typeLanguage]);
 
   // O jogo padrão da conta (Configurações → Preferências) entra como filtro uma vez, quando a lista chega.
   const { values: preferences } = usePreferences();

@@ -111,6 +111,8 @@ export function Toggle({ label, description, checked, onChange }) {
         <label htmlFor={id} className="cursor-pointer text-sm font-semibold text-ink">{label}</label>
         {description && <p id={`${id}-desc`} className="text-sm text-ink-soft">{description}</p>}
       </div>
+      {/* O botão é a área de toque (44px, a altura mínima do site no toque); o trilho de 24px fica dentro dele. Com o
+          trilho no próprio botão, a regra de 44px das telas de toque o esticava até virar um círculo. */}
       <button
         id={id}
         type="button"
@@ -118,14 +120,18 @@ export function Toggle({ label, description, checked, onChange }) {
         aria-checked={checked}
         aria-describedby={description ? `${id}-desc` : undefined}
         onClick={() => onChange(!checked)}
-        className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-[1.5px] transition-colors ${
-          checked ? 'border-accent-fill bg-accent-fill' : 'border-line-strong bg-paper-2'
-        }`}
+        className="group -my-2.5 inline-flex h-11 w-12 shrink-0 cursor-pointer items-center justify-end focus:outline-none"
       >
         <span
           aria-hidden="true"
-          className={`inline-block h-4 w-4 rounded-full shadow transition-transform ${checked ? 'translate-x-[22px] bg-accent-on' : 'translate-x-[3px] bg-ink-soft'}`}
-        />
+          className={`relative inline-flex h-6 w-11 items-center rounded-full border-[1.5px] transition-colors group-focus-visible:ring-2 group-focus-visible:ring-paint-cobalt group-focus-visible:ring-offset-2 ${
+            checked ? 'border-accent-fill bg-accent-fill' : 'border-line-strong bg-paper-2'
+          }`}
+        >
+          <span
+            className={`inline-block h-4 w-4 rounded-full shadow transition-transform ${checked ? 'translate-x-[22px] bg-accent-on' : 'translate-x-[3px] bg-ink-soft'}`}
+          />
+        </span>
       </button>
     </div>
   );

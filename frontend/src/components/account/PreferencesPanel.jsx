@@ -1,8 +1,10 @@
 import { memo, useEffect, useId, useState } from 'react';
 import { ChoiceGroup, PanelSection, SaveStatus, Toggle } from './settingsUi';
 import {
-  COMPARE_VIEWS, DAMAGE_DISPLAYS, FORMATS, LEVELS, SHEET_TABS, SPREADS, SPRITE_STYLES, UNIT_SYSTEMS,
+  COMPARE_VIEWS, DAMAGE_DISPLAYS, FORMATS, GRID_SPRITE_STYLES, LEVELS, SHEET_TABS, SPREADS, SPRITE_STYLES, UNIT_SYSTEMS,
 } from '../../preferences/preferences';
+import { MOVE_GAMES, groupByGeneration } from '../../utils/moveGames';
+import { useDataSaver } from '../../hooks/useDataSaver';
 import { GAMES } from '../../data/games';
 import { SORTS, VIEWS } from '../../utils/pokedexView';
 import { SINGLES_TIERS } from '../../utils/tiers';
@@ -11,11 +13,20 @@ import { SECTIONS } from '../../navigation/sections';
 import { fetchTrainers, subscribeTrainers } from '../../services/trainers';
 import { gamesOf } from '../../utils/trainers';
 import { setEffectTranslationDefault, useEffectTranslationDefault } from '../../hooks/useEffectTranslation';
+import { HEIGHT_MODES, setHeightMode, useHeightMode } from '../../hooks/useHeightMode';
+import { setTypeLanguage, useTypeLanguage } from '../../i18n/typeLanguage';
 
 const LEVEL_OPTIONS = LEVELS.map((level) => ({ value: level, label: `Nível ${level}` }));
 const HOME_OPTIONS = SECTIONS.map((section) => ({ value: section.path, label: section.label }));
 // '' no select = null na conta: a Pokédex lembra a última escolha deste navegador.
 const VIEW_OPTIONS = [{ value: '', label: 'A última usada' }, ...VIEWS];
+// Jogos da aba Golpes, por geração. Pokémon Champions fica de fora: lá os golpes vêm só por "train", que a aba não lista.
+const MOVE_GAME_GROUPS = groupByGeneration(MOVE_GAMES.filter((game) => game.value !== 'champions'));
+
+const TYPE_LANGUAGES = [
+  { value: 'pt', label: 'PT-BR' },
+  { value: 'en', label: 'Inglês' },
+];
 const TEXT_LANGUAGES = [
   { value: 'en', label: 'Original em inglês' },
   { value: 'pt', label: 'PT-BR (IA)' },
@@ -58,6 +69,9 @@ function PreferencesPanel() {
   const [status, save] = usePreferenceSaver();
   const games = useLeagueGames();
   const translationDefault = useEffectTranslationDefault();
+  const heightMode = useHeightMode();
+  const typeLanguage = useTypeLanguage();
+  const dataSaver = useDataSaver();
   const gameId = useId();
   const homeId = useId();
 
@@ -110,12 +124,41 @@ function PreferencesPanel() {
             value={values.sheet_tab}
             onChange={(sheet_tab) => save({ sheet_tab })}
           />
+          <div className="sm:max-w-sm">
+            <SelectField
+              label="Jogo da aba Golpes"
+              note="Se o Pokémon não estiver nesse jogo, a aba abre no mais recente em que ele está. O seletor da ficha continua trocando."
+              value={values.moves_game ?? ''}
+              onChange={(game) => save({ moves_game: game || null })}
+            >
+              <option value="">O mais recente do Pokémon</option>
+              {MOVE_GAME_GROUPS.map(({ generation, games }) => (
+                <optgroup key={generation} label={`Geração ${generation}`}>
+                  {games.map((game) => <option key={game.value} value={game.value}>{game.label}</option>)}
+                </optgroup>
+              ))}
+            </SelectField>
+          </div>
           <ChoiceGroup
             label="Altura e peso"
             options={UNIT_SYSTEMS}
             value={values.units}
             onChange={(units) => save({ units })}
           />
+          <div>
+            <ChoiceGroup
+              label="Escala de altura"
+              options={HEIGHT_MODES}
+              value={heightMode}
+              onChange={setHeightMode}
+            />
+            <p className="mt-1.5 text-xs text-umber">
+              {heightMode === 'accurate'
+                ? 'A altura em pé, tirada dos modelos 3D pelo PokéSprites. Serpentiformes e quadrúpedes deixam de usar o comprimento do corpo.'
+                : 'A medida oficial da Pokédex, que em serpentiformes e quadrúpedes é o comprimento do corpo.'}
+              {' '}Fica salva neste navegador.
+            </p>
+          </div>
         </div>
       </PanelSection>
 
@@ -129,7 +172,9 @@ function PreferencesPanel() {
               onChange={(sprite_style) => save({ sprite_style })}
             />
             <p className="mt-1.5 text-xs text-umber">
-              {SPRITE_STYLES.find((option) => option.value === values.sprite_style)?.hint}
+              {dataSaver
+                ? 'A economia de dados está ligada (Aparência → Movimento e dados): a ficha abre no 2D parado.'
+                : SPRITE_STYLES.find((option) => option.value === values.sprite_style)?.hint}
             </p>
           </div>
           <Toggle
@@ -138,10 +183,29 @@ function PreferencesPanel() {
             checked={values.shiny_sprites}
             onChange={(shiny_sprites) => save({ shiny_sprites })}
           />
+          <Toggle
+            label="Abrir na fêmea"
+            description="Nos Pokémon em que a fêmea tem outro visual (Pikachu, Hippowdon, Meowstic...), a ficha já começa nela; o botão da ficha continua alternando."
+            checked={values.female_sprites}
+            onChange={(female_sprites) => save({ female_sprites })}
+          />
         </div>
       </PanelSection>
 
       <PanelSection title="Pokédex">
+        <div className="mb-4">
+          <ChoiceGroup
+            label="Sprite da grade"
+            options={GRID_SPRITE_STYLES}
+            value={values.grid_sprite_style}
+            onChange={(grid_sprite_style) => save({ grid_sprite_style })}
+          />
+          <p className="mt-1.5 text-xs text-umber">
+            {dataSaver
+              ? 'A economia de dados está ligada (Aparência → Movimento e dados): a grade usa a pixel art.'
+              : GRID_SPRITE_STYLES.find((option) => option.value === values.grid_sprite_style)?.hint}
+          </p>
+        </div>
         <div className="mb-4 grid gap-4 sm:grid-cols-2">
           <SelectField
             label="Ordem ao abrir"
@@ -197,20 +261,33 @@ function PreferencesPanel() {
         </p>
       </PanelSection>
 
-      <PanelSection
-        title="Textos da PokéAPI"
-        description="Efeitos e descrições de golpes, habilidades e itens. Esta escolha fica salva neste navegador."
-      >
-        <ChoiceGroup
-          label="Idioma padrão"
-          options={TEXT_LANGUAGES}
-          value={translationDefault ? 'pt' : 'en'}
-          onChange={(language) => setEffectTranslationDefault(language === 'pt')}
-        />
-        <p className="mt-1.5 text-xs text-umber">
-          A tradução para o português foi feita por IA a partir do texto em inglês. O botão ao lado de cada texto troca o
-          idioma até você fechar a aba.
-        </p>
+      <PanelSection title="Idioma" description="Estas escolhas ficam salvas neste navegador.">
+        <div className="space-y-4">
+          <div>
+            <ChoiceGroup
+              label="Nomes dos tipos"
+              options={TYPE_LANGUAGES}
+              value={typeLanguage}
+              onChange={setTypeLanguage}
+            />
+            <p className="mt-1.5 text-xs text-umber">
+              {typeLanguage === 'pt' ? 'Fogo, Água, Planta...' : 'Fire, Water, Grass...'} Vale para o site inteiro: cards, ficha,
+              filtros, calculadora e tabela de tipos.
+            </p>
+          </div>
+          <div>
+            <ChoiceGroup
+              label="Efeitos e descrições"
+              options={TEXT_LANGUAGES}
+              value={translationDefault ? 'pt' : 'en'}
+              onChange={(language) => setEffectTranslationDefault(language === 'pt')}
+            />
+            <p className="mt-1.5 text-xs text-umber">
+              Os textos da PokéAPI sobre golpes, habilidades e itens. A tradução para o português foi feita por IA a partir
+              do texto em inglês. O botão ao lado de cada texto troca o idioma até você fechar a aba.
+            </p>
+          </div>
+        </div>
       </PanelSection>
 
       <PanelSection title="Navegação">

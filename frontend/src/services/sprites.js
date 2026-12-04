@@ -69,6 +69,7 @@ function facingSources(detail, sprites, { shiny, style, female, facing }) {
       '2d': [flat2d, gen5, showdown, home],
       '2d-animated': [gen5, flat2d, showdown, home],
       '3d-animated': [showdown, home, flat2d],
+      home: [home, showdown, flat2d],
       static: [home, showdown, flat2d],
     }[style] ?? [showdown, home, flat2d];
     const own = order.filter(Boolean).flatMap((url) => [url, spriteRawUrl(url)]).filter(Boolean);
@@ -88,11 +89,14 @@ function facingSources(detail, sprites, { shiny, style, female, facing }) {
     ?? (number <= LAST_GEN5_NUMBER ? `${POKEMON}/versions/generation-v/black-white/animated/${gen5Variant}${id}.gif` : null);
   const showdown = pick(other.showdown) ?? `${POKEMON}/other/showdown/${variant}${id}.gif`;
   const artwork = isBack ? null : pick(other['official-artwork']) ?? `${POKEMON}/other/official-artwork/${variant}${id}.png`;
+  // O HOME só tem frente, como a arte oficial.
+  const home = isBack ? null : pick(other.home) ?? `${POKEMON}/other/home/${variant}${id}.png`;
 
   const order = {
     '2d': [flat2d, gen5, showdown, artwork],
     '2d-animated': [gen5, flat2d, showdown, artwork],
     '3d-animated': [showdown, artwork, flat2d],
+    home: [home, artwork, showdown, flat2d],
     static: [artwork, showdown, flat2d],
   }[style] ?? [showdown, artwork, flat2d];
 
@@ -102,8 +106,8 @@ function facingSources(detail, sprites, { shiny, style, female, facing }) {
 /** Se a PokéAPI tem o sprite da fêmea (Pokémon com diferença visível entre os gêneros: Venusaur, Pikachu...). */
 export const hasFemaleSprite = (detail) => Boolean(detail?.sprites?.front_female);
 
-/** Arte oficial é desenho liso; o resto é pixel art e cresce sem borrar. */
-export const isPixelSprite = (url) => !url.includes('/official-artwork/');
+/** Arte oficial e HOME são imagens lisas; o resto é pixel art e cresce sem borrar. */
+export const isPixelSprite = (url) => !url.includes('/official-artwork/') && !url.includes('/other/home/');
 
 // Imagens em download: a referência fica até terminar, para o navegador não descartar o pedido.
 const inFlight = new Set();

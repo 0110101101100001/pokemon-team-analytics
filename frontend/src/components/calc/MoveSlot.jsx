@@ -6,7 +6,7 @@ import { defaultHits } from './calcState';
 import { GMAX_OUTCOMES } from '../../data/gmaxMoves';
 import { effectiveMode } from '../../utils/dynamax';
 import { POWERED_MODES, canPowerUp, poweredMove } from '../../utils/poweredMoves';
-import { typeLabel } from '../../i18n/labels';
+import { typeLabel, useTypeLanguage } from '../../i18n/labels';
 
 const CATEGORY_LABELS = { physical: 'Físico', special: 'Especial', status: 'Status' };
 
@@ -25,6 +25,7 @@ const hitRange = ({ minHits, maxHits }) => Array.from({ length: maxHits - minHit
  * `gmaxMove`: o G-Max do Pokémon, que acrescenta o modo G-Max; sem ele, um G-Max já escolhido vale como Max.
  */
 function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynamaxSpent, onChange }) {
+  useTypeLanguage();
   const { move } = slot;
   const chosenMode = effectiveMode(slot.mode, { dynamax, dynamaxSpent });
   const mode = chosenMode === 'gmax' && !gmaxMove ? 'max' : chosenMode;

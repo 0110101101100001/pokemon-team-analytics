@@ -1,16 +1,18 @@
 import { animatedSpriteUrl, thumbnailSpriteUrl } from '../services/api';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 
 const SMEARGLE_ID = 235;
 
 /**
  * Carregamento: o Smeargle animado e, embaixo, uma barra fina em que um trecho percorre o trilho.
- * Com movimento reduzido, a barra fica parada e cheia.
+ * Com movimento reduzido, o Smeargle fica parado e a barra, parada e cheia.
  */
 export default function SmeargleLoader({ label, className = '' }) {
+  const reduceMotion = useReducedMotion();
   return (
     <div role="status" className={`flex flex-col items-center justify-center gap-2.5 ${className}`}>
       <img
-        src={animatedSpriteUrl(SMEARGLE_ID)}
+        src={reduceMotion ? thumbnailSpriteUrl(SMEARGLE_ID) : animatedSpriteUrl(SMEARGLE_ID)}
         alt=""
         width={58}
         height={49}

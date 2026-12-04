@@ -1,10 +1,10 @@
-import { memo, useState } from 'react';
+import { memo } from 'react';
 import PokemonTypeBadge from './PokemonTypeBadge';
 import EmptyState from './EmptyState';
-import { thumbnailSpriteUrl } from '../services/api';
+import FormSprite from './FormSprite';
 import { formatSlug } from '../utils/filters';
 import { formatHeight } from '../utils/units';
-import { typeLabel } from '../i18n/labels';
+import { typeLabel, useTypeLanguage } from '../i18n/labels';
 import { usePreferences } from '../preferences/usePreferences';
 
 const LABEL = 'block text-xs font-semibold text-umber';
@@ -13,24 +13,9 @@ const LINK = 'cursor-pointer rounded-sm text-left font-semibold underline-offset
 // "toxtricity-low-key-gmax" → "Toxtricity Low Key Gigantamax".
 const formLabel = (name) => `${formatSlug(name.replace(/-gmax$/, ''))} Gigantamax`;
 
-// Se o sprite da forma faltar no repositório da PokéAPI, entra o da forma base.
-function GmaxSprite({ id, baseId }) {
-  const [failed, setFailed] = useState(false);
-  return (
-    <img
-      src={thumbnailSpriteUrl(failed && baseId ? baseId : id)}
-      alt=""
-      width={64}
-      height={64}
-      loading="lazy"
-      decoding="async"
-      onError={() => setFailed(true)}
-      className="h-16 w-16 shrink-0 object-contain [image-rendering:pixelated]"
-    />
-  );
-}
 
 function GmaxCard({ form, baseEntry, units, onSelectPokemon }) {
+  useTypeLanguage();
   const { move } = form;
   const label = formLabel(form.name);
   // A forma Gigantamax não tem ficha própria: o sprite e o nome abrem a da forma base, onde fica o golpe G-Max.
@@ -45,10 +30,10 @@ function GmaxCard({ form, baseEntry, units, onSelectPokemon }) {
             aria-label={`Abrir a ficha de ${formatSlug(form.base)}`}
             className="shrink-0 cursor-pointer rounded-sm transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
           >
-            <GmaxSprite id={form.id} baseId={baseEntry.id} />
+            <FormSprite id={form.id} baseId={baseEntry.id} />
           </button>
         ) : (
-          <GmaxSprite id={form.id} />
+          <FormSprite id={form.id} />
         )}
         <div className="min-w-0">
           <h3 className="truncate font-serif text-lg font-black tracking-tight text-ink" title={label}>{label}</h3>

@@ -1,11 +1,12 @@
 import { memo, useCallback, useState } from 'react';
 import PokemonTypeBadge from './PokemonTypeBadge';
 import MoveAbilityModal from './MoveAbilityModal';
-import { itemSpriteUrl, thumbnailSpriteUrl } from '../services/api';
+import { itemSpriteUrl } from '../services/api';
 import { formatSlug } from '../utils/filters';
 import { MEGA_STAT_KEYS, megaDebutLabel } from '../utils/megas';
 import { STAT_LABELS } from '../utils/stats';
 import EmptyState from './EmptyState';
+import FormSprite from './FormSprite';
 
 const LABEL = 'block text-xs font-semibold text-umber';
 const LINK = 'cursor-pointer rounded-sm text-left font-semibold underline-offset-4 transition-colors hover:text-olive-ink hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
@@ -13,22 +14,6 @@ const LINK = 'cursor-pointer rounded-sm text-left font-semibold underline-offset
 const signed = (value) => (value > 0 ? `+${value}` : value < 0 ? `−${Math.abs(value)}` : '0');
 const diffTone = (value) => (value > 0 ? 'text-good' : value < 0 ? 'text-danger' : 'text-umber');
 
-// Megas novas podem ainda não ter sprite no repositório da PokéAPI: aí entra o da forma base.
-function MegaSprite({ id, baseId }) {
-  const [failed, setFailed] = useState(false);
-  return (
-    <img
-      src={thumbnailSpriteUrl(failed ? baseId : id)}
-      alt=""
-      width={64}
-      height={64}
-      loading="lazy"
-      decoding="async"
-      onError={() => setFailed(true)}
-      className="h-16 w-16 shrink-0 object-contain [image-rendering:pixelated]"
-    />
-  );
-}
 
 function StatDiffs({ mega }) {
   return (
@@ -72,7 +57,7 @@ function MegaCard({ mega, baseEntry, onSelectPokemon, onSelectItem, onSelectAbil
           aria-label={`Abrir a ficha de ${formatSlug(mega.name)}`}
           className="shrink-0 cursor-pointer rounded-sm transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
-          <MegaSprite id={mega.id} baseId={mega.baseId} />
+          <FormSprite id={mega.id} baseId={mega.baseId} />
         </button>
         <div className="min-w-0">
           <h3 className="truncate font-serif text-lg font-black tracking-tight text-ink" title={formatSlug(mega.name)}>

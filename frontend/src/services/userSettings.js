@@ -18,9 +18,9 @@ export async function saveUserTheme(userId, theme) {
 
 // Colunas de preferência (migração user_settings_preferences); o tema fica com as funções acima.
 export const PREFERENCE_COLUMNS = [
-  'display_name', 'default_format', 'default_league_game', 'default_level', 'sprite_style', 'shiny_sprites',
+  'display_name', 'gender', 'height_cm', 'female_sprites', 'default_format', 'default_league_game', 'default_level', 'sprite_style', 'shiny_sprites',
   'home_section', 'reduce_motion', 'font_scale', 'dex_mode', 'dex_registered', 'show_forms', 'compare_view',
-  'compare_tier', 'pokedex_sort', 'pokedex_view', 'default_dex_game', 'sheet_tab', 'units', 'damage_display', 'default_spread',
+  'compare_tier', 'moves_game', 'grid_sprite_style', 'pokedex_sort', 'pokedex_view', 'default_dex_game', 'sheet_tab', 'units', 'damage_display', 'default_spread',
   'high_contrast',
 ];
 
@@ -34,6 +34,12 @@ export async function fetchUserPreferences(userId) {
 /** Grava só as colunas de `patch`; as outras ficam como estão (ou no padrão, se a linha for nova). */
 export async function saveUserPreferences(userId, patch) {
   const { error } = await supabase.from(SETTINGS).upsert({ user_id: userId, ...patch }, { onConflict: 'user_id' });
+  if (error) throw error;
+}
+
+/** Apaga a conta logada e tudo o que ela guarda (função delete_own_account; as tabelas saem em cascata). */
+export async function deleteOwnAccount() {
+  const { error } = await supabase.rpc('delete_own_account');
   if (error) throw error;
 }
 

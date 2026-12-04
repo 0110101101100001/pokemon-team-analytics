@@ -3,11 +3,21 @@
   metro. Funções puras: o componente (HeightScale.jsx) só mede o espaço e a arte e desenha o que sai daqui.
 */
 
-// Referência ilustrativa, não é altura de personagem oficial.
-export const HUMAN_REFERENCE_M = 1.7;
-
-// Proporção largura/altura da silhueta humana (public/human-silhouette.png, recortada sem margem: 718 × 1546).
-export const HUMAN_ASPECT = 718 / 1546;
+// Silhuetas de referência, pelo sexo do perfil: as alturas são ilustrativas, não as das personagens. As imagens já
+// vêm recortadas sem margem; `crop` é a imagem inteira, em px.
+export const HUMANS = {
+  male: { name: 'Red', url: '/human-silhouette.png', heightM: 1.7, crop: { x: 0, y: 0, w: 718, h: 1546, width: 718, height: 1546 } },
+  female: { name: 'Leaf', url: '/leaf-silhouette.png', heightM: 1.6, crop: { x: 0, y: 0, w: 976, h: 2285, width: 976, height: 2285 } },
+};
+/**
+ * A silhueta do perfil: a do sexo, com a altura de quem usa (`heightCm`, se houver) no lugar da de referência. `own`
+ * diz se a altura é a da pessoa (a legenda diz "Você").
+ */
+export function humanFor(gender, heightCm = null) {
+  const reference = HUMANS[gender] ?? HUMANS.male;
+  return heightCm ? { ...reference, heightM: heightCm / 100, own: true } : reference;
+}
+export const HUMAN_REFERENCE_M = HUMANS.male.heightM;
 
 // Margem interna do quadro e espaço mínimo entre as duas figuras, em px. A linha de chão é a borda de baixo.
 const PAD_PX = 16;
@@ -76,16 +86,16 @@ function fitScale(humanM, pokemon, width, height) {
 }
 
 /**
- * Desenho do quadro `plate` ({ width, height } em px): pixels por metro, a posição de cada figura (x, y do canto de
+ * Desenho do quadro `plate` ({ width, height } em px), com a silhueta `human` (uma de HUMANS): pixels por metro, a posição de cada figura (x, y do canto de
  * cima, width, height), a lupa e a barra de escala. Uma escala só (`pxPerM`) para as figuras e a barra.
  * - A escala é a maior em que as duas figuras cabem inteiras, lado a lado, sem encostar (GAP_PX) e dentro da margem.
  *   Nada é cortado, por maior que seja a diferença (Eternatus Eternamax tem 59 humanos de altura).
  * - Figura com menos de TINY_PX de altura fica em escala real (ou vira um traço, abaixo de MARKER_PX) e ganha a lupa:
  *   a mesma figura ampliada num canto de cima, com uma linha até ela. Com lupa, a faixa de cima fica livre para ela.
  */
-export function computeScale({ measureM, bounds, lengthMeasured, plate }) {
+export function computeScale({ measureM, bounds, lengthMeasured, plate, human: reference = HUMANS.male }) {
   const pokemonM = pokemonMeters(measureM, bounds, lengthMeasured);
-  const humanM = { widthM: HUMAN_REFERENCE_M * HUMAN_ASPECT, heightM: HUMAN_REFERENCE_M };
+  const humanM = { widthM: reference.heightM * (reference.crop.w / reference.crop.h), heightM: reference.heightM };
   const width = plate.width - PAD_PX * 2;
   let height = plate.height - PAD_PX;
   let pxPerM = fitScale(humanM, pokemonM, width, height);

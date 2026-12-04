@@ -4,7 +4,7 @@ import { TypeStamp } from './PokemonTypeBadge';
 import FavoriteButton from './FavoriteButton';
 import CompareCardButton from './CompareCardButton';
 import DexRegisterButton from './DexRegisterButton';
-import { thumbnailSpriteUrl } from '../services/api';
+import { useGridSprite } from '../hooks/useGridSprite';
 import { useSpriteSource } from '../hooks/useSpriteSource';
 import { cachedSpriteBounds, measureSpriteBounds, spriteScale } from '../utils/spriteFit';
 import { blobStyle } from '../utils/blob';
@@ -28,7 +28,7 @@ const LAZY_LOADING = { loading: 'lazy' };
  * Sprite da PokéAPI em 128px; se faltar (algumas formas não têm), um sinal de interrogação a tinta sobre a mancha.
  * `priority`: card visível na abertura, carregado sem esperar o lazy loading.
  */
-function CardSprite({ src: requested, priority }) {
+function CardSprite({ src: requested, priority, pixel = true }) {
   const [src, onError] = useSpriteSource(requested);
   if (!src) return <MissingSprite />;
   return (
@@ -40,7 +40,7 @@ function CardSprite({ src: requested, priority }) {
       {...(priority ? PRIORITY_LOADING : LAZY_LOADING)}
       decoding="async"
       onError={onError}
-      className="card-sprite h-24 w-24 object-contain [image-rendering:pixelated] sm:h-32 sm:w-32"
+      className={`card-sprite h-24 w-24 object-contain sm:h-32 sm:w-32 ${pixel ? '[image-rendering:pixelated]' : ''}`}
     />
   );
 }
@@ -66,8 +66,10 @@ const readTablet = () => window.matchMedia(TABLET_QUERY).matches;
  * quando a PokéAPI entrega o sprite com muita margem. O recorte é uma janela (overflow hidden) sobre a imagem original,
  * deslocada; a caixa de cada URL é medida uma vez por sessão. `blob`: a área onde o sprite tem de caber. Enquanto a
  * medida não sai a imagem fica invisível, e se o canvas não puder ler os pixels, o sprite aparece sem recorte.
+ * `pixel`: pixel art (ampliada com pixels quadrados); a arte oficial e o HOME são suavizados. `fallback`: a imagem que
+ * entra se `src` faltar (a pixel art, quando a forma não tem arte oficial ou HOME).
  */
-export function FittedSprite({ src: requested, priority = false, blob = DESKTOP_BLOB }) {
+export function FittedSprite({ src: requested, fallback = null, pixel = true, priority = false, blob = DESKTOP_BLOB }) {
   const [src, onError] = useSpriteSource(requested);
   const [box, setBox] = useState(() => cachedSpriteBounds(requested));
   const imageRef = useRef(null);
@@ -79,8 +81,8 @@ export function FittedSprite({ src: requested, priority = false, blob = DESKTOP_
     if (box === undefined) measure();
   });
 
-  if (!src) return <MissingSprite />;
-  if (box === null) return <CardSprite src={src} priority={priority} />;
+  if (!src) return fallback ? <FittedSprite src={fallback} priority={priority} blob={blob} /> : <MissingSprite />;
+  if (box === null) return <CardSprite src={src} priority={priority} pixel={pixel} />;
   const scale = box ? spriteScale(box, blob) : 1;
   return (
     <span
@@ -96,7 +98,7 @@ export function FittedSprite({ src: requested, priority = false, blob = DESKTOP_
         decoding="async"
         onLoad={measure}
         onError={onError}
-        className="absolute max-w-none [image-rendering:pixelated]"
+        className={`absolute max-w-none ${pixel ? '[image-rendering:pixelated]' : ''}`}
         style={box
           ? { left: -box.x * scale, top: -box.y * scale, width: box.width * scale, height: box.height * scale }
           : { inset: 0, width: '100%', height: '100%', opacity: 0 }}
@@ -126,6 +128,7 @@ function PokemonCard({
   onToggleCompare,
   onToggleRegistered,
 }) {
+  const gridSprite = useGridSprite();
   const name = displayName(pokemon);
   const tablet = useSyncExternalStore(subscribeTablet, readTablet, () => false);
   // Com o modo Pokédex ligado (`registered` booleano), quem não está registrado aparece a lápis.
@@ -188,7 +191,7 @@ function PokemonCard({
       */}
       <div className="pointer-events-none relative isolate z-20 my-1 flex h-[104px] items-center justify-center sm:h-[150px] lg:my-0 lg:h-[96px]" style={risoStyleFor(types[0] ?? 'normal')}>
         <span aria-hidden="true" className="blob absolute -z-10 h-[80%] aspect-[1.1]" style={blobStyle(id ?? number, types[0])} />
-        <FittedSprite src={thumbnailSpriteUrl(id ?? number)} priority={priority} blob={desktop ? DESKTOP_BLOB : tablet ? TABLET_BLOB : PHONE_BLOB} />
+        <FittedSprite {...gridSprite(id ?? number)} priority={priority} blob={desktop ? DESKTOP_BLOB : tablet ? TABLET_BLOB : PHONE_BLOB} />
         {onToggleRegistered && registered !== null && (
           <DexRegisterButton
             className="pointer-events-auto absolute -bottom-1 -right-1.5"

@@ -1,6 +1,6 @@
 import { memo, useCallback, useRef, useState } from 'react';
-import { TYPE_ABBREVIATIONS, TYPE_CHART, TYPE_NAMES } from '../../data/typeChart';
-import { typeLabel } from '../../i18n/labels';
+import { TYPE_CHART, TYPE_NAMES } from '../../data/typeChart';
+import { typeLabel, typeAbbreviation, useTypeLanguage } from '../../i18n/labels';
 
 const SIZE = TYPE_NAMES.length;
 
@@ -31,6 +31,7 @@ const LABEL_BREAKPOINTS = {
 
 /** Botão de tipo dos cabeçalhos: o chip do tipo, abreviado onde a tela é estreita, e o nome inteiro no tooltip. */
 function HeaderChip({ type, axis, selected, highlighted, onSelect }) {
+  useTypeLanguage();
   const name = typeLabel(type);
   const labels = LABEL_BREAKPOINTS[axis];
   return (
@@ -45,7 +46,7 @@ function HeaderChip({ type, axis, selected, highlighted, onSelect }) {
         selected ? 'ring-2 ring-ink ring-offset-1' : ''
       } ${highlighted ? 'scale-110 motion-reduce:scale-100' : ''}`}
     >
-      <span className={labels.short}>{TYPE_ABBREVIATIONS[type]}</span>
+      <span className={labels.short}>{typeAbbreviation(type)}</span>
       <span className={labels.full}>{name}</span>
     </button>
   );
@@ -58,6 +59,7 @@ function HeaderChip({ type, axis, selected, highlighted, onSelect }) {
  * Clicar num cabeçalho escolhe o tipo (`onSelectType`).
  */
 function TypeMatrix({ selected, onSelectType }) {
+  useTypeLanguage();
   const [cursor, setCursor] = useState({ row: 0, col: 0 });
   const [spot, setSpot] = useState(null);
   const cells = useRef([]);

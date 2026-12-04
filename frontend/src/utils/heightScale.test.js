@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BAR_MAX_PX, BAR_MIN_PX, BAR_STEPS_M, HUMAN_REFERENCE_M, TINY_PX, computeScale, opaqueBounds, pokemonMeters, scaleBar,
+  BAR_MAX_PX, BAR_MIN_PX, BAR_STEPS_M, HUMAN_REFERENCE_M, HUMANS, TINY_PX, computeScale, humanFor, opaqueBounds, pokemonMeters, scaleBar,
 } from './heightScale';
 
 const box = (w, h) => ({ x: 0, y: 0, w, h, width: 475, height: 475 });
@@ -102,5 +102,15 @@ describe('escala da ficha', () => {
     expect(scaleBar(10)).toEqual({ meters: 10, px: 100 });
     expect(scaleBar(2.2).meters).toBe(50);
     expect(scaleBar(400).meters).toBe(0.2);
+  });
+});
+
+describe('silhueta pelo sexo do perfil', () => {
+  it('feminino usa a Leaf, com a altura e a proporção dela; o resto cai no Red', () => {
+    expect(humanFor('female')).toBe(HUMANS.female);
+    expect(humanFor(null)).toBe(HUMANS.male);
+    const { human, pxPerM } = computeScale({ ...CASES[0], plate: PLATES[0], human: HUMANS.female });
+    expect(human.height).toBeCloseTo(HUMANS.female.heightM * pxPerM);
+    expect(human.width / human.height).toBeCloseTo(976 / 2285);
   });
 });

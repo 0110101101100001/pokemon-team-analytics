@@ -24,6 +24,7 @@ import { AppActionsContext } from "./components/builds/appActions";
 import { isFutureBuild } from "./utils/builds";
 import { usePokedexFilters } from "./hooks/usePokedexFilters";
 import { usePokedexView } from "./hooks/usePokedexView";
+import { isDataSaverOn } from "./hooks/useDataSaver";
 import { SORT_PARAM, VIEW_PARAM } from "./utils/pokedexView";
 import { GAMES } from "./data/games";
 import { useScrollCollapsed } from "./hooks/useScrollCollapsed";
@@ -33,7 +34,7 @@ import { useTheme } from "./theme/useTheme";
 import { usePreferences, usePreferencesSession } from "./preferences/usePreferences";
 import {
   fetchEggGroupIndex, fetchPokemonDetail, fetchPokemonList, fetchPokemonSpecies, fetchSpeciesList, fetchTypeIndex,
-  thumbnailSpriteUrl,
+  gridSpriteUrl,
 } from "./services/api";
 import { preloadImages, withTimeout } from "./utils/bootPreload";
 import { buildPokedexEntries } from "./utils/pokedex";
@@ -300,7 +301,9 @@ export default function App() {
     else if (firstSection.id === DEFAULT_SECTION.id && pokedexView.sort === "number" && pokedex.collection === "all") {
       // O sprite recortado do desktop e o da Lista leem os pixels (CORS): o pré-carregamento usa o mesmo modo.
       const crossOrigin = pokedexView.view === "list" || window.matchMedia?.(DESKTOP_QUERY).matches ? "anonymous" : null;
-      const first = pokemonList.filter((entry) => preferences.values.show_forms || !entry.isForm).slice(0, PRIORITY_CARDS).map((entry) => thumbnailSpriteUrl(entry.id));
+      // O mesmo sprite que os cards vão pedir (Sprite da grade; pixel art com a economia de dados).
+      const gridStyle = isDataSaverOn() ? '2d' : preferences.values.grid_sprite_style;
+      const first = pokemonList.filter((entry) => preferences.values.show_forms || !entry.isForm).slice(0, PRIORITY_CARDS).map((entry) => gridSpriteUrl(entry.id, gridStyle));
       tasks.push(preloadImages(first, { crossOrigin }));
     }
     withTimeout(Promise.allSettled(tasks), ASSETS_WAIT_MS).then(() => active && setBooted(true));

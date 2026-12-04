@@ -17,7 +17,9 @@ import { MAX_EV_TOTAL, STAT_LABELS, calcStats, clampLevel, evTotal } from '../..
 import SaveBuildButton from '../builds/SaveBuildButton';
 import SavedBuildPicker from './SavedBuildPicker';
 import { buildFromSet, speciesName } from '../../utils/builds';
-import { typeLabel } from '../../i18n/labels';
+import { typeLabel, useTypeLanguage } from '../../i18n/labels';
+import { useDataSaver } from '../../hooks/useDataSaver';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 const SELECT = 'paper-field h-9 min-w-0 cursor-pointer px-2 text-[13px]';
 const MAX_STAGE = BOOST_STAGES[0];
@@ -36,10 +38,14 @@ const STEP_BUTTON = 'flex h-full w-6 shrink-0 cursor-pointer items-center justif
 
 /**
  * Sprite 2D animado do combatente: o GIF em pixel art de Black/White. Ele só existe até o nº 649 e sem as formas
- * novas; nesses casos fica o sprite 2D estático. Sempre sem suavizar.
+ * novas; nesses casos fica o sprite 2D estático. Com a economia de dados ou movimento reduzido, só o estático (o
+ * mesmo desenho, parado). Sempre sem suavizar.
  */
 function BattleSprite({ id, fainted = false }) {
-  const sources = useMemo(() => [animatedSpriteUrl(id), thumbnailSpriteUrl(id)], [id]);
+  const dataSaver = useDataSaver();
+  const reduceMotion = useReducedMotion();
+  const animated = !dataSaver && !reduceMotion;
+  const sources = useMemo(() => (animated ? [animatedSpriteUrl(id), thumbnailSpriteUrl(id)] : [thumbnailSpriteUrl(id)]), [id, animated]);
   const [index, setIndex] = useState(0);
   const [shownId, setShownId] = useState(id);
   if (shownId !== id) {
@@ -49,7 +55,7 @@ function BattleSprite({ id, fainted = false }) {
   return (
     <span className="flex h-[72px] w-[72px] shrink-0 items-center justify-center sm:h-[88px] sm:w-[88px]">
       <img
-        src={sources[index]}
+        src={sources[Math.min(index, sources.length - 1)]}
         alt=""
         decoding="async"
         onError={() => setIndex((i) => Math.min(i + 1, sources.length - 1))}
@@ -121,6 +127,7 @@ function LevelInput({ level, onChange }) {
  * os estágios de cada atributo, os quatro golpes e, recolhidos, natureza, EVs e IVs.
  */
 function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMove, moveTypes, ownTypes, hpPreview, ability, speed, faster, airborne, pool, teams, loggedIn, teamsOpen, userId = null, onLoadBuild, onLoadReserveBuild, extraSource, planned, inBattle, onBring, onAddReserve, onRemoveReserve, onChange, onMoveChange, onPick, onLogin, className = '' }) {
+  useTypeLanguage();
   const { pokemon, set, boosts } = side;
   // Tipo Tera escolhido; lados antigos só tinham `tera` (o ativo).
   const teraChoice = side.teraType || side.tera || '';

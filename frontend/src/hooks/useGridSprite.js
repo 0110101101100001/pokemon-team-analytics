@@ -1,0 +1,16 @@
+import { useCallback } from 'react';
+import { usePreferences } from '../preferences/usePreferences';
+import { useDataSaver } from './useDataSaver';
+import { gridSpriteUrl, thumbnailSpriteUrl } from '../services/api';
+
+/**
+ * Sprite dos cards e da Lista da Pokédex: (id) → { src, fallback, pixel }. Segue "Sprite da grade" nas Preferências;
+ * com a economia de dados, sempre a pixel art. `fallback` é a pixel art, para as formas sem arte oficial ou HOME.
+ */
+export function useGridSprite() {
+  const { grid_sprite_style: chosen } = usePreferences().values;
+  const style = useDataSaver() ? '2d' : chosen;
+  return useCallback((id) => (style === '2d'
+    ? { src: thumbnailSpriteUrl(id), fallback: null, pixel: true }
+    : { src: gridSpriteUrl(id, style), fallback: thumbnailSpriteUrl(id), pixel: false }), [style]);
+}

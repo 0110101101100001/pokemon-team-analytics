@@ -81,6 +81,12 @@ function AppHeader({
   useState(() => seedHeaderReserve(activeId));
   useMeasureHeader(headerRef, collapsed, TOOLBAR_SECTIONS.has(activeId));
   const [signingOut, setSigningOut] = useState(false);
+  // Celular: "Configurações da conta" abre na lista de seções; os atalhos (Times, Aparência...) abrem direto na aba.
+  const [accountAtMenu, setAccountAtMenu] = useState(false);
+  const openAccount = useCallback((tab, { menu = false } = {}) => {
+    setAccountAtMenu(menu);
+    onOpenAccount(tab);
+  }, [onOpenAccount]);
 
   const signOut = useCallback(async () => {
     setSigningOut(true);
@@ -130,7 +136,7 @@ function AppHeader({
                 iconStyle={profileIconStyle}
                 account={account}
                 compact={collapsed}
-                onOpenAccount={onOpenAccount}
+                onOpenAccount={openAccount}
                 onSignOut={signOut}
                 signingOut={signingOut}
                 buttonRef={avatarRef}
@@ -172,6 +178,7 @@ function AppHeader({
         <Suspense fallback={null}>
           <AccountSettings
             tab={accountTab}
+            startAtMenu={accountAtMenu}
             onTabChange={onAccountTab}
             onClose={onCloseAccount}
             returnFocusRef={avatarRef}

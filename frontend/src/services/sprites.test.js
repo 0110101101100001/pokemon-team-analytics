@@ -100,6 +100,20 @@ describe('heroSpriteSources', () => {
     expect(heroSpriteSources(pikachu, { style: '2d-animated' })[0]).toBe(`${CDN}/versions/generation-v/black-white/animated/25.gif`);
     expect(heroSpriteSources(pikachu, { style: '3d-animated' })[0]).toBe(`${CDN}/other/showdown/25.gif`);
     expect(heroSpriteSources(pikachu, { style: 'static' })[0]).toBe(`${CDN}/other/official-artwork/25.png`);
+    expect(heroSpriteSources(pikachu, { style: 'home' })[0]).toBe(`${CDN}/other/home/25.png`);
+    expect(heroSpriteSources(pikachu, { style: 'home', shiny: true })[0]).toBe(`${CDN}/other/home/shiny/25.png`);
+  });
+
+  it('HOME não tem costas: de costas vem a pixel art, e o HOME fica só de reserva de frente', () => {
+    const sources = heroSpriteSources(pikachu, { style: 'home', back: true });
+    expect(sources.some((url) => url.includes('/back/'))).toBe(true);
+    expect(sources.findIndex((url) => url.includes('/back/'))).toBeLessThan(sources.findIndex((url) => url.includes('/other/home/')));
+  });
+
+  it('HOME e arte oficial não são pixel art', () => {
+    expect(isPixelSprite(`${CDN}/other/home/25.png`)).toBe(false);
+    expect(isPixelSprite(`${CDN}/other/official-artwork/25.png`)).toBe(false);
+    expect(isPixelSprite(`${CDN}/25.png`)).toBe(true);
   });
 
   it('shiny troca todas as opções pela versão shiny', () => {
@@ -149,7 +163,7 @@ describe('isPixelSprite', () => {
 });
 
 it('as quatro opções das Preferências batem com o banco', () => {
-  expect(SPRITE_STYLES.map((option) => option.value)).toEqual(['2d', '2d-animated', '3d-animated', 'static']);
+  expect(SPRITE_STYLES.map((option) => option.value)).toEqual(['2d', '2d-animated', '3d-animated', 'home', 'static']);
 });
 
 describe('preloadHeroSprite', () => {

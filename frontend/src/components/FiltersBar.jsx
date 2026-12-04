@@ -12,7 +12,7 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { SORTS } from '../utils/pokedexView';
 import ViewToggle from './layout/ViewToggle';
 import BottomSheet from './layout/BottomSheet';
-import { typeLabel } from '../i18n/labels';
+import { typeLabel, useTypeLanguage } from '../i18n/labels';
 
 // No celular os selects de filtro dividem a linha em três (6 colunas, 2 cada); do sm em diante, uma coluna cada.
 // Numa linha só (xl), todos os selects com a mesma largura: os sublinhados ficam do mesmo tamanho.
@@ -106,6 +106,7 @@ const SuggestInput = memo(function SuggestInput({ id, label, placeholder, loadOp
  * celular. `itemClassName` vai em cada um.
  */
 function ScopeSelects({ regional, gameId, onGameChange, onAddFilter, typesFull, itemClassName }) {
+  useTypeLanguage();
   const handleSelect = useCallback((type) => (e) => {
     if (e.target.value) onAddFilter(createFilter(type, e.target.value));
     e.target.value = '';

@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
 import { Eraser } from 'lucide-react';
 import { TYPE_NAMES, defensiveProfile } from '../../data/typeChart';
-import { typeLabel } from '../../i18n/labels';
+import { typeLabel, useTypeLanguage } from '../../i18n/labels';
 
 // Grupos da defesa combinada, do pior ao melhor; as faixas usam as cores fixas de efetividade (themes.css).
 const GROUPS = [
@@ -14,6 +14,7 @@ const GROUPS = [
 ];
 
 function TypeSelect({ label, value, onChange, optional = false, exclude = null }) {
+  useTypeLanguage();
   return (
     <label className="block min-w-0 flex-1">
       <span className="paper-label">{label}</span>
@@ -33,6 +34,7 @@ function TypeSelect({ label, value, onChange, optional = false, exclude = null }
  * endereço; `onChange({ first, second })` recebe a troca.
  */
 function DefenseCalculator({ first, second, onChange }) {
+  useTypeLanguage();
   const profile = useMemo(() => {
     const types = [first, second].filter(Boolean);
     return types.length ? defensiveProfile(types) : null;

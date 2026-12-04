@@ -1,9 +1,8 @@
 import { memo, useEffect, useRef, useState } from 'react';
-import { HUMAN_REFERENCE_M, computeScale, opaqueBounds } from '../utils/heightScale';
+import { computeScale, humanFor, opaqueBounds } from '../utils/heightScale';
 import { formatHeight, formatScaleBar } from '../utils/units';
 import { usePreferences } from '../preferences/usePreferences';
 
-const HUMAN_URL = '/human-silhouette.png';
 // Altura mínima do quadro, em px; no card ele cresce até ocupar a altura que sobra.
 const PLATE_MIN_PX = 300;
 
@@ -78,9 +77,6 @@ function Silhouette({ url, crop, width, height, color, className = '', style, ..
   return <span className={`block shrink-0 ${className}`} style={{ ...style, width, height, backgroundColor: color, WebkitMask: mask, mask }} {...rest} />;
 }
 
-// A silhueta humana já vem recortada sem margem: a caixa é a imagem inteira (718 × 1546).
-const HUMAN_CROP = { x: 0, y: 0, w: 718, h: 1546, width: 718, height: 1546 };
-
 /** Traço no chão, no lugar de uma figura pequena demais para aparecer (menos de 4 px). */
 function Marker({ figure }) {
   return (
@@ -127,22 +123,26 @@ function Lens({ lens, plate, url, crop, color, className = '' }) {
 }
 
 /**
- * Altura e peso: o Pokémon ao lado de uma silhueta humana de referência, na mesma escala de pixels por metro, com
- * uma barra de escala derivada dela. `measureM` é a medida oficial (altura, ou comprimento quando `lengthMeasured`);
- * `color`, a tinta da silhueta. O quadro ocupa a altura livre do card (que precisa ser flex em coluna), com no mínimo
+ * Altura e peso: o Pokémon ao lado de uma silhueta humana de referência (a do sexo do perfil), na mesma escala de pixels por metro, com
+ * uma barra de escala derivada dela. `measureM` é a medida usada (altura, ou comprimento quando `lengthMeasured`);
+ * `pokedexM`, a medida oficial quando ela é outra (modo Accurate); `ready` falso deixa o quadro vazio até a altura
+ * Accurate chegar. `color` é a tinta da silhueta. O quadro ocupa a altura livre do card (que precisa ser flex em coluna), com no mínimo
  * PLATE_MIN_PX. Posições, lupa e barra vêm de computeScale (utils/heightScale.js); nada passa da borda.
  */
-function HeightScale({ measureM, artworkUrl, name, color = 'var(--ink)', lengthMeasured = false }) {
-  const { units } = usePreferences().values;
+function HeightScale({ measureM, pokedexM = null, ready = true, artworkUrl, name, color = 'var(--ink)', lengthMeasured = false }) {
+  const { units, gender, height_cm: heightCm } = usePreferences().values;
+  const reference = humanFor(gender, heightCm);
+  const humanLabel = reference.own ? 'Você' : reference.name;
   const height = (value, digits) => formatHeight(value, units, digits);
   const bounds = useArtworkBounds(artworkUrl);
   const [plateRef, plate] = useElementSize();
   if (!artworkUrl) return null;
   if (!measureM) return <p className="mt-2 text-sm text-ink-soft">Sem altura registrada.</p>;
-  const scale = bounds && plate && computeScale({ measureM, bounds, lengthMeasured, plate });
-  const magnified = scale?.lens ? (scale.lens.target === 'human' ? 'humano ampliado' : 'Pokémon ampliado') : null;
-  const summary = `Comparação de escala: humano de ${height(HUMAN_REFERENCE_M, 2)} e ${name} de ${height(measureM)}${magnified ? `, ${magnified}` : ''}`;
-  const human = { url: HUMAN_URL, crop: HUMAN_CROP, color: 'var(--ink)', className: 'opacity-[0.55]' };
+  const scale = ready && bounds && plate && computeScale({ measureM, bounds, lengthMeasured, plate, human: reference });
+  const humanMagnified = `${humanLabel} ${gender === 'female' ? 'ampliada' : 'ampliado'}`;
+  const magnified = scale?.lens ? (scale.lens.target === 'human' ? humanMagnified : 'Pokémon ampliado') : null;
+  const summary = `Comparação de escala: ${humanLabel}, de ${height(reference.heightM, 2)}, e ${name}, de ${height(measureM)}${magnified ? `, ${magnified}` : ''}`;
+  const human = { url: reference.url, crop: reference.crop, color: 'var(--ink)', className: 'opacity-[0.55]' };
   const pokemon = { url: artworkUrl, crop: bounds, color };
 
   return (
@@ -173,7 +173,8 @@ function HeightScale({ measureM, artworkUrl, name, color = 'var(--ink)', lengthM
           )}
         </span>
         <span>
-          Humano: {height(HUMAN_REFERENCE_M, 2)} · {name}: {height(measureM)}{magnified ? ` (${magnified})` : ''}
+          {humanLabel}: {height(reference.heightM, 2)} · {name}: {height(measureM)}{pokedexM ? ` em pé (Pokédex: ${height(pokedexM)})` : ''}
+          {magnified ? ` (${magnified})` : ''}
         </span>
       </figcaption>
       {lengthMeasured && (

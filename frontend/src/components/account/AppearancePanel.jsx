@@ -7,6 +7,7 @@ import { formatSlug } from '../../utils/filters';
 import { ChoiceGroup, SaveStatus, Toggle } from './settingsUi';
 import { FONT_SCALES } from '../../preferences/preferences';
 import { usePreferenceSaver, usePreferences } from '../../preferences/usePreferences';
+import { setDataSaver, useDataSaver } from '../../hooks/useDataSaver';
 
 // A faixa de cores da prévia: os seis papéis da paleta, lidos do próprio tema.
 const SWATCHES = ['bg', 'surface', 'border', 'ink', 'accent', 'secondary'];
@@ -143,6 +144,7 @@ function AppearancePanel({ theme, onChooseTheme }) {
         </div>
       </section>
       <AccessibilitySection />
+      <MotionAndDataSection />
     </div>
   );
 }
@@ -159,12 +161,6 @@ function AccessibilitySection() {
       </div>
       <div className="mt-3 space-y-4">
         <Toggle
-          label="Reduzir animações"
-          description="Tira transições, pinceladas animadas e rolagem suave, mesmo que o sistema não peça."
-          checked={values.reduce_motion}
-          onChange={(reduce_motion) => save({ reduce_motion })}
-        />
-        <Toggle
           label="Contraste alto"
           description="Texto secundário, rótulos e bordas mais escuros, em qualquer tema."
           checked={values.high_contrast}
@@ -175,6 +171,38 @@ function AccessibilitySection() {
           options={FONT_SCALES}
           value={values.font_scale}
           onChange={(font_scale) => save({ font_scale })}
+        />
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Movimento e dados, lado a lado e independentes: "Reduzir animações" é acessibilidade e fica na conta; a economia de
+ * dados depende da rede do aparelho e fica só neste navegador (hooks/useDataSaver.js).
+ */
+function MotionAndDataSection() {
+  const { values } = usePreferences();
+  const [status, save] = usePreferenceSaver();
+  const dataSaver = useDataSaver();
+  return (
+    <section aria-labelledby="movimento-e-dados" className="mt-5 border-t border-ink/15 pt-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 id="movimento-e-dados" className="font-serif text-lg font-bold text-ink">Movimento e dados</h3>
+        <SaveStatus status={status} />
+      </div>
+      <div className="mt-3 space-y-4">
+        <Toggle
+          label="Reduzir animações"
+          description="Tira transições, pinceladas animadas e rolagem suave, e os sprites animados aparecem parados (ficha, calculadora e carregamento), mesmo que o sistema não peça. Fica salvo na conta."
+          checked={values.reduce_motion}
+          onChange={(reduce_motion) => save({ reduce_motion })}
+        />
+        <Toggle
+          label="Economia de dados"
+          description="A grade usa a pixel art, a ficha abre no sprite 2D parado, a calculadora não baixa os sprites animados e o shiny e as costas só são baixados quando você pede. Vale só para este aparelho; sem escolha salva, segue a economia de dados do navegador."
+          checked={dataSaver}
+          onChange={setDataSaver}
         />
       </div>
     </section>

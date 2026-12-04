@@ -11,7 +11,8 @@
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives",
     "build:logos": "node scripts/build-logos.mjs",
     "audit:contrast": "vitest run src/theme/contrast-audit.test.js src/theme/themes.test.js",
-    "audit:contrast:page": "node scripts/contrast-audit/run.mjs"
+    "audit:contrast:page": "node scripts/contrast-audit/run.mjs",
+    "build:heights": "node scripts/build-accurate-heights.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
