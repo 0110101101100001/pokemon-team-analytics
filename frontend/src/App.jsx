@@ -15,6 +15,7 @@ import PokemonSheet, { loadPokemonDrawer } from "./components/PokemonSheet";
 import { HeaderContext } from "./components/layout/headerContext";
 import PokedexSection from "./sections/PokedexSection";
 import { DESKTOP_QUERY, PRIORITY_CARDS } from "./components/PokemonGrid";
+import ErrorBoundary, { ModalErrorPanel } from "./components/ErrorBoundary";
 import { DEFAULT_SECTION, LEGACY_PATHS, SECTIONS, legacyRedirect, sectionFromPath, sectionHref } from "./navigation/sections";
 import { useHashOverlay, useHashRoute } from "./hooks/useHashPath";
 import { formatHash, navigateHash, parseHash } from "./navigation/hashRoute";
@@ -461,14 +462,18 @@ export default function App() {
       <div className="relative min-h-screen">
         <BlobDefs />
         {authOpen && (
-          <Suspense fallback={null}>
-            <AuthModal recovery={authRecovery} onClose={closeAuth} />
-          </Suspense>
+          <ErrorBoundary name="o login" fallback={(props) => <ModalErrorPanel {...props} onRetry={props.reset} onClose={closeAuth} />}>
+            <Suspense fallback={null}>
+              <AuthModal recovery={authRecovery} onClose={closeAuth} />
+            </Suspense>
+          </ErrorBoundary>
         )}
         {aboutOpen && (
-          <Suspense fallback={null}>
-            <AboutModal onClose={closeAbout} />
-          </Suspense>
+          <ErrorBoundary name="o Sobre" fallback={(props) => <ModalErrorPanel {...props} onRetry={props.reset} onClose={closeAbout} />}>
+            <Suspense fallback={null}>
+              <AboutModal onClose={closeAbout} />
+            </Suspense>
+          </ErrorBoundary>
         )}
 
         <AppHeader activeId={section.id} collapsed={collapsed} toolbarRef={setToolbarSlot} profilePool={pokemonList} profileUser={session?.user} onProfileError={notifyProfileError}
@@ -494,7 +499,9 @@ export default function App() {
         {/* Pelo menos a altura da tela: enquanto a seção carrega, o rodapé fica abaixo da dobra e não salta. */}
         <main className="page-container relative min-h-[calc(100dvh-var(--app-header-reserve,136px))] pt-4 pb-16 sm:pt-10 lg:pt-5">
           <div key={notFound ? "not-found" : section.id} className="relative animate-section-in motion-reduce:animate-none">
-            <Suspense fallback={<SectionFallback />}>{renderSection()}</Suspense>
+            <ErrorBoundary name={`a seção ${section.id}`} resetKey={notFound ? "not-found" : section.id}>
+              <Suspense fallback={<SectionFallback />}>{renderSection()}</Suspense>
+            </ErrorBoundary>
           </div>
         </main>
 
@@ -509,6 +516,7 @@ export default function App() {
           <CompareTray names={compared} entryByName={entryByName} onRemove={removeCompared} onOpen={openCompare} />
         )}
         {compareOpen && (
+          <ErrorBoundary name="o Comparar" fallback={(props) => <ModalErrorPanel {...props} onRetry={props.reset} onClose={closeCompare} />}>
           <Suspense fallback={null}>
             <CompareModal
               names={compared}
@@ -521,9 +529,11 @@ export default function App() {
               onClose={closeCompare}
             />
           </Suspense>
+          </ErrorBoundary>
         )}
 
         {selectedPokemon && (
+          <ErrorBoundary name="a ficha" resetKey={selectedPokemon} fallback={(props) => <ModalErrorPanel {...props} onRetry={props.reset} onClose={handleCloseModal} />}>
           <PokemonSheet
             pokemonName={selectedPokemon}
             onClose={handleCloseModal}
@@ -537,6 +547,7 @@ export default function App() {
             onSelectPokemon={handleSelect}
             encounterGame={route.params.get(ENCOUNTER_PARAM)}
           />
+          </ErrorBoundary>
         )}
       </div>
     </HeaderContext.Provider>

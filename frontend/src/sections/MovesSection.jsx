@@ -15,7 +15,7 @@ import { TYPE_NAMES, movePowerOf } from '../services/api';
 import { moveAccuracyOf } from '../utils/movePower';
 import { createTextMatcher } from '../utils/textMatch';
 import { GENERATIONS, MOVE_FLAGS, POWER_RANGES, TARGET_GROUPS, matchesMoveFilters } from '../utils/moveFilters';
-import { typeLabel, useTypeLanguage } from '../i18n/labels';
+import { useTypeNames } from '../i18n/typeLanguage';
 
 // moves.json (scripts/build-moves.mjs): [slug, tipo, categoria, poder, precisão, PP, geração, prioridade, alvo, marcas].
 const MOVES = MOVE_LIST.map(([slug, type, damageClass, power, accuracy, pp, generation, priority, target, flags]) => ({
@@ -102,7 +102,7 @@ function KindTabs({ value, onChange }) {
 }
 
 export default function MovesSection({ entryByName, onSelectPokemon }) {
-  useTypeLanguage();
+  const { typeLabel } = useTypeNames();
   const [query, setQuery] = useState('');
   const [moveType, setMoveType] = useState('');
   const [damageClass, setDamageClass] = useState('');

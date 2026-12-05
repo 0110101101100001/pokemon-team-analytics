@@ -22,7 +22,7 @@ import { itemName } from '../utils/itemNames';
 import { createTextMatcher } from '../utils/textMatch';
 import { readStored, writeStored } from '../utils/browserStorage';
 import { moveAccuracyOf, movePowerOf } from '../utils/movePower';
-import { typeLabel, useTypeLanguage } from '../i18n/labels';
+import { useTypeNames } from '../i18n/typeLanguage';
 import { useEffectTranslation } from '../hooks/useEffectTranslation';
 import EffectTranslationToggle from '../components/EffectTranslationToggle';
 
@@ -111,7 +111,7 @@ function useItemIndex(enabled) {
 }
 
 export default function ItemsSection({ entryByName, onSelectPokemon }) {
-  useTypeLanguage();
+  const { typeLabel } = useTypeNames();
   const [view, setView] = useState('items');
   const [itemLayout, setItemLayout] = useItemLayout();
   const [itemSort, setItemSort] = useItemSort();

@@ -24,6 +24,7 @@ export const setHeightMode = store.set;
 export const useHeightMode = store.useValue;
 
 let table = null;
+const isHeightTable = (data) => Boolean(data) && typeof data === 'object' && !Array.isArray(data);
 
 /**
  * { ready, meters }: a altura Accurate da forma `pokemonId` (id da PokéAPI), ou meters null quando ela é igual à da
@@ -36,13 +37,14 @@ export function useAccurateHeight(pokemonId, pokedexM, on) {
     if (!on || table) return undefined;
     let active = true;
     fetchStaticJson('accurate-heights.json')
-      .then((data) => { table = data ?? {}; })
+      .then((data) => { table = isHeightTable(data) ? data : {}; })
       .catch((error) => console.warn('Alturas Accurate indisponíveis:', error))
       .finally(() => { if (active) setLoaded(true); });
     return () => { active = false; };
   }, [on]);
   if (!on) return { ready: true, meters: null };
   if (!loaded && !table) return { ready: false, meters: null };
-  const meters = table?.[pokemonId] ?? null;
-  return { ready: true, meters: meters === pokedexM ? null : meters };
+  const meters = table && Object.hasOwn(table, pokemonId) ? table[pokemonId] : null;
+  const usable = Number.isFinite(meters) && meters > 0 && meters !== pokedexM;
+  return { ready: true, meters: usable ? meters : null };
 }

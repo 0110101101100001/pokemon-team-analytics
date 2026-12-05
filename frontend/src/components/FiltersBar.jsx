@@ -7,12 +7,12 @@ import {
 } from './layout/HeaderControls';
 import { GAMES } from '../data/games';
 import { TYPE_NAMES, fetchAbilityNames, fetchMoveNames } from '../services/api';
-import { FIXED_FILTERS, GENERATIONS, createFilter, eggGroupLabel, filterKey, formatSlug } from '../utils/filters';
+import { FIXED_FILTERS, GENERATIONS, createFilter, eggGroupLabel, filterKey, filterLabel, formatSlug } from '../utils/filters';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { SORTS } from '../utils/pokedexView';
 import ViewToggle from './layout/ViewToggle';
 import BottomSheet from './layout/BottomSheet';
-import { typeLabel, useTypeLanguage } from '../i18n/labels';
+import { useTypeNames } from '../i18n/typeLanguage';
 
 // No celular os selects de filtro dividem a linha em três (6 colunas, 2 cada); do sm em diante, uma coluna cada.
 // Numa linha só (xl), todos os selects com a mesma largura: os sublinhados ficam do mesmo tamanho.
@@ -106,7 +106,7 @@ const SuggestInput = memo(function SuggestInput({ id, label, placeholder, loadOp
  * celular. `itemClassName` vai em cada um.
  */
 function ScopeSelects({ regional, gameId, onGameChange, onAddFilter, typesFull, itemClassName }) {
-  useTypeLanguage();
+  const { typeLabel } = useTypeNames();
   const handleSelect = useCallback((type) => (e) => {
     if (e.target.value) onAddFilter(createFilter(type, e.target.value));
     e.target.value = '';
@@ -148,6 +148,7 @@ function ScopeSelects({ regional, gameId, onGameChange, onAddFilter, typesFull, 
  * filtros ativos, com Limpar e Aplicar. Os filtros valem na hora, como na barra; Aplicar só fecha o sheet.
  */
 function FiltersSheet({ onClose, regional, gameId, onGameChange, onAddFilter, typesFull, eggGroups, activeFilters, onRemoveFilter, onClearFilters, special, onToggleSpecial }) {
+  const { typeLabel } = useTypeNames();
   const firstRef = useRef(null);
   return (
     <BottomSheet label="Filtros" onClose={onClose} initialFocusRef={firstRef} className="bg-header text-header-ink">
@@ -162,15 +163,16 @@ function FiltersSheet({ onClose, regional, gameId, onGameChange, onAddFilter, ty
           <ul aria-label="Filtros ativos" className="mt-3 flex flex-wrap gap-1.5">
             {activeFilters.map((filter) => {
               const key = filterKey(filter);
+              const label = filterLabel(filter, typeLabel);
               return (
                 <li key={key}>
                   <button
                     type="button"
                     onClick={() => onRemoveFilter(key)}
-                    aria-label={`Remover ${filter.label}`}
+                    aria-label={`Remover ${label}`}
                     className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] border-header-ink/55 bg-header-solid px-3 font-reading text-sm text-header-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-pistachio/70"
                   >
-                    {filter.label}
+                    {label}
                     <X className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
                   </button>
                 </li>
@@ -531,6 +533,7 @@ const FILTER_STATUS_ICON = {
  * limpar fica no sheet de filtros; `clearOnPhone` mostra o botão também ali (Treinadores, que não tem o sheet igual).
  */
 function ActiveFiltersComponent({ activeFilters, filterStatus, onRemoveFilter, onClear, clearOnPhone = false }) {
+  const { typeLabel } = useTypeNames();
   if (activeFilters.length === 0) return null;
 
   return (
@@ -538,6 +541,7 @@ function ActiveFiltersComponent({ activeFilters, filterStatus, onRemoveFilter, o
       <span className="mr-1 font-reading text-sm text-ink-soft max-sm:hidden">Filtros ativos:</span>
       {activeFilters.map((filter) => {
         const key = filterKey(filter);
+        const label = filterLabel(filter, typeLabel);
         const status = filterStatus[key];
         const failed = status === 'error';
         return (
@@ -549,11 +553,11 @@ function ActiveFiltersComponent({ activeFilters, filterStatus, onRemoveFilter, o
             }`}
           >
             {FILTER_STATUS_ICON[status]}
-            <span>{filter.label}</span>
+            <span>{label}</span>
             <button
               type="button"
               onClick={() => onRemoveFilter(key)}
-              aria-label={`Remover ${filter.label}`}
+              aria-label={`Remover ${label}`}
               className="inline-flex h-5 w-5 items-center justify-center rounded-sm text-umber max-sm:h-11 max-sm:w-9 transition-colors cursor-pointer hover:bg-ink-soft/15 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
             >
               <X className="w-3 h-3" strokeWidth={2.5} aria-hidden="true" />

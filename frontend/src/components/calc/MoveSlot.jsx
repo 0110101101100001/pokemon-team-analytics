@@ -6,11 +6,11 @@ import { defaultHits } from './calcState';
 import { GMAX_OUTCOMES } from '../../data/gmaxMoves';
 import { effectiveMode } from '../../utils/dynamax';
 import { POWERED_MODES, canPowerUp, poweredMove } from '../../utils/poweredMoves';
-import { typeLabel, useTypeLanguage } from '../../i18n/labels';
+import { useTypeNames } from '../../i18n/typeLanguage';
 
 const CATEGORY_LABELS = { physical: 'Físico', special: 'Especial', status: 'Status' };
 
-const modeTitle = (mode, label, gmaxMove) => {
+const modeTitle = (mode, label, gmaxMove, typeLabel) => {
   if (!mode) return 'Usar o golpe normal';
   if (mode === 'gmax') return `Golpes do tipo ${typeLabel(gmaxMove.type)} viram ${gmaxMove.name}; os outros viram o Max do tipo`;
   return `Usar como golpe ${label}`;
@@ -25,7 +25,7 @@ const hitRange = ({ minHits, maxHits }) => Array.from({ length: maxHits - minHit
  * `gmaxMove`: o G-Max do Pokémon, que acrescenta o modo G-Max; sem ele, um G-Max já escolhido vale como Max.
  */
 function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynamaxSpent, onChange }) {
-  useTypeLanguage();
+  const { typeLabel } = useTypeNames();
   const { move } = slot;
   const chosenMode = effectiveMode(slot.mode, { dynamax, dynamaxSpent });
   const mode = chosenMode === 'gmax' && !gmaxMove ? 'max' : chosenMode;
@@ -94,7 +94,7 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
                   type="button"
                   aria-pressed={mode === option}
                   onClick={() => patch({ mode: option })}
-                  title={modeTitle(option, label, gmaxMove)}
+                  title={modeTitle(option, label, gmaxMove, typeLabel)}
                   className={`h-6 cursor-pointer px-1.5 font-reading text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt ${
                     mode === option ? 'bg-vermilion text-paper' : 'bg-paper text-ink hover:bg-paper-2'
                   }`}

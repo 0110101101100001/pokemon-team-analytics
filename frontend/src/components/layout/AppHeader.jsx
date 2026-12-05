@@ -10,6 +10,7 @@ import { usePreferences } from '../../preferences/usePreferences';
 import { DEFAULT_SECTION, TOOLBAR_SECTIONS, sectionHref } from '../../navigation/sections';
 import { supabase } from '../../services/supabase';
 import { DEFAULT_THEME, THEME_LOGOS, logosFor } from '../../theme/themes';
+import ErrorBoundary, { ModalErrorPanel } from '../ErrorBoundary';
 
 // As configurações só abrem por ação do usuário (ou link): ficam fora do pacote inicial.
 const AccountSettings = lazy(() => import('../account/AccountSettings'));
@@ -175,6 +176,7 @@ function AppHeader({
       </div>
 
       {accountTab && profileUser && (
+        <ErrorBoundary name="as Configurações da conta" resetKey={accountTab} fallback={(props) => <ModalErrorPanel {...props} onRetry={props.reset} onClose={onCloseAccount} />}>
         <Suspense fallback={null}>
           <AccountSettings
             tab={accountTab}
@@ -192,6 +194,7 @@ function AppHeader({
             collections={collections}
           />
         </Suspense>
+        </ErrorBoundary>
       )}
     </header>
     </>

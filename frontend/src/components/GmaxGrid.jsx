@@ -4,7 +4,7 @@ import EmptyState from './EmptyState';
 import FormSprite from './FormSprite';
 import { formatSlug } from '../utils/filters';
 import { formatHeight } from '../utils/units';
-import { typeLabel, useTypeLanguage } from '../i18n/labels';
+import { useTypeNames } from '../i18n/typeLanguage';
 import { usePreferences } from '../preferences/usePreferences';
 
 const LABEL = 'block text-xs font-semibold text-umber';
@@ -15,7 +15,7 @@ const formLabel = (name) => `${formatSlug(name.replace(/-gmax$/, ''))} Gigantama
 
 
 function GmaxCard({ form, baseEntry, units, onSelectPokemon }) {
-  useTypeLanguage();
+  const { typeLabel } = useTypeNames();
   const { move } = form;
   const label = formLabel(form.name);
   // A forma Gigantamax não tem ficha própria: o sprite e o nome abrem a da forma base, onde fica o golpe G-Max.

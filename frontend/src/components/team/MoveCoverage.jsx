@@ -4,7 +4,7 @@ import { thumbnailSpriteUrl } from '../../services/api';
 import { TYPE_NAMES, effectiveness } from '../../data/typeChart';
 import { formatSlug } from '../../utils/filters';
 import { moveName } from '../../utils/moveNames';
-import { typeLabel, useTypeLanguage } from '../../i18n/labels';
+import { useTypeNames } from '../../i18n/typeLanguage';
 
 // Super efetivo em verde (--good) e resistido em vermelho (--danger), iguais em todos os temas.
 const TIERS = {
@@ -40,7 +40,7 @@ function buildCoverage(team) {
 
 /** Cobertura ofensiva real do time: considera os golpes de ataque escolhidos, não os tipos dos Pokémon. */
 function MoveCoverage({ team }) {
-  useTypeLanguage();
+  const { typeLabel } = useTypeNames();
   const { attackCount, rows } = useMemo(() => buildCoverage(team), [team]);
 
   if (attackCount === 0) {

@@ -1,13 +1,13 @@
 import { memo, useMemo } from 'react';
 import { BookOpen, Shield, Swords } from 'lucide-react';
 import { TYPE_NAMES, defensiveProfile, offensiveProfile } from '../../data/typeChart';
-import { typeLabel, useTypeLanguage } from '../../i18n/labels';
+import { useTypeNames } from '../../i18n/typeLanguage';
 
 const CHIP = 'type-chip cursor-pointer !text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-1';
 
 /** Chips clicáveis de tipo: clicar troca o tipo escolhido. */
 function TypeChips({ types, onSelect }) {
-  useTypeLanguage();
+  const { typeLabel } = useTypeNames();
   if (types.length === 0) return <p className="font-reading text-sm text-ink-soft">Nenhum</p>;
   return (
     <ul className="flex flex-wrap gap-1.5">
@@ -39,7 +39,7 @@ function Group({ label, multiplier, types, onSelect }) {
  * e a que é imune. Sem tipo escolhido, mostra os 18 para escolher. "Ver Pokémon desse tipo" abre a Pokédex filtrada.
  */
 function TypePanel({ type, onSelect, onShowPokemon }) {
-  useTypeLanguage();
+  const { typeLabel } = useTypeNames();
   const offense = useMemo(() => (type ? offensiveProfile(type) : null), [type]);
   const defense = useMemo(() => (type ? defensiveProfile([type]) : null), [type]);
 

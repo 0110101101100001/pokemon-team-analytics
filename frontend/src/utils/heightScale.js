@@ -3,11 +3,14 @@
   metro. Funções puras: o componente (HeightScale.jsx) só mede o espaço e a arte e desenha o que sai daqui.
 */
 
+// A caixa de recorte (a mesma forma que opaqueBounds dá para a arte do Pokémon) que pega a imagem inteira.
+const wholeImage = (width, height) => ({ x: 0, y: 0, w: width, h: height, width, height });
+
 // Silhuetas de referência, pelo sexo do perfil: as alturas são ilustrativas, não as das personagens. As imagens já
-// vêm recortadas sem margem; `crop` é a imagem inteira, em px.
+// vêm recortadas sem margem, então o recorte é a imagem inteira (tamanho em px).
 export const HUMANS = {
-  male: { name: 'Red', url: '/human-silhouette.png', heightM: 1.7, crop: { x: 0, y: 0, w: 718, h: 1546, width: 718, height: 1546 } },
-  female: { name: 'Leaf', url: '/leaf-silhouette.png', heightM: 1.6, crop: { x: 0, y: 0, w: 976, h: 2285, width: 976, height: 2285 } },
+  male: { name: 'Red', url: '/human-silhouette.png', heightM: 1.7, crop: wholeImage(718, 1546) },
+  female: { name: 'Leaf', url: '/leaf-silhouette.png', heightM: 1.6, crop: wholeImage(976, 2285) },
 };
 /**
  * A silhueta do perfil: a do sexo, com a altura de quem usa (`heightCm`, se houver) no lugar da de referência. `own`

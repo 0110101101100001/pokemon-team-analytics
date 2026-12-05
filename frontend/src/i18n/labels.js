@@ -1,8 +1,7 @@
-import { getTypeLanguage, useTypeLanguage } from './typeLanguage';
-
 // Rótulos em pt-BR de tipos, atributos e categorias de golpe. Nomes de golpes, itens e habilidades ficam em inglês
-// (padrão do competitivo) e não passam por aqui. Os tipos seguem a preferência de idioma (typeLanguage.js): em
-// inglês, o nome é o próprio slug ("fire" → "Fire").
+// (padrão do competitivo) e não passam por aqui. Os tipos saem no idioma pedido ('pt' ou 'en'; em inglês, o nome é o
+// próprio slug, "fire" → "Fire"). Componentes não chamam typeLabel direto: usam useTypeNames (typeLanguage.js), que
+// já traz o idioma das Preferências e renderiza de novo quando ele muda.
 
 export const TYPE_LABELS = {
   normal: 'Normal',
@@ -43,18 +42,15 @@ const TYPE_ABBREVIATIONS_EN = {
 
 const capitalizeWords = (slug) => slug.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
 
-/** Nome do tipo no idioma escolhido nas Preferências (ou em `language`, quando um useMemo precisa dele na dependência). */
-export function typeLabel(type, language = getTypeLanguage()) {
+/** Nome do tipo em `language` ('pt' ou 'en'). */
+export function typeLabel(type, language) {
   if (!type) return '';
   return language === 'en' ? capitalizeWords(type) : TYPE_LABELS[type] ?? capitalizeWords(type);
 }
 
-/** Sigla de três letras do tipo, no idioma escolhido. */
-export const typeAbbreviation = (type, language = getTypeLanguage()) =>
+/** Sigla de três letras do tipo em `language` ('pt' ou 'en'). */
+export const typeAbbreviation = (type, language) =>
   (language === 'en' ? TYPE_ABBREVIATIONS_EN : TYPE_ABBREVIATIONS)[type] ?? type.slice(0, 3).toUpperCase();
-
-// Componente que mostra nomes de tipos chama useTypeLanguage(): assim ele renderiza de novo quando o idioma muda.
-export { useTypeLanguage };
 
 export const STAT_KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
 

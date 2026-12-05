@@ -5,21 +5,22 @@ import { getTypeLanguage, setTypeLanguage } from './typeLanguage';
 describe('idioma dos nomes dos tipos', () => {
   afterEach(() => setTypeLanguage('pt'));
 
-  it('começa em português', () => {
+  it('começa em português, e uma escolha fora da lista volta a ele', () => {
     expect(getTypeLanguage()).toBe('pt');
-    expect(typeLabel('fire')).toBe('Fogo');
-    expect(typeAbbreviation('water')).toBe('ÁGU');
+    setTypeLanguage('en');
+    expect(getTypeLanguage()).toBe('en');
+    setTypeLanguage('<script>');
+    expect(getTypeLanguage()).toBe('pt');
+  });
+
+  it('português', () => {
+    expect(typeLabel('fire', 'pt')).toBe('Fogo');
+    expect(typeAbbreviation('water', 'pt')).toBe('ÁGU');
   });
 
   it('em inglês usa o nome do slug', () => {
-    setTypeLanguage('en');
-    expect(typeLabel('fire')).toBe('Fire');
-    expect(typeLabel('fighting')).toBe('Fighting');
-    expect(typeAbbreviation('water')).toBe('WAT');
-  });
-
-  it('o idioma pode vir de fora (dependência de useMemo)', () => {
-    expect(typeLabel('grass', 'en')).toBe('Grass');
-    expect(typeLabel('grass', 'pt')).toBe('Planta');
+    expect(typeLabel('fire', 'en')).toBe('Fire');
+    expect(typeLabel('fighting', 'en')).toBe('Fighting');
+    expect(typeAbbreviation('water', 'en')).toBe('WAT');
   });
 });

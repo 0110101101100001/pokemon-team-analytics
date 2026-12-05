@@ -3,7 +3,7 @@ import { FittedSprite } from '../PokemonCard';
 import MOVE_LIST from '../../data/moves.json';
 import { thumbnailSpriteUrl, toPokeApiSlug } from '../../services/api';
 import { DAMAGE_CLASS_LABELS } from '../moves/moveTableStyles';
-import { typeLabel, useTypeLanguage } from '../../i18n/labels';
+import { useTypeNames } from '../../i18n/typeLanguage';
 
 // Tipo e categoria de cada golpe (data/moves.json: [slug, tipo, categoria, ...]), sem ir à PokéAPI.
 const MOVE_INFO = new Map(MOVE_LIST.map(([slug, type, damageClass]) => [slug, { type, damageClass }]));
@@ -12,7 +12,7 @@ const SPRITE_BOX = { w: 64, h: 64 };
 
 /** Golpe do time: chip tingido com a cor do tipo (borda grossa à esquerda e fundo claro); abre a ficha do golpe. */
 function MoveChip({ name, onSelect }) {
-  useTypeLanguage();
+  const { typeLabel } = useTypeNames();
   const info = MOVE_INFO.get(toPokeApiSlug(name));
   const detail = info ? `${typeLabel(info.type)} · ${DAMAGE_CLASS_LABELS[info.damageClass] ?? info.damageClass}` : null;
   return (

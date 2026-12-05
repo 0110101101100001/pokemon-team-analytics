@@ -9,7 +9,7 @@ import { TERA_TYPES, clampLevel, createBattleSet } from '../../utils/stats';
 import { usePokemonBattleData } from '../../hooks/usePokemonBattleData';
 import SaveBuildButton from '../builds/SaveBuildButton';
 import { buildFromSet, speciesName } from '../../utils/builds';
-import { typeLabel, useTypeLanguage } from '../../i18n/labels';
+import { useTypeNames } from '../../i18n/typeLanguage';
 
 const DAMAGE_CLASS_LABELS = { physical: 'Físico', special: 'Especial', status: 'Status' };
 const MOVE_SLOTS = [0, 1, 2, 3];
@@ -41,7 +41,7 @@ function MoveField({ index, move, learnset, onPick }) {
 
 /** Editor do set de um membro do time: item, habilidade, Tera, nível, natureza, EVs/IVs e os quatro golpes. */
 function TeamMemberEditor({ member, onChange }) {
-  useTypeLanguage();
+  const { typeLabel } = useTypeNames();
   const { id, name, types, set } = member;
   const battle = usePokemonBattleData(name);
 

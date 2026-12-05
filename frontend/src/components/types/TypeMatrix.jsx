@@ -1,6 +1,6 @@
 import { memo, useCallback, useRef, useState } from 'react';
 import { TYPE_CHART, TYPE_NAMES } from '../../data/typeChart';
-import { typeLabel, typeAbbreviation, useTypeLanguage } from '../../i18n/labels';
+import { useTypeNames } from '../../i18n/typeLanguage';
 
 const SIZE = TYPE_NAMES.length;
 
@@ -12,13 +12,13 @@ const VALUE_INFO = {
   0: { symbol: '0', short: '0×', words: 'nenhum dano', meaning: 'sem efeito' },
 };
 
-/** "Fire → Grass: 2× (super efetivo)", o texto do destaque e do tooltip de uma célula. */
-export function cellSummary(attack, defense) {
+/** "Fogo → Planta: 2× (super efetivo)", o texto do destaque e do tooltip de uma célula; `typeLabel` dá os nomes. */
+export function cellSummary(attack, defense, typeLabel) {
   const info = VALUE_INFO[TYPE_CHART[attack][defense]];
   return `${typeLabel(attack)} → ${typeLabel(defense)}: ${info.short} (${info.meaning})`;
 }
 
-const cellLabel = (attack, defense) => {
+const cellLabel = (attack, defense, typeLabel) => {
   const info = VALUE_INFO[TYPE_CHART[attack][defense]];
   return `${typeLabel(attack)} contra ${typeLabel(defense)}: ${info.words}, ${info.meaning}`;
 };
@@ -31,7 +31,7 @@ const LABEL_BREAKPOINTS = {
 
 /** Botão de tipo dos cabeçalhos: o chip do tipo, abreviado onde a tela é estreita, e o nome inteiro no tooltip. */
 function HeaderChip({ type, axis, selected, highlighted, onSelect }) {
-  useTypeLanguage();
+  const { typeLabel, typeAbbreviation } = useTypeNames();
   const name = typeLabel(type);
   const labels = LABEL_BREAKPOINTS[axis];
   return (
@@ -59,7 +59,7 @@ function HeaderChip({ type, axis, selected, highlighted, onSelect }) {
  * Clicar num cabeçalho escolhe o tipo (`onSelectType`).
  */
 function TypeMatrix({ selected, onSelectType }) {
-  useTypeLanguage();
+  const { typeLabel } = useTypeNames();
   const [cursor, setCursor] = useState({ row: 0, col: 0 });
   const [spot, setSpot] = useState(null);
   const cells = useRef([]);
@@ -96,7 +96,7 @@ function TypeMatrix({ selected, onSelectType }) {
     if (!event.currentTarget.contains(event.relatedTarget)) setSpot(null);
   };
 
-  const readout = spot ? cellSummary(TYPE_NAMES[spot.row], TYPE_NAMES[spot.col]) : null;
+  const readout = spot ? cellSummary(TYPE_NAMES[spot.row], TYPE_NAMES[spot.col], typeLabel) : null;
 
   return (
     <div>
@@ -148,8 +148,8 @@ function TypeMatrix({ selected, onSelectType }) {
                       key={defense}
                       ref={(node) => { cells.current[row * SIZE + col] = node; }}
                       tabIndex={isCursor ? 0 : -1}
-                      aria-label={cellLabel(attack, defense)}
-                      title={cellSummary(attack, defense)}
+                      aria-label={cellLabel(attack, defense, typeLabel)}
+                      title={cellSummary(attack, defense, typeLabel)}
                       data-value={value}
                       data-hl={spot != null && (spot.row === row || spot.col === col)}
                       onMouseEnter={() => setSpot({ row, col })}

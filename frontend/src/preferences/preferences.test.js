@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_PREFERENCES, DEX_MAX, createPreferencesStore, normalizeDisplayName, toggleRegistered } from './preferences';
+import { DEFAULT_PREFERENCES, DEX_MAX, createPreferencesStore, isValidPreference, normalizeDisplayName, toggleRegistered, withDefaults } from './preferences';
 
 function fakeRoot() {
   const classes = new Set();
@@ -102,5 +102,37 @@ describe('modo Pokédex', () => {
     expect(toggleRegistered([], '', true)).toBeNull();
     const full = Array.from({ length: DEX_MAX }, (_, index) => `p${index}`);
     expect(toggleRegistered(full, 'mew', true)).toBeNull();
+  });
+});
+
+describe('validação das preferências', () => {
+  it('valor do banco fora do permitido vale o padrão', () => {
+    const values = withDefaults({ gender: 'outro', height_cm: 900, grid_sprite_style: 'javascript:alert(1)', sprite_style: 'home', shiny_sprites: 'sim' });
+    expect(values.gender).toBe('male');
+    expect(values.height_cm).toBeNull();
+    expect(values.grid_sprite_style).toBe('2d');
+    expect(values.sprite_style).toBe('home');
+    expect(values.shiny_sprites).toBe(false);
+  });
+
+  it('null só onde o padrão é null; chave desconhecida nunca', () => {
+    expect(isValidPreference('height_cm', null)).toBe(true);
+    expect(isValidPreference('height_cm', 170)).toBe(true);
+    expect(isValidPreference('height_cm', 170.5)).toBe(false);
+    expect(isValidPreference('gender', null)).toBe(false);
+    expect(isValidPreference('user_id', 'outra-conta')).toBe(false);
+    expect(isValidPreference('dex_registered', Array(DEX_MAX + 1).fill('pikachu'))).toBe(false);
+  });
+
+  it('save grava só as chaves válidas', async () => {
+    const api = { fetch: vi.fn().mockResolvedValue(null), save: vi.fn().mockResolvedValue() };
+    const store = createPreferencesStore({ api });
+    await store.restore('u1');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(await store.save({ user_id: 'u2', gender: 'female' })).toBe(true);
+    expect(api.save).toHaveBeenCalledWith('u1', { gender: 'female' });
+    expect(await store.save({ user_id: 'u2' })).toBe(false);
+    expect(api.save).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
   });
 });

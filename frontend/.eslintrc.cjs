@@ -21,5 +21,26 @@ module.exports = {
       files: ['*.config.js', '.eslintrc.cjs'],
       env: { node: true, browser: false },
     },
+    {
+      // Na tela, os nomes dos tipos vêm de useTypeNames: com ele o componente acompanha a troca de idioma.
+      files: ['src/components/**/*.jsx', 'src/sections/**/*.jsx', 'src/App.jsx'],
+      rules: {
+        'no-restricted-imports': ['error', {
+          paths: [{
+            name: '../i18n/labels',
+            importNames: ['typeLabel', 'typeAbbreviation'],
+            message: 'Use useTypeNames() de i18n/typeLanguage.',
+          }, {
+            name: '../../i18n/labels',
+            importNames: ['typeLabel', 'typeAbbreviation'],
+            message: 'Use useTypeNames() de i18n/typeLanguage.',
+          }, {
+            name: './i18n/labels',
+            importNames: ['typeLabel', 'typeAbbreviation'],
+            message: 'Use useTypeNames() de i18n/typeLanguage.',
+          }],
+        }],
+      },
+    },
   ],
 };

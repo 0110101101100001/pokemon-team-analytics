@@ -14,6 +14,7 @@ export async function fetchProfile(userId) {
 
 /** Cria a linha da conta. Se outra gravação chegou antes, ela vale e esta não faz nada. */
 export async function createProfile(userId, pokemonId) {
+  if (!isProfilePokemonId(pokemonId)) throw new RangeError(`Pokémon de perfil inválido: ${pokemonId}`);
   const { error } = await supabase
     .from(PROFILES)
     .upsert({ user_id: userId, pokemon_id: pokemonId }, { onConflict: 'user_id', ignoreDuplicates: true });

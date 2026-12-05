@@ -17,7 +17,7 @@ import { MAX_EV_TOTAL, STAT_LABELS, calcStats, clampLevel, evTotal } from '../..
 import SaveBuildButton from '../builds/SaveBuildButton';
 import SavedBuildPicker from './SavedBuildPicker';
 import { buildFromSet, speciesName } from '../../utils/builds';
-import { typeLabel, useTypeLanguage } from '../../i18n/labels';
+import { useTypeNames } from '../../i18n/typeLanguage';
 import { useDataSaver } from '../../hooks/useDataSaver';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
@@ -127,7 +127,7 @@ function LevelInput({ level, onChange }) {
  * os estágios de cada atributo, os quatro golpes e, recolhidos, natureza, EVs e IVs.
  */
 function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMove, moveTypes, ownTypes, hpPreview, ability, speed, faster, airborne, pool, teams, loggedIn, teamsOpen, userId = null, onLoadBuild, onLoadReserveBuild, extraSource, planned, inBattle, onBring, onAddReserve, onRemoveReserve, onChange, onMoveChange, onPick, onLogin, className = '' }) {
-  const typeLanguage = useTypeLanguage();
+  const { language: typeLanguage, typeLabel } = useTypeNames();
   const { pokemon, set, boosts } = side;
   // Tipo Tera escolhido; lados antigos só tinham `tera` (o ativo).
   const teraChoice = side.teraType || side.tera || '';

@@ -31,9 +31,14 @@ export async function fetchUserPreferences(userId) {
   return data ?? null;
 }
 
-/** Grava só as colunas de `patch`; as outras ficam como estão (ou no padrão, se a linha for nova). */
+/**
+ * Grava só as colunas de `patch`; as outras ficam como estão (ou no padrão, se a linha for nova). Só passam colunas de
+ * PREFERENCE_COLUMNS, e o user_id vem por último: o patch não escolhe a linha.
+ */
 export async function saveUserPreferences(userId, patch) {
-  const { error } = await supabase.from(SETTINGS).upsert({ user_id: userId, ...patch }, { onConflict: 'user_id' });
+  const columns = Object.fromEntries(Object.entries(patch).filter(([key]) => PREFERENCE_COLUMNS.includes(key)));
+  if (Object.keys(columns).length === 0) return;
+  const { error } = await supabase.from(SETTINGS).upsert({ ...columns, user_id: userId }, { onConflict: 'user_id' });
   if (error) throw error;
 }
 

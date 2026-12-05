@@ -111,9 +111,41 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   high_contrast: false,
 });
 
-const withDefaults = (row) => {
+const oneOf = (options) => (value) => options.some((option) => option.value === value);
+
+// Preferências de escolha fechada ou com faixa: um valor fora disso (linha antiga, gravação manual no banco) vale o
+// padrão em vez de chegar à tela. As demais só precisam ter o mesmo tipo do padrão.
+const VALID = {
+  default_format: oneOf(FORMATS),
+  default_level: (value) => LEVELS.includes(value),
+  gender: oneOf(GENDERS),
+  height_cm: (value) => Number.isInteger(value) && value >= HEIGHT_CM_MIN && value <= HEIGHT_CM_MAX,
+  display_name: (value) => typeof value === 'string' && value.length <= DISPLAY_NAME_MAX,
+  sprite_style: oneOf(SPRITE_STYLES),
+  grid_sprite_style: oneOf(GRID_SPRITE_STYLES),
+  sheet_tab: oneOf(SHEET_TABS),
+  units: oneOf(UNIT_SYSTEMS),
+  damage_display: oneOf(DAMAGE_DISPLAYS),
+  default_spread: oneOf(SPREADS),
+  compare_view: oneOf(COMPARE_VIEWS),
+  font_scale: oneOf(FONT_SCALES),
+  dex_registered: (value) => Array.isArray(value) && value.length <= DEX_MAX && value.every((name) => typeof name === 'string'),
+};
+
+/** Se `value` serve para a preferência `key`. null só vale nas que têm null como padrão. */
+export function isValidPreference(key, value) {
+  if (!Object.hasOwn(DEFAULT_PREFERENCES, key)) return false;
+  const fallback = DEFAULT_PREFERENCES[key];
+  if (value === null) return fallback === null;
+  if (VALID[key]) return VALID[key](value);
+  return fallback === null ? typeof value === 'string' : typeof value === typeof fallback;
+}
+
+export const withDefaults = (row) => {
   const merged = { ...DEFAULT_PREFERENCES };
-  for (const key of Object.keys(DEFAULT_PREFERENCES)) if (row?.[key] != null) merged[key] = row[key];
+  for (const key of Object.keys(DEFAULT_PREFERENCES)) {
+    if (row?.[key] != null && isValidPreference(key, row[key])) merged[key] = row[key];
+  }
   return merged;
 };
 
@@ -191,9 +223,14 @@ export function createPreferencesStore({ api, root, onSaveError }) {
     },
 
     /** Muda uma ou mais preferências. Resolve true se gravou, false se falhou (e já reverteu). */
-    async save(patch) {
+    async save(changes) {
       const { userId } = state;
       if (!userId) return false;
+      const patch = Object.fromEntries(Object.entries(changes).filter(([key, value]) => isValidPreference(key, value)));
+      if (Object.keys(patch).length !== Object.keys(changes).length) {
+        console.warn('Preferência fora do permitido, ignorada:', Object.keys(changes).filter((key) => !(key in patch)));
+      }
+      if (Object.keys(patch).length === 0) return false;
       const current = account;
       const id = ++choice;
       Object.keys(patch).forEach((key) => pending.set(key, id));

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { cellSummary } from '../components/types/TypeMatrix';
+import { typeLabel } from '../i18n/labels';
+
+const pt = (type) => typeLabel(type, 'pt');
 import { defenseTypesFromParams } from './TypesSection';
 
 const params = (query) => new URLSearchParams(query);
@@ -21,9 +24,9 @@ describe('defenseTypesFromParams', () => {
 
 describe('cellSummary', () => {
   it('descreve o confronto da célula', () => {
-    expect(cellSummary('fire', 'grass')).toBe('Fogo → Planta: 2× (super efetivo)');
-    expect(cellSummary('normal', 'ghost')).toBe('Normal → Fantasma: 0× (sem efeito)');
-    expect(cellSummary('water', 'water')).toBe('Água → Água: ½× (pouco efetivo)');
-    expect(cellSummary('fire', 'normal')).toBe('Fogo → Normal: 1× (normal)');
+    expect(cellSummary('fire', 'grass', pt)).toBe('Fogo → Planta: 2× (super efetivo)');
+    expect(cellSummary('normal', 'ghost', pt)).toBe('Normal → Fantasma: 0× (sem efeito)');
+    expect(cellSummary('water', 'water', pt)).toBe('Água → Água: ½× (pouco efetivo)');
+    expect(cellSummary('fire', 'normal', pt)).toBe('Fogo → Normal: 1× (normal)');
   });
 });

@@ -162,7 +162,15 @@ export function withFilter(filters, filter) {
   return [...kept, filter];
 }
 
-/** Cria o objeto de filtro com a etiqueta da pílula. */
+/**
+ * Etiqueta da pílula do filtro. A de tipo é refeita no idioma `typeLabel` dá, porque o idioma pode mudar depois que o
+ * filtro foi criado; as demais são as guardadas no próprio filtro.
+ */
+export function filterLabel(filter, typeLabel) {
+  return filter.type === 'type' ? `${LABEL_PREFIX.type}: ${typeLabel(filter.value)}` : filter.label;
+}
+
+/** Cria o objeto de filtro com a etiqueta da pílula (a de tipo em português; filterLabel a mostra no idioma escolhido). */
 export function createFilter(type, value) {
   if (type === 'generation') {
     return { type, value, label: GENERATIONS.find((g) => g.value === value)?.label ?? `${value}ª geração` };
@@ -170,6 +178,6 @@ export function createFilter(type, value) {
   if (FIXED_FILTERS[type]) {
     return { type, value, label: FIXED_FILTERS[type].find((option) => option.value === value)?.label ?? value };
   }
-  const name = type === 'eggGroup' ? eggGroupLabel(value) : type === 'type' ? typeLabel(value) : formatSlug(value);
+  const name = type === 'eggGroup' ? eggGroupLabel(value) : type === 'type' ? typeLabel(value, 'pt') : formatSlug(value);
   return { type, value, label: `${LABEL_PREFIX[type]}: ${name}` };
 }
