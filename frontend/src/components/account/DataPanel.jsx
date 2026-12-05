@@ -47,10 +47,17 @@ function DeleteAccount({ onDeleted }) {
     setState({ busy: true, error: null });
     try {
       await deleteOwnAccount();
-      await onDeleted?.();
     } catch (error) {
       console.warn('Conta não excluída:', error);
       setState({ busy: false, error: 'Não foi possível excluir a conta agora. Nada foi apagado; tente de novo.' });
+      return;
+    }
+    // A conta já foi apagada: uma falha ao sair daqui não pode virar "nada foi apagado".
+    try {
+      await onDeleted?.();
+    } catch (error) {
+      console.warn('Conta excluída, mas a sessão não foi encerrada:', error);
+      window.location.reload();
     }
   };
 

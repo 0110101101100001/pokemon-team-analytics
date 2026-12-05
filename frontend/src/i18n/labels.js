@@ -50,8 +50,8 @@ export function typeLabel(type, language = getTypeLanguage()) {
 }
 
 /** Sigla de três letras do tipo, no idioma escolhido. */
-export const typeAbbreviation = (type) =>
-  (getTypeLanguage() === 'en' ? TYPE_ABBREVIATIONS_EN : TYPE_ABBREVIATIONS)[type] ?? type.slice(0, 3).toUpperCase();
+export const typeAbbreviation = (type, language = getTypeLanguage()) =>
+  (language === 'en' ? TYPE_ABBREVIATIONS_EN : TYPE_ABBREVIATIONS)[type] ?? type.slice(0, 3).toUpperCase();
 
 // Componente que mostra nomes de tipos chama useTypeLanguage(): assim ele renderiza de novo quando o idioma muda.
 export { useTypeLanguage };

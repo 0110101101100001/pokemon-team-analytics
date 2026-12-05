@@ -64,23 +64,25 @@ export default function AccountSettings({
     tabRefs.current.get(next.id)?.focus();
   }, [tab, onTabChange]);
 
+  // Celular: entrar na lista leva o foco à seção aberta; entrar em uma seção, ao botão de voltar (só visível no celular).
+  const backRef = useRef(null);
+  const focusAfterToggle = useRef(false);
+  const toggleMenu = useCallback((open) => {
+    focusAfterToggle.current = true;
+    setMenuOpen(open);
+  }, []);
+  useEffect(() => {
+    if (!focusAfterToggle.current) return;
+    focusAfterToggle.current = false;
+    if (menuOpen) tabRefs.current.get(tab)?.focus();
+    else if (backRef.current?.getClientRects().length) backRef.current.focus();
+  }, [menuOpen, tab]);
+
   const chooseTab = useCallback((id) => {
     onTabChange(id);
-    setMenuOpen(false);
-  }, [onTabChange]);
+    toggleMenu(false);
+  }, [onTabChange, toggleMenu]);
   const currentLabel = ACCOUNT_TABS.find((candidate) => candidate.id === tab)?.label;
-
-  // Celular: entrar na lista leva o foco à seção aberta; entrar em uma seção, ao botão de voltar.
-  const backRef = useRef(null);
-  const menuToggled = useRef(false);
-  useEffect(() => {
-    if (!menuToggled.current) {
-      menuToggled.current = true;
-      return;
-    }
-    if (menuOpen) tabRefs.current.get(tab)?.focus();
-    else if (window.matchMedia('(max-width: 767px)').matches) backRef.current?.focus();
-  }, [menuOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const panelId = `${ids}-painel`;
   const titleId = `${ids}-titulo`;
@@ -103,7 +105,7 @@ export default function AccountSettings({
             <button
               ref={backRef}
               type="button"
-              onClick={() => setMenuOpen(true)}
+              onClick={() => toggleMenu(true)}
               aria-label="Voltar para as seções"
               className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink transition-colors hover:bg-ink/5 md:hidden"
             >

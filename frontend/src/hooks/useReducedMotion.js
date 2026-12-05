@@ -26,9 +26,10 @@ export const isGifUrl = (url) => /\.gif(\?|$)/i.test(url ?? '');
 
 /**
  * Primeiro quadro de um GIF como imagem parada (canvas → data URL), com `enabled`. Null até ficar pronto. Se o canvas
- * não puder ler os pixels (CORS), devolve o próprio GIF, que aparece animado; `onError` se a imagem não carregar.
+ * não puder ler os pixels (CORS), devolve `unreadable`, uma imagem parada do mesmo sprite; sem ela, o próprio GIF,
+ * que aparece animado. `onError` se a imagem não carregar.
  */
-export function useFirstFrame(url, enabled, onError) {
+export function useFirstFrame(url, enabled, onError, unreadable = null) {
   const [frame, setFrame] = useState(null);
   useEffect(() => {
     setFrame(null);
@@ -44,13 +45,13 @@ export function useFirstFrame(url, enabled, onError) {
         canvas.getContext('2d').drawImage(image, 0, 0);
         if (active) setFrame(canvas.toDataURL());
       } catch (error) {
-        console.warn('GIF sem leitura de pixels; ele aparece animado:', error);
-        if (active) setFrame(url);
+        console.warn('GIF sem leitura de pixels:', error);
+        if (active) setFrame(unreadable ?? url);
       }
     };
     image.onerror = () => active && onError?.();
     image.src = url;
     return () => { active = false; };
-  }, [url, enabled, onError]);
+  }, [url, enabled, onError, unreadable]);
   return frame;
 }

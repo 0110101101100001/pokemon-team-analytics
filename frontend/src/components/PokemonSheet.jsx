@@ -4,7 +4,7 @@ import RecordModal from './layout/RecordModal';
 import { formatSlug } from '../utils/filters';
 import { preloadHeroSprite } from '../services/sprites';
 import { preferencesStore } from '../preferences/usePreferences';
-import { isDataSaverOn } from '../hooks/useDataSaver';
+import { spriteStyleFor } from '../hooks/useDataSaver';
 
 export const loadPokemonDrawer = () => import('./PokemonDrawer');
 const PokemonDrawer = lazy(loadPokemonDrawer);
@@ -28,7 +28,7 @@ export default function PokemonSheet({ pokemonName, onClose, ...drawerProps }) {
   useEffect(() => {
     const id = gridEntries?.get(pokemonName)?.id;
     const { shiny_sprites: shiny, sprite_style: chosen } = preferencesStore.getState().values;
-    preloadHeroSprite(id, { shiny, style: isDataSaverOn() ? '2d' : chosen });
+    preloadHeroSprite(id, { shiny, style: spriteStyleFor(chosen) });
   }, [pokemonName, gridEntries]);
 
   const order = useMemo(() => (gridEntries ? [...gridEntries.keys()] : []), [gridEntries]);

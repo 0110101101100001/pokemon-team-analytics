@@ -45,6 +45,16 @@ describe('sortEntries', () => {
   it('sem os atributos carregados, a ordem por atributo espera (devolve a lista)', () => {
     expect(sortEntries(list, 'hp', null)).toBe(list);
   });
+
+  it('tipo: pelo nome do tipo no idioma escolhido', () => {
+    const typed = [
+      { id: 1, number: 1, name: 'bulbasaur', types: ['grass'] },
+      { id: 4, number: 4, name: 'charmander', types: ['fire'] },
+      { id: 7, number: 7, name: 'squirtle', types: ['water'] },
+    ];
+    expect(names(sortEntries(typed, 'type', null, 'pt'))).toEqual(['squirtle', 'charmander', 'bulbasaur']);
+    expect(names(sortEntries(typed, 'type', null, 'en'))).toEqual(['charmander', 'bulbasaur', 'squirtle']);
+  });
 });
 
 describe('estado da visualização', () => {

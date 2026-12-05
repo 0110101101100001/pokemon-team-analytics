@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BAR_MAX_PX, BAR_MIN_PX, BAR_STEPS_M, HUMAN_REFERENCE_M, HUMANS, TINY_PX, computeScale, humanFor, opaqueBounds, pokemonMeters, scaleBar,
+  BAR_MAX_PX, BAR_MIN_PX, BAR_STEPS_M, HUMANS, TINY_PX, computeScale, humanFor, opaqueBounds, pokemonMeters, scaleBar,
 } from './heightScale';
 
 const box = (w, h) => ({ x: 0, y: 0, w, h, width: 475, height: 475 });
@@ -38,7 +38,7 @@ describe('escala da ficha', () => {
         expect(pokemon.y + pokemon.height).toBeCloseTo(plate.height);
 
         // Uma escala só para as duas figuras e a barra.
-        expect(human.height).toBeCloseTo(HUMAN_REFERENCE_M * pxPerM);
+        expect(human.height).toBeCloseTo(HUMANS.male.heightM * pxPerM);
         expect(pokemon.height).toBeCloseTo(pokemon.heightM * pxPerM);
         expect(bar.px).toBeCloseTo(bar.meters * pxPerM);
         expect(BAR_STEPS_M).toContain(bar.meters);

@@ -1,4 +1,5 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
+import { createLocalStore } from '../utils/localStore';
 import { fetchStaticJson } from '../services/staticData';
 
 /*
@@ -7,61 +8,29 @@ import { fetchStaticJson } from '../services/staticData';
   serpentiformes e quadrúpedes é o comprimento do corpo. A escolha fica nas Preferências e é guardada no navegador.
 */
 
-const STORAGE_KEY = 'smearglepedia-height-mode';
 export const HEIGHT_MODES = [
   { value: 'accurate', label: 'Accurate' },
   { value: 'pokedex', label: 'Pokédex' },
 ];
 
-const listeners = new Set();
+const store = createLocalStore({
+  key: 'smearglepedia-height-mode',
+  parse: (stored) => (stored === 'pokedex' ? 'pokedex' : 'accurate'),
+  serialize: (next) => (next === 'pokedex' ? 'pokedex' : null),
+  fallback: 'accurate',
+});
 
-function readMode() {
-  try {
-    return window.localStorage.getItem(STORAGE_KEY) === 'pokedex' ? 'pokedex' : 'accurate';
-  } catch {
-    return 'accurate';
-  }
-}
-
-let mode = typeof window === 'undefined' ? 'accurate' : readMode();
-
-function subscribe(listener) {
-  listeners.add(listener);
-  // Outra aba trocou a escolha.
-  const onStorage = (event) => {
-    if (event.key !== STORAGE_KEY) return;
-    mode = readMode();
-    listeners.forEach((each) => each());
-  };
-  window.addEventListener('storage', onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener('storage', onStorage);
-  };
-}
-
-export function setHeightMode(next) {
-  mode = next === 'pokedex' ? 'pokedex' : 'accurate';
-  try {
-    if (mode === 'accurate') window.localStorage.removeItem(STORAGE_KEY);
-    else window.localStorage.setItem(STORAGE_KEY, mode);
-  } catch {
-    // Sem armazenamento: a escolha vale só nesta visita.
-  }
-  listeners.forEach((listener) => listener());
-}
-
-export function useHeightMode() {
-  return useSyncExternalStore(subscribe, () => mode, () => 'accurate');
-}
+export const setHeightMode = store.set;
+export const useHeightMode = store.useValue;
 
 let table = null;
 
 /**
  * { ready, meters }: a altura Accurate da forma `pokemonId` (id da PokéAPI), ou meters null quando ela é igual à da
- * Pokédex. Com `on` falso (modo Pokédex) nem baixa o arquivo. Se o arquivo falhar, fica pronto sem altura própria.
+ * Pokédex que a ficha mostra (`pokedexM`, da PokéAPI). Com `on` falso (modo Pokédex) nem baixa o arquivo. Se o arquivo
+ * falhar, fica pronto sem altura própria.
  */
-export function useAccurateHeight(pokemonId, on) {
+export function useAccurateHeight(pokemonId, pokedexM, on) {
   const [loaded, setLoaded] = useState(Boolean(table));
   useEffect(() => {
     if (!on || table) return undefined;
@@ -74,5 +43,6 @@ export function useAccurateHeight(pokemonId, on) {
   }, [on]);
   if (!on) return { ready: true, meters: null };
   if (!loaded && !table) return { ready: false, meters: null };
-  return { ready: true, meters: table?.[pokemonId] ?? null };
+  const meters = table?.[pokemonId] ?? null;
+  return { ready: true, meters: meters === pokedexM ? null : meters };
 }

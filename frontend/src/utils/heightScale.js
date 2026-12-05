@@ -17,7 +17,6 @@ export function humanFor(gender, heightCm = null) {
   const reference = HUMANS[gender] ?? HUMANS.male;
   return heightCm ? { ...reference, heightM: heightCm / 100, own: true } : reference;
 }
-export const HUMAN_REFERENCE_M = HUMANS.male.heightM;
 
 // Margem interna do quadro e espaço mínimo entre as duas figuras, em px. A linha de chão é a borda de baixo.
 const PAD_PX = 16;

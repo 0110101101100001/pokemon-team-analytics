@@ -64,66 +64,77 @@ export const RESIST_BERRIES = {
 
 const slugLabel = (slug) => slug.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
 
-export const ITEM_GROUPS = [
-  {
-    label: 'Ataque',
-    items: [
-      ['choice-band', 'Choice Band · Atk ×1,5'],
-      ['choice-specs', 'Choice Specs · AtqE ×1,5'],
-      ['life-orb', 'Life Orb · dano ×1,3'],
-      ['expert-belt', 'Expert Belt · super efetivo ×1,2'],
-      ['muscle-band', 'Muscle Band · físico ×1,1'],
-      ['wise-glasses', 'Wise Glasses · especial ×1,1'],
-      ['booster-energy', 'Booster Energy · ativa Protosynthesis e Quark Drive'],
-      ...Object.entries(TYPE_BOOST_ITEMS).map(([slug, type]) => [slug, `${slugLabel(slug)} · ${typeLabel(type)} ×1,2`]),
-    ],
-  },
-  {
-    label: 'Memories e Drives',
-    items: [
-      ...Object.entries(MEMORY_TYPES).map(([slug, type]) => [slug, `${slugLabel(slug)} · Multi-Attack vira ${typeLabel(type)}`]),
-      ...Object.entries(DRIVE_TYPES).map(([slug, type]) => [slug, `${slugLabel(slug)} · Techno Blast vira ${typeLabel(type)}`]),
-    ],
-  },
-  {
-    label: 'Defesa',
-    items: [
-      ['eviolite', 'Eviolite · Def e DefE ×1,5'],
-      ['assault-vest', 'Assault Vest · DefE ×1,5'],
-      ['air-balloon', 'Air Balloon · imune a Ground'],
-      ['heavy-duty-boots', 'Heavy-Duty Boots · ignora hazards'],
-      ['safety-goggles', 'Safety Goggles · ignora a areia'],
-      ...Object.entries(RESIST_BERRIES).map(([slug, type]) => [slug, `${slugLabel(slug)} · resiste a ${typeLabel(type)}`]),
-    ],
-  },
-  {
-    label: 'Berries (Natural Gift)',
-    items: naturalGiftBerries
-      .filter((berry) => !RESIST_BERRIES[berry.name])
-      .map((berry) => [berry.name, `${slugLabel(berry.name)} · ${typeLabel(berry.type)} ${berry.power + 20}`]),
-  },
-  {
-    label: 'Duração',
-    items: [
-      ['light-clay', 'Light Clay · telas por 8 turnos'],
-      ['heat-rock', 'Heat Rock · sol por 8 turnos'],
-      ['damp-rock', 'Damp Rock · chuva por 8 turnos'],
-      ['smooth-rock', 'Smooth Rock · areia por 8 turnos'],
-      ['icy-rock', 'Icy Rock · neve por 8 turnos'],
-      ['terrain-extender', 'Terrain Extender · terreno por 8 turnos'],
-    ],
-  },
-  {
-    label: 'Recuperação e velocidade',
-    items: [
-      ['leftovers', 'Leftovers · recupera 1/16 por turno'],
-      ['black-sludge', 'Black Sludge · 1/16 (Poison) ou −1/8'],
-      ['choice-scarf', 'Choice Scarf · Spe ×1,5'],
-    ],
-  },
-];
+/** Grupos do seletor de item da calculadora, com os nomes dos tipos no idioma `language`. */
+function buildItemGroups(language) {
+  const type = (slug) => typeLabel(slug, language);
+  return [
+    {
+      label: 'Ataque',
+      items: [
+        ['choice-band', 'Choice Band · Atk ×1,5'],
+        ['choice-specs', 'Choice Specs · AtqE ×1,5'],
+        ['life-orb', 'Life Orb · dano ×1,3'],
+        ['expert-belt', 'Expert Belt · super efetivo ×1,2'],
+        ['muscle-band', 'Muscle Band · físico ×1,1'],
+        ['wise-glasses', 'Wise Glasses · especial ×1,1'],
+        ['booster-energy', 'Booster Energy · ativa Protosynthesis e Quark Drive'],
+        ...Object.entries(TYPE_BOOST_ITEMS).map(([slug, boosted]) => [slug, `${slugLabel(slug)} · ${type(boosted)} ×1,2`]),
+      ],
+    },
+    {
+      label: 'Memories e Drives',
+      items: [
+        ...Object.entries(MEMORY_TYPES).map(([slug, becomes]) => [slug, `${slugLabel(slug)} · Multi-Attack vira ${type(becomes)}`]),
+        ...Object.entries(DRIVE_TYPES).map(([slug, becomes]) => [slug, `${slugLabel(slug)} · Techno Blast vira ${type(becomes)}`]),
+      ],
+    },
+    {
+      label: 'Defesa',
+      items: [
+        ['eviolite', 'Eviolite · Def e DefE ×1,5'],
+        ['assault-vest', 'Assault Vest · DefE ×1,5'],
+        ['air-balloon', 'Air Balloon · imune a Ground'],
+        ['heavy-duty-boots', 'Heavy-Duty Boots · ignora hazards'],
+        ['safety-goggles', 'Safety Goggles · ignora a areia'],
+        ...Object.entries(RESIST_BERRIES).map(([slug, resisted]) => [slug, `${slugLabel(slug)} · resiste a ${type(resisted)}`]),
+      ],
+    },
+    {
+      label: 'Berries (Natural Gift)',
+      items: naturalGiftBerries
+        .filter((berry) => !RESIST_BERRIES[berry.name])
+        .map((berry) => [berry.name, `${slugLabel(berry.name)} · ${type(berry.type)} ${berry.power + 20}`]),
+    },
+    {
+      label: 'Duração',
+      items: [
+        ['light-clay', 'Light Clay · telas por 8 turnos'],
+        ['heat-rock', 'Heat Rock · sol por 8 turnos'],
+        ['damp-rock', 'Damp Rock · chuva por 8 turnos'],
+        ['smooth-rock', 'Smooth Rock · areia por 8 turnos'],
+        ['icy-rock', 'Icy Rock · neve por 8 turnos'],
+        ['terrain-extender', 'Terrain Extender · terreno por 8 turnos'],
+      ],
+    },
+    {
+      label: 'Recuperação e velocidade',
+      items: [
+        ['leftovers', 'Leftovers · recupera 1/16 por turno'],
+        ['black-sludge', 'Black Sludge · 1/16 (Poison) ou −1/8'],
+        ['choice-scarf', 'Choice Scarf · Spe ×1,5'],
+      ],
+    },
+  ];
+}
 
-export const KNOWN_ITEMS = new Set(ITEM_GROUPS.flatMap((group) => group.items.map(([slug]) => slug)));
+const itemGroupsByLanguage = new Map();
+
+export function itemGroups(language) {
+  if (!itemGroupsByLanguage.has(language)) itemGroupsByLanguage.set(language, buildItemGroups(language));
+  return itemGroupsByLanguage.get(language);
+}
+
+export const KNOWN_ITEMS = new Set(itemGroups('pt').flatMap((group) => group.items.map(([slug]) => slug)));
 
 /* ---------------------------------------------------------------- habilidades */
 

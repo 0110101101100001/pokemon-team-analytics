@@ -172,10 +172,6 @@ export function officialSpriteUrl(nameOrId) {
   return `${SPRITES_BASE}/pokemon/other/official-artwork/${nameOrId}.png`;
 }
 
-/**
- * Sprite 2D animado de Black/White (GIF em pixel art), normal ou shiny.
- * A geração V só tem sprites até o nº 649.
- */
 /** Sprite dos cards e da Lista da Pokédex no estilo das Preferências (GRID_SPRITE_STYLES). */
 export function gridSpriteUrl(id, style = '2d') {
   if (style === 'official') return officialSpriteUrl(id);
@@ -183,6 +179,10 @@ export function gridSpriteUrl(id, style = '2d') {
   return thumbnailSpriteUrl(id);
 }
 
+/**
+ * Sprite 2D animado de Black/White (GIF em pixel art), normal ou shiny.
+ * A geração V só tem sprites até o nº 649.
+ */
 export function animatedSpriteUrl(id, { shiny = false } = {}) {
   return `${SPRITES_BASE}/pokemon/versions/generation-v/black-white/animated/${shiny ? 'shiny/' : ''}${id}.gif`;
 }

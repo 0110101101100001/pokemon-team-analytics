@@ -101,16 +101,16 @@ const nameOf = (entry) => formatSlug(entry.name);
  * da espécie, ou a ordem da coleção: favoritos e histórico do mais recente ao mais antigo).
  * 'number-desc' é essa ordem ao contrário. Nas ordens por atributo, o maior vem primeiro (em 'total-asc', o menor) e o
  * empate segue o número; sem os atributos carregados
- * (`baseStats` null) ou sem dado do Pokémon, ele vai para o fim.
+ * (`baseStats` null) ou sem dado do Pokémon, ele vai para o fim. A ordem por tipo usa os nomes no idioma `language`.
  */
-export function sortEntries(list, sort, baseStats) {
+export function sortEntries(list, sort, baseStats, language) {
   const option = sortOf(sort);
   if (!option || option.value === 'number') return list;
   if (option.value === 'number-desc') return [...list].reverse();
   if (option.value === 'name') return [...list].sort((a, b) => collator.compare(nameOf(a), nameOf(b)) || byNumber(a, b));
   if (option.value === 'name-desc') return [...list].sort((a, b) => collator.compare(nameOf(b), nameOf(a)) || byNumber(a, b));
   if (option.value === 'type') {
-    const typeKey = (entry) => (entry.types ?? []).map(typeLabel);
+    const typeKey = (entry) => (entry.types ?? []).map((type) => typeLabel(type, language));
     return [...list].sort((a, b) => {
       const [a1 = '', a2 = ''] = typeKey(a);
       const [b1 = '', b2 = ''] = typeKey(b);

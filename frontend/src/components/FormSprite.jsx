@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useGridSprite } from '../hooks/useGridSprite';
-import { spriteRawUrl } from '../services/sprites';
+import { isPixelSprite, spriteRawUrl } from '../services/sprites';
 
 /**
  * Sprite de 64px das grades de Megas e Gigantamax, no "Sprite da grade" das Preferências (pixel art com a economia
@@ -21,7 +21,7 @@ export default function FormSprite({ id, baseId }) {
   const [failed, setFailed] = useState({ sources, count: 0 });
   const count = failed.sources === sources ? failed.count : 0;
   const src = sources[Math.min(count, sources.length - 1)];
-  const pixel = !src.includes('/other/');
+  const pixel = isPixelSprite(src);
   return (
     <img
       src={src}

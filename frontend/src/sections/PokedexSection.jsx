@@ -10,6 +10,7 @@ import { useHeaderCollapsed } from '../components/layout/headerContext';
 import { buildRegionalEntries, useRegionalDex } from '../hooks/useRegionalDex';
 import { useBaseStats, viewNeedsStats } from '../hooks/usePokedexView';
 import { sortEntries } from '../utils/pokedexView';
+import { useTypeLanguage } from '../i18n/typeLanguage';
 import { MAX_TYPE_FILTERS, typeFilterCount } from '../utils/filters';
 import { setRegistered, usePreferences } from '../preferences/usePreferences';
 import { resolveTrainerPokemon } from '../utils/trainers';
@@ -198,7 +199,8 @@ function PokedexSection({
     setView(next);
   }, [setView]);
   const baseStats = useBaseStats(viewNeedsStats(pokedexView));
-  const sortedList = useMemo(() => sortEntries(filteredList, sort, baseStats), [filteredList, sort, baseStats]);
+  const typeLanguage = useTypeLanguage();
+  const sortedList = useMemo(() => sortEntries(filteredList, sort, baseStats, typeLanguage), [filteredList, sort, baseStats, typeLanguage]);
   const suggestion = useMemo(
     () => (filteredList.length === 0 ? suggestFor(baseList) : null),
     [filteredList, suggestFor, baseList],

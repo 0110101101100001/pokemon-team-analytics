@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { usePreferences } from '../preferences/usePreferences';
-import { useDataSaver } from './useDataSaver';
+import { spriteStyleFor, useDataSaver } from './useDataSaver';
 import { gridSpriteUrl, thumbnailSpriteUrl } from '../services/api';
 
 /**
@@ -9,7 +9,7 @@ import { gridSpriteUrl, thumbnailSpriteUrl } from '../services/api';
  */
 export function useGridSprite() {
   const { grid_sprite_style: chosen } = usePreferences().values;
-  const style = useDataSaver() ? '2d' : chosen;
+  const style = spriteStyleFor(chosen, useDataSaver());
   return useCallback((id) => (style === '2d'
     ? { src: thumbnailSpriteUrl(id), fallback: null, pixel: true }
     : { src: gridSpriteUrl(id, style), fallback: thumbnailSpriteUrl(id), pixel: false }), [style]);

@@ -24,7 +24,7 @@ import { AppActionsContext } from "./components/builds/appActions";
 import { isFutureBuild } from "./utils/builds";
 import { usePokedexFilters } from "./hooks/usePokedexFilters";
 import { usePokedexView } from "./hooks/usePokedexView";
-import { isDataSaverOn } from "./hooks/useDataSaver";
+import { spriteStyleFor } from "./hooks/useDataSaver";
 import { SORT_PARAM, VIEW_PARAM } from "./utils/pokedexView";
 import { GAMES } from "./data/games";
 import { useScrollCollapsed } from "./hooks/useScrollCollapsed";
@@ -302,7 +302,7 @@ export default function App() {
       // O sprite recortado do desktop e o da Lista leem os pixels (CORS): o pré-carregamento usa o mesmo modo.
       const crossOrigin = pokedexView.view === "list" || window.matchMedia?.(DESKTOP_QUERY).matches ? "anonymous" : null;
       // O mesmo sprite que os cards vão pedir (Sprite da grade; pixel art com a economia de dados).
-      const gridStyle = isDataSaverOn() ? '2d' : preferences.values.grid_sprite_style;
+      const gridStyle = spriteStyleFor(preferences.values.grid_sprite_style);
       const first = pokemonList.filter((entry) => preferences.values.show_forms || !entry.isForm).slice(0, PRIORITY_CARDS).map((entry) => gridSpriteUrl(entry.id, gridStyle));
       tasks.push(preloadImages(first, { crossOrigin }));
     }

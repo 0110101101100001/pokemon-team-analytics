@@ -8,7 +8,7 @@ import PokemonTypeBadge from '../PokemonTypeBadge';
 import PokemonPicker from '../battle/PokemonPicker';
 import StatSpreadEditor from '../battle/StatSpreadEditor';
 import { TYPE_NAMES, animatedSpriteUrl, thumbnailSpriteUrl } from '../../services/api';
-import { ABILITY_EFFECTS, ITEM_GROUPS, KNOWN_ITEMS, STATUSES } from '../../data/battleModifiers';
+import { ABILITY_EFFECTS, KNOWN_ITEMS, STATUSES, itemGroups } from '../../data/battleModifiers';
 import { BOOST_STAGES } from '../../utils/damage';
 import { hpRatio, toggleDynamax } from '../../utils/dynamax';
 import { formatSlug } from '../../utils/filters';
@@ -127,7 +127,7 @@ function LevelInput({ level, onChange }) {
  * os estágios de cada atributo, os quatro golpes e, recolhidos, natureza, EVs e IVs.
  */
 function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMove, moveTypes, ownTypes, hpPreview, ability, speed, faster, airborne, pool, teams, loggedIn, teamsOpen, userId = null, onLoadBuild, onLoadReserveBuild, extraSource, planned, inBattle, onBring, onAddReserve, onRemoveReserve, onChange, onMoveChange, onPick, onLogin, className = '' }) {
-  useTypeLanguage();
+  const typeLanguage = useTypeLanguage();
   const { pokemon, set, boosts } = side;
   // Tipo Tera escolhido; lados antigos só tinham `tera` (o ativo).
   const teraChoice = side.teraType || side.tera || '';
@@ -311,7 +311,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                 {side.item && !KNOWN_ITEMS.has(side.item) && (
                   <option value={side.item}>{itemName(side.item)} (não muda a conta)</option>
                 )}
-                {ITEM_GROUPS.map((group) => (
+                {itemGroups(typeLanguage).map((group) => (
                   <optgroup key={group.label} label={group.label}>
                     {group.items.map(([slug, label]) => <option key={slug} value={slug}>{label}</option>)}
                   </optgroup>

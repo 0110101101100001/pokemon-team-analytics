@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef, useState } from 'react';
+import { memo, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Heart, Search, X } from 'lucide-react';
 import ProfileSprite from './ProfileSprite';
@@ -52,6 +52,7 @@ function ProfilePickerModal({ species, favorites, selectedId, onChoose, onClose 
     () => arrangeProfiles(searchProfiles(species, query), { generation, favorites: favoriteSet, favoritesFirst }),
     [species, query, generation, favoriteSet, favoritesFirst],
   );
+  const titleId = useId();
   const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const options = results.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
@@ -69,12 +70,12 @@ function ProfilePickerModal({ species, favorites, selectedId, onChoose, onClose 
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="escolha-pokemon-perfil"
+        aria-labelledby={titleId}
         onKeyDown={(event) => trapFocus(event, dialogRef.current)}
         className="paper-card relative flex max-h-[min(92dvh,760px)] w-full max-w-3xl flex-col overflow-hidden font-reading shadow-panel"
       >
         <header className="flex shrink-0 items-center gap-3 border-b border-ink/15 px-4 py-3 sm:px-5">
-          <h2 id="escolha-pokemon-perfil" className="min-w-0 flex-1 font-serif text-xl font-black text-ink sm:text-2xl">Pokémon do perfil</h2>
+          <h2 id={titleId} className="min-w-0 flex-1 font-serif text-xl font-black text-ink sm:text-2xl">Pokémon do perfil</h2>
           <button ref={closeRef} type="button" onClick={onClose} aria-label="Fechar" className={ICON_BUTTON}>
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

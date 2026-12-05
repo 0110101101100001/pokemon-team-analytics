@@ -47,7 +47,7 @@ import { formatPercent } from '../utils/formatPercent';
 import { moveName } from '../utils/moveNames';
 import { useEffectTranslation } from '../hooks/useEffectTranslation';
 import { useAccurateHeight, useHeightMode } from '../hooks/useHeightMode';
-import { useDataSaver } from '../hooks/useDataSaver';
+import { spriteStyleFor, useDataSaver } from '../hooks/useDataSaver';
 import { isGifUrl, useFirstFrame, useReducedMotion } from '../hooks/useReducedMotion';
 import EffectTranslationToggle from './EffectTranslationToggle';
 import { RecordCloseButton, RecordNav } from './layout/RecordModal';
@@ -312,8 +312,8 @@ const HeroSprite = memo(function HeroSprite({ sources, placeholder, alt, onLoad,
   const { src: loaded, pending } = useLoadedSprite(sources, onLoad);
   const [placeholderFailed, setPlaceholderFailed] = useState(false);
   const freeze = still && isGifUrl(loaded);
-  const frame = useFirstFrame(freeze ? loaded : null, freeze);
   const fallback = placeholderFailed ? null : placeholder;
+  const frame = useFirstFrame(freeze ? loaded : null, freeze, undefined, fallback);
   const src = freeze ? frame ?? fallback : loaded ?? fallback;
   const spinner = <SpriteSpinner active={pending} />;
   if (!src) return <span role="img" aria-label={alt} className="relative block h-full w-full">{spinner}</span>;
@@ -521,9 +521,9 @@ export default function PokemonDrawer({
   const accurateMode = useHeightMode() === 'accurate';
   // Economia de dados: o sprite 2D parado no alto da ficha e nada baixado antes do clique (shiny, costas).
   const dataSaver = useDataSaver();
-  const heroStyle = dataSaver ? '2d' : preferences.sprite_style;
+  const heroStyle = spriteStyleFor(preferences.sprite_style, dataSaver);
   const reduceMotion = useReducedMotion();
-  const accurateHeight = useAccurateHeight(detail?.id, accurateMode);
+  const accurateHeight = useAccurateHeight(detail?.id, detail ? detail.height / 10 : null, accurateMode);
   const [shiny, setShiny] = useState(preferences.shiny_sprites);
   // Troca de macho/fêmea feita na ficha: vale só para o Pokémon (ou forma) em que foi feita; outro id volta ao padrão
   // das Preferências (abrir na fêmea quando o sprite muda).
