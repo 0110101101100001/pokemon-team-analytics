@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AuthButton from "./components/AuthButton";
 import AboutButton from "./components/AboutButton";
+import SearchButton from "./components/SearchButton";
 import BackToTopButton from "./components/BackToTopButton";
 import Colophon from "./components/layout/Colophon";
 import MobileNav from "./components/layout/MobileNav";
@@ -67,6 +68,7 @@ const NotFoundSection = lazy(() => import("./sections/NotFoundSection"));
 const AboutModal = lazy(() => import("./components/AboutModal"));
 const AuthModal = lazy(() => import("./components/AuthModal"));
 const CompareModal = lazy(() => import("./components/compare/CompareModal"));
+const GlobalSearch = lazy(() => import("./components/GlobalSearch"));
 
 const APP_NAME = "Smearglepedia";
 const POKEMON_PARAM = "pokemon";
@@ -94,6 +96,7 @@ export default function App() {
   // A sessão inicial chega pelo primeiro evento de login (INITIAL_SESSION); até lá o tema não é tocado.
   const { session, ready: authReady, open: authOpen, recovery: authRecovery, openAuth, closeAuth } = useAuthSession();
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [team, setTeam] = useState([]);
   const [compared, setCompared] = useState([]);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -384,6 +387,18 @@ export default function App() {
     setCompared([]);
   }, []);
 
+  const openSearch = useCallback(() => setSearchOpen(true), []);
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
+  // Ctrl+K (ou Cmd+K) abre a busca do site em qualquer tela.
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key.toLowerCase() !== "k" || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      setSearchOpen(true);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
   const openAbout = useCallback(() => setAboutOpen(true), []);
   const closeAbout = useCallback(() => setAboutOpen(false), []);
   const appActions = useMemo(
@@ -468,6 +483,13 @@ export default function App() {
             </Suspense>
           </ErrorBoundary>
         )}
+        {searchOpen && (
+          <ErrorBoundary name="a busca" fallback={(props) => <ModalErrorPanel {...props} onRetry={props.reset} onClose={closeSearch} />}>
+            <Suspense fallback={null}>
+              <GlobalSearch pool={pokemonList} onSelectPokemon={handleSelect} onClose={closeSearch} />
+            </Suspense>
+          </ErrorBoundary>
+        )}
         {aboutOpen && (
           <ErrorBoundary name="o Sobre" fallback={(props) => <ModalErrorPanel {...props} onRetry={props.reset} onClose={closeAbout} />}>
             <Suspense fallback={null}>
@@ -489,6 +511,7 @@ export default function App() {
           collections={collections}
           accountAction={<AuthButton session={session} onOpen={openAuth} />}
         >
+          <SearchButton onClick={openSearch} />
           <AboutButton onClick={openAbout} />
         </AppHeader>
 
@@ -506,7 +529,7 @@ export default function App() {
         </main>
 
         <Colophon onOpenAbout={openAbout} />
-        <MobileNav activeId={section.id} onOpenAbout={openAbout} />
+        <MobileNav activeId={section.id} onOpenAbout={openAbout} onOpenSearch={openSearch} />
         <BackToTopButton />
         <Toast toast={toast} onDismiss={dismissToast} />
         {compareSelecting && section.id === "pokedex" && !compareOpen && (

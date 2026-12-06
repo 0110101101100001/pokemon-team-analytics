@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { Info, MoreHorizontal } from 'lucide-react';
+import { Info, MoreHorizontal, Search } from 'lucide-react';
 import SheetMoreMenu from '../sheet/SheetMoreMenu';
 import { SECTIONS, sectionHref } from '../../navigation/sections';
 
@@ -13,14 +13,15 @@ const ITEM_CLASS =
 
 /**
  * Navegação principal no celular (abaixo de sm): barra fixa embaixo com Pokédex, Times, Calculadora, Liga e "Mais",
- * que abre um bottom sheet com Golpes, Habilidades, Itens, Tipos e Sobre. A seção ativa fica na cor de destaque.
+ * que abre um bottom sheet com a busca do site, Golpes, Habilidades, Itens, Tipos e Sobre. A seção ativa fica na cor de destaque.
  * Some enquanto um campo de texto está em foco (index.css, .mobile-nav), para não cobrir o teclado.
  */
-function MobileNav({ activeId, onOpenAbout }) {
+function MobileNav({ activeId, onOpenAbout, onOpenSearch }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const moreActive = MORE.some((section) => section.id === activeId);
 
   const items = [
+    { key: 'search', label: 'Buscar no site', icon: Search, onSelect: onOpenSearch },
     ...MORE.map((section) => ({
       key: section.id,
       label: section.label,

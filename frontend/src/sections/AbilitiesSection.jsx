@@ -7,9 +7,11 @@ import MobileFilters from '../components/layout/MobileFilters';
 import SectionHeading, { ResultCount } from '../components/layout/SectionHeading';
 import ABILITY_LIST from '../data/abilities.json';
 import { fetchPokemonList } from '../services/api';
-import { GENERATIONS } from '../utils/filters';
+import { GENERATIONS, formatSlug } from '../utils/filters';
 import { createTextMatcher, searchKey } from '../utils/textMatch';
 import { ABILITY_CATEGORIES, CATEGORIES_BY_ABILITY } from '../data/abilityCategories';
+import { useConsumeHashParam } from '../hooks/useHashParam';
+import { SEARCH_PARAM } from '../navigation/sections';
 
 // abilities.json (scripts/build-abilities.mjs): [slug, geração, efeito curto em inglês, [[id do Pokémon, oculta]]].
 const ABILITIES = ABILITY_LIST.map(([slug, generation, effect, holders]) => ({
@@ -74,6 +76,10 @@ export default function AbilitiesSection({ entryByName, onSelectPokemon }) {
   }, [generation, category, deferredQuery, nameById]);
 
   const handleQuery = useCallback((e) => setQuery(e.target.value), []);
+  useConsumeHashParam(SEARCH_PARAM, (slug) => {
+    setQuery(formatSlug(slug));
+    setOpenAbility(slug);
+  });
   const toggleAbility = useCallback((slug) => setOpenAbility((current) => (current === slug ? null : slug)), []);
   const closeDetail = useCallback(() => setDetail(null), []);
 

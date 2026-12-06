@@ -1,9 +1,11 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { BookOpen, Crosshair, PenLine, Save, Scale, ShieldHalf, Sparkles } from 'lucide-react';
+import { BookOpen, Crosshair, FileInput, PenLine, Save, Scale, ShieldHalf, Sparkles } from 'lucide-react';
 import PokemonPicker from '../components/battle/PokemonPicker';
 import CandidateCompare from '../components/team/CandidateCompare';
 import CollectionPicks from '../components/team/CollectionPicks';
 import CopyShowdownButton from '../components/team/CopyShowdownButton';
+import ImportTeamForm from '../components/team/ImportTeamForm';
+import ShareTeamButton from '../components/team/ShareTeamButton';
 import SectionHeading from '../components/layout/SectionHeading';
 import MoveCoverage from '../components/team/MoveCoverage';
 import SketchPanel from '../components/team/SketchPanel';
@@ -19,6 +21,10 @@ import { useAppActions } from '../components/builds/appActions';
 import { applyDefaultSpread, applySmogonChoices, newMemberSet } from '../utils/defaultSpread';
 import { fromStoredTeam } from '../utils/savedTeams';
 import { TEAM_SIZE, speciesOf, teamSlotFor } from '../utils/teamScore';
+import { SHARE_PARAM, decodeTeam, membersFromBuilds } from '../utils/teamShare';
+import { useConsumeHashParam } from '../hooks/useHashParam';
+
+const OUTLINE_BUTTON = 'btn-outline cursor-pointer font-serif disabled:cursor-not-allowed disabled:opacity-50';
 
 // Abas na ordem de uso: primeiro analisar o time como está (as fraquezas antes da cobertura dos golpes), depois decidir
 // quem entra (o próximo Pokémon, a dúvida entre candidatos e, por fim, o time inteiro de uma vez).
@@ -34,6 +40,9 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
   const [selectedId, setSelectedId] = useState(null);
   const [panel, setPanel] = useState('defense');
   const [managerOpen, setManagerOpen] = useState(false);
+  const [importing, setImporting] = useState(false);
+  // Time de um link compartilhado esperando confirmação, quando já havia um time em montagem.
+  const [sharedBuilds, setSharedBuilds] = useState(null);
   const { notify } = useAppActions();
 
   const isFull = team.length >= TEAM_SIZE;
@@ -108,6 +117,44 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
     setPanel('defense');
   }, [loadTeam]);
 
+  // Builds (do texto do Showdown ou de um link) no lugar do time em montagem.
+  const replaceWithBuilds = useCallback(async (builds) => {
+    const { members, skipped, missingMoves } = await membersFromBuilds(builds, pool, fetchMoveSummary);
+    if (!members.length) {
+      notify('Nenhum Pokémon do time foi reconhecido.', { tone: 'info' });
+      return false;
+    }
+    onTeamChange(members);
+    setSelectedId(null);
+    setPanel('defense');
+    const notes = [
+      skipped.length && `${skipped.join(', ')} ficou de fora (desconhecido ou repetido).`,
+      missingMoves && (missingMoves === 1 ? '1 golpe não foi reconhecido.' : `${missingMoves} golpes não foram reconhecidos.`),
+    ].filter(Boolean);
+    notify(notes.length ? `Time carregado. ${notes.join(' ')}` : `Time carregado com ${members.length} Pokémon.`, { tone: notes.length ? 'info' : 'success' });
+    return true;
+  }, [pool, onTeamChange, notify]);
+
+  const importBuilds = useCallback(async (builds) => {
+    if (await replaceWithBuilds(builds)) setImporting(false);
+  }, [replaceWithBuilds]);
+
+  const latestTeam = useRef(team);
+  latestTeam.current = team;
+  useConsumeHashParam(SHARE_PARAM, async (code) => {
+    const builds = await decodeTeam(code);
+    if (!builds) {
+      notify('O link do time está incompleto ou quebrado.', { tone: 'info' });
+      return;
+    }
+    if (latestTeam.current.length === 0) replaceWithBuilds(builds);
+    else setSharedBuilds(builds);
+  });
+  const acceptShared = () => {
+    replaceWithBuilds(sharedBuilds);
+    setSharedBuilds(null);
+  };
+
   const getTeam = useCallback(() => team, [team]);
   // O "+" de uma vaga livre leva o foco à busca de Pokémon.
   const pickerRef = useRef(null);
@@ -143,13 +190,18 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
         aside={(
           <div className="flex flex-wrap gap-2">
             {/* Copiar e Salvar só fazem sentido com alguém no time; "Meus times" abre também com o time vazio. */}
-            <CopyShowdownButton getTeam={getTeam} disabled={team.length === 0} className="btn-outline cursor-pointer font-serif disabled:cursor-not-allowed disabled:opacity-50" />
+            <button type="button" onClick={() => setImporting((open) => !open)} aria-expanded={importing} className={OUTLINE_BUTTON}>
+              <FileInput className="h-4 w-4" aria-hidden="true" />
+              Importar do Showdown
+            </button>
+            <CopyShowdownButton getTeam={getTeam} disabled={team.length === 0} className={OUTLINE_BUTTON} />
+            <ShareTeamButton team={team} disabled={team.length === 0} className={OUTLINE_BUTTON} />
             <button
               type="button"
               onClick={openManager}
               disabled={team.length === 0}
               title={team.length === 0 ? 'Adicione um Pokémon para salvar o time.' : undefined}
-              className="btn-outline cursor-pointer font-serif disabled:cursor-not-allowed disabled:opacity-50"
+              className={OUTLINE_BUTTON}
             >
               <Save className="h-4 w-4" aria-hidden="true" />
               Salvar
@@ -161,6 +213,18 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
           </div>
         )}
       />
+
+      {sharedBuilds && (
+        <div role="status" className="paper-card flex flex-wrap items-center gap-3 p-4 font-reading text-sm text-ink">
+          <p className="mr-auto">
+            O link traz um time com {sharedBuilds.length} Pokémon ({sharedBuilds.map((build) => build.species).join(', ')}). Abrir no lugar do time em montagem?
+          </p>
+          <button type="button" onClick={() => setSharedBuilds(null)} className="btn-outline !min-h-9 !py-1 text-sm">Manter o meu</button>
+          <button type="button" onClick={acceptShared} className="btn-action !h-9 text-sm">Abrir o time do link</button>
+        </div>
+      )}
+
+      {importing && <ImportTeamForm replacing={team.length > 0} onImport={importBuilds} onClose={() => setImporting(false)} />}
 
       <TeamSlots team={team} selectedId={selected?.id} onSelect={setSelectedId} onRemove={removePokemon} onAdd={focusPicker} />
 

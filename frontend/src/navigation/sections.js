@@ -25,6 +25,9 @@ export const SECTIONS = [
 
 export const DEFAULT_SECTION = SECTIONS[0];
 
+// Termo vindo da busca do site (`#/golpes?busca=thunderbolt`): a seção filtra por ele e o tira do endereço.
+export const SEARCH_PARAM = 'busca';
+
 // Seções que desenham filtros no header (HeaderToolbar). Enquanto o código delas carrega, o header ainda não tem os
 // filtros: a reserva de altura espera por eles, para a página não descer quando chegam.
 export const TOOLBAR_SECTIONS = new Set(['pokedex', 'moves', 'abilities', 'items', 'trainers']);

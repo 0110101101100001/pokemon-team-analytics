@@ -60,7 +60,7 @@ Dentro de cada região, os cards seguem a ordem do jogo: líderes, Elite 4, camp
 
 ### Times
 
-Time de até 6 Pokémon, com set completo (item, habilidade, natureza, EVs, IVs, Tera e golpes), exportação para o Showdown e times salvos na conta. A análise tem cinco abas:
+Time de até 6 Pokémon, com set completo (item, habilidade, natureza, EVs, IVs, Tera e golpes), importação e exportação no formato do Showdown, link para compartilhar (`#/times?time=...`, o time inteiro no endereço, sem banco) e times salvos na conta. A análise tem cinco abas:
 
 - Cobertura e Fraquezas: a cobertura dos golpes e a tabela de fraquezas do time.
 - Sugestões: o melhor próximo Pokémon para a vaga seguinte, por cobertura de tipos, sinergia e o meta do tier.
@@ -78,6 +78,10 @@ Dano em batalhas simples pela fórmula da Gen 5+, com simulação de turnos, tro
 ### Conta
 
 Com login, o site guarda favoritos, histórico, times, builds e preferências: formato e nível padrão, estilo do sprite da ficha, página inicial, mostrar ou não as formas alternativas na Pokédex, animações reduzidas e tamanho do texto. São 16 temas de cor, cada um com o logo próprio. O modo Pokédex adiciona aos cards um botão para registrar o Pokémon na sua dex e mostra o progresso por geração.
+
+### Busca do site
+
+Ctrl+K (ou o "Buscar" do header; no celular, em "Mais") procura Pokémon, golpes, habilidades, itens, treinadores e seções. O Pokémon abre a ficha, o treinador abre na Liga, e golpe, habilidade e item abrem a seção deles já filtrada (`#/golpes?busca=thunderbolt`).
 
 ### Endereços
 

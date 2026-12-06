@@ -25,6 +25,8 @@ import { moveAccuracyOf, movePowerOf } from '../utils/movePower';
 import { useTypeNames } from '../i18n/typeLanguage';
 import { useEffectTranslation } from '../hooks/useEffectTranslation';
 import EffectTranslationToggle from '../components/EffectTranslationToggle';
+import { useConsumeHashParam } from '../hooks/useHashParam';
+import { SEARCH_PARAM } from '../navigation/sections';
 
 const VIEWS = [
   { value: 'items', label: 'Itens' },
@@ -168,6 +170,10 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
   );
 
   const handleQuery = useCallback((e) => setQuery(e.target.value), []);
+  useConsumeHashParam(SEARCH_PARAM, (slug) => {
+    setView('items');
+    setQuery(formatSlug(slug));
+  });
   const handleGroup = useCallback((e) => {
     setGroup(e.target.value);
     setCategory('');

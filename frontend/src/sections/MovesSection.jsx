@@ -16,6 +16,9 @@ import { moveAccuracyOf } from '../utils/movePower';
 import { createTextMatcher } from '../utils/textMatch';
 import { GENERATIONS, MOVE_FLAGS, POWER_RANGES, TARGET_GROUPS, matchesMoveFilters } from '../utils/moveFilters';
 import { useTypeNames } from '../i18n/typeLanguage';
+import { formatSlug } from '../utils/filters';
+import { useConsumeHashParam } from '../hooks/useHashParam';
+import { SEARCH_PARAM } from '../navigation/sections';
 
 // moves.json (scripts/build-moves.mjs): [slug, tipo, categoria, poder, precisão, PP, geração, prioridade, alvo, marcas].
 const MOVES = MOVE_LIST.map(([slug, type, damageClass, power, accuracy, pp, generation, priority, target, flags]) => ({
@@ -141,6 +144,11 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
   }, [special, kind, specialFilters]);
 
   const handleQuery = useCallback((e) => setQuery(e.target.value), []);
+  // Vindo da busca do site: o golpe filtrado e já aberto.
+  useConsumeHashParam(SEARCH_PARAM, (slug) => {
+    setQuery(formatSlug(slug));
+    setOpenMove(slug);
+  });
   const toggleFlag = useCallback(
     (flag) => setFlags((current) => (current.includes(flag) ? current.filter((f) => f !== flag) : [...current, flag])),
     [],
