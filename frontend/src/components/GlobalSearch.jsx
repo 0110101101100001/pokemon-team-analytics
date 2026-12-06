@@ -6,6 +6,8 @@ import { SEARCH_PARAM, SECTIONS, sectionHref, trainerHref } from '../navigation/
 import { formatHash, navigateHash } from '../navigation/hashRoute';
 import { formatSlug } from '../utils/filters';
 import { searchKey } from '../utils/textMatch';
+import { moveName } from '../utils/moveNames';
+import { itemName } from '../utils/itemNames';
 
 const PER_GROUP = 5;
 const MIN_LENGTH = 2;
@@ -20,6 +22,19 @@ const GROUPS = [
   { key: 'trainers', label: 'Treinadores', icon: Medal },
 ];
 
+// Um resultado: `keys` são os textos em que a busca procura (o slug e, quando muda, o nome exibido ou outra ordem).
+const result = (id, label, ...alternatives) => ({ id, label, keys: [...new Set([id, label, ...alternatives].map(searchKey))] });
+
+// Megas, Primais e Gigantamax não estão na grade (utils/pokedex), então vêm das listas deles. Acham pelo nome da
+// PokéAPI ("charizard-mega-x") e pelo nome falado ("Mega Charizard X", "Charizard Gigantamax").
+function megaResult({ name, base }) {
+  const primal = name.endsWith('-primal');
+  const suffix = name.match(/-mega-([a-z])$/)?.[1]?.toUpperCase() ?? '';
+  const label = `${primal ? 'Primal' : 'Mega'} ${formatSlug(base)}${suffix ? ` ${suffix}` : ''}`;
+  return result(name, label);
+}
+const gmaxResult = ({ name, base }) => result(name, `${formatSlug(base)} Gigantamax`, `gigantamax ${base}`, `${base} gmax`);
+
 // Listas que só descem ao abrir a busca, uma vez por visita: os mesmos índices que as seções de Golpes e
 // Habilidades mostram (um golpe Z ou Max da PokéAPI não estaria na tabela de golpes).
 const slugsOf = (module) => (module.default ?? module).map(([slug]) => slug);
@@ -30,11 +45,14 @@ function loadLists() {
     import('../data/abilities.json').then(slugsOf).catch(() => []),
     fetchItemIndex().then((items) => items.map((item) => item.name)).catch(() => []),
     fetchTrainers().catch(() => []),
-  ]).then(([moves, abilities, items, trainers]) => ({
-    moves: moves.map((name) => ({ id: name, label: formatSlug(name), key: searchKey(name) })),
-    abilities: abilities.map((name) => ({ id: name, label: formatSlug(name), key: searchKey(name) })),
-    items: items.map((name) => ({ id: name, label: formatSlug(name), key: searchKey(name) })),
-    trainers: trainers.map((trainer) => ({ id: trainer.slug, label: trainer.name, key: searchKey(trainer.name) })),
+    import('../data/megas.json').then((module) => module.default ?? module).catch(() => []),
+    import('../data/gmaxForms').then((module) => module.GMAX_FORMS).catch(() => []),
+  ]).then(([moves, abilities, items, trainers, megas, gmax]) => ({
+    moves: moves.map((name) => result(name, moveName(name))),
+    abilities: abilities.map((name) => result(name, formatSlug(name))),
+    items: items.map((name) => result(name, itemName(name))),
+    trainers: trainers.map((trainer) => result(trainer.slug, trainer.name)),
+    specialForms: [...megas.map(megaResult), ...gmax.map(gmaxResult)],
   }));
   return listsRequest;
 }
@@ -44,12 +62,14 @@ function rank(list, term) {
   const starts = [];
   const contains = [];
   for (const entry of list) {
-    const at = entry.key.indexOf(term);
-    if (at === 0) starts.push(entry);
-    else if (at > 0) contains.push(entry);
+    const positions = entry.keys.map((key) => key.indexOf(term)).filter((at) => at >= 0);
+    if (positions.length === 0) continue;
+    const scored = { entry, length: Math.min(...entry.keys.map((key) => key.length)) };
+    if (positions.includes(0)) starts.push(scored);
+    else contains.push(scored);
   }
-  const byLength = (a, b) => a.key.length - b.key.length;
-  return [...starts.sort(byLength), ...contains.sort(byLength)].slice(0, PER_GROUP);
+  const byLength = (a, b) => a.length - b.length;
+  return [...starts.sort(byLength), ...contains.sort(byLength)].slice(0, PER_GROUP).map(({ entry }) => entry);
 }
 
 /**
@@ -81,16 +101,17 @@ function GlobalSearch({ pool, onSelectPokemon, onClose }) {
   }, [onClose]);
 
   const pokemon = useMemo(
-    () => pool.map((entry) => ({ id: entry.name, label: formatSlug(entry.name), key: searchKey(entry.name), number: entry.isForm ? null : entry.id })),
+    () => pool.map((entry) => ({ ...result(entry.name, formatSlug(entry.name)), number: entry.isForm ? null : entry.id })),
     [pool],
   );
-  const sections = useMemo(() => SECTIONS.map((section) => ({ id: section.path, label: section.label, key: searchKey(section.label), icon: section.icon })), []);
+  const sections = useMemo(() => SECTIONS.map((section) => ({ ...result(section.path, section.label), icon: section.icon })), []);
 
   const groups = useMemo(() => {
     const term = searchKey(deferred.trim());
     if (term.length < MIN_LENGTH) return [];
     const byNumber = /^\d+$/.test(term) ? pokemon.filter((entry) => entry.number === Number(term)) : [];
-    const sources = { sections, pokemon: byNumber.length ? byNumber : pokemon, ...(lists ?? {}) };
+    const { specialForms = [], ...otherLists } = lists ?? {};
+    const sources = { sections, pokemon: byNumber.length ? byNumber : [...pokemon, ...specialForms], ...otherLists };
     return GROUPS.map((group) => ({ ...group, results: rank(sources[group.key] ?? [], term) }))
       .filter((group) => group.results.length);
   }, [deferred, lists, pokemon, sections]);
