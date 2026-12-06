@@ -71,3 +71,28 @@ export function groupByGeneration(games) {
   }
   return groups;
 }
+
+const EGG_METHOD = 'egg';
+
+/**
+ * Golpes de ovo herdados das pré-evoluções. A PokéAPI só lista os golpes de ovo na primeira forma da linha (o
+ * Frigibax tem os seus, o Baxcalibur nenhum), mas o Pokémon que nasce com eles os leva ao evoluir. `moves` são os
+ * da forma; `ancestorMoves`, os de cada pré-evolução. Entram só nos jogos em que a forma tem golpes registrados.
+ */
+export function withInheritedEggMoves(moves, ancestorMoves) {
+  const groups = new Set(moves.flatMap((move) => move.version_group_details.map((detail) => detail.version_group.name)));
+  const byName = new Map(moves.map((move) => [move.move.name, { ...move, version_group_details: [...move.version_group_details] }]));
+  for (const ancestor of ancestorMoves) {
+    for (const { move, version_group_details: details } of ancestor) {
+      const eggDetails = details.filter((detail) => detail.move_learn_method?.name === EGG_METHOD && groups.has(detail.version_group.name));
+      if (eggDetails.length === 0) continue;
+      const own = byName.get(move.name) ?? { move, version_group_details: [] };
+      byName.set(move.name, own);
+      for (const detail of eggDetails) {
+        const known = own.version_group_details.some((d) => d.move_learn_method?.name === EGG_METHOD && d.version_group.name === detail.version_group.name);
+        if (!known) own.version_group_details.push(detail);
+      }
+    }
+  }
+  return [...byName.values()];
+}

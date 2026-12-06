@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BarChart3, BookOpen, Check, ChevronDown, Images, NotebookPen, Scale, Search, Sparkles, Swords,
+  BarChart3, BookOpen, Check, ChevronDown, Egg, Images, NotebookPen, Scale, Search, Sparkles, Swords,
 } from 'lucide-react';
 import PokemonTypeBadge, { TYPE_INK } from './PokemonTypeBadge';
 import PokemonEncounters from './PokemonEncounters';
@@ -33,6 +33,7 @@ import { isLengthMeasured } from '../utils/heightNote';
 import { SPRITES_BASE } from '../services/sprites';
 import BreedingPartners, { BreedingBasics } from './BreedingFacts';
 import GmaxMoveCard from './GmaxMoveCard';
+import EggParents from './moves/EggParents';
 import { gmaxMoveFor } from '../data/gmaxMoves';
 import { zMovesFor } from '../data/zMoves';
 import SpecialMoveCard from './moves/SpecialMoveCard';
@@ -42,7 +43,8 @@ import { teamSlotFor } from '../utils/teamScore';
 import { COMPARE_LIMIT } from '../utils/compare';
 import { BrushHighlight } from './InkDecor';
 import { defensiveProfile } from '../data/typeChart';
-import { activeMoveGame, gamesWithMoves, groupByGeneration, versionGroupsOf } from '../utils/moveGames';
+import { EVOLUTION_LEVEL, levelOrder } from '../utils/moveLevels';
+import { activeMoveGame, gamesWithMoves, groupByGeneration, versionGroupsOf, withInheritedEggMoves } from '../utils/moveGames';
 import { formatPercent } from '../utils/formatPercent';
 import { moveName } from '../utils/moveNames';
 import { useEffectTranslation } from '../hooks/useEffectTranslation';
@@ -173,9 +175,20 @@ function collectLearnset(moves, versionGroups) {
   return learnset.filter((entry) => !entry.reminder || !byLevel.has(entry.name));
 }
 
-// Na PokéAPI, o golpe aprendido ao evoluir vem "por nível" com nível 0. Na lista ele fica depois dos de nível 1.
-const EVOLUTION_LEVEL = 0;
-const levelOrder = (level) => (level == null ? Infinity : level === EVOLUTION_LEVEL ? 1.5 : level);
+// Os golpes (campo `moves`) de cada pré-evolução da espécie, da anterior à primeira: os golpes de ovo só estão nela.
+// Uma falha numa delas só deixa de fora os golpes herdados.
+async function ancestorMovesOf(species) {
+  const ancestors = [];
+  let parent = species?.evolves_from_species?.name;
+  while (parent) {
+    const parentSpecies = await fetchPokemonSpecies(parent);
+    const variety = parentSpecies?.varieties?.find((v) => v.is_default)?.pokemon.name ?? parent;
+    const moves = await fetchPokemonDetail(variety).then((d) => d.moves).catch(() => []);
+    ancestors.push(moves);
+    parent = parentSpecies?.evolves_from_species?.name;
+  }
+  return ancestors;
+}
 
 // Fraquezas e resistências da forma, pela tabela de tipos do site (data/typeChart.js): sem pedir os tipos à PokéAPI.
 function typeEffectivenessOf(types) {
@@ -474,13 +487,31 @@ function MoveEffectText({ move }) {
  * Linha de um golpe na aba Golpes e, aberta, a linha de baixo com o efeito. O botão no fim da linha abre e fecha
  * (aria-expanded/aria-controls); o texto em inglês vem marcado com o idioma.
  */
-function MoveRows({ move, columns, expanded, onToggle, children }) {
+// Na aba Ovo, `parents` ({ open, onToggle, render }) põe o botão "Pais" e a linha com quem passa o golpe.
+function MoveRows({ move, columns, expanded, onToggle, parents = null, children }) {
   const panelId = `efeito-${move.id}`;
+  const parentsId = `pais-${move.id}`;
   const label = `${expanded ? 'Esconder' : 'Ver'} o efeito de ${moveName(move.name)}`;
+  const highlighted = expanded || parents?.open;
   return (
     <>
-      <tr className={`transition-colors hover:bg-page/60 ${expanded ? 'bg-page/60' : ''}`}>
+      <tr className={`transition-colors hover:bg-page/60 ${highlighted ? 'bg-page/60' : ''}`}>
         {children}
+        {parents && (
+          <td className="py-1 pl-1 text-right">
+            <button
+              type="button"
+              onClick={() => parents.onToggle(move.id)}
+              aria-expanded={parents.open}
+              aria-controls={parentsId}
+              aria-label={`${parents.open ? 'Esconder' : 'Ver'} os pais que passam ${moveName(move.name)}`}
+              className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-sm border-[1.5px] px-2 font-reading text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${parents.open ? 'border-vermilion text-vermilion' : 'border-ink/40 text-ink hover:border-ink'}`}
+            >
+              <Egg className="h-3.5 w-3.5" aria-hidden="true" />
+              Pais
+            </button>
+          </td>
+        )}
         <td className="py-1 pr-2 text-right">
           <button
             type="button"
@@ -500,6 +531,11 @@ function MoveRows({ move, columns, expanded, onToggle, children }) {
           <td colSpan={columns} className="px-3 pb-3 pt-0 font-reading text-[13px] leading-snug text-ink-soft">
             {move.effect ? <MoveEffectText move={move} /> : 'Sem descrição do efeito na PokéAPI.'}
           </td>
+        </tr>
+      )}
+      {parents?.open && (
+        <tr id={parentsId} className="bg-page/60">
+          <td colSpan={columns} className="px-3 pb-3 pt-1">{parents.render()}</td>
         </tr>
       )}
     </>
@@ -542,6 +578,13 @@ export default function PokemonDrawer({
   // Golpes com a linha do efeito aberta (aba Golpes).
   const [expandedMoves, setExpandedMoves] = useState(() => new Set());
   const toggleMoveEffect = useCallback((id) => setExpandedMoves((current) => {
+    const next = new Set(current);
+    if (!next.delete(id)) next.add(id);
+    return next;
+  }), []);
+  // Golpes de ovo com a lista de pais aberta.
+  const [openParents, setOpenParents] = useState(() => new Set());
+  const toggleParents = useCallback((id) => setOpenParents((current) => {
     const next = new Set(current);
     if (!next.delete(id)) next.add(id);
     return next;
@@ -673,9 +716,10 @@ export default function PokemonDrawer({
     const movesOf = detail.moves.length || !learnSource
       ? Promise.resolve(detail.moves)
       : fetchPokemonDetail(learnSource).then((source) => source.moves).catch(() => []);
-    movesOf.then((pokemonMoves) => { if (active) setLearnMoves(pokemonMoves); });
+    Promise.all([movesOf, ancestorMovesOf(species)])
+      .then(([pokemonMoves, ancestorMoves]) => { if (active) setLearnMoves(withInheritedEggMoves(pokemonMoves, ancestorMoves)); });
     return () => { active = false; };
-  }, [detail, movesVisited, baseFormName]);
+  }, [detail, movesVisited, baseFormName, species]);
 
   // O learnset do jogo ativo (100–200 requisições, com cache): só os golpes do Pokémon naquele jogo.
   useEffect(() => {
@@ -791,7 +835,9 @@ export default function PokemonDrawer({
       .sort((a, b) => levelOrder(a.level) - levelOrder(b.level) || a.name.localeCompare(b.name));
   }, [moveset, activeLearnMethod, movesetSearch]);
   const byLevel = activeLearnMethod === 'level-up';
-  const moveColumns = byLevel ? 8 : 7;
+  const byEgg = activeLearnMethod === 'egg';
+  const moveColumns = byLevel || byEgg ? 8 : 7;
+  const activeGameInfo = moveGames.find((game) => game.value === activeGame) ?? null;
 
   const heroSources = useMemo(
     () => (detail ? heroSpriteSources(detail, { shiny, style: heroStyle, female, back }) : []),
@@ -1298,6 +1344,7 @@ export default function PokemonDrawer({
                       <th className="py-2.5 px-3 text-right">Poder</th>
                       <th className="py-2.5 px-3 text-right">Precisão</th>
                       <th className="py-2.5 px-3 text-right max-sm:hidden">PP</th>
+                      {byEgg && <th className="w-16 py-2.5 pl-1"><span className="sr-only">Pais</span></th>}
                       <th className="w-10 py-2.5 pr-2"><span className="sr-only">Efeito</span></th>
                     </tr>
                   </thead>
@@ -1308,7 +1355,20 @@ export default function PokemonDrawer({
                       <tr><td colSpan={moveColumns} className="py-8 text-center text-xs text-umber">Nenhum golpe para este filtro.</td></tr>
                     ) : (
                       visibleMoves.map((move) => (
-                        <MoveRows key={move.id} move={move} columns={moveColumns} expanded={expandedMoves.has(move.id)} onToggle={toggleMoveEffect}>
+                        <MoveRows
+                          key={move.id}
+                          move={move}
+                          columns={moveColumns}
+                          expanded={expandedMoves.has(move.id)}
+                          onToggle={toggleMoveEffect}
+                          parents={byEgg ? {
+                            open: openParents.has(move.id),
+                            onToggle: toggleParents,
+                            render: () => (
+                              <EggParents move={move.name} species={species} entries={gridEntries} game={activeGameInfo} onSelectPokemon={onSelectPokemon} />
+                            ),
+                          } : null}
+                        >
                           {byLevel && (
                             <td className="whitespace-nowrap py-2.5 px-3 text-xs font-semibold text-umber">
                               {move.reminder ? (

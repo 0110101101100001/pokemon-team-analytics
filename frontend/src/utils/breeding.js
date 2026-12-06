@@ -5,6 +5,9 @@ export const DITTO_GROUP = 'ditto';
 // Passos por ciclo de ovo da 4ª geração em diante.
 const STEPS_PER_CYCLE = 255;
 
+/** Os grupos de ovo da espécie (/pokemon-species da PokéAPI), pelo identificador. */
+export const eggGroupsOf = (species) => (species.egg_groups ?? []).map((group) => group.name);
+
 /** `gender_rate` (oitavos de fêmea, −1 sem gênero) → { female, male } em %, ou null sem gênero. */
 export function genderRatio(rate) {
   if (rate == null || rate < 0) return null;

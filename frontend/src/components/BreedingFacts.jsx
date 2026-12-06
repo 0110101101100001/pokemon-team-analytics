@@ -1,8 +1,9 @@
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
-import { fetchGenderlessSpecies, thumbnailSpriteUrl } from '../services/api';
-import { breedingPartners, genderRatio, hatchInfo } from '../utils/breeding';
+import { thumbnailSpriteUrl } from '../services/api';
+import { useGenderless } from '../hooks/useGenderless';
+import { breedingPartners, eggGroupsOf, genderRatio, hatchInfo } from '../utils/breeding';
 import { eggGroupLabel, formatSlug } from '../utils/filters';
 
 const LABEL = 'block text-xs font-semibold text-umber';
@@ -13,7 +14,6 @@ const MALE = 'var(--gender-male)';
 const FEMALE = 'var(--gender-female)';
 
 const percent = (value) => `${value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
-const eggGroupsOf = (species) => (species.egg_groups ?? []).map((group) => group.name);
 
 const SEARCH_DEBOUNCE_MS = 150;
 const normalizeName = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -106,19 +106,6 @@ function PartnerGroup({ group, partners, onSelectPokemon }) {
       )}
     </div>
   );
-}
-
-/** Espécies sem gênero (uma requisição em cache); null enquanto carrega. */
-function useGenderless() {
-  const [genderless, setGenderless] = useState(null);
-  useEffect(() => {
-    let active = true;
-    fetchGenderlessSpecies()
-      .then((names) => active && setGenderless(names))
-      .catch(() => active && setGenderless(new Set()));
-    return () => { active = false; };
-  }, []);
-  return genderless;
 }
 
 function PartnerSearch({ value, onChange }) {

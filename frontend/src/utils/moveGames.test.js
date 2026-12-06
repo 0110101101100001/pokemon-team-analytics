@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MOVE_GAMES, activeMoveGame, gamesWithMoves, groupByGeneration, versionGroupsOf } from './moveGames';
+import { MOVE_GAMES, activeMoveGame, gamesWithMoves, groupByGeneration, versionGroupsOf, withInheritedEggMoves } from './moveGames';
 
 const move = (...groups) => ({ version_group_details: groups.map((name) => ({ version_group: { name } })) });
 
@@ -58,5 +58,28 @@ describe('moveGames', () => {
       [8, ['legends-arceus', 'sword-shield']],
       [6, ['x-y']],
     ]);
+  });
+});
+
+describe('withInheritedEggMoves', () => {
+  const detail = (group, method, level = 0) => ({ version_group: { name: group }, move_learn_method: { name: method }, level_learned_at: level });
+  const move = (name, ...details) => ({ move: { name, url: `/move/${name}` }, version_group_details: details });
+
+  it('traz os golpes de ovo da pré-evolução nos jogos da forma, sem repetir', () => {
+    const own = [move('bite', detail('scarlet-violet', 'level-up', 1)), move('icicle-crash', detail('scarlet-violet', 'egg'))];
+    const base = [
+      move('icicle-crash', detail('scarlet-violet', 'egg')),
+      move('dragon-tail', detail('scarlet-violet', 'egg'), detail('sword-shield', 'egg')),
+      move('bite', detail('scarlet-violet', 'egg'), detail('scarlet-violet', 'level-up', 4)),
+      move('tackle', detail('scarlet-violet', 'level-up', 1)),
+    ];
+    const merged = withInheritedEggMoves(own, [base]);
+    const egg = (name) => merged.find((m) => m.move.name === name)?.version_group_details
+      .filter((d) => d.move_learn_method.name === 'egg').map((d) => d.version_group.name);
+    expect(egg('icicle-crash')).toEqual(['scarlet-violet']);
+    expect(egg('dragon-tail')).toEqual(['scarlet-violet']);
+    expect(egg('bite')).toEqual(['scarlet-violet']);
+    expect(merged.find((m) => m.move.name === 'tackle')).toBeUndefined();
+    expect(own[0].version_group_details).toHaveLength(1);
   });
 });
