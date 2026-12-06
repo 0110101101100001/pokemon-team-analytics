@@ -33,8 +33,9 @@ export function createSearchMatcher(rawTerm) {
 /**
  * Predicado dos filtros ativos, sem a busca. Gerações, regiões e raridades: OR dentro do grupo; os demais: AND.
  * Filtros remotos ainda carregando (ou que falharam) são ignorados até terem o Set de ids. Null sem filtros.
+ * Região: com as formas na grade (`formsShown`), só as formas regionais; sem elas, as espécies que têm essas formas.
  */
-export function createFiltersMatcher(activeFilters, remoteFilterSets = {}) {
+export function createFiltersMatcher(activeFilters, remoteFilterSets = {}, { formsShown = true } = {}) {
   if (activeFilters.length === 0) return null;
   const gens = new Set();
   const regions = new Set();
@@ -53,9 +54,12 @@ export function createFiltersMatcher(activeFilters, remoteFilterSets = {}) {
     else if (f.type === 'gender') flags.push(['hasGenderDiff', true]);
     else if (remoteFilterSets[filterKey(f)] instanceof Set) idSets.push(remoteFilterSets[filterKey(f)]);
   }
+  const regionMatches = (region) => regions.has('any') || regions.has(region);
   return (p) =>
     (!gens.size || gens.has(p.generation)) &&
-    (!regions.size || (p.region !== null && (regions.has('any') || regions.has(p.region)))) &&
+    (!regions.size || (formsShown
+      ? p.region !== null && regionMatches(p.region)
+      : (p.regionalForms ?? []).some(regionMatches))) &&
     (!rarities.size || rarities.has(p.rarity ?? 'common')) &&
     types.every((t) => p.types.includes(t)) &&
     eggGroups.every((g) => p.eggGroups.includes(g)) &&
@@ -125,12 +129,13 @@ export const FIXED_FILTERS = {
     { value: 'with', label: 'Com Gigantamax', option: 'Com Gigantamax' },
     { value: 'without', label: 'Sem Gigantamax', option: 'Sem Gigantamax' },
   ],
+  // `speciesLabel`: a etiqueta com as formas escondidas, quando o filtro mostra as espécies que têm a forma.
   region: [
-    { value: 'any', label: 'Formas regionais', option: 'Todas as regionais' },
-    { value: 'alola', label: 'Forma de Alola', option: 'Alola' },
-    { value: 'galar', label: 'Forma de Galar', option: 'Galar' },
-    { value: 'hisui', label: 'Forma de Hisui', option: 'Hisui' },
-    { value: 'paldea', label: 'Forma de Paldea', option: 'Paldea' },
+    { value: 'any', label: 'Formas regionais', speciesLabel: 'Com forma regional', option: 'Todas as regionais' },
+    { value: 'alola', label: 'Forma de Alola', speciesLabel: 'Com forma de Alola', option: 'Alola' },
+    { value: 'galar', label: 'Forma de Galar', speciesLabel: 'Com forma de Galar', option: 'Galar' },
+    { value: 'hisui', label: 'Forma de Hisui', speciesLabel: 'Com forma de Hisui', option: 'Hisui' },
+    { value: 'paldea', label: 'Forma de Paldea', speciesLabel: 'Com forma de Paldea', option: 'Paldea' },
   ],
   rarity: [
     { value: 'legendary', label: 'Lendários', option: 'Lendários' },
@@ -164,10 +169,15 @@ export function withFilter(filters, filter) {
 
 /**
  * Etiqueta da pílula do filtro. A de tipo é refeita no idioma `typeLabel` dá, porque o idioma pode mudar depois que o
- * filtro foi criado; as demais são as guardadas no próprio filtro.
+ * filtro foi criado; a de região, pelas formas estarem ou não na grade (`formsShown`); as demais são as guardadas no
+ * próprio filtro.
  */
-export function filterLabel(filter, typeLabel) {
-  return filter.type === 'type' ? `${LABEL_PREFIX.type}: ${typeLabel(filter.value)}` : filter.label;
+export function filterLabel(filter, typeLabel, { formsShown = true } = {}) {
+  if (filter.type === 'type') return `${LABEL_PREFIX.type}: ${typeLabel(filter.value)}`;
+  if (filter.type === 'region' && !formsShown) {
+    return FIXED_FILTERS.region.find((option) => option.value === filter.value)?.speciesLabel ?? filter.label;
+  }
+  return filter.label;
 }
 
 /** Cria o objeto de filtro com a etiqueta da pílula (a de tipo em português; filterLabel a mostra no idioma escolhido). */

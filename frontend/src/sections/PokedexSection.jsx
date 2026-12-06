@@ -8,6 +8,8 @@ import HeaderToolbar, { ToolbarRow } from '../components/layout/HeaderToolbar';
 import SectionHeading, { ResultCount } from '../components/layout/SectionHeading';
 import { useHeaderCollapsed } from '../components/layout/headerContext';
 import { buildRegionalEntries, useRegionalDex } from '../hooks/useRegionalDex';
+import { useFormsByGeneration } from '../hooks/useFormsByGeneration';
+import { regionalFormsByGeneration } from '../utils/pokedex';
 import { useBaseStats, viewNeedsStats } from '../hooks/usePokedexView';
 import { sortEntries } from '../utils/pokedexView';
 import { useTypeLanguage } from '../i18n/typeLanguage';
@@ -132,12 +134,16 @@ function PokedexSection({
   const preferences = usePreferences();
   // Preferência da conta: sem formas, a grade (e as coleções sobre ela) fica só com as espécies.
   const showForms = preferences.values.show_forms;
+  // Preferência do navegador: na Nacional, as formas regionais na geração da região (Rattata de Alola em Alola).
+  const formsByGeneration = useFormsByGeneration();
   const scopedList = useMemo(() => {
-    const list = isRegional
-      ? (regional.numbers ? buildRegionalEntries(pokemonList, regional.numbers, game.region) : [])
-      : pokemonList;
-    return showForms ? list : list.filter((entry) => !entry.isForm);
-  }, [isRegional, pokemonList, regional.numbers, game.region, showForms]);
+    if (isRegional) {
+      const list = regional.numbers ? buildRegionalEntries(pokemonList, regional.numbers, game.region) : [];
+      return showForms ? list : list.filter((entry) => !entry.isForm);
+    }
+    if (!showForms) return pokemonList.filter((entry) => !entry.isForm);
+    return formsByGeneration ? regionalFormsByGeneration(pokemonList) : pokemonList;
+  }, [isRegional, pokemonList, regional.numbers, game.region, showForms, formsByGeneration]);
 
   // Favoritos e histórico são listas de nomes; na grade viram as mesmas entradas da Pokédex,
   // na ordem da coleção (mais recentes primeiro). A busca e os filtros valem sobre a coleção.

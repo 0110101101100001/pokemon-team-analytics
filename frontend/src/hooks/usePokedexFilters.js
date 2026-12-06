@@ -6,6 +6,7 @@ import { createSearch, createSearchIndex, loadFuzzySearch, suggestName } from '.
 import { fetchPokemonIdsWithBuilds } from '../utils/smogonSets';
 import { fetchSmogonNames } from '../services/smogonMeta';
 import { buildSmogonBadgeMap } from '../utils/smogon';
+import { usePreferences } from '../preferences/usePreferences';
 
 // Filtros resolvidos sob demanda: cada um devolve o Set de ids de Pokémon que o cumprem.
 // Recebem o valor do filtro e as entradas da grade.
@@ -84,15 +85,17 @@ export function usePokedexFilters(pokemonList) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fuzzyReady refaz a busca com o fuzzy já carregado
     [searchIndex, searchTerm, fuzzyReady],
   );
+  // Sem as formas na grade, o filtro de região mostra as espécies que têm a forma (utils/filters).
+  const formsShown = usePreferences().values.show_forms;
   const matchesFilters = useMemo(
-    () => createFiltersMatcher(activeFilters, remoteFilterSets),
-    [activeFilters, remoteFilterSets],
+    () => createFiltersMatcher(activeFilters, remoteFilterSets, { formsShown }),
+    [activeFilters, remoteFilterSets, formsShown],
   );
 
   // Predicado de uma parte dos filtros ativos, com os mesmos Sets remotos (a grade das Megas divide os filtros).
   const createMatcher = useCallback(
-    (filters) => createFiltersMatcher(filters, remoteFilterSets),
-    [remoteFilterSets],
+    (filters) => createFiltersMatcher(filters, remoteFilterSets, { formsShown }),
+    [remoteFilterSets, formsShown],
   );
 
   const applyFilters = useCallback(

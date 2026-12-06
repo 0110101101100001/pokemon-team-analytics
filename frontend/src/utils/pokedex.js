@@ -75,6 +75,7 @@ function resolveSpeciesId(formName, speciesIds) {
  * os seus tipos e a geração em que foram lançadas (Alola 7, Galar/Hisui 8, Paldea 9).
  * `hasGmax` vale para a variedade exata (a forma base do nome, sem o sufixo -gmax).
  * `hasGenderDiff`: macho e fêmea diferentes (utils/genderDifferences).
+ * `regionalForms`: nas espécies, as regiões das suas formas regionais (o filtro "Com forma regional" sem as formas).
  */
 export function buildPokedexEntries({ pokemon, typeIndex, eggGroupIndex = null, species = null }) {
   const speciesIds = species ? new Map(species.map((s) => [s.name, idFromUrl(s.url)])) : null;
@@ -103,8 +104,35 @@ export function buildPokedexEntries({ pokemon, typeIndex, eggGroupIndex = null, 
       rarity: rarityOf(number),
       hasGmax: gmaxBases.has(name),
       hasGenderDiff: hasGenderDifference(number, name, isForm),
+      regionalForms: [],
     });
   }
 
+  const regionsBySpecies = new Map();
+  for (const entry of entries) {
+    if (!entry.isForm || !entry.region) continue;
+    const regions = regionsBySpecies.get(entry.number) ?? new Set();
+    regions.add(entry.region);
+    regionsBySpecies.set(entry.number, regions);
+  }
+  for (const entry of entries) {
+    if (!entry.isForm && regionsBySpecies.has(entry.number)) entry.regionalForms = [...regionsBySpecies.get(entry.number)];
+  }
+
   return entries.sort((a, b) => a.number - b.number || a.id - b.id);
+}
+
+/**
+ * A lista nacional com as formas regionais na geração da região (Rattata de Alola no fim de Alola, pela ordem
+ * nacional), em vez de logo depois da espécie. As outras formas continuam junto da espécie.
+ */
+export function regionalFormsByGeneration(list) {
+  const speciesGeneration = new Map();
+  for (const entry of list) if (!entry.isForm) speciesGeneration.set(entry.number, entry.generation);
+  const moved = (entry) => entry.isForm && Boolean(entry.region);
+  const generationOfEntry = (entry) => (moved(entry) ? entry.generation : speciesGeneration.get(entry.number) ?? entry.generation);
+  return list
+    .map((entry, index) => ({ entry, index, generation: generationOfEntry(entry), moved: moved(entry) }))
+    .sort((a, b) => a.generation - b.generation || a.moved - b.moved || a.index - b.index)
+    .map(({ entry }) => entry);
 }

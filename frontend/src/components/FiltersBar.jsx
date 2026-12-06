@@ -13,6 +13,7 @@ import { SORTS } from '../utils/pokedexView';
 import ViewToggle from './layout/ViewToggle';
 import BottomSheet from './layout/BottomSheet';
 import { useTypeNames } from '../i18n/typeLanguage';
+import { usePreferences } from '../preferences/usePreferences';
 
 // No celular os selects de filtro dividem a linha em três (6 colunas, 2 cada); do sm em diante, uma coluna cada.
 // Numa linha só (xl), todos os selects com a mesma largura: os sublinhados ficam do mesmo tamanho.
@@ -149,6 +150,7 @@ function ScopeSelects({ regional, gameId, onGameChange, onAddFilter, typesFull, 
  */
 function FiltersSheet({ onClose, regional, gameId, onGameChange, onAddFilter, typesFull, eggGroups, activeFilters, onRemoveFilter, onClearFilters, special, onToggleSpecial }) {
   const { typeLabel } = useTypeNames();
+  const formsShown = usePreferences().values.show_forms;
   const firstRef = useRef(null);
   return (
     <BottomSheet label="Filtros" onClose={onClose} initialFocusRef={firstRef} className="bg-header text-header-ink">
@@ -163,7 +165,7 @@ function FiltersSheet({ onClose, regional, gameId, onGameChange, onAddFilter, ty
           <ul aria-label="Filtros ativos" className="mt-3 flex flex-wrap gap-1.5">
             {activeFilters.map((filter) => {
               const key = filterKey(filter);
-              const label = filterLabel(filter, typeLabel);
+              const label = filterLabel(filter, typeLabel, { formsShown });
               return (
                 <li key={key}>
                   <button
@@ -392,9 +394,16 @@ function FiltersBar({
   );
 }
 
-// Selects de valores fixos do painel avançado, na ordem de exibição.
+// Selects de valores fixos do painel avançado, na ordem de exibição. Região: sem as formas na grade, o filtro mostra
+// as espécies que têm a forma (`speciesLabel` e `speciesPlaceholder`).
 const FIXED_SELECTS = [
-  { type: 'region', label: 'Filtrar por forma regional', placeholder: 'Forma regional' },
+  {
+    type: 'region',
+    label: 'Filtrar por forma regional',
+    placeholder: 'Forma regional',
+    speciesLabel: 'Filtrar pelos Pokémon com forma regional',
+    speciesPlaceholder: 'Com forma regional',
+  },
   { type: 'rarity', label: 'Filtrar por raridade', placeholder: 'Raridade' },
 ];
 
@@ -412,6 +421,7 @@ const SPECIAL_VIEWS = [
 ];
 
 function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], onRemoveFilter, special = null, onToggleSpecial }) {
+  const formsShown = usePreferences().values.show_forms;
   const handleSelect = useCallback((type) => (e) => {
     if (e.target.value) onAddFilter(createFilter(type, e.target.value));
     e.target.value = '';
@@ -470,8 +480,14 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
             <option key={value} value={value} className={OPTION_CLASS}>Smogon: {option}</option>
           ))}
         </HeaderSelect>
-        {FIXED_SELECTS.map(({ type, label, placeholder }) => (
-          <HeaderSelect key={type} label={label} placeholder={placeholder} onChange={handleSelect(type)} className="">
+        {FIXED_SELECTS.map(({ type, label, placeholder, speciesLabel, speciesPlaceholder }) => (
+          <HeaderSelect
+            key={type}
+            label={(!formsShown && speciesLabel) || label}
+            placeholder={(!formsShown && speciesPlaceholder) || placeholder}
+            onChange={handleSelect(type)}
+            className=""
+          >
             {FIXED_FILTERS[type].map(({ value, option }) => (
               <option key={value} value={value} className={OPTION_CLASS}>{option}</option>
             ))}
@@ -534,6 +550,7 @@ const FILTER_STATUS_ICON = {
  */
 function ActiveFiltersComponent({ activeFilters, filterStatus, onRemoveFilter, onClear, clearOnPhone = false }) {
   const { typeLabel } = useTypeNames();
+  const formsShown = usePreferences().values.show_forms;
   if (activeFilters.length === 0) return null;
 
   return (
@@ -541,7 +558,7 @@ function ActiveFiltersComponent({ activeFilters, filterStatus, onRemoveFilter, o
       <span className="mr-1 font-reading text-sm text-ink-soft max-sm:hidden">Filtros ativos:</span>
       {activeFilters.map((filter) => {
         const key = filterKey(filter);
-        const label = filterLabel(filter, typeLabel);
+        const label = filterLabel(filter, typeLabel, { formsShown });
         const status = filterStatus[key];
         const failed = status === 'error';
         return (

@@ -14,6 +14,7 @@ import { fetchTrainers, subscribeTrainers } from '../../services/trainers';
 import { gamesOf } from '../../utils/trainers';
 import { setEffectTranslationDefault, useEffectTranslationDefault } from '../../hooks/useEffectTranslation';
 import { HEIGHT_MODES, setHeightMode, useHeightMode } from '../../hooks/useHeightMode';
+import { setFormsByGeneration, useFormsByGeneration } from '../../hooks/useFormsByGeneration';
 import { setTypeLanguage, useTypeLanguage } from '../../i18n/typeLanguage';
 
 const LEVEL_OPTIONS = LEVELS.map((level) => ({ value: level, label: `Nível ${level}` }));
@@ -70,6 +71,7 @@ function PreferencesPanel() {
   const games = useLeagueGames();
   const translationDefault = useEffectTranslationDefault();
   const heightMode = useHeightMode();
+  const formsByGeneration = useFormsByGeneration();
   const typeLanguage = useTypeLanguage();
   const dataSaver = useDataSaver();
   const gameId = useId();
@@ -240,6 +242,16 @@ function PreferencesPanel() {
           checked={values.show_forms}
           onChange={(show_forms) => save({ show_forms })}
         />
+        {values.show_forms && (
+          <div className="mt-4">
+            <Toggle
+              label="Formas regionais na geração delas"
+              description="O Rattata de Alola aparece em Alola, o Meowth de Galar em Galar, em vez de logo depois da espécie. Vale para a Pokédex Nacional e fica salvo neste navegador."
+              checked={formsByGeneration}
+              onChange={setFormsByGeneration}
+            />
+          </div>
+        )}
       </PanelSection>
 
       <PanelSection title="Comparar">
