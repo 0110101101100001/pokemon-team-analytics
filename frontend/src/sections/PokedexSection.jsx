@@ -9,6 +9,7 @@ import SectionHeading, { ResultCount } from '../components/layout/SectionHeading
 import { useHeaderCollapsed } from '../components/layout/headerContext';
 import { buildRegionalEntries, useRegionalDex } from '../hooks/useRegionalDex';
 import { useFormsByGeneration } from '../hooks/useFormsByGeneration';
+import LocationFilter from '../components/LocationFilter';
 import { regionalFormsByGeneration } from '../utils/pokedex';
 import { useBaseStats, viewNeedsStats } from '../hooks/usePokedexView';
 import { sortEntries } from '../utils/pokedexView';
@@ -139,7 +140,9 @@ function PokedexSection({
   const scopedList = useMemo(() => {
     if (isRegional) {
       const list = regional.numbers ? buildRegionalEntries(pokemonList, regional.numbers, game.region) : [];
-      return showForms ? list : list.filter((entry) => !entry.isForm);
+      // A forma regional nativa do jogo (Rattata de Alola em Sun/Moon) é a que está na dex do jogo: fica mesmo com as
+      // formas desligadas nas Preferências, no lugar da espécie (buildRegionalEntries já deixa só ela).
+      return showForms ? list : list.filter((entry) => !entry.isForm || (game.region && entry.region === game.region));
     }
     if (!showForms) return pokemonList.filter((entry) => !entry.isForm);
     return formsByGeneration ? regionalFormsByGeneration(pokemonList) : pokemonList;
@@ -291,7 +294,13 @@ function PokedexSection({
         onClear={pokedex.clearFilters}
       />
 
-      {isRegional && game.dexes.length > 1 && (
+      {isRegional && !showingSpecial && (
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          {game.dexes.length > 1 ? <DexAreaTabs dexes={game.dexes} value={dex.slug} onChange={pokedex.selectDex} /> : <span />}
+          <LocationFilter game={game} activeFilters={pokedex.activeFilters} onAddFilter={pokedex.addFilter} onRemoveFilter={pokedex.removeFilter} />
+        </div>
+      )}
+      {isRegional && showingSpecial && game.dexes.length > 1 && (
         <DexAreaTabs dexes={game.dexes} value={dex.slug} onChange={pokedex.selectDex} />
       )}
 

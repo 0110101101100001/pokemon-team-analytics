@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchPokemonIdsLearningMove, fetchPokemonIdsWithAbility } from '../services/api';
 import { DEFAULT_GAME_ID, gameById } from '../data/games';
-import { FIXED_FILTERS, createFiltersMatcher, filterKey, filterPokedex, withFilter } from '../utils/filters';
+import { FIXED_FILTERS, LOCATION_FILTER, createFiltersMatcher, filterKey, filterPokedex, withFilter } from '../utils/filters';
+import { fetchGameLocations, locationPokemonIds } from '../services/gameLocations';
 import { createSearch, createSearchIndex, loadFuzzySearch, suggestName } from '../utils/search';
 import { fetchPokemonIdsWithBuilds } from '../utils/smogonSets';
 import { fetchSmogonNames } from '../services/smogonMeta';
@@ -14,6 +15,11 @@ const REMOTE_FILTERS = {
   ability: fetchPokemonIdsWithAbility,
   move: fetchPokemonIdsLearningMove,
   builds: (_value, entries) => fetchPokemonIdsWithBuilds(entries),
+  // Local da Pokédex regional ("<jogo>|<local>"): os Pokémon que aparecem selvagens nele.
+  [LOCATION_FILTER]: (value, entries) => {
+    const [gameId, slug] = value.split('|');
+    return fetchGameLocations(gameId).then((locations) => locationPokemonIds(locations.find((l) => l.slug === slug), entries));
+  },
   // Com ou sem estatísticas de uso: a mesma lista de nomes da Smogon que marcava os cards.
   smogon: (value, entries) => fetchSmogonNames().then((names) => {
     const withStats = buildSmogonBadgeMap(entries, names);
@@ -67,6 +73,14 @@ export function usePokedexFilters(pokemonList) {
     setGameId(id);
     setDexSlug(null);
   }, []);
+
+  // O filtro de local é de um jogo da Pokédex regional: sai ao trocar de jogo ou voltar à Nacional.
+  useEffect(() => {
+    setActiveFilters((prev) => {
+      const kept = prev.filter((f) => f.type !== LOCATION_FILTER || (scope === 'regional' && f.value.startsWith(`${gameId}|`)));
+      return kept.length === prev.length ? prev : kept;
+    });
+  }, [scope, gameId]);
 
   // O fuzzy chega com a primeira busca; a busca em curso é refeita quando ele fica disponível.
   const [fuzzyReady, setFuzzyReady] = useState(false);

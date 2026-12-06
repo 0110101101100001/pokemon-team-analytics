@@ -151,8 +151,18 @@ export const FIXED_FILTERS = {
   ],
 };
 
+// Filtro "Local" da Pokédex regional: valor "<jogo>|<local>", resolvido pelos dados do jogo (usePokedexFilters).
+export const LOCATION_FILTER = 'location';
+
+/** O filtro de um local do jogo (`location` de services/gameLocations), com o nome em inglês na pílula. */
+export const locationFilter = (gameId, location) => ({
+  type: LOCATION_FILTER,
+  value: `${gameId}|${location.slug}`,
+  label: `Local: ${location.name}`,
+});
+
 // Tipos em que só um valor faz sentido por vez: escolher "Sem Gigantamax" substitui "Com Gigantamax".
-export const SINGLE_VALUE_FILTERS = new Set(['gmax', 'builds', 'smogon', 'gender']);
+export const SINGLE_VALUE_FILTERS = new Set(['gmax', 'builds', 'smogon', 'gender', LOCATION_FILTER]);
 // Um Pokémon tem no máximo dois tipos e o filtro exige todos: um terceiro tipo só esvaziaria a grade.
 export const MAX_TYPE_FILTERS = 2;
 
