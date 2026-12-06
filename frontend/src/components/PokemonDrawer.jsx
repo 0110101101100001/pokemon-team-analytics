@@ -173,6 +173,10 @@ function collectLearnset(moves, versionGroups) {
   return learnset.filter((entry) => !entry.reminder || !byLevel.has(entry.name));
 }
 
+// Na PokéAPI, o golpe aprendido ao evoluir vem "por nível" com nível 0. Na lista ele fica depois dos de nível 1.
+const EVOLUTION_LEVEL = 0;
+const levelOrder = (level) => (level == null ? Infinity : level === EVOLUTION_LEVEL ? 1.5 : level);
+
 // Fraquezas e resistências da forma, pela tabela de tipos do site (data/typeChart.js): sem pedir os tipos à PokéAPI.
 function typeEffectivenessOf(types) {
   const profile = defensiveProfile(types.map((t) => t.type.name));
@@ -784,7 +788,7 @@ export default function PokemonDrawer({
     const term = movesetSearch.trim().toLowerCase();
     return moveset
       .filter((m) => m.learn_method === activeLearnMethod && (!term || m.name.includes(term)))
-      .sort((a, b) => (a.level ?? Infinity) - (b.level ?? Infinity) || a.name.localeCompare(b.name));
+      .sort((a, b) => levelOrder(a.level) - levelOrder(b.level) || a.name.localeCompare(b.name));
   }, [moveset, activeLearnMethod, movesetSearch]);
   const byLevel = activeLearnMethod === 'level-up';
   const moveColumns = byLevel ? 8 : 7;
@@ -1309,7 +1313,9 @@ export default function PokemonDrawer({
                             <td className="whitespace-nowrap py-2.5 px-3 text-xs font-semibold text-umber">
                               {move.reminder ? (
                                 <abbr title="Só com o Move Reminder" className="no-underline">Rem.</abbr>
-                              ) : move.level > 0 ? `Nv. ${move.level}` : 'Inicial'}
+                              ) : move.level === EVOLUTION_LEVEL ? (
+                                <abbr title="Aprende ao evoluir" className="no-underline">Evo.</abbr>
+                              ) : `Nv. ${move.level}`}
                             </td>
                           )}
                           <td className="py-2.5 px-3">
