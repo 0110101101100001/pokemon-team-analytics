@@ -242,3 +242,37 @@ export function groupHeldByVersion(heldByPokemon) {
         .sort((a, b) => b.chance - a.chance || a.name.localeCompare(b.name)),
     }));
 }
+
+/**
+ * Junta aos jogos dos encontros os itens que o Pokémon selvagem segura (`held_items` do /pokemon da PokéAPI): em cada
+ * jogo, `heldItems` com a maior chance entre as versões e, quando só uma versão do par tem, "Só em ...". Só nos jogos
+ * com local de encontro: a PokéAPI dá o item em quase todos os jogos da espécie, também nos que ela não aparece
+ * selvagem (a Dragon Scale do Dratini em Emerald).
+ */
+export function withHeldItems(groups, heldItems) {
+  const byGroup = new Map();
+  for (const { item, version_details: details } of heldItems ?? []) {
+    for (const { rarity, version } of details) {
+      const meta = resolveVersion(version.name);
+      if (!byGroup.has(meta.key)) byGroup.set(meta.key, { ...meta, items: new Map() });
+      const group = byGroup.get(meta.key);
+      const held = group.items.get(item.name) ?? { name: item.name, chance: 0, versions: new Set() };
+      held.chance = Math.max(held.chance, rarity);
+      held.versions.add(version.name);
+      group.items.set(item.name, held);
+    }
+  }
+  const itemsOf = (meta) => [...meta.items.values()]
+    .map(({ versions, chance, name }) => ({
+      name,
+      chance,
+      rarity: rarityOf(chance),
+      exclusiveTo: versions.size < meta.versions.length ? [...versions].map((v) => resolveVersion(v).versionLabel) : null,
+    }))
+    .sort((a, b) => b.chance - a.chance || a.name.localeCompare(b.name));
+
+  return groups.map((group) => {
+    const meta = byGroup.get(group.key);
+    return { ...group, heldItems: meta ? itemsOf(meta) : [] };
+  });
+}

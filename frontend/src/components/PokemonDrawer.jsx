@@ -1162,7 +1162,7 @@ export default function PokemonDrawer({
               )}
             </SectionCard>
 
-            <PokemonEncounters pokemonId={detail.id} focusKey={encounterGame} />
+            <PokemonEncounters pokemonId={detail.id} heldItems={detail.held_items} onOpenItem={openItem} focusKey={encounterGame} />
           </>
         )}
 
