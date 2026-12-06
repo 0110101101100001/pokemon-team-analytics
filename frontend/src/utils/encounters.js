@@ -212,16 +212,22 @@ const idFromUrl = (url) => Number(url?.match(/\/(\d+)\/?$/)?.[1]);
  * Agrupa o `held_by_pokemon` de um item da PokéAPI por par de jogos, como os encontros: do mais antigo ao mais
  * recente. Em cada jogo, os Pokémon selvagens que seguram o item, com a maior chance entre as versões e, quando só
  * uma versão do par tem, "Só em ...". Formas de batalha (Mega, Gigantamax, Primal, Totem) ficam de fora.
+ * `wildByVersion` ({ versão: [ids] }, public/data/wild-by-version.json) tira quem não aparece selvagem na versão: a
+ * PokéAPI dá o item em quase todos os jogos da espécie. Versões sem encontros na PokéAPI (Scarlet/Violet...) não são
+ * filtradas.
  */
-export function groupHeldByVersion(heldByPokemon) {
+export function groupHeldByVersion(heldByPokemon, wildByVersion = null) {
+  const wild = new Map(Object.entries(wildByVersion ?? {}).map(([version, ids]) => [version, new Set(ids)]));
   const groups = new Map();
   for (const { pokemon, version_details: details } of heldByPokemon ?? []) {
     if (BATTLE_ONLY_FORM.test(pokemon.name)) continue;
+    const id = idFromUrl(pokemon.url);
     for (const { rarity, version } of details) {
+      if (wild.has(version.name) && !wild.get(version.name).has(id)) continue;
       const meta = resolveVersion(version.name);
       if (!groups.has(meta.key)) groups.set(meta.key, { ...meta, holders: new Map() });
       const group = groups.get(meta.key);
-      const holder = group.holders.get(pokemon.name) ?? { name: pokemon.name, id: idFromUrl(pokemon.url), chance: 0, versions: new Set() };
+      const holder = group.holders.get(pokemon.name) ?? { name: pokemon.name, id, chance: 0, versions: new Set() };
       holder.chance = Math.max(holder.chance, rarity);
       holder.versions.add(version.name);
       group.holders.set(pokemon.name, holder);

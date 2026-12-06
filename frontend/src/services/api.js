@@ -6,6 +6,7 @@ import { groupHeldByVersion } from '../utils/encounters';
 import { movePowerOf } from '../utils/movePower';
 import { SPRITES_BASE, spriteCdnUrl } from './sprites';
 import { tidyEffectText } from '../utils/effectText';
+import { fetchStaticJson } from './staticData';
 
 export { movePowerOf };
 
@@ -383,7 +384,7 @@ export async function fetchItemInfo(slug) {
     flingPower: data.fling_power ?? null,
     flingEffect: data.fling_effect?.name ?? null,
     attributes: (data.attributes ?? []).map((attribute) => attribute.name),
-    heldBy: groupHeldByVersion(data.held_by_pokemon),
+    heldBy: groupHeldByVersion(data.held_by_pokemon, await fetchStaticJson('wild-by-version.json').catch(() => null)),
     evolutions: await evolutionsByItem(data.name),
   };
 }
