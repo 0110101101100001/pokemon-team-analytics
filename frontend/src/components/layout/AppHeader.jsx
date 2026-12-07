@@ -16,8 +16,8 @@ import ErrorBoundary, { ModalErrorPanel } from '../ErrorBoundary';
 const AccountSettings = lazy(() => import('../account/AccountSettings'));
 
 /*
-  Marca, por tema (THEME_LOGOS em theme/themes.js): um <picture> só, com a logo completa (372 × 96, com 2x) do sm em
-  diante e a reduzida (emblema + "Smearglepedia", arquivo 3x de 300 × 64) no celular. A caixa tem altura fixa por
+  Marca, por tema (THEME_LOGOS em theme/themes.js): um <picture> só, com a logo completa (482 × 96, com 2x) do sm em
+  diante e a reduzida (emblema + "Smearglepedia", arquivo de cerca de 3x de 380 × 60) no celular. A caixa tem altura fixa por
   largura de tela e não muda ao recolher: o header recolhido só encolhe a logo com transform (e, onde ela sai para dar
   lugar à busca, com opacidade), então nada no layout se mexe durante a animação.
 */
@@ -107,6 +107,8 @@ function AppHeader({
     >
       <div className="header-bar lg:relative lg:isolate lg:z-10">
       <div aria-hidden="true" className="header-texture pointer-events-none absolute inset-0 -z-10" />
+      {/* Encaixe das decorações dos temas especiais (ThemeFx) dentro do papel do header: atrás do conteúdo. */}
+      <div aria-hidden="true" data-fx-slot="inside" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" />
       {/* Respingos no creme da logo, só nas bordas livres: nunca atrás da logo, de texto ou da busca. Somem no celular. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden md:block">
         <PaintSpeckle variant={0} className="absolute -top-1 left-0 h-8 w-8 -translate-x-1/3 opacity-40" />
@@ -159,7 +161,11 @@ function AppHeader({
         </div>
 
       </div>
-      <InkEdge className="absolute left-0 top-full -mt-px" />
+      {/* z negativo: a borda e as decorações dela ficam atrás do conteúdo do header (logo, abas, busca). */}
+      <InkEdge className="absolute left-0 top-full -mt-px z-[-2]" />
+      {/* Encaixe das decorações da borda de baixo (pisca-pisca, ovos, onda, wireframe): ThemeFx. Na frente do papel
+          rasgado e atrás do conteúdo, para o fio das luzes nunca passar sobre a logo ou a busca no header compacto. */}
+      <div aria-hidden="true" data-fx-slot="edge" className="pointer-events-none absolute inset-x-0 top-full z-[-1] -mt-px h-0" />
       </div>
 
       {/* Toolbar da seção: some inteira quando a seção não tem filtros. */}

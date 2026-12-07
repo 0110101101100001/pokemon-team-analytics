@@ -1,8 +1,9 @@
 import { memo, useRef } from 'react';
 import { Check } from 'lucide-react';
 import PokemonTypeBadge from '../PokemonTypeBadge';
-import { DEFAULT_THEME, THEMES, THEME_GROUPS, prefetchThemeLogos } from '../../theme/themes';
-import { SPRITES_BASE } from '../../services/api';
+import { DEFAULT_THEME, MODE_LABELS, THEMES, THEME_GROUPS, fxFor, prefetchThemeLogos } from '../../theme/themes';
+import ThemeSprite from '../ThemeSprite';
+import { setThemeFxEnabled, useThemeFxEnabled } from '../../theme/themeFxPreference';
 import { formatSlug } from '../../utils/filters';
 import { ChoiceGroup, SaveStatus, Toggle } from './settingsUi';
 import { FONT_SCALES } from '../../preferences/preferences';
@@ -11,9 +12,6 @@ import { setDataSaver, useDataSaver } from '../../hooks/useDataSaver';
 
 // A faixa de cores da prévia: os seis papéis da paleta, lidos do próprio tema.
 const SWATCHES = ['bg', 'surface', 'border', 'ink', 'accent', 'secondary'];
-
-// Sprite da prévia: o mesmo da grade da Pokédex (ou o shiny, no Darkrai Shiny).
-const previewSprite = ({ number, shiny }) => `${SPRITES_BASE}/pokemon/${shiny ? 'shiny/' : ''}${number}.png`;
 
 /**
  * Prévia em miniatura, com o Pokémon do próprio tema. O data-theme no cartão faz os tokens valerem a paleta
@@ -25,30 +23,22 @@ function ThemePreview({ theme }) {
     <span aria-hidden="true" className="block overflow-hidden rounded-sm border border-line bg-bg">
       <span className="flex items-center justify-between bg-header px-2 py-1.5">
         <span className="font-serif text-[13px] font-bold text-header-ink">Smearglepedia</span>
-        <span className="rounded-sm bg-accent-fill px-1.5 py-0.5 text-xs font-semibold leading-none text-accent-on">Entrar</span>
+        <span className="theme-preview-cta rounded-sm bg-accent-fill px-1.5 py-0.5 text-xs font-semibold leading-none text-accent-on">Entrar</span>
       </span>
       <span className="block p-2">
         <span className="flex items-center gap-2 rounded-sm border border-ink bg-surface py-1 pl-2 pr-1 shadow-hard-sm">
           <span className="min-w-0 flex-1">
             <span className="block font-mono text-xs text-ink-soft">
-              Nº {String(pokemon.number).padStart(4, '0')}{pokemon.shiny ? ' · shiny' : ''}
+              Nº {pokemon.number ? String(pokemon.number).padStart(4, '0') : '????'}{pokemon.shiny ? ' · shiny' : ''}
             </span>
-            <span className="block truncate font-serif text-sm font-bold leading-tight text-ink">{formatSlug(pokemon.species ?? theme.id)}</span>
+            <span className="block truncate font-serif text-sm font-bold leading-tight text-ink">{pokemon.label ?? formatSlug(pokemon.species ?? theme.id)}</span>
             <span className="mt-1 flex gap-1">
               {pokemon.types.map((type) => (
                 <PokemonTypeBadge key={type} type={type} className="!px-1 !py-0.5 !text-xs" />
               ))}
             </span>
           </span>
-          <img
-            src={previewSprite(pokemon)}
-            alt=""
-            width={48}
-            height={48}
-            loading="lazy"
-            decoding="async"
-            className="h-12 w-12 shrink-0 object-contain [image-rendering:pixelated]"
-          />
+          <ThemeSprite theme={theme} size={48} />
         </span>
       </span>
       <span className="flex h-2.5">
@@ -56,6 +46,11 @@ function ThemePreview({ theme }) {
       </span>
     </span>
   );
+}
+
+// As logos do tema baixam no hover ou no foco: na troca, nada chega atrasado.
+function prefetchTheme(id) {
+  prefetchThemeLogos(id);
 }
 
 const ThemeCard = memo(function ThemeCard({ theme, checked, onChoose, cardRef }) {
@@ -67,10 +62,11 @@ const ThemeCard = memo(function ThemeCard({ theme, checked, onChoose, cardRef })
       aria-checked={checked}
       tabIndex={checked ? 0 : -1}
       data-theme={theme.id}
+      aria-label={`${theme.name} — ${MODE_LABELS[theme.mode]}`}
       onClick={() => onChoose(theme.id)}
       // As logos do tema começam a baixar antes do clique: a troca do header sai sem buraco.
-      onMouseEnter={() => prefetchThemeLogos(theme.id)}
-      onFocus={() => prefetchThemeLogos(theme.id)}
+      onMouseEnter={() => prefetchTheme(theme.id)}
+      onFocus={() => prefetchTheme(theme.id)}
       className={`relative flex cursor-pointer flex-col gap-2 rounded-md border-2 bg-surface p-2 text-left text-ink transition-colors ${
         checked ? 'border-accent-text' : 'border-line hover:border-line-strong'
       }`}
@@ -99,10 +95,10 @@ const ThemeCard = memo(function ThemeCard({ theme, checked, onChoose, cardRef })
 });
 
 const NEXT_KEYS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-// As setas seguem a ordem da tela: os claros, depois os escuros.
+// As setas seguem a ordem da tela: os claros, os escuros e os especiais.
 const ORDERED = THEME_GROUPS.flatMap((group) => THEMES.filter((candidate) => candidate.group === group.id));
 
-/** "Tema do site": um radiogroup com os dois grupos; as setas andam pelos dezesseis temas e já escolhem. */
+/** "Tema do site": um radiogroup com os três grupos; as setas andam pelos 19 temas e já escolhem. */
 function AppearancePanel({ theme, onChooseTheme }) {
   const cards = useRef(new Map());
 
@@ -142,9 +138,25 @@ function AppearancePanel({ theme, onChooseTheme }) {
             </div>
           ))}
         </div>
+        {fxFor(theme) && <ThemeFxToggle />}
       </section>
       <AccessibilitySection />
       <MotionAndDataSection />
+    </div>
+  );
+}
+
+/** Só com um tema especial ativo: liga ou desliga as decorações animadas dele (fica neste navegador). */
+function ThemeFxToggle() {
+  const enabled = useThemeFxEnabled();
+  return (
+    <div className="mt-5">
+      <Toggle
+        label="Efeitos do tema"
+        description="Neve, luzes, ovos e ondas do tema especial. Desligado, o tema fica só com as cores, sem nada se mexendo. Vale só para este aparelho."
+        checked={enabled}
+        onChange={setThemeFxEnabled}
+      />
     </div>
   );
 }

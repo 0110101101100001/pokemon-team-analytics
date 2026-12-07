@@ -1,15 +1,17 @@
 /*
-  Os dezesseis temas, em um objeto só: id, nome, grupo (claro ou escuro), o Pokémon da prévia e os arquivos de logo em public/.
+  Os 19 temas, em um objeto só: id, nome, grupo (claro, escuro ou especial), modo (claro ou escuro), o Pokémon da
+  prévia, o sprite e os arquivos de logo em public/. Os três especiais têm ainda `fx` (a decoração animada de
+  ThemeFx); além da cor, mudam textura e enfeites (themes-personality.css).
   As cores moram em themes.css (a fonte única); a lista de ids se repete no script do <head> de index.html,
   que roda antes de qualquer módulo. O nome do arquivo de logo é a fonte da verdade: o Darkrai usa os de
-  "darkraishiny". As completas de 372 × 96 saem de design/logos pelo scripts/build-logos.mjs, que também gera as WebP
+  "darkraishiny". Todas saem das artes em design/logos-2026 pelo scripts/build-logos.mjs, que também gera as WebP
   (o formato usado) a partir dos PNG.
 */
 export const DEFAULT_THEME = 'smeargle';
 
-// Tamanhos exibidos das logos (os mesmos em todos os temas); a reduzida é um arquivo 3x.
-export const LOGO_SIZE = { width: 372, height: 96 };
-export const REDUCED_LOGO_SIZE = { width: 300, height: 64 };
+// Tamanhos exibidos das logos (os mesmos em todos os temas); a reduzida é um arquivo de cerca de 3x.
+export const LOGO_SIZE = { width: 495, height: 96 };
+export const REDUCED_LOGO_SIZE = { width: 377, height: 60 };
 
 const logos = (file) => ({
   logo: { src: `/logo-${file}.webp`, src2x: `/logo-${file}@2x.webp`, ...LOGO_SIZE },
@@ -18,7 +20,19 @@ const logos = (file) => ({
 
 // `pokemon` é quem aparece na prévia do tema (Configurações → Aparência): número da Pokédex, tipos, se é shiny e o
 // nome da espécie quando ele não é o id do tema (ninetales-shiny mostra "Ninetales").
+// `label` substitui o nome quando ele não sai de um id (Ventos e Ondas mostra os três iniciais).
+// `number` é null quando não há número na Pokédex (o Digimon do 1º de abril e os iniciais da geração 10).
 const pokemon = (number, types, shiny = false, species = null) => ({ number, types, shiny, species });
+
+/*
+  Sprite do tema (prévia do seletor e onde mais aparecer o Pokémon do tema): um destes formatos, nunca um id solto
+  no componente.
+    { pokeapiId, shiny? }  pixel art da PokeAPI pelo número;
+    { src, aspect? } | { srcs }   arquivos locais em public/sprites/temas/ (srcs: lado a lado; aspect: largura/altura
+                           de uma imagem larga, como a dos três iniciais).
+  Sem `sprite`, o tema usa o número do `pokemon` (abaixo, em THEMES).
+*/
+const LOCAL_SPRITES = '/sprites/temas';
 
 export const THEMES = [
   {
@@ -70,14 +84,49 @@ export const THEMES = [
   {
     id: 'maushold', name: 'Maushold', group: 'light', pokemon: pokemon(925, ['normal']), ...logos('maushold'),
   },
-];
+  // Especiais: o grupo é "especial" e o modo vem à parte.
+  {
+    id: 'delibird', name: 'Natal · Delibird', group: 'especial', mode: 'light', fx: 'natal',
+    pokemon: pokemon(225, ['ice', 'flying'], false, 'delibird'), ...logos('delibird'),
+  },
+  {
+    id: 'scorbunny', name: 'Páscoa · Scorbunny', group: 'especial', mode: 'light', fx: 'pascoa',
+    pokemon: pokemon(813, ['fire'], false, 'scorbunny'), ...logos('scorbunny'),
+  },
+  {
+    id: 'ventos-ondas', name: 'Ventos e Ondas', group: 'especial', mode: 'light', fx: 'ondas',
+    // Browt, Pombon e Gecqua são da geração 10 e ainda não estão na PokeAPI: arquivos locais, os três lado a lado.
+    pokemon: { ...pokemon(null, ['grass', 'fire', 'water']), label: 'Browt · Pombon · Gecqua' },
+    // Uma imagem só com os três iniciais (Browt, Pombon e Gecqua), recortada: 234 × 86.
+    sprite: { src: `${LOCAL_SPRITES}/ventos-ondas.png`, aspect: 234 / 86 },
+    ...logos('ventos-ondas'),
+  },
+].map((theme) => ({
+  mode: theme.group,
+  sprite: { pokeapiId: theme.pokemon.number, shiny: theme.pokemon.shiny },
+  ...theme,
+}));
+
+/** URLs do sprite de um tema (uma ou mais), se é pixel art e a proporção (largura/altura) de cada imagem; `base` é o endereço dos sprites da PokeAPI. */
+export function themeSpriteSources(theme, base) {
+  const { sprite } = theme;
+  if (sprite.srcs) return { srcs: sprite.srcs, pixelated: Boolean(sprite.pixelated), aspect: 1 };
+  if (sprite.src) return { srcs: [sprite.src], pixelated: Boolean(sprite.pixelated), aspect: sprite.aspect ?? 1 };
+  return { srcs: [`${base}/pokemon/${sprite.shiny ? 'shiny/' : ''}${sprite.pokeapiId}.png`], pixelated: true, aspect: 1 };
+}
 
 export const THEME_IDS = THEMES.map((theme) => theme.id);
 
 export const THEME_GROUPS = [
   { id: 'light', label: 'Modo claro' },
   { id: 'dark', label: 'Modo escuro' },
+  { id: 'especial', label: 'Especiais' },
 ];
+
+export const MODE_LABELS = { light: 'modo claro', dark: 'modo escuro' };
+
+/** Decoração animada do tema (ThemeFx), ou null nos 16 temas só de cor. */
+export const fxFor = (theme) => THEMES.find((candidate) => candidate.id === theme)?.fx ?? null;
 
 export const isThemeId = (value) => THEME_IDS.includes(value);
 

@@ -1,0 +1,104 @@
+/*
+  Personalidade dos três temas especiais: textura e enfeites, além da cor de themes.css. O formato é o
+  mesmo em todos os 19 temas (cantos, botões, chips e cards do layout padrão), e as fontes também: nenhum especial
+  muda raios nem tipografia.
+  Os tokens têm valor neutro (= o visual de sempre) no :root e em qualquer [data-theme]; só os especiais os mudam,
+  então os 16 temas só de cor não mudam. Nada aqui mexe em font-size, padding ou espaçamento: trocar de tema não
+  desloca o layout.
+
+  Os seletores daqui usam aspas duplas ([data-theme="..."]) de propósito: o teste themes.test.js lê a lista de ids
+  de themes.css pelas aspas simples, e esta folha não pode entrar nela.
+
+  Tokens (quem lê):
+    --card-border, --card-shadow      contorno e sombra de .print-card e .paper-card (--card-shadow-hover no hover)
+    --card-deco                       o ::before do card (faixa no topo); none = sem enfeite
+    --page-texture (+ -size, -position, -repeat)           duas camadas a mais no fundo do <body>
+*/
+
+:root,
+:where([data-theme]) {
+  --card-border: 1.5px solid var(--ink);
+  --card-shadow: var(--shadow-hard-md);
+  --card-shadow-hover: var(--card-shadow);
+  --card-deco: none;
+  --page-texture: none, none;
+  --page-texture-size: auto, auto;
+  --page-texture-position: 0 0, 0 0;
+  --page-texture-repeat: repeat, repeat;
+}
+
+/* ---------- Natal · Delibird ---------- */
+[data-theme="delibird"] {
+  /* Bengala de Natal: listras a 45° de 8px, no vermelho do tema e branco. */
+  --card-deco: repeating-linear-gradient(45deg, var(--accent) 0 8px, #ffffff 8px 16px);
+  /* Flocos parados e esparsos (a neve que cai é do ThemeFx). */
+  --page-texture:
+    radial-gradient(circle at 18% 22%, color-mix(in srgb, #b9cde3 6%, transparent) 3px, transparent 3.5px),
+    radial-gradient(circle at 70% 64%, color-mix(in srgb, #b9cde3 6%, transparent) 2px, transparent 2.5px);
+  --page-texture-size: 160px 160px, 110px 110px;
+}
+
+/* ---------- Páscoa · Scorbunny ---------- */
+[data-theme="scorbunny"] {
+  /* Bolinhas pastel (rosa, verde e azul a 8%) num ladrilho de 48px. */
+  --page-texture:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill-opacity='0.08'%3E%3Ccircle cx='12' cy='12' r='4' fill='%23f38fb9'/%3E%3Ccircle cx='36' cy='36' r='4' fill='%235fcfa6'/%3E%3Ccircle cx='36' cy='12' r='4' fill='%238ec9f5'/%3E%3C/g%3E%3C/svg%3E"),
+    none;
+  --page-texture-size: 48px 48px, auto;
+}
+
+/* ---------- Ventos e Ondas ---------- */
+[data-theme="ventos-ondas"] {
+  /* Faixa tricolor dos iniciais: Browt, Pombon e Gecqua. */
+  --card-deco: linear-gradient(90deg, #8cd04a 0 33.34%, #f08a2c 33.34% 66.67%, #3aa0e0 66.67%);
+  /* Onda clara no rodapé da página. */
+  --page-texture:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'%3E%3Cpath fill='%23e3f2fa' d='M0 18 Q30 6 60 18 T120 18 V48 H0Z'/%3E%3C/svg%3E"),
+    none;
+  --page-texture-size: 120px 48px, auto;
+  --page-texture-position: 0 100%, 0 0;
+  --page-texture-repeat: repeat-x, repeat;
+}
+
+/*
+  Regras só dos especiais. Ficam fora de @layer, então valem sobre os componentes (@layer components) sem
+  !important. Cards e botões leem os tokens direto no index.css (.print-card, .paper-card, .btn-action).
+  Sempre duas camadas em --page-texture: o <body> casa tamanho, posição e repetição camada a camada.
+*/
+
+/* O enfeite do topo (faixa de 4px), só onde o tema define um. */
+:is([data-theme="delibird"], [data-theme="ventos-ondas"]) :is(.print-card, .paper-card)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  border-radius: calc(var(--radius-md) - 1.5px) calc(var(--radius-md) - 1.5px) 0 0;
+  background: var(--card-deco);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Delibird: seleção no vermelho do tema, texto branco. */
+[data-theme="delibird"] ::selection {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* Scorbunny: chips de tipo com contorno. */
+[data-theme="scorbunny"] .type-chip {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+/* Ventos e Ondas: separadores viram uma onda. */
+[data-theme="ventos-ondas"] hr {
+  height: 8px;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath fill='none' stroke='%23b2cfe0' stroke-width='1.5' d='M0 4 Q10 0 20 4 T40 4'/%3E%3C/svg%3E") 0 50% / 40px 8px repeat-x;
+}
+
+/* A prévia do seletor tem um "Entrar" preenchido dentro do header: no vermelho do Delibird e do Scorbunny ele some. */
+:is([data-theme="delibird"], [data-theme="scorbunny"]) .theme-preview-cta {
+  background-color: transparent;
+  color: var(--header-ink);
+  box-shadow: inset 0 0 0 1.5px var(--header-ink);
+}

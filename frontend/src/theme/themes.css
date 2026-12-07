@@ -483,6 +483,93 @@
   --type-fairy-text: #ffffff;
 }
 
+
+/*
+  Os três temas especiais (tabela do brief, contraste já conferido). Além da paleta, mudam textura e enfeites
+  (themes-personality.css); as decorações animadas ficam em ThemeFx.
+*/
+[data-theme='delibird'] {
+  color-scheme: light;
+  --bg: #fbf7f2;
+  --surface: #ffffff;
+  --border: #dcc2b8;
+  --ink: #2a1f1f;
+  --accent: #b0262e;
+  --secondary: #2b7a4b; /* só para ícones, coração e sublinhados: nunca em texto */
+  --header: #c3343b;
+  --accent-fill: #b0262e;
+  --on-accent: #ffffff;
+  --hover-mix: #000000; /* o hover do botão se afasta da cor do texto dele */
+  --accent-text: #b0262e;
+  --secondary-icon: #2b7a4b;
+  --header-ink: #fffaf3;
+  --header-underline: #f4c95d; /* sublinhado do item ativo do header: ≥3:1 com o header, não é texto */
+  --header-tone: none;
+  --shadow-base: var(--ink);
+  --shadow-alpha: 80%;
+  --decor-opacity: 1;
+  --wash-strong: 22%;
+  --wash-soft: 12%;
+  --chip-edge: transparent;
+  --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
+}
+
+[data-theme='scorbunny'] {
+  color-scheme: light;
+  --bg: #fff8f1;
+  --surface: #ffffff;
+  --border: #e9c6b4;
+  --ink: #3a231c;
+  --accent: #c4402a;
+  --secondary: #b97800; /* só para ícones, coração e sublinhados: nunca em texto */
+  --header: #c9452b;
+  --accent-fill: #c4402a;
+  --on-accent: #ffffff;
+  --hover-mix: #000000; /* o hover do botão se afasta da cor do texto dele */
+  --accent-text: #c4402a;
+  --secondary-icon: #b97800;
+  --header-ink: #fffaf3;
+  --header-underline: #ffe7a0; /* sublinhado do item ativo do header: ≥3:1 com o header, não é texto */
+  --header-tone: none;
+  --shadow-base: var(--ink);
+  --shadow-alpha: 80%;
+  --decor-opacity: 1;
+  --wash-strong: 22%;
+  --wash-soft: 12%;
+  --chip-edge: transparent;
+  --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
+  /* Texto claro sobre o vermelho do header fica em 4,63:1: o placeholder usa a cor cheia e se distingue pelo itálico. */
+  --header-placeholder-tone: var(--header-ink);
+}
+
+[data-theme='ventos-ondas'] {
+  color-scheme: light;
+  --bg: #f3f9fc;
+  --surface: #ffffff;
+  --border: #b2cfe0;
+  --ink: #1b3346;
+  --accent: #1f6fa6;
+  --secondary: #d0690f; /* só para ícones, coração e sublinhados: nunca em texto */
+  --header: #2a78ad;
+  --accent-fill: #1f6fa6;
+  --on-accent: #ffffff;
+  --hover-mix: #000000; /* o hover do botão se afasta da cor do texto dele */
+  --accent-text: #1f6fa6;
+  --secondary-icon: #d0690f;
+  --header-ink: #ffffff;
+  --header-underline: #c4f07a; /* sublinhado do item ativo do header: ≥3:1 com o header, não é texto */
+  --header-tone: none;
+  --shadow-base: var(--ink);
+  --shadow-alpha: 80%;
+  --decor-opacity: 1;
+  --wash-strong: 22%;
+  --wash-soft: 12%;
+  --chip-edge: transparent;
+  --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
+  /* Branco sobre o azul do header fica em 4,79:1: o placeholder usa a cor cheia e se distingue pelo itálico. */
+  --header-placeholder-tone: var(--header-ink);
+}
+
 /*
   Derivados, iguais para todos os temas. Textos derivados têm contraste medido no teste (≥4,5 sobre bg e surface);
   bordas fortes, ≥3. As cores com matiz fixo (erro, magenta) se misturam à tinta do tema: escurecem nos temas

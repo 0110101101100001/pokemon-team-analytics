@@ -8,6 +8,15 @@ export const css = stripComments(readFileSync(fileURLToPath(new URL('./themes.cs
 export const html = readFileSync(fileURLToPath(new URL('../../index.html', import.meta.url)), 'utf8');
 // Cores de tipo e apelidos (paint-*, ochre-deep…) moram no :root de index.css, iguais em todos os temas.
 const indexCss = stripComments(readFileSync(fileURLToPath(new URL('../index.css', import.meta.url)), 'utf8'));
+// Cores de tipo por tema fora de themes.css (os três especiais), com seletor de aspas duplas.
+export const typeColorsCss = stripComments(readFileSync(fileURLToPath(new URL('../styles/type-colors.css', import.meta.url)), 'utf8'));
+
+/** Tokens do bloco [data-theme="id"] de type-colors.css, ou {} se o tema não tem um. */
+export function typeColorsOf(id) {
+  const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = typeColorsCss.match(new RegExp(`\\[data-theme="${escaped}"\\]\\s*\\{([^}]*)\\}`));
+  return match ? declarations(match[1]) : {};
+}
 
 function declarations(body) {
   const tokens = {};
@@ -24,7 +33,7 @@ export function block(selector) {
 const derived = block('[data-theme] ');
 // O primeiro bloco do :root em index.css (`:root, [data-theme] { ... }`), onde moram as cores de tipo.
 const rootIndex = declarations(indexCss.match(/:root,?[^{]*\{([^}]*)\}/)[1]);
-export const paletteOf = (id) => ({ ...rootIndex, ...derived, ...block(`[data-theme='${id}']`) });
+export const paletteOf = (id) => ({ ...rootIndex, ...derived, ...block(`[data-theme='${id}']`), ...typeColorsOf(id) });
 
 const hexToRgb = (hex) => {
   const value = hex.replace('#', '');

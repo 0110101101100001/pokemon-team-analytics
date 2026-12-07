@@ -10,6 +10,7 @@ import CompareSelectionBar from "./components/compare/CompareSelectionBar";
 import Toast from "./components/Toast";
 import BlobDefs from "./components/BlobDefs";
 import AppHeader from "./components/layout/AppHeader";
+import ThemeFx from "./components/ThemeFx";
 import SmeargleLoader from "./components/SmeargleLoader";
 import BrushLoader from "./components/BrushLoader";
 import PokemonSheet, { loadPokemonDrawer } from "./components/PokemonSheet";
@@ -514,6 +515,8 @@ export default function App() {
           <SearchButton onClick={openSearch} />
           <AboutButton onClick={openAbout} />
         </AppHeader>
+        {/* Decorações animadas dos temas especiais; depois do header, cujos encaixes ela usa. Nos outros temas, nada. */}
+        <ThemeFx />
 
         {/*
           Sem manchas soltas nas margens: elas eram cortadas pelos cards e criavam rolagem horizontal a 1280px.

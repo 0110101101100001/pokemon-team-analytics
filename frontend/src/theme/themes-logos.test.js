@@ -35,8 +35,8 @@ async function expectWebpLike(src) {
 describe.each(THEME_IDS)('logos do tema %s', (id) => {
   const { logo, reducedLogo } = THEME_LOGOS[id];
 
-  it('logo completa: 1x de 372 × 96 e 2x de 744 × 192, com alfa', () => {
-    expect(logo.src).toMatch(/^\/logo-[a-z]+\.webp$/);
+  it('logo completa: 1x de 495 × 96 e 2x de 990 × 192, com alfa', () => {
+    expect(logo.src).toMatch(/^\/logo-[a-z-]+\.webp$/);
     expect(pngInfo(pngOf(logo.src)), logo.src).toEqual({ png: true, ...LOGO_SIZE, alpha: true });
     expect(pngInfo(pngOf(logo.src2x)), logo.src2x).toEqual({ png: true, width: LOGO_SIZE.width * 2, height: LOGO_SIZE.height * 2, alpha: true });
   });
@@ -45,14 +45,14 @@ describe.each(THEME_IDS)('logos do tema %s', (id) => {
     for (const src of [logo.src, logo.src2x, reducedLogo.src]) await expectWebpLike(src);
   });
 
-  it('logo reduzida: logo-reduzida-<id>.png com alfa e proporção 300:64 (±1%)', () => {
-    expect(reducedLogo.src).toMatch(/^\/logo-reduzida-[a-z]+\.webp$/);
+  it('logo reduzida: logo-reduzida-<id>.png com alfa e proporção 377:60 (±1%)', () => {
+    expect(reducedLogo.src).toMatch(/^\/logo-reduzida-[a-z-]+\.webp$/);
     const info = pngInfo(pngOf(reducedLogo.src));
     expect(info, reducedLogo.src).not.toBeNull();
     expect(info.png && info.alpha).toBe(true);
     const ratio = (info.width / info.height) / (REDUCED_LOGO_SIZE.width / REDUCED_LOGO_SIZE.height);
     expect(Math.abs(ratio - 1)).toBeLessThanOrEqual(0.01);
-    // O arquivo é a versão 3x do tamanho exibido.
+    // O arquivo tem pelo menos 2x do tamanho exibido.
     expect(info.width).toBeGreaterThanOrEqual(REDUCED_LOGO_SIZE.width * 2);
   });
 });

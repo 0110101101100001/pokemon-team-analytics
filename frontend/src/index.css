@@ -1,4 +1,7 @@
 @import './theme/themes.css';
+@import './theme/themes-personality.css';
+@import './theme/theme-fx.css';
+@import './styles/type-colors.css';
 
 @tailwind base;
 @tailwind components;
@@ -10,8 +13,12 @@
 */
 
 @layer base {
-  :root,
-  [data-theme] {
+  /*
+    Especificidade zero (:where): o Tailwind 3 compila @layer base para CSS comum, depois das folhas importadas no
+    topo (themes.css, themes-personality.css, type-colors.css). Sem o :where, este bloco ganhava dos overrides por
+    tema com a mesma especificidade (as cores de tipo do Aggron, por exemplo).
+  */
+  :where(:root, [data-theme]) {
     /*
       Os nomes antigos das tintas, agora apelidos dos tokens de tema (src/theme/themes.css). O tailwind.config.js
       faz o mesmo mapeamento para as classes utilitárias.
@@ -131,14 +138,17 @@
       (nada fixo para repintar). A retícula alterna duas grades deslocadas, como a trama de uma impressão.
     */
     background-image:
+      /* Duas camadas de textura dos temas especiais (themes-personality.css); none nos outros. */
+      var(--page-texture),
       radial-gradient(circle, var(--dot) 1.2px, transparent 1.8px),
       radial-gradient(circle, color-mix(in srgb, var(--dot) 55%, transparent) 1.2px, transparent 1.8px),
       var(--paper-grain),
       radial-gradient(ellipse 60% 40% at 0% 0%, color-mix(in srgb, var(--secondary) 8%, transparent), transparent 70%),
       radial-gradient(ellipse 50% 35% at 100% 100%, color-mix(in srgb, var(--section-wash) var(--wash-strong), transparent), transparent 70%),
       radial-gradient(ellipse 35% 25% at 85% 8%, color-mix(in srgb, var(--section-wash) var(--wash-soft), transparent), transparent 70%);
-    background-size: 11px 11px, 11px 11px, 220px 220px, 100% 100%, 100% 100%, 100% 100%;
-    background-position: 0 0, 5.5px 5.5px, 0 0, 0 0, 0 0, 0 0;
+    background-size: var(--page-texture-size), 11px 11px, 11px 11px, 220px 220px, 100% 100%, 100% 100%, 100% 100%;
+    background-position: var(--page-texture-position), 0 0, 5.5px 5.5px, 0 0, 0 0, 0 0, 0 0;
+    background-repeat: var(--page-texture-repeat), repeat, repeat, repeat, repeat, repeat, repeat;
   }
 
   /*
@@ -288,12 +298,12 @@
   */
   .paper-card {
     position: relative;
-    border: 1.5px solid var(--ink);
+    border: var(--card-border); /* tokens de themes-personality.css */
     border-radius: var(--radius-md);
     background-color: var(--surface);
     background-image: var(--paper-grain);
     background-size: 220px 220px;
-    box-shadow: var(--shadow-hard-md);
+    box-shadow: var(--card-shadow);
   }
 
   /* Sublinhado de marcador sob uma anotação, no secondary do tema (a cor não cabe num data URI fixo). */
@@ -1000,12 +1010,12 @@
 @layer components {
   .print-card {
     position: relative;
-    border: 1.5px solid var(--ink);
+    border: var(--card-border); /* tokens de themes-personality.css */
     border-radius: var(--radius-md);
     background-color: var(--surface);
     background-image: var(--paper-grain);
     background-size: 220px 220px;
-    box-shadow: var(--shadow-hard-md);
+    box-shadow: var(--card-shadow);
     transition: transform 0.18s ease-out, box-shadow 0.18s ease-out, border-color 0.18s ease-out;
   }
 
@@ -1014,7 +1024,7 @@
   .print-card:has(> button:focus-visible) {
     transform: translateY(-2px);
     border-color: var(--accent);
-    box-shadow: var(--shadow-hard-md);
+    box-shadow: var(--card-shadow-hover);
   }
 
   /* Foco por teclado no botão que abre a ficha (esticado sobre o card): o contorno vai no card inteiro. */

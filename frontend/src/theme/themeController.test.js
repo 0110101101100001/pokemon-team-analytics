@@ -33,7 +33,7 @@ function setup({ stored, saved = {}, saveError = null } = {}) {
 
 describe('readStoredTheme', () => {
   it('id inválido no localStorage cai para smeargle', () => {
-    expect(readStoredTheme(fakeStorage({ [THEME_STORAGE_KEY]: 'mewtwo' }))).toBe('smeargle');
+    expect(readStoredTheme(fakeStorage({ [THEME_STORAGE_KEY]: 'missingno' }))).toBe('smeargle');
     expect(readStoredTheme(fakeStorage({ [THEME_STORAGE_KEY]: '' }))).toBe('smeargle');
     expect(readStoredTheme(fakeStorage())).toBe('smeargle');
   });
@@ -91,6 +91,19 @@ describe('createThemeController', () => {
     expect(storage.getItem(THEME_STORAGE_KEY)).toBeNull();
   });
 
+  it('banco sem o id (CHECK, 23514) mantém o tema aplicado e só avisa', async () => {
+    const error = Object.assign(new Error('violates check constraint'), { code: '23514' });
+    const { controller, root, storage, onSaveError } = setup({ saved: { a: 'groudon' }, saveError: error });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await controller.restore('a');
+    await expect(controller.choose('delibird')).resolves.toBe(false);
+    expect(root.dataset.theme).toBe('delibird');
+    expect(storage.getItem(THEME_STORAGE_KEY)).toBe('delibird');
+    expect(onSaveError).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+
   it('logout limpa a chave e volta ao smeargle', async () => {
     const { controller, root, storage } = setup({ saved: { a: 'groudon' } });
     await controller.restore('a');
@@ -128,7 +141,7 @@ describe('createThemeController', () => {
   it('id inválido na escolha é recusado', async () => {
     const { controller, api } = setup();
     await controller.restore('a');
-    await expect(controller.choose('mewtwo')).resolves.toBe(false);
+    await expect(controller.choose('missingno')).resolves.toBe(false);
     expect(api.save).not.toHaveBeenCalled();
   });
 

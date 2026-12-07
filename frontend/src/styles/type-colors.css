@@ -1,0 +1,75 @@
+/*
+  Cores de tipo por tema. O conjunto padrão fica em index.css (--type-<tipo> e --type-<tipo>-text, @layer base); os
+  temas que mudam alguma cor as redefinem em themes.css ou aqui. Esta folha fica fora de @layer, então vale sobre o
+  padrão. Abaixo, os três temas especiais, com os hex da tabela de contraste; o texto leva o nome que o site usa
+  ("-text").
+*/
+
+/* Selos de tipo dos 3 temas especiais.
+   Mesmos conjuntos dos temas atuais (claro/escuro) + overrides indicados. Todos os pares >= 4,5:1. */
+
+/* delibird (claro): Fogo mais alaranjado e Lutador cor de ferrugem, longe do vermelho natalino */
+[data-theme="delibird"] {
+  --type-normal: #6b6a5a;  --type-normal-text: #ffffff;
+  --type-fire: #c74d1f;  --type-fire-text: #ffffff;
+  --type-water: #2f62b8;  --type-water-text: #ffffff;
+  --type-grass: #3f7d2c;  --type-grass-text: #ffffff;
+  --type-electric: #8a6a00;  --type-electric-text: #ffffff;
+  --type-ice: #25777e;  --type-ice-text: #ffffff;
+  --type-fighting: #8a3510;  --type-fighting-text: #ffffff;
+  --type-poison: #7e3a8f;  --type-poison-text: #ffffff;
+  --type-ground: #85602d;  --type-ground-text: #ffffff;
+  --type-flying: #5468ad;  --type-flying-text: #ffffff;
+  --type-psychic: #bb3866;  --type-psychic-text: #ffffff;
+  --type-bug: #5a7413;  --type-bug-text: #ffffff;
+  --type-rock: #79672a;  --type-rock-text: #ffffff;
+  --type-ghost: #5a4a86;  --type-ghost-text: #ffffff;
+  --type-dragon: #4f3bb3;  --type-dragon-text: #ffffff;
+  --type-dark: #4e4038;  --type-dark-text: #ffffff;
+  --type-steel: #5a6b7c;  --type-steel-text: #ffffff;
+  --type-fairy: #ab4a80;  --type-fairy-text: #ffffff;
+}
+
+/* scorbunny (claro): Fogo laranja-queimado e Lutador mais escuro, longe do vermelho do Scorbunny */
+[data-theme="scorbunny"] {
+  --type-normal: #6b6a5a;  --type-normal-text: #ffffff;
+  --type-fire: #a04a00;  --type-fire-text: #ffffff;
+  --type-water: #2f62b8;  --type-water-text: #ffffff;
+  --type-grass: #3f7d2c;  --type-grass-text: #ffffff;
+  --type-electric: #8a6a00;  --type-electric-text: #ffffff;
+  --type-ice: #25777e;  --type-ice-text: #ffffff;
+  --type-fighting: #95272b;  --type-fighting-text: #ffffff;
+  --type-poison: #7e3a8f;  --type-poison-text: #ffffff;
+  --type-ground: #85602d;  --type-ground-text: #ffffff;
+  --type-flying: #5468ad;  --type-flying-text: #ffffff;
+  --type-psychic: #bb3866;  --type-psychic-text: #ffffff;
+  --type-bug: #5a7413;  --type-bug-text: #ffffff;
+  --type-rock: #79672a;  --type-rock-text: #ffffff;
+  --type-ghost: #5a4a86;  --type-ghost-text: #ffffff;
+  --type-dragon: #4f3bb3;  --type-dragon-text: #ffffff;
+  --type-dark: #4e4038;  --type-dark-text: #ffffff;
+  --type-steel: #5a6b7c;  --type-steel-text: #ffffff;
+  --type-fairy: #ab4a80;  --type-fairy-text: #ffffff;
+}
+
+/* ventos-ondas (claro): Água mais anil, longe do azul dos botões */
+[data-theme="ventos-ondas"] {
+  --type-normal: #6b6a5a;  --type-normal-text: #ffffff;
+  --type-fire: #c4452a;  --type-fire-text: #ffffff;
+  --type-water: #274fb9;  --type-water-text: #ffffff;
+  --type-grass: #3f7d2c;  --type-grass-text: #ffffff;
+  --type-electric: #8a6a00;  --type-electric-text: #ffffff;
+  --type-ice: #25777e;  --type-ice-text: #ffffff;
+  --type-fighting: #a3302b;  --type-fighting-text: #ffffff;
+  --type-poison: #7e3a8f;  --type-poison-text: #ffffff;
+  --type-ground: #85602d;  --type-ground-text: #ffffff;
+  --type-flying: #5468ad;  --type-flying-text: #ffffff;
+  --type-psychic: #bb3866;  --type-psychic-text: #ffffff;
+  --type-bug: #5a7413;  --type-bug-text: #ffffff;
+  --type-rock: #79672a;  --type-rock-text: #ffffff;
+  --type-ghost: #5a4a86;  --type-ghost-text: #ffffff;
+  --type-dragon: #4f3bb3;  --type-dragon-text: #ffffff;
+  --type-dark: #4e4038;  --type-dark-text: #ffffff;
+  --type-steel: #5a6b7c;  --type-steel-text: #ffffff;
+  --type-fairy: #ab4a80;  --type-fairy-text: #ffffff;
+}

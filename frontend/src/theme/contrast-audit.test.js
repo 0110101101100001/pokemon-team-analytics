@@ -6,7 +6,7 @@
 */
 import { describe, expect, it } from 'vitest';
 import { THEME_IDS } from './themes';
-import { contrast, paletteOf, ratioOf, resolve } from './contrastTokens';
+import { contrast, paletteOf, ratioOf, resolve, typeColorsOf } from './contrastTokens';
 
 const TYPES = [
   'normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 'poison', 'ground',
@@ -55,6 +55,15 @@ const PAIRS = [
   // Carimbo do cabeçalho das abas ("Toque em um card…").
   ['carimbo do cabeçalho', 'var(--secondary-text)', 'var(--bg)', 4.5],
 ];
+
+// Os três especiais trazem o conjunto inteiro de cores de tipo (styles/type-colors.css): nenhum dos 18 pode faltar.
+it.each(['delibird', 'scorbunny', 'ventos-ondas'])('%s tem os 18 tipos em type-colors.css', (id) => {
+  const tokens = typeColorsOf(id);
+  for (const type of TYPES) {
+    expect(tokens[`type-${type}`], `${id}: --type-${type}`).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(tokens[`type-${type}-text`], `${id}: --type-${type}-text`).toMatch(/^#[0-9a-f]{6}$/i);
+  }
+});
 
 describe.each(THEME_IDS)('%s', (id) => {
   const palette = paletteOf(id);

@@ -1,0 +1,247 @@
+/*
+  Decorações dos temas especiais (src/components/ThemeFx.jsx). Só transform e opacity animam (o brilho das luzes é
+  um halo cuja opacidade sobe no pico). Tudo pointer-events: none. Com movimento reduzido nada se mexe: o JS marca
+  data-reduced na raiz e ainda nem cria neve ou vento; a media query cobre o resto.
+*/
+
+.fx-root {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Neve da página: camada fixa atrás do conteúdo (z-index -1), só aparece nos vãos entre os cards. */
+.fx-page {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+/* A onda troca a borda rasgada do header enquanto a decoração está montada (ThemeFx marca o <html>). */
+html[data-fx-edge] .app-header .ink-brush-edge {
+  visibility: hidden;
+}
+
+/* ---------- natal ---------- */
+
+.fx-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* A queda é a altura do próprio contêiner (o header ou a janela): translateY(100%) leva o floco do topo ao pé. */
+.fx-flake-fall {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  animation: fx-fall linear infinite;
+  will-change: transform;
+}
+
+.fx-flake-sway {
+  display: block;
+  animation: fx-sway ease-in-out infinite alternate;
+}
+
+.fx-flake {
+  display: block;
+  border-radius: 50%;
+}
+
+@keyframes fx-fall {
+  from { transform: translateY(-12px); }
+  to { transform: translateY(100%); }
+}
+
+@keyframes fx-sway {
+  from { transform: translateX(-12px); }
+  to { transform: translateX(12px); }
+}
+
+/*
+  Pisca-pisca: o fio é um SVG com caídas de 64px e ~8px de flecha; uma lâmpada no ponto mais baixo de cada uma.
+  O fio fica sobre o papel do header e a lâmpada atravessa a borda: metade em cima, metade embaixo (6px, dentro da
+  faixa da borda rasgada, que já cobre esse trecho).
+*/
+.fx-lights {
+  position: absolute;
+  inset: -16px 0 auto;
+  height: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='12' viewBox='0 0 64 12'%3E%3Cpath d='M0 1 Q32 17 64 1' fill='none' stroke='%23123a24' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 64px 12px repeat-x;
+}
+
+.fx-bulb {
+  position: absolute;
+  top: 11px;
+  width: 7px;
+  height: 11px;
+  margin-left: -3.5px;
+  border-radius: 3.5px 3.5px 4px 4px / 4px 4px 6px 6px;
+  background-color: currentColor;
+  /* Contorno para a lâmpada branca aparecer no fundo claro. */
+  box-shadow: 0 0 0 1px rgba(18, 58, 36, 0.35);
+  animation: fx-blink 2.4s ease-in-out infinite;
+}
+
+/* Soquete. */
+.fx-bulb::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 1.5px;
+  width: 4px;
+  height: 3px;
+  border-radius: 1px;
+  background: #123a24;
+}
+
+.fx-bulb-group-1 { animation-delay: -0.6s; }
+.fx-bulb-group-2 { animation-delay: -1.2s; }
+.fx-bulb-group-3 { animation-delay: -1.8s; }
+
+/*
+  Brilho: um halo fixo (box-shadow) num ::after que só anima a opacidade, junto com a lâmpada. Um filter animado
+  rodaria na thread principal a cada quadro; opacidade fica no compositor.
+*/
+.fx-bulb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 5px 1px currentColor;
+  animation: fx-glow 2.4s ease-in-out infinite;
+  animation-delay: inherit;
+}
+
+/* Menos de uma piscada por segundo, sem liga/desliga seco; o brilho só no pico. */
+@keyframes fx-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes fx-glow {
+  0%, 100% { opacity: 1; }
+  35%, 65% { opacity: 0; }
+}
+
+/* ---------- pascoa ---------- */
+
+/*
+  Metade do ovo sobre o header, metade sobre a página (12px, dentro da faixa da borda rasgada); o giro de base fica
+  em `rotate`, o balanço em transform.
+*/
+.fx-egg {
+  position: absolute;
+  top: -12px;
+  width: 18px;
+  height: 24px;
+  translate: -50% 0;
+  rotate: var(--egg-rotate);
+  transform-origin: 50% 100%;
+  animation: fx-wobble 8s ease-in-out infinite;
+}
+
+.fx-egg svg {
+  display: block;
+}
+
+/* Header compacto: os ovos das pontas encostariam nos rótulos da barra de gerações logo abaixo. */
+.app-header[data-collapsed] .fx-egg[data-crowded] {
+  display: none;
+}
+
+/* Parado até 90% da volta; depois um balanço curto. */
+@keyframes fx-wobble {
+  0%, 90%, 100% { transform: rotate(0deg); }
+  93% { transform: rotate(-8deg); }
+  96% { transform: rotate(6deg); }
+  98% { transform: rotate(-3deg); }
+}
+
+/* ---------- ondas ---------- */
+
+.fx-waves {
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 14px;
+  overflow: hidden;
+}
+
+/* Período de 120px e amplitude de 6px; a faixa é 120px mais larga e deriva um período inteiro. */
+.fx-wave {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% + 120px);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14' viewBox='0 0 120 14'%3E%3Cpath d='M0 0 H120 V6 Q90 18 60 6 T0 6 Z'/%3E%3C/svg%3E") 0 0 / 120px 14px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14' viewBox='0 0 120 14'%3E%3Cpath d='M0 0 H120 V6 Q90 18 60 6 T0 6 Z'/%3E%3C/svg%3E") 0 0 / 120px 14px repeat-x;
+  animation: fx-drift 18s linear infinite;
+}
+
+.fx-wave-front {
+  background-color: var(--header);
+}
+
+/* Atrás, deslocada meio período. */
+.fx-wave-back {
+  top: 3px;
+  background-color: #8fe0ff;
+  opacity: 0.45;
+  -webkit-mask-position: 60px 0;
+  mask-position: 60px 0;
+  animation-duration: 26s;
+}
+
+@keyframes fx-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-120px); }
+}
+
+.fx-wind {
+  position: absolute;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: #ffffff;
+  opacity: 0.35;
+  animation: fx-wind linear infinite;
+}
+
+@keyframes fx-wind {
+  from { transform: translateX(-120px); }
+  to { transform: translateX(100vw); }
+}
+
+@media (max-width: 1023px) {
+  .fx-wind {
+    display: none;
+  }
+}
+
+/* ---------- movimento reduzido ---------- */
+
+.fx-root[data-reduced] *,
+.fx-root[data-reduced] *::before,
+.fx-root[data-reduced] *::after {
+  animation: none !important;
+}
+
+/* Luzes acesas e paradas. */
+.fx-root[data-reduced] .fx-bulb {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-root *,
+  .fx-root *::before,
+  .fx-root *::after {
+    animation: none !important;
+  }
+
+  .fx-snow,
+  .fx-wind {
+    display: none;
+  }
+}
