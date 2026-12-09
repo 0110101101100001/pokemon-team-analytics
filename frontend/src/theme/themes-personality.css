@@ -360,20 +360,6 @@
     linear-gradient(color-mix(in srgb, var(--royal-gold) 50%, transparent), color-mix(in srgb, var(--royal-gold) 50%, transparent)) 0 50% / 100% 1px no-repeat;
 }
 
-/* Abas de geração: a ativa ganha linha dupla dourada com losango verde; as outras, uma linha fina. */
-[data-theme="serperior"] .generation-bar button[aria-current='true'] > span:last-child {
-  border-radius: 0;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' viewBox='0 0 6 6'%3E%3Cpath d='M3 0L6 3L3 6L0 3Z' fill='%234f9a4a'/%3E%3C/svg%3E") 50% 50% / 6px 6px no-repeat,
-    linear-gradient(var(--royal-gold-deep), var(--royal-gold-deep)) 0 1px / 100% 1px no-repeat,
-    linear-gradient(var(--royal-gold-deep), var(--royal-gold-deep)) 0 4px / 100% 1px no-repeat;
-}
-
-[data-theme="serperior"] .generation-bar button:not([aria-current]) > span:last-child:not(.border-dashed) {
-  border-radius: 0;
-  background: linear-gradient(var(--border), var(--border)) 0 50% / 100% 1px no-repeat;
-}
-
 /* Filtros Todos / Favoritos / Histórico: o ativo ganha o filete interno dourado. */
 [data-theme="serperior"] main [role='tablist'] > [role='tab'][aria-selected='true'] {
   position: relative;
@@ -493,43 +479,23 @@
     color: var(--royal-gold-deep) !important;
   }
 
-  /* O sublinhado de pincel sai; o ativo ganha a linha dupla dourada com losango verde, o hover um filete simples. */
-  [data-theme="serperior"] .header-nav [data-nav-item] > svg.absolute {
-    display: none;
-  }
-
-  [data-theme="serperior"] .header-nav [data-nav-item]::after,
-  [data-theme="serperior"] .header-text-link::after {
-    content: '';
-    position: absolute;
-    left: 0.75rem;
-    right: 0.75rem;
-    bottom: 0.125rem;
-    height: 6px;
-    pointer-events: none;
-  }
-
+  /* As abas do menu ficam com o sublinhado de pincel padrão; os links de texto ganham um filete dourado no hover. */
   [data-theme="serperior"] .header-text-link {
     position: relative;
   }
 
   [data-theme="serperior"] .header-text-link::after {
+    content: '';
+    position: absolute;
     left: 0.25rem;
     right: 0.25rem;
     bottom: 0;
+    height: 6px;
+    pointer-events: none;
   }
 
-  [data-theme="serperior"] .header-nav [data-nav-item]:hover::after,
   [data-theme="serperior"] .header-text-link:hover::after {
     background: linear-gradient(var(--royal-gold-deep), var(--royal-gold-deep)) 0 100% / 100% 1px no-repeat;
-  }
-
-  [data-theme="serperior"] .header-nav [data-nav-item='active']::after,
-  [data-theme="serperior"] .header-nav [data-nav-item='active']:hover::after {
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' viewBox='0 0 6 6'%3E%3Cpath d='M3 0L6 3L3 6L0 3Z' fill='%234f9a4a'/%3E%3C/svg%3E") 50% 50% / 6px 6px no-repeat,
-      linear-gradient(var(--royal-gold-deep), var(--royal-gold-deep)) 0 1px / 100% 1px no-repeat,
-      linear-gradient(var(--royal-gold-deep), var(--royal-gold-deep)) 0 4px / 100% 1px no-repeat;
   }
 }
 
