@@ -14,20 +14,26 @@
         var THEMES = ['smeargle', 'wailord', 'empoleon', 'groudon', 'zoroark', 'chandelure', 'serperior', 'pikachu', 'sylveon', 'haxorus', 'heracross', 'darkrai', 'aggron', 'ninetales-shiny', 'staraptor', 'maushold', 'delibird', 'scorbunny', 'alcremie', 'trevenant-shiny'];
         var HEADERS = {
           smeargle: '#7a5f4e', wailord: '#17739e', empoleon: '#223256', groudon: '#2a1915', zoroark: '#222028', chandelure: '#1d1823',
-          serperior: '#e6f2d8', pikachu: '#9bbc0f', sylveon: '#f3c6d6', haxorus: '#221f14', heracross: '#1a2238', darkrai: '#231a2f',
-          aggron: '#1c1e21', 'ninetales-shiny': '#22212b', staraptor: '#4a4a52', maushold: '#e9e2df',
+          serperior: '#e6f2d8', pikachu: '#9bbc0f', sylveon: '#f3c6d6', haxorus: '#221f14', heracross: '#0d1220', darkrai: '#231a2f',
+          aggron: '#1c1e21', 'ninetales-shiny': '#22212b', staraptor: '#4a4a52', maushold: '#f6e3e6',
           delibird: '#c3343b', scorbunny: '#c9452b', alcremie: '#f7ead0', 'trevenant-shiny': '#19141c'
         };
-        // Padrão pela data (SEASONAL_DAYS e SEASONAL_THEMES em themes.js): Pikachu no Pokémon Day (27/2) e Zoroark no
-        // 1º de abril; Verão em janeiro, Páscoa em abril, Festa Junina em junho, Primavera em setembro, Halloween em
+        // Padrão pela data (SEASONAL_DAYS e SEASONAL_THEMES em themes.js): Pikachu no Pokémon Day (27/2), Zoroark no
+        // 1º de abril Heracross no aniversário (9/10) e Maushold nos Dias dos Namorados (14/2 e 12/6), que
+        // ganham do mês; Verão em janeiro, Páscoa em abril, Festa Junina em junho, Primavera em setembro, Halloween em
         // outubro, Natal em dezembro; Smeargle no resto.
         var today = new Date();
-        var DAYS = { '1-27': 'pikachu', '3-1': 'zoroark' };
+        var DAYS = { '1-14': 'maushold', '1-27': 'pikachu', '3-1': 'zoroark', '5-12': 'maushold', '9-9': 'heracross' };
         var SEASONAL = { 0: 'wailord', 3: 'scorbunny', 5: 'alcremie', 8: 'serperior', 9: 'trevenant-shiny', 11: 'delibird' };
         var theme = DAYS[today.getMonth() + '-' + today.getDate()] || SEASONAL[today.getMonth()] || 'smeargle';
         try {
           var saved = window.localStorage.getItem('smearglepedia-theme');
           if (THEMES.indexOf(saved) !== -1) theme = saved;
+          // Quem aceitou experimentar o tema da festa hoje (themeController, smearglepedia-festa = "AAAA-M-D|try").
+          var PARTY = { '1-14': 'maushold', '5-12': 'maushold', '9-9': 'heracross' };
+          var party = PARTY[today.getMonth() + '-' + today.getDate()] || null;
+          var day = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
+          if (party && window.localStorage.getItem('smearglepedia-festa') === day + '|try') theme = party;
         } catch (error) {
           // Sem armazenamento (modo privado, bloqueio): fica o padrão.
         }

@@ -1,6 +1,26 @@
-import { DEFAULT_THEME, defaultThemeFor, isThemeId } from './themes';
+import { DEFAULT_THEME, defaultThemeFor, isThemeId, partyThemeFor } from './themes';
 
 export const THEME_STORAGE_KEY = 'smearglepedia-theme';
+// A resposta ao convite do dia de festa: "AAAA-M-D|try" (experimentar só hoje) ou "AAAA-M-D|no". Vale só no dia.
+export const PARTY_STORAGE_KEY = 'smearglepedia-festa';
+const localDay = (date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+
+function readPartyAnswer(storage, date) {
+  try {
+    const [day, answer] = (storage?.getItem(PARTY_STORAGE_KEY) ?? '').split('|');
+    return day === localDay(date) ? answer : null;
+  } catch {
+    return null;
+  }
+}
+
+function writePartyAnswer(storage, date, answer) {
+  try {
+    storage?.setItem(PARTY_STORAGE_KEY, `${localDay(date)}|${answer}`);
+  } catch {
+    // Sem armazenamento, o convite pode voltar ao recarregar.
+  }
+}
 // A classe que liga a transição de cor fica no <html> só durante a troca (themes.css).
 const SWITCH_CLASS = 'theme-switching';
 const SWITCH_MS = 220;
@@ -30,6 +50,8 @@ function writeStoredTheme(storage, theme) {
  * - O padrão depende do mês (defaultThemeFor): Páscoa em abril, Natal em dezembro, Smeargle no resto; `now` dá a data.
  * - Visitante (ou sessão encerrada): sempre o padrão, e a chave local é apagada.
  * - Conta: o tema de user_settings; sem linha, o padrão, sem gravar nada.
+ * - Dia de festa (partyThemeFor): quem tem tema salvo e outro tema recebe o convite (partyOffer); "Experimentar"
+ *   aplica o tema da festa só hoje (nada vai para user_settings nem para a chave do tema), "Agora não" só fecha.
  * - Escolha: aplica na hora, guarda e faz o upsert; se o upsert falhar, volta ao último tema confirmado (menos na
  *   violação do CHECK de temas, 23514: aí o tema fica aplicado neste navegador e só sai um aviso).
  * `api` = { fetch(userId), save(userId, theme) }; `root` é o <html> (dataset e classList); `onApply` recebe o id.
@@ -44,6 +66,10 @@ export function createThemeController({ storage, root, api, onApply, onSaveError
   let choice = 0; // muda a cada escolha: só a última escolha que falhar reverte
   let switchTimer = 0;
   const listeners = new Set();
+  const notify = () => listeners.forEach((listener) => listener());
+  const party = () => partyThemeFor(now());
+  // O tema da conta, ou o da festa se a pessoa aceitou experimentá-lo hoje.
+  const withParty = (saved) => (party() && readPartyAnswer(storage, now()) === 'try' ? party() : saved);
 
   function apply(next, animate) {
     if (animate && root.classList) {
@@ -86,7 +112,8 @@ export function createThemeController({ storage, root, api, onApply, onSaveError
           hasRow = true;
           confirmed = saved;
           writeStoredTheme(storage, saved);
-          apply(saved, false);
+          apply(withParty(saved), false);
+          notify();
         } else {
           writeStoredTheme(storage, null);
           apply(confirmed, false);
@@ -97,12 +124,35 @@ export function createThemeController({ storage, root, api, onApply, onSaveError
       }
     },
 
+    /** O convite do dia de festa: só para conta com outro tema salvo, uma vez no dia (até responder). */
+    partyOffer() {
+      const today = party();
+      return Boolean(userId && hasRow && today && confirmed !== today && !readPartyAnswer(storage, now()));
+    },
+
+    /** "Experimentar": o tema da festa só hoje, sem gravar na conta nem na chave do tema. */
+    acceptParty() {
+      const today = party();
+      if (!today) return;
+      writePartyAnswer(storage, now(), 'try');
+      apply(today, true);
+      notify();
+    },
+
+    /** "Agora não": o convite não volta hoje. */
+    declineParty() {
+      writePartyAnswer(storage, now(), 'no');
+      notify();
+    },
+
     /** Só para conta logada. Resolve true se o banco confirmou. */
     async choose(next) {
       if (!userId || !isThemeId(next)) return false;
       const mineAccount = account;
       const mine = ++choice;
       const owner = userId;
+      // Escolher no seletor encerra o "experimentar só hoje": daqui em diante vale a escolha.
+      if (readPartyAnswer(storage, now()) === 'try') writePartyAnswer(storage, now(), 'no');
       apply(next, true);
       writeStoredTheme(storage, next);
       try {

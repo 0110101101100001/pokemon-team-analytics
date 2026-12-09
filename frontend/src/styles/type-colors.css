@@ -167,3 +167,51 @@
   --type-steel: #5a6b7c;  --type-steel-text: #ffffff;
   --type-fairy: #ab4a80;  --type-fairy-text: #ffffff;
 }
+
+/* heracross — Aniversário (escuro): Elétrico #fff799, amarelo-limão claro, longe do dourado dos botões */
+[data-theme="heracross"] {
+  --type-normal: #b8b6a3;  --type-normal-text: #0b0f1a;
+  --type-fire: #f0946e;  --type-fire-text: #0b0f1a;
+  --type-water: #7fa8ec;  --type-water-text: #0b0f1a;
+  --type-grass: #8fc77a;  --type-grass-text: #0b0f1a;
+  --type-electric: #fff799;  --type-electric-text: #0b0f1a;
+  --type-ice: #8fd6da;  --type-ice-text: #0b0f1a;
+  --type-fighting: #e7837a;  --type-fighting-text: #0b0f1a;
+  --type-poison: #c58fd6;  --type-poison-text: #0b0f1a;
+  --type-ground: #ddb878;  --type-ground-text: #0b0f1a;
+  --type-flying: #a8b6ec;  --type-flying-text: #0b0f1a;
+  --type-psychic: #f08fb0;  --type-psychic-text: #0b0f1a;
+  --type-bug: #bdd05a;  --type-bug-text: #0b0f1a;
+  --type-rock: #cdb977;  --type-rock-text: #0b0f1a;
+  --type-ghost: #a99ad6;  --type-ghost-text: #0b0f1a;
+  --type-dragon: #9d8cf0;  --type-dragon-text: #0b0f1a;
+  --type-dark: #b3a69a;  --type-dark-text: #0b0f1a;
+  --type-steel: #b4c2cf;  --type-steel-text: #0b0f1a;
+  --type-fairy: #f2a6cf;  --type-fairy-text: #0b0f1a;
+}
+
+/*
+  maushold — Dia dos Namorados (claro): Psíquico #aa0264 e Lutador #983722, longe do vermelho dos botões; Fada roxa,
+  para não se confundir com o rosa do tema. O resto é o conjunto claro padrão. (O type-colors-maushold.css do pacote
+  não chegou: os valores do brief vêm daqui; troque pelo arquivo quando ele existir.)
+*/
+[data-theme="maushold"] {
+  --type-normal: #6b6a5a;  --type-normal-text: #ffffff;
+  --type-fire: #c4452a;  --type-fire-text: #ffffff;
+  --type-water: #2f62b8;  --type-water-text: #ffffff;
+  --type-grass: #3f7d2c;  --type-grass-text: #ffffff;
+  --type-electric: #8a6a00;  --type-electric-text: #ffffff;
+  --type-ice: #25777e;  --type-ice-text: #ffffff;
+  --type-fighting: #983722;  --type-fighting-text: #ffffff;
+  --type-poison: #7e3a8f;  --type-poison-text: #ffffff;
+  --type-ground: #85602d;  --type-ground-text: #ffffff;
+  --type-flying: #5468ad;  --type-flying-text: #ffffff;
+  --type-psychic: #aa0264;  --type-psychic-text: #ffffff;
+  --type-bug: #5a7413;  --type-bug-text: #ffffff;
+  --type-rock: #79672a;  --type-rock-text: #ffffff;
+  --type-ghost: #5a4a86;  --type-ghost-text: #ffffff;
+  --type-dragon: #4f3bb3;  --type-dragon-text: #ffffff;
+  --type-dark: #4e4038;  --type-dark-text: #ffffff;
+  --type-steel: #5a6b7c;  --type-steel-text: #ffffff;
+  --type-fairy: #8f4a9c;  --type-fairy-text: #ffffff;
+}

@@ -43,6 +43,7 @@ function FavoriteButton({ name, label, active, onToggle, variant = 'card', class
     <button
       type="button"
       onClick={() => onToggle(name)}
+      data-favorite=""
       aria-pressed={active}
       aria-label={active ? `Remover ${label} dos favoritos` : `Favoritar ${label}`}
       title={active ? 'Remover dos favoritos' : 'Favoritar'}

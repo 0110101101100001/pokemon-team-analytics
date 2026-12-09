@@ -1,11 +1,11 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { fxFor } from '../theme/themes';
+import { fxFor, partyThemeFor } from '../theme/themes';
 import { useActiveTheme } from '../theme/activeTheme';
 import { useThemeFxEnabled } from '../theme/themeFxPreference';
 
 /*
-  Decorações animadas dos oito temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 16 temas
+  Decorações animadas dos dez temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 16 temas
   só de cor (ou com "Efeitos do tema" desligado) não renderiza nada.
 
   - Tudo aria-hidden e pointer-events: none, em absolute/fixed: nada muda o layout nem recebe clique.
@@ -503,6 +503,276 @@ function Fog() {
   );
 }
 
+// ---------- Aniversário (aniversario) ----------
+
+// Velas de alma em pé na borda de baixo do header; no celular, 3.
+const CANDLES = [
+  { left: 10, flicker: 1.6, delay: 0 },
+  { left: 30, flicker: 1.9, delay: -0.7 },
+  { left: 52, flicker: 1.4, delay: -1.1 },
+  { left: 72, flicker: 1.8, delay: -0.4 },
+  { left: 90, flicker: 1.5, delay: -0.9 },
+];
+const MOBILE_CANDLES = new Set([10, 52, 90]);
+
+const CANDLE_MARGIN = 10;
+const CANDLE_GAP = 28; // duas velas nunca mais perto que isto
+
+/**
+ * Vãos livres na altura das velas (13px acima e 12px abaixo da borda do encaixe): fora de qualquer coisa clicável ou
+ * de leitura do header que cruze essa faixa, na linha de cima (logo, menu) ou na de baixo (busca, filtros).
+ */
+function candleSpans(slot) {
+  const bar = slot.getBoundingClientRect();
+  const header = slot.closest('header') ?? slot.parentElement;
+  const top = bar.top - 16;
+  const bottom = bar.top + 14;
+  const blocks = [...header.querySelectorAll('.header-brand, .header-actions > *, a, button, input, select, img, [role="tab"]')]
+    .filter((node) => !node.closest('.fx-root'))
+    .map((node) => node.getBoundingClientRect())
+    .filter((box) => box.width > 0 && box.bottom > top && box.top < bottom)
+    .map((box) => [box.left - bar.left - CANDLE_MARGIN, box.right - bar.left + CANDLE_MARGIN])
+    .sort((a, b) => a[0] - b[0]);
+  const spans = [];
+  let cursor = 0;
+  for (const [start, end] of blocks) {
+    if (start > cursor) spans.push([cursor, start]);
+    cursor = Math.max(cursor, end);
+  }
+  if (bar.width > cursor) spans.push([cursor, bar.width]);
+  return spans;
+}
+
+/** O ponto livre (fora da logo, do menu e dos botões) mais perto de `x`, em px; null sem vão nenhum. */
+function nearestFree(spans, x) {
+  let best = null;
+  for (const [start, end] of spans) {
+    const lo = start + 4;
+    const hi = end - 4;
+    if (hi < lo) continue;
+    const point = Math.min(Math.max(x, lo), hi);
+    if (best === null || Math.abs(point - x) < Math.abs(best - x)) best = point;
+  }
+  return best;
+}
+
+/**
+ * As velas miram as posições do brief (10%, 30%, 52%, 72% e 90%) e escorregam para o vão livre mais perto, para não
+ * ficar em cima da logo, do menu, da busca ou dos botões. Duas que caírem perto demais viram uma; sem vão, nenhuma.
+ */
+function Candles({ mobile }) {
+  const anchor = useRef(null);
+  // Antes de medir (e sem DOM), as posições do brief em %.
+  const [lefts, setLefts] = useState(null);
+  const targets = useMemo(() => CANDLES.filter((candle) => !mobile || MOBILE_CANDLES.has(candle.left)), [mobile]);
+  useLayoutEffect(() => {
+    const slot = anchor.current?.closest('[data-fx-slot]');
+    if (!slot) return undefined;
+    const place = () => {
+      const spans = candleSpans(slot);
+      const width = slot.getBoundingClientRect().width;
+      const placed = [];
+      setLefts(targets.map((candle) => {
+        const point = nearestFree(spans, (candle.left / 100) * width);
+        if (point === null || placed.some((other) => Math.abs(other - point) < CANDLE_GAP)) return null;
+        placed.push(point);
+        return point;
+      }));
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(slot);
+    return () => observer.disconnect();
+  }, [targets]);
+  return (
+    <>
+      <span ref={anchor} hidden />
+      {targets.map((candle, index) => (lefts && lefts[index] == null ? null : (
+        <span key={candle.left} className="fx-candle" style={{ left: lefts ? `${Math.round(lefts[index])}px` : `${candle.left}%` }}>
+          <span className="fx-candle-halo" style={{ animationDuration: `${candle.flicker * 1.7}s`, animationDelay: `${candle.delay}s` }} />
+          <span className="fx-candle-flame" style={{ animationDuration: `${candle.flicker}s`, animationDelay: `${candle.delay}s` }} />
+          <span className="fx-candle-wax" />
+        </span>
+      )))}
+    </>
+  );
+}
+
+/**
+ * Partículas de luz (subindo) ou poeira (caindo): um elemento por grão, num trajeto só (sobe ou desce com deriva
+ * lateral e opacidade no próprio keyframe), para caber no orçamento de animação.
+ */
+function Motes({ count, seed, kind, duration }) {
+  const motes = useMemo(() => {
+    const random = seeded(seed);
+    return Array.from({ length: count }, (_, index) => {
+      const time = between(random, ...duration);
+      const size = kind === 'light' ? between(random, 2, 4) : between(random, 1, 2);
+      return {
+        key: index,
+        left: `${between(random, 0, 100).toFixed(2)}%`,
+        size: `${size.toFixed(1)}px`,
+        drift: `${Math.round(between(random, -30, 30))}px`,
+        time: `${time.toFixed(2)}s`,
+        delay: `${(-random() * time).toFixed(2)}s`,
+      };
+    });
+  }, [count, seed, kind, duration]);
+  return motes.map((mote) => (
+    <span
+      key={mote.key}
+      className={kind === 'light' ? 'fx-mote' : 'fx-dust'}
+      style={{ left: mote.left, width: mote.size, height: mote.size, '--drift': mote.drift, animationDuration: mote.time, animationDelay: mote.delay }}
+    />
+  ));
+}
+const LIGHT_TIME = [20, 35];
+const DUST_TIME = [25, 40];
+
+const RIBBON_MS = 6000;
+
+/**
+ * Só no dia de festa: um enfeite desce logo abaixo do header por 6s e sobe (a faixa "Parabéns" no aniversário, a
+ * fileira de corações nos Dias dos Namorados). Uma vez por sessão, fixo (não empurra a página). Com movimento
+ * reduzido, aparece parado e some sem animação.
+ */
+function PartyBanner({ reduced, storageKey, children }) {
+  // Só lê aqui (a inicialização pode rodar duas vezes); a marca de "já vista" é gravada no efeito.
+  const [show, setShow] = useState(() => {
+    try {
+      return window.sessionStorage.getItem(storageKey) !== '1';
+    } catch {
+      return true; // Sem sessionStorage, a faixa aparece a cada carregamento.
+    }
+  });
+  useEffect(() => {
+    if (!show) return undefined;
+    try {
+      window.sessionStorage.setItem(storageKey, '1');
+    } catch {
+      // Sem sessionStorage, nada a marcar.
+    }
+    const timer = setTimeout(() => setShow(false), RIBBON_MS);
+    return () => clearTimeout(timer);
+  }, [show, storageKey]);
+  if (!show) return null;
+  return createPortal(
+    <div aria-hidden="true" className="fx-root fx-ribbon-layer" data-reduced={reduced || undefined}>
+      {children}
+    </div>,
+    document.body,
+  );
+}
+
+// ---------- Dia dos Namorados (namorados) ----------
+
+// O coração da logo, num quadrado de 10 × 10.
+const HEART = 'M5 9C1.5 6.6 0.5 4.6 0.5 3.1 0.5 1.6 1.7 0.5 3 0.5c0.9 0 1.6 0.5 2 1.2C5.4 1 6.1 0.5 7 0.5c1.3 0 2.5 1.1 2.5 2.6 0 1.5-1 3.5-4.5 5.9z';
+const HEART_COLORS = ['#e2456a', '#f38ba3', '#c8324f'];
+const HEART_TIME = [14, 24];
+
+/** Corações subindo: um elemento por coração (subida, balanço de ±16px e pulso no mesmo keyframe). */
+function Hearts({ count, seed }) {
+  const hearts = useMemo(() => {
+    const random = seeded(seed);
+    return Array.from({ length: count }, (_, index) => {
+      const time = between(random, ...HEART_TIME);
+      return {
+        key: index,
+        left: `${between(random, 0, 100).toFixed(2)}%`,
+        size: Math.round(between(random, 8, 16)),
+        color: HEART_COLORS[index % HEART_COLORS.length],
+        drift: `${Math.round(between(random, -16, 16))}px`,
+        time: `${time.toFixed(2)}s`,
+        delay: `${(-random() * time).toFixed(2)}s`,
+      };
+    });
+  }, [count, seed]);
+  return hearts.map((heart) => (
+    <span key={heart.key} className="fx-heart" style={{ left: heart.left, '--drift': heart.drift, animationDuration: heart.time, animationDelay: heart.delay }}>
+      <svg width={heart.size} height={heart.size} viewBox="0 0 10 10"><path d={HEART} fill={heart.color} /></svg>
+    </span>
+  ));
+}
+
+/**
+ * Ratinho passeando: um elemento só, da largura do encaixe, com o ratinho na ponta direita; desliza de -100% a 0
+ * (6s, três passinhos) e espera de 14 a 24s até a próxima volta (de 20 a 30s no total).
+ */
+function MouseWalk() {
+  const [cycle, setCycle] = useState(() => ({ key: 0, wait: 4 }));
+  const random = useMemo(() => seeded(131), []);
+  const next = (event) => {
+    if (event.target !== event.currentTarget) return;
+    setCycle((current) => ({ key: current.key + 1, wait: between(random, 14, 24) }));
+  };
+  return (
+    <span key={cycle.key} className="fx-mouse-run" style={{ animationDelay: `${cycle.wait.toFixed(2)}s` }} onAnimationEnd={next}>
+      <span className="fx-mouse" style={{ animationDelay: `${cycle.wait.toFixed(2)}s` }}>
+        <svg width="18" height="12" viewBox="0 0 18 12">
+          <path d="M1 9 Q-1 4 3 6" fill="none" stroke="#c8324f" strokeWidth="1.2" strokeLinecap="round" />
+          <ellipse cx="9" cy="8" rx="6.5" ry="3.8" fill="#c8324f" />
+          <circle cx="13" cy="4.2" r="2.4" fill="#c8324f" />
+          <circle cx="15.4" cy="7.4" r="0.7" fill="#fdf6f7" />
+        </svg>
+      </span>
+    </span>
+  );
+}
+
+/** Fileira de corações de papel pendurados, só nos Dias dos Namorados. */
+function HeartGarland() {
+  return (
+    <span className="fx-garland">
+      {HEART_COLORS.concat(HEART_COLORS, HEART_COLORS).map((color, index) => (
+        <span key={index} className="fx-garland-heart" style={{ '--hang': `${10 + (index % 3) * 6}px` }}>
+          <svg width="16" height="16" viewBox="0 0 10 10"><path d={HEART} fill={color} stroke="#3a2a2e" strokeOpacity="0.25" strokeWidth="0.4" /></svg>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+const BITE_MS = 700;
+
+/**
+ * Mordida no clique: ao favoritar (qualquer [data-favorite]), o botão dá um pulo de 300ms e saem 3 coraçõezinhos
+ * dele, numa camada fixa por cima, só visual. A lógica do botão não muda.
+ */
+function useFavoriteBite(on) {
+  useEffect(() => {
+    if (!on) return undefined;
+    const bursts = new Set();
+    const onClick = (event) => {
+      const button = event.target.closest?.('[data-favorite]');
+      if (!button) return;
+      button.dataset.fxHop = '';
+      const box = button.getBoundingClientRect();
+      const burst = document.createElement('div');
+      burst.className = 'fx-root fx-burst';
+      burst.setAttribute('aria-hidden', 'true');
+      burst.style.left = `${box.left + box.width / 2}px`;
+      burst.style.top = `${box.top + box.height / 2}px`;
+      burst.innerHTML = [-1, 0, 1].map((dir) => (
+        `<span class="fx-burst-heart" style="--dir:${dir}"><svg width="9" height="9" viewBox="0 0 10 10"><path d="${HEART}" fill="#e2456a"/></svg></span>`
+      )).join('');
+      document.body.append(burst);
+      bursts.add(burst);
+      setTimeout(() => {
+        delete button.dataset.fxHop;
+        burst.remove();
+        bursts.delete(burst);
+      }, BITE_MS);
+    };
+    document.addEventListener('click', onClick, true);
+    return () => {
+      document.removeEventListener('click', onClick, true);
+      bursts.forEach((burst) => burst.remove());
+      document.querySelectorAll('[data-fx-hop]').forEach((node) => { delete node.dataset.fxHop; });
+    };
+  }, [on]);
+}
+
 // ---------- Montagem por tema ----------
 
 /**
@@ -587,6 +857,23 @@ export function fxParts(fx, { width, reduced }) {
   } else if (fx === 'ilusao') {
     // A troca dos sprites e o tremor da logo são CSS sobre o <html> marcado (ThemeFx); aqui, só a neblina.
     page = <Fog />;
+  } else if (fx === 'aniversario') {
+    edge.push(<Candles key="candles" mobile={mobile} />);
+    if (!reduced) {
+      inside.push(<Motes key="motes" kind="light" count={mobile ? 3 : 6} seed={101} duration={LIGHT_TIME} />);
+      page = (
+        <>
+          <Motes kind="light" count={mobile ? 9 : 18} seed={103} duration={LIGHT_TIME} />
+          <Motes kind="dust" count={mobile ? 6 : 12} seed={107} duration={DUST_TIME} />
+        </>
+      );
+    }
+  } else if (fx === 'namorados') {
+    if (!reduced) {
+      inside.push(<Hearts key="hearts" count={mobile ? 4 : 8} seed={113} />);
+      if (width >= 1024) edge.push(<MouseWalk key="mouse" />);
+      page = <Hearts count={mobile ? 8 : 16} seed={127} />;
+    }
   } else if (fx === 'gameboy') {
     // Só o filtro dos sprites: o cursor do menu e a tela de ligar são CSS sobre o <html> marcado (ThemeFx).
     page = <GameBoyFilter />;
@@ -674,8 +961,21 @@ function ThemeFx() {
     };
   }, [fx, reduced]);
 
+  useFavoriteBite(fx === 'namorados' && !reduced);
+
   if (!fx) return null;
-  return <FxParts fx={fx} slots={slots} width={width} reduced={reduced} />;
+  const party = partyThemeFor();
+  return (
+    <>
+      <FxParts fx={fx} slots={slots} width={width} reduced={reduced} />
+      {fx === 'aniversario' && party === 'heracross' && (
+        <PartyBanner reduced={reduced} storageKey="smearglepedia-parabens"><span className="fx-ribbon">Parabéns</span></PartyBanner>
+      )}
+      {fx === 'namorados' && party === 'maushold' && (
+        <PartyBanner reduced={reduced} storageKey="smearglepedia-coracoes"><HeartGarland /></PartyBanner>
+      )}
+    </>
+  );
 }
 
 export default memo(ThemeFx);

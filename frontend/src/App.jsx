@@ -8,6 +8,7 @@ import MobileNav from "./components/layout/MobileNav";
 import CompareTray from "./components/compare/CompareTray";
 import CompareSelectionBar from "./components/compare/CompareSelectionBar";
 import Toast from "./components/Toast";
+import PartyNotice from "./components/PartyNotice";
 import BlobDefs from "./components/BlobDefs";
 import AppHeader from "./components/layout/AppHeader";
 import ThemeFx from "./components/ThemeFx";
@@ -517,6 +518,8 @@ export default function App() {
         </AppHeader>
         {/* Decorações animadas dos temas especiais; depois do header, cujos encaixes ela usa. Nos outros temas, nada. */}
         <ThemeFx />
+        {/* Só no dia de festa, para quem tem outro tema salvo: o convite para experimentar o de aniversário. */}
+        <PartyNotice />
 
         {/*
           Sem manchas soltas nas margens: elas eram cortadas pelos cards e criavam rolagem horizontal a 1280px.

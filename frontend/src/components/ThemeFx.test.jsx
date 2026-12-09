@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { THEME_IDS, THEMES, fxFor } from '../theme/themes';
 import { fxParts, seeded } from './ThemeFx';
 
-const SPECIAL = ['wailord', 'zoroark', 'serperior', 'pikachu', 'delibird', 'scorbunny', 'alcremie', 'trevenant-shiny'];
+const SPECIAL = ['wailord', 'zoroark', 'serperior', 'pikachu', 'heracross', 'maushold', 'delibird', 'scorbunny', 'alcremie', 'trevenant-shiny'];
 const fxCss = readFileSync(fileURLToPath(new URL('../theme/theme-fx.css', import.meta.url)), 'utf8');
 
 const markup = (fx, options) => {
@@ -18,7 +18,7 @@ const markup = (fx, options) => {
 const count = (html, className) => [...html.matchAll(/class="([^"]*)"/g)].filter((match) => match[1].split(/\s+/).includes(className)).length;
 
 describe('ThemeFx', () => {
-  it('só os oito especiais têm decoração; os outros 12 não montam nada', () => {
+  it('só os dez especiais têm decoração; os outros 10 não montam nada', () => {
     expect(THEME_IDS.filter((id) => fxFor(id))).toEqual(SPECIAL);
     expect(fxFor('smeargle')).toBeNull();
     expect(fxFor('id-que-nao-existe')).toBeNull();
@@ -139,6 +139,36 @@ describe('ThemeFx', () => {
     expect(count(markup('ilusao', { width: 1280, reduced: false }), 'fx-fog')).toBe(2);
     expect(fxCss).toMatch(/@media \(hover: hover\) and \(pointer: fine\)/);
     expect(fxCss).toContain('sprites/pokemon/571.png');
+  });
+
+  it('aniversário: 5 velas, 6 luzes no header, 18 na página e 12 grãos de poeira; no celular, 3 velas e a metade', () => {
+    const desktop = markup('aniversario', { width: 1280, reduced: false });
+    expect(count(desktop, 'fx-candle')).toBe(5);
+    expect(count(desktop, 'fx-mote')).toBe(6 + 18);
+    expect(count(desktop, 'fx-dust')).toBe(12);
+    // Orçamento: chama e halo por vela, um elemento por grão.
+    expect(5 * 2 + 6 + 18 + 12).toBeLessThanOrEqual(46);
+    const phone = markup('aniversario', { width: 412, reduced: false });
+    expect(count(phone, 'fx-candle')).toBe(3);
+    expect(count(phone, 'fx-mote')).toBe(3 + 9);
+    expect(count(phone, 'fx-dust')).toBe(6);
+    const reduced = markup('aniversario', { width: 1280, reduced: true });
+    expect(count(reduced, 'fx-mote') + count(reduced, 'fx-dust')).toBe(0);
+    expect(count(reduced, 'fx-candle')).toBe(5);
+  });
+
+  it('namorados: 8 corações no header, 16 na página e o ratinho (≥1024px); no celular, a metade e sem ratinho', () => {
+    const desktop = markup('namorados', { width: 1280, reduced: false });
+    expect(count(desktop, 'fx-heart')).toBe(8 + 16);
+    expect(count(desktop, 'fx-mouse-run')).toBe(1);
+    // Orçamento: um elemento por coração, mais o ratinho (camada e passinhos).
+    expect(8 + 16 + 2).toBeLessThanOrEqual(30);
+    expect(count(markup('namorados', { width: 800, reduced: false }), 'fx-mouse-run')).toBe(0);
+    const phone = markup('namorados', { width: 412, reduced: false });
+    expect(count(phone, 'fx-heart')).toBe(4 + 8);
+    expect(count(phone, 'fx-mouse-run')).toBe(0);
+    const reduced = markup('namorados', { width: 1280, reduced: true });
+    expect(count(reduced, 'fx-heart') + count(reduced, 'fx-mouse-run')).toBe(0);
   });
 
   it('gameboy: só o filtro gb4 de 4 tons; o resto é CSS sobre o <html> marcado', () => {

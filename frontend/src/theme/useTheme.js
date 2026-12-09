@@ -46,3 +46,9 @@ export function useTheme(userId, authReady, onSaveError) {
   const choose = useCallback((next) => themeController.choose(next), []);
   return [theme, choose];
 }
+
+/** O convite do dia de festa (themeController.partyOffer) e as duas respostas. */
+export function usePartyOffer() {
+  const offer = useSyncExternalStore(themeController.subscribe, themeController.partyOffer);
+  return { offer, accept: themeController.acceptParty, decline: themeController.declineParty };
+}

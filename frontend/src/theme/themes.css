@@ -295,22 +295,24 @@
 }
 
 [data-theme='heracross'] {
+  /* Aniversário · Heracross: reino de insetos à noite. Azul-noite, branco pálido, dourado nos botões, azul de "alma"
+     nos ícones. */
   color-scheme: dark;
   --is-dark: 1;
-  --bg: #121828;
-  --surface: #1f2a43;
-  --border: #34466b;
-  --ink: #e8edf7;
-  --accent: #6f9ae8;
-  --secondary: #f0c94a; /* só para ícones, coração e sublinhados: nunca em texto */
-  --header: #1a2238;
-  --accent-fill: #6f9ae8;
-  --on-accent: #121828;
+  --bg: #0b0f1a;
+  --surface: #161d2e;
+  --border: #2c3754;
+  --ink: #eef2fb;
+  --accent: #f0c94a;
+  --secondary: #9fd4ff; /* azul de alma: só ícones, coração e sublinhados, nunca texto */
+  --header: #0d1220;
+  --accent-fill: #f0c94a;
+  --on-accent: #0b0f1a;
   --hover-mix: #ffffff; /* o hover do botão se afasta da cor do texto dele */
-  --accent-text: #6f9ae8;
-  --secondary-icon: #f0c94a;
-  --header-ink: #e8edf7;
-  --header-underline: var(--accent); /* o sublinhado do item ativo do header, como pede o brief */
+  --accent-text: #f0c94a;
+  --secondary-icon: #9fd4ff;
+  --header-ink: #eef2fb;
+  --header-underline: #f0c94a;
   --header-tone: none;
   --shadow-base: #000000;
   --shadow-alpha: 70%;
@@ -444,23 +446,24 @@
 }
 
 [data-theme='maushold'] {
+  /* Dia dos Namorados · Maushold: rosa-claro, vermelho de coração nos botões, lilás nos ícones. */
   color-scheme: light;
-  --bg: #fbf8f6;
+  --bg: #fdf6f7;
   --surface: #ffffff;
-  --border: #ddd3cf;
-  --ink: #3a3234;
-  --accent: #b9475f;
-  --secondary: #6b6b72; /* só para ícones, coração e sublinhados: nunca em texto */
-  --header: #e9e2df;
-  --accent-fill: #b9475f;
+  --border: #ecd3d8;
+  --ink: #3a2a2e;
+  --accent: #c8324f;
+  --secondary: #9c5fbf; /* lilás: só para ícones, coração e sublinhados, nunca texto */
+  --header: #f6e3e6;
+  --accent-fill: #c8324f;
   --on-accent: #ffffff;
   --hover-mix: #000000; /* o hover do botão se afasta da cor do texto dele */
-  --accent-text: #b9475f;
-  --secondary-icon: #6b6b72;
-  --header-ink: #3a3234;
-  --header-underline: #b9475f;
+  --accent-text: #b52a45;
+  --secondary-icon: #9c5fbf;
+  --header-ink: #3a2a2e;
+  --header-underline: #c8324f;
   --header-tone: none;
-  /* Header claro: o grão do papel em multiply sujaria o tom de areia; fica bem mais fraco. */
+  /* Header claro: o grão do papel em multiply sujaria o rosa; fica bem mais fraco. */
   --header-grain: 0.06;
   --sprite-blot: #f6e6ea;
   --shadow-base: var(--ink);
@@ -471,9 +474,6 @@
   --chip-edge: transparent;
   /* Electric e Ice ficam abaixo de 3:1 na superfície clara: só eles ganham um fio (≥3:1). */
   --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
-  /* Fairy roxo, para não se confundir com o rosa de destaque do tema (texto branco, ≥4,5:1). */
-  --type-fairy: #8f4a9c;
-  --type-fairy-text: #ffffff;
 }
 
 

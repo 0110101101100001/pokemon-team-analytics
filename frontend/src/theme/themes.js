@@ -1,6 +1,6 @@
 /*
   Os 20 temas, em um objeto só: id, nome, grupo (claro, escuro ou especial), modo (claro ou escuro), o Pokémon da
-  prévia, o sprite e os arquivos de logo em public/. Os oito especiais têm ainda `fx` (a decoração animada de
+  prévia, o sprite e os arquivos de logo em public/. Os dez especiais têm ainda `fx` (a decoração animada de
   ThemeFx); além da cor, mudam textura e enfeites (themes-personality.css).
   As cores moram em themes.css (a fonte única); a lista de ids se repete no script do <head> de index.html,
   que roda antes de qualquer módulo. O nome do arquivo de logo é a fonte da verdade: o Darkrai usa os de
@@ -10,16 +10,24 @@
 export const DEFAULT_THEME = 'smeargle';
 
 /*
-  Tema padrão pela data (de quem não está logado ou nunca escolheu um): o Pokémon Day (27 de fevereiro) tem o Pikachu
-  e o 1º de abril, o Zoroark; por mês, Verão em janeiro, Páscoa em abril, Festa Junina em junho, Primavera em
+  Tema padrão pela data (de quem não está logado ou nunca escolheu um): o Pokémon Day (27 de fevereiro) tem o Pikachu,
+  o 1º de abril, o Zoroark, o aniversário do site (9 de outubro), o Heracross, e os dois Dias dos Namorados
+  (14 de fevereiro e 12 de junho), o Maushold; um dia ganha do mês (e o 14/2 é outro dia que o 27/2). Por mês, Verão em janeiro, Páscoa em abril, Festa Junina em junho, Primavera em
   setembro, Halloween em outubro e Natal em dezembro; no resto, o Smeargle. Mês (0 = janeiro) e dia são os do relógio do navegador. O script do <head> de index.html repete a regra.
 */
-export const SEASONAL_DAYS = { '1-27': 'pikachu', '3-1': 'zoroark' };
+export const SEASONAL_DAYS = { '1-14': 'maushold', '1-27': 'pikachu', '3-1': 'zoroark', '5-12': 'maushold', '9-9': 'heracross' };
 export const SEASONAL_THEMES = { 0: 'wailord', 3: 'scorbunny', 5: 'alcremie', 8: 'serperior', 9: 'trevenant-shiny', 11: 'delibird' };
 
-/** O tema padrão na data dada (hoje, sem argumento). */
+/** O tema padrão na data dada (hoje, sem argumento). A única regra de precedência: dia > mês > Smeargle. */
 export const defaultThemeFor = (date = new Date()) =>
   SEASONAL_DAYS[`${date.getMonth()}-${date.getDate()}`] ?? SEASONAL_THEMES[date.getMonth()] ?? DEFAULT_THEME;
+
+// Dias de festa (aniversário do site e Dias dos Namorados): quem escolheu outro tema recebe, uma vez no dia, o convite
+// para experimentar o do dia.
+const PARTY_DAYS = { '1-14': 'maushold', '5-12': 'maushold', '9-9': 'heracross' };
+
+/** O tema da festa na data dada, ou null fora do dia. */
+export const partyThemeFor = (date = new Date()) => PARTY_DAYS[`${date.getMonth()}-${date.getDate()}`] ?? null;
 
 // Tamanhos exibidos das logos (os mesmos em todos os temas); a reduzida é um arquivo de cerca de 3x.
 export const LOGO_SIZE = { width: 495, height: 96 };
@@ -95,7 +103,9 @@ export const THEMES = [
     id: 'haxorus', name: 'Haxorus', group: 'dark', pokemon: pokemon(612, ['dragon']), ...logos('haxorus'),
   },
   {
-    id: 'heracross', name: 'Heracross', group: 'dark', pokemon: pokemon(214, ['bug', 'fighting']), ...logos('heracross'),
+    // Aniversário da Smearglepedia (9 de outubro): reino de insetos à noite, velas de alma e bolo.
+    id: 'heracross', name: 'Aniversário · Heracross', group: 'especial', mode: 'dark', fx: 'aniversario',
+    pokemon: pokemon(214, ['bug', 'fighting']), ...logos('heracross', 2),
   },
   {
     id: 'darkrai', name: 'Darkrai Shiny', group: 'dark', pokemon: pokemon(491, ['dark'], true), ...logos('darkraishiny'),
@@ -111,7 +121,9 @@ export const THEMES = [
     id: 'staraptor', name: 'Staraptor', group: 'light', pokemon: pokemon(398, ['normal', 'flying']), ...logos('staraptor'),
   },
   {
-    id: 'maushold', name: 'Maushold', group: 'light', pokemon: pokemon(925, ['normal']), ...logos('maushold'),
+    // Dia dos Namorados (14/2 e 12/6): família de ratinhos, mordidas e corações.
+    id: 'maushold', name: 'Dia dos Namorados · Maushold', group: 'especial', mode: 'light', fx: 'namorados',
+    pokemon: pokemon(925, ['normal']), ...logos('maushold', 2),
   },
   // Especiais: o grupo é "especial" e o modo vem à parte.
   {
@@ -163,7 +175,7 @@ export function spriteStyleInTheme(style, theme, kind) {
   return !allowed || allowed.includes(style) ? style : allowed[0];
 }
 
-/** Decoração animada do tema (ThemeFx), ou null nos 12 temas só de cor. */
+/** Decoração animada do tema (ThemeFx), ou null nos 10 temas só de cor. */
 export const fxFor = (theme) => THEMES.find((candidate) => candidate.id === theme)?.fx ?? null;
 
 export const isThemeId = (value) => THEME_IDS.includes(value);
