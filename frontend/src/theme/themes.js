@@ -1,6 +1,6 @@
 /*
-  Os 19 temas, em um objeto só: id, nome, grupo (claro, escuro ou especial), modo (claro ou escuro), o Pokémon da
-  prévia, o sprite e os arquivos de logo em public/. Os três especiais têm ainda `fx` (a decoração animada de
+  Os 20 temas, em um objeto só: id, nome, grupo (claro, escuro ou especial), modo (claro ou escuro), o Pokémon da
+  prévia, o sprite e os arquivos de logo em public/. Os oito especiais têm ainda `fx` (a decoração animada de
   ThemeFx); além da cor, mudam textura e enfeites (themes-personality.css).
   As cores moram em themes.css (a fonte única); a lista de ids se repete no script do <head> de index.html,
   que roda antes de qualquer módulo. O nome do arquivo de logo é a fonte da verdade: o Darkrai usa os de
@@ -9,27 +9,45 @@
 */
 export const DEFAULT_THEME = 'smeargle';
 
+/*
+  Tema padrão pela data (de quem não está logado ou nunca escolheu um): o Pokémon Day (27 de fevereiro) tem o Pikachu
+  e o 1º de abril, o Zoroark; por mês, Verão em janeiro, Páscoa em abril, Festa Junina em junho, Primavera em
+  setembro, Halloween em outubro e Natal em dezembro; no resto, o Smeargle. Mês (0 = janeiro) e dia são os do relógio do navegador. O script do <head> de index.html repete a regra.
+*/
+export const SEASONAL_DAYS = { '1-27': 'pikachu', '3-1': 'zoroark' };
+export const SEASONAL_THEMES = { 0: 'wailord', 3: 'scorbunny', 5: 'alcremie', 8: 'serperior', 9: 'trevenant-shiny', 11: 'delibird' };
+
+/** O tema padrão na data dada (hoje, sem argumento). */
+export const defaultThemeFor = (date = new Date()) =>
+  SEASONAL_DAYS[`${date.getMonth()}-${date.getDate()}`] ?? SEASONAL_THEMES[date.getMonth()] ?? DEFAULT_THEME;
+
 // Tamanhos exibidos das logos (os mesmos em todos os temas); a reduzida é um arquivo de cerca de 3x.
 export const LOGO_SIZE = { width: 495, height: 96 };
 export const REDUCED_LOGO_SIZE = { width: 377, height: 60 };
 
-const logos = (file) => ({
-  logo: { src: `/logo-${file}.webp`, src2x: `/logo-${file}@2x.webp`, ...LOGO_SIZE },
-  reducedLogo: { src: `/logo-reduzida-${file}.webp`, ...REDUCED_LOGO_SIZE },
-});
+/*
+  As logos ficam 7 dias no cache do navegador (netlify.toml, /logo-*). Ao trocar a arte de um tema, aumente a `version`
+  dele: o ?v= muda o endereço e quem já visitou baixa a nova na hora.
+*/
+const logos = (file, version = 0) => {
+  const query = version ? `?v=${version}` : '';
+  return {
+    logo: { src: `/logo-${file}.webp${query}`, src2x: `/logo-${file}@2x.webp${query}`, ...LOGO_SIZE },
+    reducedLogo: { src: `/logo-reduzida-${file}.webp${query}`, ...REDUCED_LOGO_SIZE },
+  };
+};
 
 // `pokemon` é quem aparece na prévia do tema (Configurações → Aparência): número da Pokédex, tipos, se é shiny e o
 // nome da espécie quando ele não é o id do tema (ninetales-shiny mostra "Ninetales").
-// `label` substitui o nome quando ele não sai de um id (Ventos e Ondas mostra os três iniciais).
-// `number` é null quando não há número na Pokédex (o Digimon do 1º de abril e os iniciais da geração 10).
+// `label` (opcional) substitui o nome quando ele não sai de um id; `number` é null quando não há número na Pokédex.
 const pokemon = (number, types, shiny = false, species = null) => ({ number, types, shiny, species });
 
 /*
   Sprite do tema (prévia do seletor e onde mais aparecer o Pokémon do tema): um destes formatos, nunca um id solto
   no componente.
-    { pokeapiId, shiny? }  pixel art da PokeAPI pelo número;
+    { pokeapiId, shiny? }  pixel art da PokéAPI pelo número;
     { src, aspect? } | { srcs }   arquivos locais em public/sprites/temas/ (srcs: lado a lado; aspect: largura/altura
-                           de uma imagem larga, como a dos três iniciais).
+                           de uma imagem larga; pixelated: pixel art, sem suavizar).
   Sem `sprite`, o tema usa o número do `pokemon` (abaixo, em THEMES).
 */
 const LOCAL_SPRITES = '/sprites/temas';
@@ -39,7 +57,8 @@ export const THEMES = [
     id: 'smeargle', name: 'Smeargle', group: 'light', pokemon: pokemon(235, ['normal']), ...logos('smeargle'),
   },
   {
-    id: 'wailord', name: 'Wailord', group: 'light', pokemon: pokemon(321, ['water']), ...logos('wailord'),
+    id: 'wailord', name: 'Verão · Wailord', group: 'especial', mode: 'light', fx: 'verao',
+    pokemon: pokemon(321, ['water']), ...logos('wailord', 2),
   },
   {
     id: 'empoleon', name: 'Empoleon', group: 'light', pokemon: pokemon(395, ['water', 'steel']), ...logos('empoleon'),
@@ -48,19 +67,29 @@ export const THEMES = [
     id: 'groudon', name: 'Groudon', group: 'dark', pokemon: pokemon(383, ['ground']), ...logos('groudon'),
   },
   {
-    id: 'zoroark', name: 'Zoroark', group: 'dark', pokemon: pokemon(571, ['dark']), ...logos('zoroark'),
+    id: 'zoroark', name: '1º de abril · Zoroark', group: 'especial', mode: 'dark', fx: 'ilusao',
+    // A logo tem o "e" de "pedia" de cabeça para baixo de propósito (a pegadinha do 1º de abril): não "corrigir".
+    pokemon: pokemon(571, ['dark']), ...logos('zoroark', 2),
   },
   {
     id: 'chandelure', name: 'Chandelure', group: 'dark', pokemon: pokemon(609, ['ghost', 'fire']), ...logos('chandelure'),
   },
   {
-    id: 'serperior', name: 'Serperior', group: 'light', pokemon: pokemon(497, ['grass']), ...logos('serperior'),
+    id: 'serperior', name: 'Primavera · Serperior', group: 'especial', mode: 'light', fx: 'primavera',
+    pokemon: pokemon(497, ['grass']), ...logos('serperior', 2),
   },
   {
-    id: 'pikachu', name: 'Pikachu', group: 'light', pokemon: pokemon(25, ['electric']), ...logos('pikachu'),
+    // O único tema que muda fontes e formato (cantos, borda de pixel, botões): themes-personality.css.
+    id: 'pikachu', name: 'Pokémon Day · Pikachu', group: 'especial', mode: 'light', fx: 'gameboy',
+    pokemon: pokemon(25, ['electric']), ...logos('pikachu', 2),
+    // O Pikachu do Pokémon Yellow (PokéAPI, generation-i/yellow/transparent/25.png) nos 4 verdes do Game Boy.
+    sprite: { src: `${LOCAL_SPRITES}/pikachu-yellow.png`, pixelated: true },
+    // Só pixel art: nos cards, o 2D parado; na ficha, o 2D animado ou o parado (o primeiro é o que vale no lugar dos
+    // outros estilos escolhidos nas Preferências).
+    spriteStyles: { grid: ['2d'], hero: ['2d-animated', '2d'] },
   },
   {
-    id: 'sylveon', name: 'Sylveon', group: 'light', pokemon: pokemon(700, ['fairy']), ...logos('sylveon'),
+    id: 'sylveon', name: 'Sylveon', group: 'light', pokemon: pokemon(700, ['fairy']), ...logos('sylveon', 2),
   },
   {
     id: 'haxorus', name: 'Haxorus', group: 'dark', pokemon: pokemon(612, ['dragon']), ...logos('haxorus'),
@@ -76,7 +105,7 @@ export const THEMES = [
   },
   {
     // O id tem hífen; os arquivos de logo, não (logo-ninetalesshiny.png).
-    id: 'ninetales-shiny', name: 'Ninetales Shiny', group: 'dark', pokemon: pokemon(38, ['fire'], true, 'ninetales'), ...logos('ninetalesshiny'),
+    id: 'ninetales-shiny', name: 'Ninetales Shiny', group: 'light', pokemon: pokemon(38, ['fire'], true, 'ninetales'), ...logos('ninetalesshiny'),
   },
   {
     id: 'staraptor', name: 'Staraptor', group: 'light', pokemon: pokemon(398, ['normal', 'flying']), ...logos('staraptor'),
@@ -94,12 +123,12 @@ export const THEMES = [
     pokemon: pokemon(813, ['fire'], false, 'scorbunny'), ...logos('scorbunny'),
   },
   {
-    id: 'ventos-ondas', name: 'Ventos e Ondas', group: 'especial', mode: 'light', fx: 'ondas',
-    // Browt, Pombon e Gecqua são da geração 10 e ainda não estão na PokeAPI: arquivos locais, os três lado a lado.
-    pokemon: { ...pokemon(null, ['grass', 'fire', 'water']), label: 'Browt · Pombon · Gecqua' },
-    // Uma imagem só com os três iniciais (Browt, Pombon e Gecqua), recortada: 234 × 86.
-    sprite: { src: `${LOCAL_SPRITES}/ventos-ondas.png`, aspect: 234 / 86 },
-    ...logos('ventos-ondas'),
+    id: 'alcremie', name: 'Festa Junina · Alcremie', group: 'especial', mode: 'light', fx: 'junina',
+    pokemon: pokemon(869, ['fairy'], false, 'alcremie'), ...logos('alcremie'),
+  },
+  {
+    id: 'trevenant-shiny', name: 'Halloween · Trevenant Shiny', group: 'especial', mode: 'dark', fx: 'halloween',
+    pokemon: pokemon(709, ['ghost', 'grass'], true, 'trevenant'), ...logos('trevenant-shiny'),
   },
 ].map((theme) => ({
   mode: theme.group,
@@ -107,7 +136,7 @@ export const THEMES = [
   ...theme,
 }));
 
-/** URLs do sprite de um tema (uma ou mais), se é pixel art e a proporção (largura/altura) de cada imagem; `base` é o endereço dos sprites da PokeAPI. */
+/** URLs do sprite de um tema (uma ou mais), se é pixel art e a proporção (largura/altura) de cada imagem; `base` é o endereço dos sprites da PokéAPI. */
 export function themeSpriteSources(theme, base) {
   const { sprite } = theme;
   if (sprite.srcs) return { srcs: sprite.srcs, pixelated: Boolean(sprite.pixelated), aspect: 1 };
@@ -125,7 +154,16 @@ export const THEME_GROUPS = [
 
 export const MODE_LABELS = { light: 'modo claro', dark: 'modo escuro' };
 
-/** Decoração animada do tema (ThemeFx), ou null nos 16 temas só de cor. */
+/**
+ * O estilo de sprite que o tema deixa usar (`kind`: 'grid', cards e Lista; 'hero', o alto da ficha): o escolhido, se
+ * o tema não limita ou se ele está na lista; senão, o primeiro da lista do tema.
+ */
+export function spriteStyleInTheme(style, theme, kind) {
+  const allowed = THEMES.find((candidate) => candidate.id === theme)?.spriteStyles?.[kind];
+  return !allowed || allowed.includes(style) ? style : allowed[0];
+}
+
+/** Decoração animada do tema (ThemeFx), ou null nos 12 temas só de cor. */
 export const fxFor = (theme) => THEMES.find((candidate) => candidate.id === theme)?.fx ?? null;
 
 export const isThemeId = (value) => THEME_IDS.includes(value);

@@ -1,6 +1,6 @@
 // A prévia de cada tema (Configurações → Aparência) mostra o próprio Pokémon: número (ou nenhum), tipos e sprite.
 import { describe, expect, it } from 'vitest';
-import { THEMES, THEME_GROUPS, themeSpriteSources } from './themes';
+import { THEMES, THEME_GROUPS, spriteStyleInTheme, themeSpriteSources } from './themes';
 
 const TYPES = new Set([
   'normal', 'fire', 'water', 'grass', 'electric', 'ice', 'fighting', 'poison', 'ground',
@@ -12,8 +12,7 @@ describe.each(THEMES)('prévia do tema $id', (theme) => {
     const { number, types } = theme.pokemon;
     expect(number === null || (Number.isInteger(number) && number > 0)).toBe(true);
     expect(types.length).toBeGreaterThanOrEqual(1);
-    // Só os três iniciais de Ventos e Ondas (uma imagem com os três) passam de dois tipos: um por Pokémon.
-    expect(types.length).toBeLessThanOrEqual(theme.id === 'ventos-ondas' ? 3 : 2);
+    expect(types.length).toBeLessThanOrEqual(2);
     types.forEach((type) => expect(TYPES.has(type), type).toBe(true));
   });
 
@@ -31,10 +30,18 @@ it('cada tema mostra um Pokémon diferente', () => {
   expect(new Set(numbers).size).toBe(numbers.length);
 });
 
-it('os três especiais ficam só no grupo Especiais, com fx; os outros 16 ficam sem fx', () => {
+it('os oito especiais ficam só no grupo Especiais, com fx; os outros 12 ficam sem fx', () => {
   const special = THEMES.filter((theme) => theme.group === 'especial');
-  expect(special.map((theme) => theme.id)).toEqual(['delibird', 'scorbunny', 'ventos-ondas']);
-  expect(special.map((theme) => theme.fx)).toEqual(['natal', 'pascoa', 'ondas']);
+  expect(special.map((theme) => theme.id)).toEqual(['wailord', 'zoroark', 'serperior', 'pikachu', 'delibird', 'scorbunny', 'alcremie', 'trevenant-shiny']);
+  expect(special.map((theme) => theme.fx)).toEqual(['verao', 'ilusao', 'primavera', 'gameboy', 'natal', 'pascoa', 'junina', 'halloween']);
   expect(THEMES.filter((theme) => theme.group !== 'especial').every((theme) => !theme.fx)).toBe(true);
-  expect(THEMES).toHaveLength(19);
+  expect(THEMES).toHaveLength(20);
+});
+
+it('o Pokémon Day só deixa pixel art: 2D nos cards; 2D animado (ou 2D) na ficha; os outros temas não limitam', () => {
+  expect(['2d', 'official', 'home'].map((style) => spriteStyleInTheme(style, 'pikachu', 'grid'))).toEqual(['2d', '2d', '2d']);
+  expect(['2d', '2d-animated', '3d-animated', 'home', 'static'].map((style) => spriteStyleInTheme(style, 'pikachu', 'hero')))
+    .toEqual(['2d', '2d-animated', '2d-animated', '2d-animated', '2d-animated']);
+  expect(spriteStyleInTheme('home', 'smeargle', 'grid')).toBe('home');
+  expect(spriteStyleInTheme('3d-animated', 'wailord', 'hero')).toBe('3d-animated');
 });

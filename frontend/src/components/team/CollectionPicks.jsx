@@ -85,7 +85,7 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
                     ? <img src={thumbnailSpriteUrl(entry.id)} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 object-contain" />
                     : <span className="h-12 w-12" aria-hidden="true" />}
                   <span className="w-full truncate text-center font-serif text-xs font-semibold text-smeargle-text">{row.name}</span>
-                  <span className="w-full truncate text-center font-reading text-[11px] text-ink-soft">{species}</span>
+                  <span className="w-full truncate text-center font-reading text-xs text-ink-soft">{species}</span>
                 </button>
               </li>
             );

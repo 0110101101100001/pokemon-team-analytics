@@ -76,7 +76,7 @@ export function applyDefaultSpread(setTeam, member) {
     .catch(() => {});
 }
 
-/** Set ainda sem item, habilidade escolhida nem golpes: o pré-preenchimento só entra num set assim. */
+/** Set ainda sem item, habilidade escolhida nem golpes: o pré-preenchimento só entra em um set assim. */
 const emptyChoices = (set) => !set.item && !set.ability && set.moves.every((move) => !move);
 
 /**

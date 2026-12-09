@@ -55,7 +55,7 @@ export function MoveEffectRow({ id, slug, columns }) {
             {canTranslate ? (
               <EffectTranslationToggle on={Boolean(translated)} onToggle={translation.toggle} className="ml-1.5 align-middle" />
             ) : (
-              LANGUAGE_NOTE[effect.lang] && <span className="ml-1.5 text-xs italic text-umber">({LANGUAGE_NOTE[effect.lang]})</span>
+              LANGUAGE_NOTE[effect.lang] && <span className="ml-1.5 text-xs text-umber">({LANGUAGE_NOTE[effect.lang]})</span>
             )}
           </>
         )}

@@ -55,8 +55,8 @@ function HeaderChip({ type, axis, selected, highlighted, onSelect }) {
 /**
  * Matriz 18 × 18 da tabela de tipos: linhas = atacante, colunas = defensor. <table> com caption e <th scope>;
  * as células são navegáveis por setas (um tabindex só, "roving"), Enter escolhe o tipo da linha e Shift+Enter o da
- * coluna. Mouse ou foco numa célula destacam a linha e a coluna e escrevem o resumo acima da tabela.
- * Clicar num cabeçalho escolhe o tipo (`onSelectType`).
+ * coluna. Mouse ou foco em uma célula destacam a linha e a coluna e escrevem o resumo acima da tabela.
+ * Clicar em um cabeçalho escolhe o tipo (`onSelectType`).
  */
 function TypeMatrix({ selected, onSelectType }) {
   const { typeLabel } = useTypeNames();

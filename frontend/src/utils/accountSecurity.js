@@ -3,7 +3,7 @@
 export const MIN_PASSWORD = 8;
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Mensagens do Supabase Auth em português; o resto cai numa mensagem genérica (sem detalhes internos).
+// Mensagens do Supabase Auth em português; o resto cai em uma mensagem genérica (sem detalhes internos).
 const AUTH_ERRORS = {
   same_password: 'A nova senha precisa ser diferente da atual.',
   weak_password: 'Senha fraca ou já vazada em outro site. Escolha outra, mais longa.',

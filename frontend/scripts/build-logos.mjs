@@ -7,7 +7,7 @@
 // site usa; os PNG ficam como referência para os testes).
 // Uso: npm run build:logos (na pasta frontend), ou só alguns temas, pelo nome do arquivo:
 //   npm run build:logos -- aggron ninetalesshiny
-// O Darkrai Shiny é "darkraishiny"; o Ninetales Shiny, "ninetalesshiny"; Ventos e Ondas, "ventos-ondas".
+// O Darkrai Shiny é "darkraishiny"; o Ninetales Shiny, "ninetalesshiny".
 import sharp from 'sharp';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -46,6 +46,54 @@ if (missing.length) throw new Error(`Sem arte em design/logos-2026 para: ${missi
 
 const WEBP = { quality: 90, alphaQuality: 100, effort: 6 };
 
+/** Retângulo das áreas opacas (alfa > 8) da arte. */
+async function opaqueBox(source) {
+  const { data, info } = await sharp(source).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let left = info.width, top = info.height, right = -1, bottom = -1;
+  for (let y = 0; y < info.height; y += 1) {
+    for (let x = 0; x < info.width; x += 1) {
+      if (data[(y * info.width + x) * 4 + 3] <= 8) continue;
+      left = Math.min(left, x); top = Math.min(top, y); right = Math.max(right, x); bottom = Math.max(bottom, y);
+    }
+  }
+  return { left, top, right, bottom };
+}
+
+/*
+  Recorte de uma arte: o comum do tipo, ou, se a arte passar dele (a folha no alto do Trevenant), um maior na mesma
+  proporção, centrado no comum e completado com transparência. A caixa no header não muda; só essa logo fica menor.
+*/
+function cropFor(box, crop) {
+  const right = crop.left + crop.width;
+  const bottom = crop.top + crop.height;
+  const scale = Math.max(
+    1,
+    (Math.max(right, box.right + 1) - Math.min(crop.left, box.left)) / crop.width,
+    (Math.max(bottom, box.bottom + 1) - Math.min(crop.top, box.top)) / crop.height,
+  );
+  if (scale === 1) return { region: crop, pad: null };
+  const width = Math.ceil(crop.width * scale);
+  const height = Math.ceil(crop.height * scale);
+  // Cresce na direção em que a arte passou e centra no outro eixo.
+  const left = box.left < crop.left ? Math.min(box.left, right - width) : Math.round(crop.left - (width - crop.width) / 2);
+  const top = box.top < crop.top ? Math.min(box.top, bottom - height) : Math.round(crop.top - (height - crop.height) / 2);
+  return { region: { left, top, width, height }, pad: true };
+}
+
+async function croppedArt(source, canvas, crop) {
+  const { region, pad } = cropFor(await opaqueBox(source), crop);
+  if (!pad) return sharp(source).extract(region);
+  const extend = {
+    left: Math.max(0, -region.left),
+    top: Math.max(0, -region.top),
+    right: Math.max(0, region.left + region.width - canvas.width),
+    bottom: Math.max(0, region.top + region.height - canvas.height),
+    background: { r: 0, g: 0, b: 0, alpha: 0 },
+  };
+  const padded = await sharp(source).extend(extend).png().toBuffer();
+  return sharp(padded).extract({ left: region.left + extend.left, top: region.top + extend.top, width: region.width, height: region.height });
+}
+
 for (const theme of themes) {
   for (const { prefix, canvas, crop, outputs } of KINDS) {
     const source = `${SOURCE}/${prefix}${theme}.png`;
@@ -55,8 +103,7 @@ for (const theme of themes) {
     }
     for (const size of outputs) {
       const target = `${ROOT}public/${prefix}${theme}${size.suffix}.png`;
-      const info = await sharp(source)
-        .extract(crop)
+      const info = await (await croppedArt(source, canvas, crop))
         .resize(size.width, size.height, { fit: 'fill', kernel: 'lanczos3' })
         // RGBA de verdade (sem paleta): a borda suave do pincel precisa do alfa inteiro.
         .png({ compressionLevel: 9, adaptiveFiltering: true, palette: false })

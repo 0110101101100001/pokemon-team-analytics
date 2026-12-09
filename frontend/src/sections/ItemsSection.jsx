@@ -257,7 +257,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
     <div className="space-y-4 sm:space-y-6">
       <HeaderToolbar>
         <ToolbarRow rowFrom="lg">
-          {/* Celular: as visões numa linha e a busca com o botão de filtros na de baixo. */}
+          {/* Celular: as visões em uma linha e a busca com o botão de filtros na de baixo. */}
           <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2 lg:contents">
             <HeaderSegmented label="Visão dos itens" options={VIEWS} value={view} onChange={setView} className="shrink-0" />
             <div className="flex min-w-0 flex-1 gap-1.5 lg:contents">

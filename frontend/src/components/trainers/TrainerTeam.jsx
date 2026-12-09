@@ -77,7 +77,7 @@ function TrainerTeam({ team, resolve, onSelectPokemon, onSelectMove }) {
   return (
     <ul className="grid grid-cols-1 gap-2.5 min-[481px]:grid-cols-2 min-[901px]:grid-cols-3">
       {team.map((member, index) => (
-        // O mesmo Pokémon pode aparecer duas vezes num time (os dois Onix de Bruno), daí o índice na chave.
+        // O mesmo Pokémon pode aparecer duas vezes em um time (os dois Onix de Bruno), daí o índice na chave.
         <TeamMemberCard
           key={`${member.slug}-${index}`}
           member={member}

@@ -40,7 +40,7 @@ describe('fundo branco dos sprites antigos', () => {
     ]);
   });
 
-  it('não mexe numa imagem que já é transparente', () => {
+  it('não mexe em uma imagem que já é transparente', () => {
     const image = grid(['--', '-K']);
     const before = [...image.data];
     removeEdgeWhite(image.data, image.width, image.height);

@@ -16,7 +16,7 @@ import { useTypeNames } from '../i18n/typeLanguage';
 import { usePreferences } from '../preferences/usePreferences';
 
 // No celular os selects de filtro dividem a linha em três (6 colunas, 2 cada); do sm em diante, uma coluna cada.
-// Numa linha só (xl), todos os selects com a mesma largura: os sublinhados ficam do mesmo tamanho.
+// Em uma linha só (xl), todos os selects com a mesma largura: os sublinhados ficam do mesmo tamanho.
 const NARROW = 'col-span-2 sm:col-span-1 xl:w-40 xl:shrink-0';
 
 const SEARCH_DEBOUNCE_MS = 150;
@@ -271,10 +271,10 @@ function FiltersBar({
   const searchRef = useRef(null);
   useSlashFocus(searchRef);
 
-  // Celular: recorte e busca numa linha e, na de baixo, Filtros (o sheet com Geração, Tipo e os avançados), Ordenar
-  // e Grade/Lista. De sm a xl: recorte e busca numa linha e, na de baixo, Geração, Tipo, Avançados, Ordenar e Grade/Lista, para a busca
+  // Celular: recorte e busca em uma linha e, na de baixo, Filtros (o sheet com Geração, Tipo e os avançados), Ordenar
+  // e Grade/Lista. De sm a xl: recorte e busca em uma linha e, na de baixo, Geração, Tipo, Avançados, Ordenar e Grade/Lista, para a busca
   // nunca ficar espremida. No celular essa segunda linha se recolhe ao rolar (`compact`), a não ser que os filtros
-  // avançados estejam abertos. xl+ (1280px): tudo numa linha só; abaixo disso a busca ficaria espremida (os wrappers viram `contents` e somem do layout).
+  // avançados estejam abertos. xl+ (1280px): tudo em uma linha só; abaixo disso a busca ficaria espremida (os wrappers viram `contents` e somem do layout).
   const filtersHidden = compact && !advancedOpen;
   const regional = scope === 'regional';
 

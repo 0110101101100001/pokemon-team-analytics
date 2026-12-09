@@ -28,7 +28,7 @@ export default function PokemonSheet({ pokemonName, onClose, ...drawerProps }) {
   useEffect(() => {
     const id = gridEntries?.get(pokemonName)?.id;
     const { shiny_sprites: shiny, sprite_style: chosen } = preferencesStore.getState().values;
-    preloadHeroSprite(id, { shiny, style: spriteStyleFor(chosen) });
+    preloadHeroSprite(id, { shiny, style: spriteStyleFor(chosen, undefined, 'hero') });
   }, [pokemonName, gridEntries]);
 
   const order = useMemo(() => (gridEntries ? [...gridEntries.keys()] : []), [gridEntries]);

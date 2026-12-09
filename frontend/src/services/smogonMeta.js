@@ -98,7 +98,7 @@ const smogonNames = memoize(() => cached('names', async () => {
 export const fetchSmogonNames = () => smogonNames('all');
 
 /**
- * Estatísticas de um Pokémon num tier; sem `date`, no mês mais recente desse Pokémon.
+ * Estatísticas de um Pokémon em um tier; sem `date`, no mês mais recente desse Pokémon.
  * `name` é o nome exato na Smogon ("Urshifu-Rapid-Strike"), vindo de `resolveSmogonName`.
  */
 export async function fetchSmogonStats(name, tier = 'gen9ou', { date, signal } = {}) {

@@ -102,7 +102,7 @@ const plateEstimate = () => (typeof window !== 'undefined' && window.matchMedia?
 
 /**
  * Linhas da grade virtualizada. Na ordem nacional (`starts`), a lista é separada por região como em Rumo à Liga: cada
- * geração abre com uma linha de título ("Kanto") e os cards dela começam numa linha nova. Sem `starts`, só cards.
+ * geração abre com uma linha de título ("Kanto") e os cards dela começam em uma linha nova. Sem `starts`, só cards.
  * Cada linha: { kind: 'heading' | 'cards', generation, first, end, closes } (cards de `first` até `end`, sem incluir;
  * `closes`: última linha de uma região seguida de outra, que leva o espaço entre as regiões).
  */

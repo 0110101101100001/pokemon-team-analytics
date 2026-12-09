@@ -189,7 +189,7 @@ function PokemonCard({
         z-20 sobre o botão esticado do card, para o botão da dex ser clicável (o isolate da mancha prende o z-index aqui
         dentro); pointer-events-none deixa o clique no sprite passar para o botão que abre a ficha.
       */}
-      <div className="pointer-events-none relative isolate z-20 my-1 flex h-[104px] items-center justify-center sm:h-[150px] lg:my-0 lg:h-[96px]" style={risoStyleFor(types[0] ?? 'normal')}>
+      <div className="illusion-sprite pointer-events-none relative isolate z-20 my-1 flex h-[104px] items-center justify-center sm:h-[150px] lg:my-0 lg:h-[96px]" style={risoStyleFor(types[0] ?? 'normal')}>
         <span aria-hidden="true" className="blob absolute -z-10 h-[80%] aspect-[1.1]" style={blobStyle(id ?? number, types[0])} />
         <FittedSprite {...gridSprite(id ?? number)} priority={priority} blob={desktop ? DESKTOP_BLOB : tablet ? TABLET_BLOB : PHONE_BLOB} />
         {onToggleRegistered && registered !== null && (

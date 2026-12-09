@@ -231,7 +231,7 @@ function PokedexSection({
   );
 
   const regionalPending = !showingSpecial && isRegional && regional.status !== 'ready';
-  // Numa coleção sem login, carregando, com falha ou vazia, um aviso ocupa o lugar da grade.
+  // Em uma coleção sem login, carregando, com falha ou vazia, um aviso ocupa o lugar da grade.
   const collectionBlocked = !regionalPending && collection !== 'all' && !showingSpecial && (collections.status !== 'ready' || baseList.length === 0);
   const count = showingMegas ? megas.length : showingGmax ? gmaxForms.length : regionalPending || collectionBlocked ? 0 : filteredList.length;
   const countWords = showingMegas
@@ -310,7 +310,7 @@ function PokedexSection({
         title={showingMegas ? 'Megas e Primais' : showingGmax ? 'Gigantamax' : isRegional ? 'Pokédex Regional' : 'Pokédex Nacional'}
         subtitle={(
           <>
-            {/* Celular: o contador numa linha só. */}
+            {/* Celular: o contador em uma linha só. */}
             <span className="flex min-w-0 items-center gap-1.5 sm:hidden">
               <span className="min-w-0 truncate">
                 <span className="font-mono font-semibold tabular-nums text-ink">{count}</span> {showingMegas ? 'Megas' : showingGmax ? 'formas' : 'Pokémon'}

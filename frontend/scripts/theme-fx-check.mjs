@@ -1,6 +1,6 @@
 /* eslint-env node */
-// Conferência dos temas especiais num Chrome headless de verdade, pelo DevTools Protocol (WebSocket nativo do Node,
-// sem dependências): troca pelos 22 temas (atributo data-theme do <html>, como faz o controlador), conta os nós
+// Conferência dos temas especiais em um Chrome headless de verdade, pelo DevTools Protocol (WebSocket nativo do Node,
+// sem dependências): troca por todos os temas (atributo data-theme do <html>, como faz o controlador), conta os nós
 // .fx-* de cada um, confere que nada sobra ao voltar a um tema comum, mede CLS e long tasks e tira screenshots.
 //
 // Uso (com o `npm run dev` no ar):
@@ -72,7 +72,7 @@ const TOUCHES = `(() => {
   const content = [...header.querySelectorAll('*')].filter((el) => !el.closest(skip)
     && (el.childElementCount === 0 || /^(A|BUTTON|INPUT|SELECT|IMG|LABEL)$/.test(el.tagName) || el.getAttribute('role')))
     .map((el) => ({ el, box: el.getBoundingClientRect() })).filter(({ box }) => box.width > 0 && box.height > 0);
-  const decor = [...header.querySelectorAll('[data-fx-slot] .fx-bit, [data-fx-slot] .fx-traces polyline, [data-fx-slot] .fx-traces rect')]
+  const decor = [...header.querySelectorAll('[data-fx-slot] :is(.fx-eye, .fx-root-hang, .fx-flag, .fx-egg, .fx-bulb, .fx-flower, .fx-tail:not([data-hidden]))')]
     .map((el) => el.getBoundingClientRect()).filter((box) => box.width > 0 || box.height > 0);
   const near = (a, b) => a.left - 6 < b.right && b.left - 6 < a.right && a.top - 6 < b.bottom && b.top - 6 < a.bottom;
   const hits = [];
@@ -130,7 +130,7 @@ try {
   await evaluate('window.__cls = 0');
   // O módulo vem do dev server do Vite: é a mesma instância que o app usa.
   for (const theme of THEMES) {
-    // A troca real vem de um clique no cartão do tema: o clique (numa margem vazia) vem antes, como no seletor. O
+    // A troca real vem de um clique no cartão do tema: o clique (em uma margem vazia) vem antes, como no seletor. O
     // que se desloca logo depois de um input não conta no CLS; o que vier depois (fonte atrasada etc.) conta.
     await click(6, 600);
     await evaluate(`window.__setTheme(${JSON.stringify(theme.id)})`);
@@ -152,25 +152,35 @@ try {
     await sleep(800);
     return { longTasks: await evaluate('window.__long'), cls: await evaluate('Math.round(window.__cls * 10000) / 10000') };
   };
-  report.scroll = { smeargle: await scrollPhase('smeargle'), delibird: await scrollPhase('delibird') };
+  report.scroll = {
+    smeargle: await scrollPhase('smeargle'),
+    delibird: await scrollPhase('delibird'),
+    alcremie: await scrollPhase('alcremie'),
+    'trevenant-shiny': await scrollPhase('trevenant-shiny'),
+    // O filtro gb4 nos sprites não pode travar a rolagem da Pokédex.
+    pikachu: await scrollPhase('pikachu'),
+    serperior: await scrollPhase('serperior'),
+    zoroark: await scrollPhase('zoroark'),
+    wailord: await scrollPhase('wailord'),
+  };
 
-  // Movimento reduzido: nada anima; neve, varredura e vento nem existem.
+  // Movimento reduzido: nada anima; neve, confete, folhas, vento, cauda e gaivotas nem existem.
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await sleep(300);
   report.reducedMotion = {};
-  for (const id of ['delibird', 'scorbunny', 'ventos-ondas']) {
+  for (const id of THEMES.filter((theme) => theme.fx).map((theme) => theme.id)) {
     await evaluate(`window.__setTheme(${JSON.stringify(id)})`);
     await sleep(300);
     report.reducedMotion[id] = await evaluate(`({
       animated: [...document.querySelectorAll('.fx-root *')].filter((n) => getComputedStyle(n).animationName !== 'none').length,
-      moving: document.querySelectorAll('.fx-flake, .fx-scan, .fx-wind').length,
+      moving: document.querySelectorAll('.fx-flake, .fx-confetti, .fx-leaf, .fx-tail, .fx-gull, .fx-petal').length,
     })`);
   }
   await send('Emulation.setEmulatedMedia', { features: [] });
 
   // Screenshots: smeargle e os seis especiais, 1280 e 412, header grande (topo) e compacto (rolado), e um modal.
   // FX_THEMES=delibird,smeargle limita os temas das fotos.
-  const shotThemes = process.env.FX_THEMES?.split(',') ?? ['smeargle', 'delibird', 'scorbunny', 'ventos-ondas'];
+  const shotThemes = process.env.FX_THEMES?.split(',') ?? ['smeargle', 'delibird', 'scorbunny', 'wailord'];
   report.touches = {};
   for (const id of shotThemes) {
     for (const [width, label] of [[1920, 'largo'], [1280, 'desktop'], [412, 'mobile']]) {

@@ -22,7 +22,7 @@ const hitsSuperEffective = (attackTypes, defenseType) =>
 
 const totalStats = (stats) => (stats ? Object.values(stats).reduce((sum, value) => sum + value, 0) : 0);
 
-/** Resume o time num perfil reutilizável para pontuar toda a pool numa só passagem. */
+/** Resume o time em um perfil reutilizável para pontuar toda a pool em uma só passagem. */
 export function buildTeamProfile(team) {
   const exposure = new Map(TYPE_NAMES.map((attack) => [attack, 0]));
   const resisted = new Set();
@@ -134,7 +134,7 @@ export function scoreCandidate(candidate, profile, meta = null) {
 
   const total = Object.values(breakdown).reduce((sum, value) => sum + value, 0);
   const multiplier = smogon?.multiplier ?? 1;
-  // Num total negativo o multiplicador divide, para o bônus aproximar de zero em vez de afundar.
+  // Em um total negativo o multiplicador divide, para o bônus aproximar de zero em vez de afundar.
   const score = total >= 0 ? total * multiplier : total / multiplier;
 
   return {

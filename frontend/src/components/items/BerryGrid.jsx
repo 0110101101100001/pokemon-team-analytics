@@ -51,7 +51,7 @@ function BerryCard({ berry, onSelect }) {
           <span className="block">
             <span className={LABEL}>Natural Gift</span>
             <span className="mt-0.5 flex items-center gap-1.5">
-              {berry.naturalGift.type && <PokemonTypeBadge type={berry.naturalGift.type} className="!px-1.5 !text-[11px]" />}
+              {berry.naturalGift.type && <PokemonTypeBadge type={berry.naturalGift.type} className="!px-1.5 !text-xs" />}
               <span className="font-mono text-xs font-bold tabular-nums text-ink">{berry.naturalGift.power}</span>
             </span>
           </span>

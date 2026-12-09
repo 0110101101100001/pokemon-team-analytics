@@ -1,7 +1,7 @@
 import { memo, useRef } from 'react';
 import { Check } from 'lucide-react';
 import PokemonTypeBadge from '../PokemonTypeBadge';
-import { DEFAULT_THEME, MODE_LABELS, THEMES, THEME_GROUPS, fxFor, prefetchThemeLogos } from '../../theme/themes';
+import { MODE_LABELS, THEMES, THEME_GROUPS, defaultThemeFor, fxFor, prefetchThemeLogos } from '../../theme/themes';
 import ThemeSprite from '../ThemeSprite';
 import { setThemeFxEnabled, useThemeFxEnabled } from '../../theme/themeFxPreference';
 import { formatSlug } from '../../utils/filters';
@@ -76,7 +76,7 @@ const ThemeCard = memo(function ThemeCard({ theme, checked, onChoose, cardRef })
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-1.5">
             <span className="font-serif text-base font-bold">{theme.name}</span>
-            {theme.id === DEFAULT_THEME && (
+            {theme.id === defaultThemeFor() && (
               <span className="rounded-sm border border-line-strong px-1 font-reading text-xs text-ink-soft">Padrão</span>
             )}
           </span>
@@ -153,7 +153,7 @@ function ThemeFxToggle() {
     <div className="mt-5">
       <Toggle
         label="Efeitos do tema"
-        description="Neve, luzes, ovos e ondas do tema especial. Desligado, o tema fica só com as cores, sem nada se mexendo. Vale só para este aparelho."
+        description="Neve, luzes, ovos, ondas, pétalas e bandeirinhas do tema especial. Desligado, o tema fica só com as cores, sem nada se mexendo. Vale só para este aparelho."
         checked={enabled}
         onChange={setThemeFxEnabled}
       />

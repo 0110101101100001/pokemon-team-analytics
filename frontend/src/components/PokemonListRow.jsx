@@ -54,7 +54,7 @@ function StatSummary({ stats }) {
               />
               {stats[key] > STAT_SCALE && <span className="absolute inset-x-0 top-0 h-1 bg-ink/70" />}
             </span>
-            <span className="font-mono text-[11px] leading-none text-ink-soft">{STAT_SHORT[key]}</span>
+            <span className="font-mono text-xs leading-none text-ink-soft">{STAT_SHORT[key]}</span>
           </span>
         ))}
       </span>
@@ -127,7 +127,7 @@ function PokemonListRow({
       />
       <span className="font-mono text-xs font-bold tabular-nums text-ink sm:text-xs">{String(number).padStart(4, '0')}</span>
       {/* A mesma mancha do card, em miniatura, atrás do sprite. */}
-      <span className="relative isolate flex h-14 w-14 items-center justify-center">
+      <span className="illusion-sprite relative isolate flex h-14 w-14 items-center justify-center">
         <span aria-hidden="true" className="blob absolute -z-10 h-[86%] aspect-[1.1]" style={blobStyle(id ?? number, types[0])} />
         {/* O sprite recortado em 1× (ou ½ se não couber em 56px): na pixel art, pixels sempre quadrados. */}
         <FittedSprite {...gridSprite(id ?? number)} blob={LIST_SPRITE_BOX} />

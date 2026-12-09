@@ -28,7 +28,7 @@ export default function SmeargleLoader({ label, className = '' }) {
 }
 
 /**
- * Carregamento da ficha: o sprite parado do Smeargle num balanço de dois quadros, como uma animação de jogo antigo.
+ * Carregamento da ficha: o sprite parado do Smeargle em um balanço de dois quadros, como uma animação de jogo antigo.
  * Com movimento reduzido, fica parado.
  */
 export function SmeargleSway({ label, className = '' }) {

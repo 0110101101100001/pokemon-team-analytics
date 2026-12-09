@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { THEME_IDS, THEMES, fxFor } from '../theme/themes';
 import { fxParts, seeded } from './ThemeFx';
 
-const SPECIAL = ['delibird', 'scorbunny', 'ventos-ondas'];
+const SPECIAL = ['wailord', 'zoroark', 'serperior', 'pikachu', 'delibird', 'scorbunny', 'alcremie', 'trevenant-shiny'];
 const fxCss = readFileSync(fileURLToPath(new URL('../theme/theme-fx.css', import.meta.url)), 'utf8');
 
 const markup = (fx, options) => {
@@ -18,7 +18,7 @@ const markup = (fx, options) => {
 const count = (html, className) => [...html.matchAll(/class="([^"]*)"/g)].filter((match) => match[1].split(/\s+/).includes(className)).length;
 
 describe('ThemeFx', () => {
-  it('só os três especiais têm decoração; os outros 16 não montam nada', () => {
+  it('só os oito especiais têm decoração; os outros 12 não montam nada', () => {
     expect(THEME_IDS.filter((id) => fxFor(id))).toEqual(SPECIAL);
     expect(fxFor('smeargle')).toBeNull();
     expect(fxFor('id-que-nao-existe')).toBeNull();
@@ -46,11 +46,49 @@ describe('ThemeFx', () => {
     expect(count(markup('pascoa', { width: 412, reduced: false }), 'fx-egg')).toBe(3);
   });
 
-  it('movimento reduzido: sem neve nem vento; luzes, ovos e ondas ficam (parados pelo CSS)', () => {
+  it('junina: 4 bandeirinhas por caída inteira de 120px, 8 confetes no header e 20 na página; no celular, a metade', () => {
+    const desktop = markup('junina', { width: 1280, reduced: false });
+    expect(count(desktop, 'fx-flag')).toBe(10 * 4);
+    expect(count(desktop, 'fx-confetti')).toBe(8 + 20);
+    expect(count(desktop, 'fx-bonfire')).toBe(1);
+    const phone = markup('junina', { width: 412, reduced: false });
+    expect(count(phone, 'fx-flag')).toBe(3 * 4);
+    expect(count(phone, 'fx-confetti')).toBe(4 + 10);
+  });
+
+  it('halloween: 10 folhas no header e 18 na página, 3 raízes, 2 pares de olhos e 3 fogos-fátuos; no celular, a metade', () => {
+    const desktop = markup('halloween', { width: 1280, reduced: false });
+    expect(count(desktop, 'fx-leaf')).toBe(10 + 18);
+    expect(count(desktop, 'fx-root-hang')).toBe(3);
+    expect(count(desktop, 'fx-eye')).toBe(4);
+    expect(count(desktop, 'fx-wisp')).toBe(3);
+    const phone = markup('halloween', { width: 412, reduced: false });
+    expect(count(phone, 'fx-leaf')).toBe(5 + 9);
+    expect(count(phone, 'fx-root-hang')).toBe(1);
+    expect(count(phone, 'fx-eye')).toBe(2);
+    expect(count(phone, 'fx-wisp')).toBe(0);
+  });
+
+  it('halloween: fogos-fátuos só de 1024px para cima', () => {
+    expect(count(markup('halloween', { width: 1023, reduced: false }), 'fx-wisp')).toBe(0);
+    expect(count(markup('halloween', { width: 1024, reduced: false }), 'fx-wisp')).toBe(3);
+  });
+
+  it('movimento reduzido: sem confete nem folhas; bandeirinhas, fogueira, raízes, olhos e fogos-fátuos ficam parados', () => {
+    const junina = markup('junina', { width: 1280, reduced: true });
+    expect(count(junina, 'fx-confetti')).toBe(0);
+    expect(count(junina, 'fx-flag')).toBe(40);
+    expect(count(junina, 'fx-bonfire')).toBe(1);
+    const halloween = markup('halloween', { width: 1280, reduced: true });
+    expect(count(halloween, 'fx-leaf')).toBe(0);
+    expect(count(halloween, 'fx-root-hang')).toBe(3);
+    expect(count(halloween, 'fx-eye')).toBe(4);
+  });
+
+  it('movimento reduzido: sem neve; luzes e ovos ficam (parados pelo CSS)', () => {
     const natal = markup('natal', { width: 1280, reduced: true });
     expect(count(natal, 'fx-flake')).toBe(0);
     expect(count(natal, 'fx-bulb')).toBeGreaterThan(0);
-    expect(markup('ondas', { width: 1280, reduced: true })).not.toContain('fx-wind');
     expect(count(markup('pascoa', { width: 1280, reduced: true }), 'fx-egg')).toBe(5);
   });
 
@@ -63,6 +101,54 @@ describe('ThemeFx', () => {
       const properties = [...body.matchAll(/([a-z-]+):/g)].map((match) => match[1]);
       properties.forEach((property) => expect(['transform', 'opacity']).toContain(property));
     }
+  });
+
+  it('verão: mar de 2 camadas, 1 cauda, 2 gaivotas e o sol de 12 raios; gaivotas só de 1024px para cima', () => {
+    const desktop = markup('verao', { width: 1280, reduced: false });
+    expect(count(desktop, 'fx-wave')).toBe(2);
+    expect(count(desktop, 'fx-tail')).toBe(1);
+    expect(count(desktop, 'fx-drop')).toBe(3);
+    expect(count(desktop, 'fx-gull')).toBe(2);
+    expect(count(desktop, 'fx-sun')).toBe(1);
+    expect(desktop.match(/<rect /g)).toHaveLength(12);
+    expect(count(markup('verao', { width: 900, reduced: false }), 'fx-gull')).toBe(0);
+  });
+
+  it('verão com movimento reduzido: sem cauda nem gaivotas; mar e sol ficam parados', () => {
+    const html = markup('verao', { width: 1280, reduced: true });
+    expect(count(html, 'fx-tail') + count(html, 'fx-gull')).toBe(0);
+    expect(count(html, 'fx-wave')).toBe(2);
+    expect(count(html, 'fx-sun')).toBe(1);
+  });
+
+  it('primavera: 5 flores na borda e pétalas (10 no header, 18 na página); no celular, 3 flores e a metade das pétalas', () => {
+    const desktop = markup('primavera', { width: 1280, reduced: false });
+    expect(count(desktop, 'fx-flower')).toBe(5);
+    expect(count(desktop, 'fx-petal')).toBe(10 + 18);
+    const phone = markup('primavera', { width: 412, reduced: false });
+    expect(count(phone, 'fx-flower')).toBe(3);
+    expect(count(phone, 'fx-petal')).toBe(5 + 9);
+    const reduced = markup('primavera', { width: 1280, reduced: true });
+    expect(count(reduced, 'fx-petal')).toBe(0);
+    expect(count(reduced, 'fx-flower')).toBe(5);
+  });
+
+  it('ilusão: só a neblina (2 manchas); a troca dos sprites e o tremor da logo são CSS sobre o <html> marcado', () => {
+    const { inside, edge } = fxParts('ilusao', { width: 1280, reduced: false });
+    expect(inside.length + edge.length).toBe(0);
+    expect(count(markup('ilusao', { width: 1280, reduced: false }), 'fx-fog')).toBe(2);
+    expect(fxCss).toMatch(/@media \(hover: hover\) and \(pointer: fine\)/);
+    expect(fxCss).toContain('sprites/pokemon/571.png');
+  });
+
+  it('gameboy: só o filtro gb4 de 4 tons; o resto é CSS sobre o <html> marcado', () => {
+    const { inside, edge } = fxParts('gameboy', { width: 1280, reduced: false });
+    expect(inside.length + edge.length).toBe(0);
+    const html = markup('gameboy', { width: 1280, reduced: false });
+    expect(html).toContain('id="gb4"');
+    expect(html.match(/tableValues/g)).toHaveLength(3);
+    expect(fxCss).toMatch(/html\[data-fx-gb\] img:is\(\[class\*='image-rendering:pixelated'\]/);
+    expect(fxCss).toMatch(/animation: fx-gb-boot 900ms steps\(8\)/);
   });
 
   it('a semente fixa gera as mesmas posições a cada montagem', () => {

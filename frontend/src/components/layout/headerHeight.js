@@ -1,7 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 // Altura do header fixo, que muda quando ele recolhe ao rolar ou quando a seção desenha filtros nele.
-// Fica numa variável CSS (--app-header-h, para o que gruda logo abaixo dele) e num estado lido pelo JS
+// Fica em uma variável CSS (--app-header-h, para o que gruda logo abaixo dele) e em um estado lido pelo JS
 // (a margem dos saltos da grade, para o card de destino não parar debaixo do header).
 const FALLBACK = 160;
 let height = FALLBACK;

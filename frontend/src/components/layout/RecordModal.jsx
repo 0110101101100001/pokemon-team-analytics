@@ -7,7 +7,7 @@ import { trapFocus, useModalBehavior } from '../../hooks/useModalBehavior';
   Moldura comum das fichas (Pokémon e treinador): o mesmo fundo, a mesma entrada (até 200ms, nenhuma com
   prefers-reduced-motion), Esc fecha, o Tab não sai da janela, ← → andam pela lista e o foco volta ao card ao fechar.
   O cabeçalho de cada ficha usa RecordCloseButton e RecordNav, então o fechar fica sempre no canto de cima à direita
-  e Anterior/Próximo logo antes dele (no celular, num rodapé com RecordNavFooter).
+  e Anterior/Próximo logo antes dele (no celular, em um rodapé com RecordNavFooter).
 */
 
 const NAV_BUTTON =

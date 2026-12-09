@@ -56,8 +56,8 @@ const PAIRS = [
   ['carimbo do cabeçalho', 'var(--secondary-text)', 'var(--bg)', 4.5],
 ];
 
-// Os três especiais trazem o conjunto inteiro de cores de tipo (styles/type-colors.css): nenhum dos 18 pode faltar.
-it.each(['delibird', 'scorbunny', 'ventos-ondas'])('%s tem os 18 tipos em type-colors.css', (id) => {
+// Os temas com bloco próprio em type-colors.css trazem o conjunto inteiro de cores de tipo (styles/type-colors.css): nenhum dos 18 pode faltar.
+it.each(['serperior', 'pikachu', 'delibird', 'scorbunny', 'alcremie', 'trevenant-shiny'])('%s tem os 18 tipos em type-colors.css', (id) => {
   const tokens = typeColorsOf(id);
   for (const type of TYPES) {
     expect(tokens[`type-${type}`], `${id}: --type-${type}`).toMatch(/^#[0-9a-f]{6}$/i);

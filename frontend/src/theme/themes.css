@@ -47,21 +47,22 @@
 }
 
 [data-theme='wailord'] {
+  /* Verão: header azul-mar, fundo de areia clara, botões azul-oceano e laranja de sol nos ícones. */
   color-scheme: light;
-  --bg: #eef4fa;
-  --surface: #fffdf6;
-  --border: #b4c8de;
-  --ink: #1d2f45;
-  --accent: #2f5f99;
-  --secondary: #b08c4a;
-  --header: #4d78b2;
-  --accent-fill: #2f5f99;
+  --bg: #fff8ec;
+  --surface: #ffffff;
+  --border: #efd9ad;
+  --ink: #123247;
+  --accent: #0f74a8;
+  --secondary: #e0662e; /* laranja de sol: só para ícones, coração e sublinhados, nunca em texto */
+  --header: #17739e;
+  --accent-fill: #0f74a8;
   --on-accent: #ffffff;
   --hover-mix: #000000; /* o hover do botão se afasta da cor do texto dele */
-  --accent-text: #2f5f99;
-  --secondary-icon: #a98647;
+  --accent-text: #0f74a8;
+  --secondary-icon: #e0662e;
   --header-ink: #ffffff;
-  --header-underline: #f8e8c8;
+  --header-underline: #ffd98a; /* sublinhado do item ativo do header: 3,9:1 com o header, não é texto */
   --header-tone: none;
   --shadow-base: var(--ink);
   --shadow-alpha: 80%;
@@ -70,10 +71,6 @@
   --wash-soft: 12%;
   --chip-edge: transparent;
   --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
-  /* Sem a faixa clara atrás das abas: com ela, o branco das abas caía para 4,4:1 no pior ponto. */
-  --header-menu-stroke: 0;
-  /* Branco sobre o azul do header fica no limite (4,5:1): o placeholder usa a cor cheia e se distingue pelo itálico. */
-  --header-placeholder-tone: var(--header-ink);
 }
 
 [data-theme='empoleon'] {
@@ -136,7 +133,7 @@
   --surface: #2a2830;
   --border: #45424f;
   --ink: #ecebef;
-  --accent: #d6455a;
+  --accent: #d43d53;
   --secondary: #3fc0c4;
   --header: #222028;
   --accent-fill: #d43d53;
@@ -145,7 +142,7 @@
   --accent-text: #df6d7d;
   --secondary-icon: #3fc0c4;
   --header-ink: var(--ink);
-  --header-underline: var(--accent-text);
+  --header-underline: #f0697b;
   --header-tone: none;
   --shadow-base: #000000;
   --shadow-alpha: 70%;
@@ -185,21 +182,22 @@
 
 /* Os seis temas da segunda leva (tabela do brief, contraste já conferido). */
 [data-theme='serperior'] {
+  /* Primavera · Serperior: header claro de folha nova, flor rosa só em ícones. */
   color-scheme: light;
-  --bg: #f3f7ee;
-  --surface: #fffdf6;
-  --border: #b9cfa9;
-  --ink: #1f3322;
-  --accent: #2f6b39;
-  --secondary: #9a7614; /* só para ícones, coração e sublinhados: nunca em texto */
-  --header: #2f6b39;
-  --accent-fill: #2f6b39;
+  --bg: #f6faef;
+  --surface: #ffffff;
+  --border: #cfe3bd;
+  --ink: #1f3a22;
+  --accent: #2f7a3a;
+  --secondary: #d9467e; /* rosa de flor: só ícones, coração e sublinhados, nunca texto */
+  --header: #e6f2d8;
+  --accent-fill: #2f7a3a;
   --on-accent: #ffffff;
   --hover-mix: #000000; /* o hover do botão se afasta da cor do texto dele */
-  --accent-text: #2f6b39;
-  --secondary-icon: #9a7614;
-  --header-ink: #fffdf6;
-  --header-underline: var(--accent); /* o sublinhado do item ativo do header, como pede o brief */
+  --accent-text: #2f7a3a;
+  --secondary-icon: #d9467e;
+  --header-ink: #234a2a;
+  --header-underline: #3a7f37;
   --header-tone: none;
   --shadow-base: var(--ink);
   --shadow-alpha: 80%;
@@ -212,31 +210,30 @@
 }
 
 [data-theme='pikachu'] {
+  /* Pokémon Day: só as 4 cores do Game Boy original (#0f380f, #306230, #8bac0f, #9bbc0f). */
   color-scheme: light;
-  --bg: #fffbea;
-  --surface: #ffffff;
-  --border: #dcbd4e;
-  --ink: #2b2414;
-  --accent: #b8321f;
-  --secondary: #2b2414; /* só para ícones, coração e sublinhados: nunca em texto */
-  --header: #f4d445;
-  --accent-fill: #b8321f;
-  --on-accent: #ffffff;
-  --hover-mix: #000000; /* o hover do botão se afasta da cor do texto dele */
-  --accent-text: #b8321f;
-  --secondary-icon: #2b2414;
-  --header-ink: #2b2414;
-  --header-underline: var(--accent); /* o sublinhado do item ativo do header, como pede o brief */
+  --bg: #8bac0f;
+  --surface: #9bbc0f;
+  --border: #306230;
+  --ink: #0f380f;
+  --accent: #0f380f;
+  --secondary: #306230; /* só sobre a superfície (3,3:1); sobre o fundo fica em 2,75 */
+  --header: #9bbc0f;
+  --accent-fill: #0f380f;
+  --on-accent: #9bbc0f;
+  --hover-mix: #9bbc0f;
+  --accent-text: #0f380f; /* igual à tinta: os links do tema são sempre sublinhados (themes-personality.css) */
+  --secondary-icon: #306230;
+  --header-ink: #0f380f;
+  --header-underline: #306230;
   --header-tone: none;
-  /* Header claro: o grão do papel em multiply sujaria o amarelo e o rosa; fica bem mais fraco. */
-  --header-grain: 0.06;
+  --header-grain: 0;
   --shadow-base: var(--ink);
-  --shadow-alpha: 80%;
+  --shadow-alpha: 100%;
   --decor-opacity: 1;
   --wash-strong: 22%;
   --wash-soft: 12%;
   --chip-edge: transparent;
-  /* Electric e Ice ficam abaixo de 3:1 na superfície clara: só eles ganham um fio (≥3:1). */
   --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
 }
 
@@ -386,35 +383,31 @@
 }
 
 [data-theme='ninetales-shiny'] {
-  color-scheme: dark;
-  --is-dark: 1;
-  --bg: #17161e;
-  --surface: #2a2834;
-  --border: #4a4758;
-  --ink: #f0eff5;
-  --accent: #9cc3f0;
-  --secondary: #e0506a; /* só para ícones, coração e sublinhados: nunca em texto */
+  /* Claro desde 2026-12-08: página prateada, header escuro de propósito (a logo tem letras claras), como no Empoleon. */
+  color-scheme: light;
+  --bg: #f2f4f9;
+  --surface: #ffffff;
+  --border: #cfd6e6;
+  --ink: #1e2233;
+  /* Azul-gelo, longe dos selos de Água, Gelo e Aço: não trocar por um azul mais puro. */
+  --accent: #24708f;
+  --secondary: #7a64c2; /* lavanda: só ícones, nunca texto */
   --header: #22212b;
-  --accent-fill: #9cc3f0;
-  --on-accent: #17161e;
-  --hover-mix: #ffffff; /* o hover do botão se afasta da cor do texto dele */
-  --accent-text: #9cc3f0;
-  --secondary-icon: #e0506a;
+  --accent-fill: #24708f;
+  --on-accent: #ffffff;
+  --hover-mix: #000000; /* o hover do botão se afasta da cor do texto dele */
+  --accent-text: #24708f;
+  --secondary-icon: #7a64c2;
   --header-ink: #f0eff5;
   --header-underline: #9cc3f0;
   --header-tone: none;
-  --sprite-blot: #3a3848;
-  --shadow-base: #000000;
-  --shadow-alpha: 70%;
-  /* Decoração mais contida no escuro: aguadas e pinceladas claras demais apagariam o texto. */
-  --decor-opacity: 0.45;
-  --wash-strong: 9%;
-  --wash-soft: 5%;
-  /* Fio opaco de 3:1 com a superfície (os tipos escuros somem no fundo). */
-  --chip-edge: color-mix(in srgb, var(--ink) 40%, var(--surface));
-  /* Flying lilás, para não se confundir com o azul-gelo de destaque do tema (texto na cor do fundo, ≥4,5:1). */
-  --type-flying: #c4b4ec;
-  --type-flying-text: #17161e;
+  --shadow-base: var(--ink);
+  --shadow-alpha: 80%;
+  --decor-opacity: 1;
+  --wash-strong: 22%;
+  --wash-soft: 12%;
+  --chip-edge: transparent;
+  --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
 }
 
 [data-theme='staraptor'] {
@@ -542,23 +535,25 @@
   --header-placeholder-tone: var(--header-ink);
 }
 
-[data-theme='ventos-ondas'] {
+[data-theme='alcremie'] {
   color-scheme: light;
-  --bg: #f3f9fc;
+  --bg: #fdf8ef;
   --surface: #ffffff;
-  --border: #b2cfe0;
-  --ink: #1b3346;
-  --accent: #1f6fa6;
-  --secondary: #d0690f; /* só para ícones, coração e sublinhados: nunca em texto */
-  --header: #2a78ad;
-  --accent-fill: #1f6fa6;
+  --border: #e3cfae;
+  --ink: #3f2519;
+  --accent: #c42a44;
+  --secondary: #23877b; /* verde-bandeirinha: só para ícones, coração e sublinhados, nunca em texto */
+  --header: #f7ead0;
+  --accent-fill: #c42a44;
   --on-accent: #ffffff;
   --hover-mix: #000000; /* o hover do botão se afasta da cor do texto dele */
-  --accent-text: #1f6fa6;
-  --secondary-icon: #d0690f;
-  --header-ink: #ffffff;
-  --header-underline: #c4f07a; /* sublinhado do item ativo do header: ≥3:1 com o header, não é texto */
+  --accent-text: #c42a44;
+  --secondary-icon: #23877b;
+  --header-ink: #4a2b1f;
+  --header-underline: #d6304a; /* sublinhado do item ativo do header: 4:1 com o header, não é texto */
   --header-tone: none;
+  /* Header claro: o grão do papel em multiply sujaria o creme; fica bem mais fraco. */
+  --header-grain: 0.06;
   --shadow-base: var(--ink);
   --shadow-alpha: 80%;
   --decor-opacity: 1;
@@ -566,8 +561,33 @@
   --wash-soft: 12%;
   --chip-edge: transparent;
   --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
-  /* Branco sobre o azul do header fica em 4,79:1: o placeholder usa a cor cheia e se distingue pelo itálico. */
-  --header-placeholder-tone: var(--header-ink);
+}
+[data-theme='trevenant-shiny'] {
+  color-scheme: dark;
+  --is-dark: 1;
+  --bg: #120e14;
+  --surface: #221a24;
+  --border: #3e3140;
+  --ink: #f1ece4;
+  --accent: #ff7a33;
+  --secondary: #b98cff; /* roxo do olho: só para ícones, coração e sublinhados, nunca em texto */
+  --header: #19141c;
+  --accent-fill: #ff7a33;
+  --on-accent: #120e14;
+  --hover-mix: #ffffff; /* o hover do botão se afasta da cor do texto dele */
+  --accent-text: #ff8a4a;
+  --secondary-icon: #b98cff;
+  --header-ink: #f1ece4;
+  --header-underline: #ff7a33; /* o sublinhado do item ativo do header */
+  --header-tone: none;
+  --shadow-base: #000000;
+  --shadow-alpha: 70%;
+  /* Decoração mais contida no escuro: aguadas e pinceladas claras demais apagariam o texto. */
+  --decor-opacity: 0.45;
+  --wash-strong: 9%;
+  --wash-soft: 5%;
+  /* Fio opaco de 3:1 com a superfície (os tipos escuros somem no fundo). */
+  --chip-edge: color-mix(in srgb, var(--ink) 40%, var(--surface));
 }
 
 /*
@@ -650,6 +670,67 @@
   --status-weak: #ef6c00;
   --status-ok: #e8b923;
   --status-solid: #2e9d4a;
+}
+
+/*
+  Pokémon Day · Pikachu: o tema inteiro só em tons de verde. Os derivados misturados (texto secundário, gráficos,
+  Smogon) ficariam abaixo de 4,5:1 com os 4 tons do Game Boy, e as cores fixas (atributos, efetividade, HP, status,
+  gênero) seriam vermelho, azul e amarelo: aqui todos viram verdes. Bom e ruim se distinguem pelo sinal e pelo texto,
+  não pela cor. Vem depois dos derivados e com o seletor dobrado para vencê-los.
+*/
+[data-theme='pikachu'][data-theme] {
+  --surface-2: #8bac0f;
+  --ink-soft: var(--ink);
+  --muted: var(--ink);
+  --secondary-text: var(--ink);
+  --secondary-icon: var(--ink); /* o #306230 fica em 2,75:1 sobre o fundo */
+  --magenta: var(--ink);
+  --smogon: var(--ink);
+  --danger: var(--ink);
+  --good: var(--ink);
+  --chart-x2-text: var(--ink);
+  --chart-half-text: var(--ink);
+  --chart-x2-bg: var(--surface);
+  --chart-half-bg: var(--surface);
+  --chart-zero-bg: #8bac0f;
+  --chart-hl-bg: #8bac0f;
+  --chart-x2-bg-hl: #8bac0f;
+  --chart-half-bg-hl: #8bac0f;
+  --chart-zero-bg-hl: #8bac0f;
+  /* Os selos de tipo continuam coloridos (a informação vale mais que a estética), com um fio de tinta. */
+  --chip-edge: var(--ink);
+  --chip-edge-pale: var(--ink);
+  --dot: color-mix(in srgb, var(--ink) 10%, transparent);
+  /* Barra de gerações no verde claro: o #306230 só passa de 3:1 sobre ele. */
+  --bar-bg: var(--surface);
+  --bar-segment: #306230;
+  --bar-segment-past: var(--ink);
+  /* ♂ e ♀ na tinta (só ela passa de 4,5:1 nos dois verdes); na barra, a parte da fêmea fica no verde médio. */
+  --gender-male: var(--ink);
+  --gender-female: var(--ink);
+  --gender-female-bar: #306230;
+  /* Barras de atributos em verdes escuros, um tom por atributo. */
+  --stat-hp: #306230;
+  --stat-attack: #0f380f;
+  --stat-defense: #4a6214;
+  --stat-special-attack: #1d4d3c;
+  --stat-special-defense: #2b6a4a;
+  --stat-speed: #3f570f;
+  /* Texto claro e escuro fixos: o verde mais claro do Game Boy e a tinta. */
+  --fixed-light: #e0f8d0;
+  --fixed-dark: #0f380f;
+  /* Efetividade, HP e status (anéis do meta-teste): do verde mais escuro ao mais claro. */
+  --eff-weak-4: #0f380f;
+  --eff-weak-2: #1e4d1e;
+  --eff-resist-2: #2b5a33;
+  --eff-resist-4: #24452a;
+  --hp-high: #306230;
+  --hp-mid: #5f7f12;
+  --hp-low: #0f380f;
+  --status-none: #0f380f;
+  --status-weak: #306230;
+  --status-ok: #6b8f14;
+  --status-solid: #9bbc0f;
 }
 
 /*

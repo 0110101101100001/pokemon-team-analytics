@@ -29,7 +29,7 @@ function MoveField({ index, move, learnset, onPick }) {
       <p className="mt-1 flex h-5 items-center gap-1.5 text-xs font-medium text-smeargle-textDim">
         {move && (
           <>
-            <PokemonTypeBadge type={move.type} className="!px-1.5 !text-[8px]" />
+            <PokemonTypeBadge type={move.type} className="!px-1.5 !text-xs" />
             {DAMAGE_CLASS_LABELS[move.damageClass]}
             {move.power ? ` · poder ${move.power}` : ''}
           </>

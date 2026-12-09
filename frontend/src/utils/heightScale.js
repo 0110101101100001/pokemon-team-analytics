@@ -93,7 +93,7 @@ function fitScale(humanM, pokemon, width, height) {
  * - A escala é a maior em que as duas figuras cabem inteiras, lado a lado, sem encostar (GAP_PX) e dentro da margem.
  *   Nada é cortado, por maior que seja a diferença (Eternatus Eternamax tem 59 humanos de altura).
  * - Figura com menos de TINY_PX de altura fica em escala real (ou vira um traço, abaixo de MARKER_PX) e ganha a lupa:
- *   a mesma figura ampliada num canto de cima, com uma linha até ela. Com lupa, a faixa de cima fica livre para ela.
+ *   a mesma figura ampliada em um canto de cima, com uma linha até ela. Com lupa, a faixa de cima fica livre para ela.
  */
 export function computeScale({ measureM, bounds, lengthMeasured, plate, human: reference = HUMANS.male }) {
   const pokemonM = pokemonMeters(measureM, bounds, lengthMeasured);

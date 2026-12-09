@@ -24,9 +24,10 @@ describe.each(THEMES)('sprite do tema $id', (theme) => {
   });
 });
 
-it('os iniciais de Ventos e Ondas vêm de um arquivo local, sem PokeAPI', () => {
+it('o Pikachu do Pokémon Day vem do arquivo local (Yellow em 4 verdes), pixelado; os outros, da PokéAPI', () => {
   const html = (id) => renderToStaticMarkup(<ThemeSprite theme={THEMES.find((theme) => theme.id === id)} />);
-  expect(html('ventos-ondas')).toContain('src="/sprites/temas/ventos-ondas.png"');
+  expect(html('pikachu')).toContain('src="/sprites/temas/pikachu-yellow.png"');
+  expect(html('pikachu')).toContain('image-rendering:pixelated');
   expect(html('darkrai')).toContain('/pokemon/shiny/491.png');
   expect(html('ninetales-shiny')).toContain('/pokemon/shiny/38.png');
 });

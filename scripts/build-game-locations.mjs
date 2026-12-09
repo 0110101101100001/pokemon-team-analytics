@@ -6,7 +6,7 @@
 // formas incluídas (o Rattata de Alola é 10091).
 //
 // Gera também frontend/public/data/wild-by-version.json: { "<versão>": [<id do Pokémon>, ...] }, quem aparece
-// selvagem em cada versão. O "Segurado por" dos itens usa para tirar quem só segura o item num jogo em que não aparece
+// selvagem em cada versão. O "Segurado por" dos itens usa para tirar quem só segura o item em um jogo em que não aparece
 // (a PokéAPI dá a Dragon Scale do Dratini em Emerald, onde não há Dratini selvagem).
 // Uso: node scripts/build-game-locations.mjs
 

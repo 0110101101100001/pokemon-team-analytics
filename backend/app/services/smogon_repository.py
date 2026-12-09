@@ -34,7 +34,7 @@ def latest_date(sb: Client, tier: str) -> Optional[str]:
 
 
 def rows_at(sb: Client, tier: str, date: str, columns: str) -> List[Dict[str, Any]]:
-    """Todas as linhas de um tier num mês ('AAAA-MM'), paginando além do teto de 1000 linhas."""
+    """Todas as linhas de um tier em um mês ('AAAA-MM'), paginando além do teto de 1000 linhas."""
     rows: List[Dict[str, Any]] = []
     start = 0
     while True:

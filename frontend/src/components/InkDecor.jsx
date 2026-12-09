@@ -13,6 +13,12 @@ export const InkEdge = memo(function InkEdge({ className = '' }) {
 });
 
 /**
+ * Cor de uma mancha de tinta: a do tema (--ink-paint, hoje só no Pokémon Day) quando ele define uma, senão a pedida.
+ * Transparente continua transparente.
+ */
+export const paint = (color) => (color === 'transparent' ? color : `var(--ink-paint, ${color})`);
+
+/**
  * Pincelada de tinta atrás de um título. O pai precisa de `relative isolate`;
  * a mancha cobre a metade de baixo do texto, como uma passada de pincel carregado.
  */
@@ -25,11 +31,11 @@ export const BrushHighlight = memo(function BrushHighlight({ color = 'var(--acce
       className={`pointer-events-none absolute -inset-x-2 bottom-0 -z-10 h-[58%] w-[calc(100%+1rem)] opacity-[var(--decor-opacity)] ${className}`}
     >
       <path
-        style={{ fill: color }}
+        style={{ fill: paint(color) }}
         opacity="0.5"
         d="M6 14c32-7 71-9 112-7 37 2 70 6 108 3 26-2 46-4 66-1 6 1 8 9 3 12-22 9-49 7-77 10-37 4-71 1-107 3-33 2-62 7-95 6-11 0-19-5-20-13-1-7 4-11 10-13z"
       />
-      <path style={{ fill: color }} opacity="0.35" d="M20 26c50-5 115 0 170-3 32-2 62-3 92-1 4 3-1 8-6 9-61 4-134 3-201 5-26 1-56-2-55-10z" />
+      <path style={{ fill: paint(color) }} opacity="0.35" d="M20 26c50-5 115 0 170-3 32-2 62-3 92-1 4 3-1 8-6 9-61 4-134 3-201 5-26 1-56-2-55-10z" />
     </svg>
   );
 });
@@ -49,8 +55,8 @@ export const PaintSpeckle = memo(function PaintSpeckle({ className = '', color =
   const { main, dots } = SPECKLES[variant % SPECKLES.length];
   return (
     <svg aria-hidden="true" viewBox="0 0 100 100" className={`pointer-events-none select-none ${className}`}>
-      <path style={{ fill: color, stroke: color }} fillOpacity="0.5" strokeOpacity="0.7" strokeWidth="0.8" d={main} />
-      <path style={{ fill: color }} opacity="0.6" d={dots} />
+      <path style={{ fill: paint(color), stroke: paint(color) }} fillOpacity="0.5" strokeOpacity="0.7" strokeWidth="0.8" d={main} />
+      <path style={{ fill: paint(color) }} opacity="0.6" d={dots} />
     </svg>
   );
 });
@@ -70,7 +76,7 @@ export const BrushUnderline = memo(function BrushUnderline({ color = 'var(--acce
       } ${className}`}
     >
       <path
-        style={{ fill: color }}
+        style={{ fill: paint(color) }}
         d="M2 6.1C14 3.3 27 2.5 41 3.1c13 .6 24 1.8 38 1.2 13-.6 25-2.3 38-1.5 1.7.1 2 2.4.3 2.9-12 3.5-25 3.2-38 3.5-14 .3-27-1-41-.7-12 .3-23 1.7-35 1.2C.9 9.6.3 6.5 2 6.1z"
       />
     </svg>

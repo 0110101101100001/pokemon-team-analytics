@@ -12,6 +12,8 @@ const NOTE = 'font-reading text-sm text-ink-soft';
 // Tokens de themes.css: o azul e o magenta misturados à tinta do tema, com 4,5:1 nos cards de todos os temas.
 const MALE = 'var(--gender-male)';
 const FEMALE = 'var(--gender-female)';
+// Na barra, o tema pode dar à fêmea um tom só dela (o Pokémon Day, em que ♂ e ♀ têm a mesma cor de texto).
+const FEMALE_BAR = 'var(--gender-female-bar, var(--gender-female))';
 
 const percent = (value) => `${value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
 
@@ -33,7 +35,7 @@ function GenderTile({ rate }) {
           </div>
           <div className="mt-1 flex h-1.5 overflow-hidden rounded-full" aria-hidden="true">
             <span style={{ width: `${ratio.male}%`, backgroundColor: MALE }} />
-            <span style={{ width: `${ratio.female}%`, backgroundColor: FEMALE }} />
+            <span style={{ width: `${ratio.female}%`, backgroundColor: FEMALE_BAR }} />
           </div>
         </>
       ) : (

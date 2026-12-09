@@ -39,7 +39,7 @@ describe('applyDefaultSpread', () => {
     expect(store.team[0].set.evs).toMatchObject({ atk: 252, spe: 252, hp: 4 });
   });
 
-  it('não mexe num set que já foi editado', async () => {
+  it('não mexe em um set que já foi editado', async () => {
     const edited = { ...createBattleSet(), nature: 'jolly' };
     const store = teamStore([{ id: 445, name: 'garchomp', set: edited }]);
     applyDefaultSpread(store.setTeam, { id: 445 });

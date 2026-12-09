@@ -77,7 +77,7 @@ function facingSources(detail, sprites, { shiny, style, female, facing }) {
   }
   const other = sprites.other ?? {};
   const pick = (group) => spriteCdnUrl(shiny ? group?.[`${facing}_shiny`] : group?.[`${facing}_default`]);
-  // Os arquivos de costas ficam numa pasta back/ ao lado dos de frente (".../showdown/back/shiny/6.gif").
+  // Os arquivos de costas ficam em uma pasta back/ ao lado dos de frente (".../showdown/back/shiny/6.gif").
   const variant = `${isBack ? 'back/' : ''}${shiny ? 'shiny/' : ''}`;
   const { id } = detail;
 

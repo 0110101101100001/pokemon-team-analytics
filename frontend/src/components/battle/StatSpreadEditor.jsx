@@ -12,7 +12,7 @@ const HEAD_CLASS = 'pb-1 text-xs font-bold text-umber';
 const natureLabel = ({ name, plus, minus }) =>
   plus ? `${formatSlug(name)} (+${STAT_LABELS[plus]} −${STAT_LABELS[minus]})` : `${formatSlug(name)} (neutra)`;
 
-// Atalhos de EV ao lado do slider: zerar ou investir o máximo num atributo.
+// Atalhos de EV ao lado do slider: zerar ou investir o máximo em um atributo.
 const EV_SHORTCUTS = [0, MAX_EV];
 const SHORTCUT_CLASS =
   'h-7 min-w-9 cursor-pointer rounded-sm border border-ink/30 px-1.5 font-mono text-xs tabular-nums text-ink transition-colors hover:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-default disabled:opacity-40';

@@ -242,11 +242,6 @@
     scrollbar-color: var(--ink-soft) var(--paper-2);
   }
 
-  ::selection {
-    background: color-mix(in srgb, var(--accent) 35%, transparent);
-    color: var(--ink);
-  }
-
   :focus-visible {
     outline-color: var(--paint-cobalt);
   }
@@ -304,18 +299,6 @@
     background-image: var(--paper-grain);
     background-size: 220px 220px;
     box-shadow: var(--card-shadow);
-  }
-
-  /* Sublinhado de marcador sob uma anotação, no secondary do tema (a cor não cabe num data URI fixo). */
-  .marker-underline {
-    padding-bottom: 0.3em;
-    background-image: linear-gradient(
-      color-mix(in srgb, var(--secondary-icon) 70%, transparent),
-      color-mix(in srgb, var(--secondary-icon) 45%, transparent)
-    );
-    background-repeat: no-repeat;
-    background-size: 100% 0.5em;
-    background-position: 0 100%;
   }
 
   /* Com a barra do turno no rodapé (celular), o botão de voltar ao topo sobe para não ficar embaixo dela. */
@@ -586,9 +569,7 @@
     dos outros botões do header e o avatar passa dela por igual em cima e embaixo, como um selo: a linha não cresce.
     Abaixo de 640px fica só o avatar e o botão em ícone.
   */
-  /* Papel da linha de cima: o cartão da conta e o Sobre têm a mesma ficha (altura, borda, cantos, fundo e texto). */
-  .account-card,
-  .header-paper-button {
+  .account-card {
     flex-shrink: 0;
     align-items: center;
     height: 36px;
@@ -609,25 +590,9 @@
     padding: 0 2px 0 0;
   }
 
-  .header-paper-button {
-    display: inline-flex;
-    justify-content: center;
-    gap: 8px;
-    padding: 0 var(--header-control-pad);
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background-color 0.15s ease-out, color 0.15s ease-out;
-  }
-
-  .header-paper-button:hover,
   .account-action:hover:not(:disabled) {
     background-color: var(--ink);
     color: var(--surface);
-  }
-
-  .header-paper-button:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--accent);
   }
 
   /* "Sobre": link de texto no header, sem caixa; o sublinhado aparece no hover e o foco usa o anel do header. */
@@ -794,8 +759,7 @@
   }
 
   @media (min-width: 640px) {
-    .account-card,
-    .header-paper-button {
+    .account-card {
       height: 40px;
     }
 
@@ -905,15 +869,10 @@
     }
   }
 
-  /* No celular estreito o Sobre fica só com o ícone (o nome acessível vem do aria-label), para a logo reduzida caber. */
+  /* No celular estreito Sobre e Buscar ficam só com o ícone (o nome acessível vem do aria-label), para a logo reduzida caber. */
   @media (max-width: 479px) {
     .header-action-label {
       display: none;
-    }
-
-    .header-paper-button:has(.header-action-label) {
-      width: 36px;
-      padding: 0;
     }
   }
 
@@ -942,7 +901,7 @@
     }
   }
 
-  /* Numa linha só há folga até a logo e os botões. */
+  /* Em uma linha só há folga até a logo e os botões. */
   @media (min-width: 1280px) {
     .header-menu-stroke::before {
       inset: -8px -4px -8px -8px;
@@ -1575,7 +1534,7 @@
 }
 
 /*
-  Header recolhido numa seção com filtros: ficam só a navegação e a busca, em uma linha de no máximo 72px. A busca é o
+  Header recolhido em uma seção com filtros: ficam só a navegação e a busca, em uma linha de no máximo 72px. A busca é o
   campo marcado com data-toolbar-search; o resto da toolbar some até o header abrir de novo (o painel de filtros
   avançados aberto mantém a toolbar inteira). Fora de camada, para valer sobre os utilitários de display.
 */
@@ -1675,7 +1634,7 @@
   }
 
   /*
-    Abaixo do lg a tabela fica numa caixa com rolagem horizontal, e o sticky passa a contar a partir dela (que não rola
+    Abaixo do lg a tabela fica em uma caixa com rolagem horizontal, e o sticky passa a contar a partir dela (que não rola
     na vertical): o recuo do header do site empurrava o cabeçalho para o meio das linhas. Ali ele fica no topo da tabela.
   */
   @media (max-width: 1023.98px) {

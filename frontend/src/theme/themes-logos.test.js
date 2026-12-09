@@ -10,8 +10,11 @@ const PUBLIC = fileURLToPath(new URL('../../public', import.meta.url));
 const PNG_SIGNATURE = '89504e470d0a1a0a';
 
 // Largura, altura e tipo de cor do cabeçalho IHDR, sem decodificar a imagem.
+// O ?v= (versão da arte, contra o cache) não faz parte do arquivo.
+const fileOf = (src) => src.replace(/\?v=\d+$/, '');
+
 function pngInfo(src) {
-  const path = `${PUBLIC}${src}`;
+  const path = `${PUBLIC}${fileOf(src)}`;
   if (!existsSync(path)) return null;
   const bytes = readFileSync(path);
   return {
@@ -22,12 +25,12 @@ function pngInfo(src) {
   };
 }
 
-const pngOf = (src) => src.replace(/\.webp$/, '.png');
+const pngOf = (src) => fileOf(src).replace(/\.webp$/, '.png');
 
 // A WebP existe, tem alfa e o mesmo tamanho do PNG de origem.
 async function expectWebpLike(src) {
   const png = pngInfo(pngOf(src));
-  const meta = await sharp(`${PUBLIC}${src}`).metadata();
+  const meta = await sharp(`${PUBLIC}${fileOf(src)}`).metadata();
   expect({ format: meta.format, width: meta.width, height: meta.height, alpha: meta.hasAlpha }, src)
     .toEqual({ format: 'webp', width: png.width, height: png.height, alpha: true });
 }
@@ -36,7 +39,7 @@ describe.each(THEME_IDS)('logos do tema %s', (id) => {
   const { logo, reducedLogo } = THEME_LOGOS[id];
 
   it('logo completa: 1x de 495 × 96 e 2x de 990 × 192, com alfa', () => {
-    expect(logo.src).toMatch(/^\/logo-[a-z-]+\.webp$/);
+    expect(logo.src).toMatch(/^\/logo-[a-z-]+\.webp(\?v=\d+)?$/);
     expect(pngInfo(pngOf(logo.src)), logo.src).toEqual({ png: true, ...LOGO_SIZE, alpha: true });
     expect(pngInfo(pngOf(logo.src2x)), logo.src2x).toEqual({ png: true, width: LOGO_SIZE.width * 2, height: LOGO_SIZE.height * 2, alpha: true });
   });
@@ -46,7 +49,7 @@ describe.each(THEME_IDS)('logos do tema %s', (id) => {
   });
 
   it('logo reduzida: logo-reduzida-<id>.png com alfa e proporção 377:60 (±1%)', () => {
-    expect(reducedLogo.src).toMatch(/^\/logo-reduzida-[a-z-]+\.webp$/);
+    expect(reducedLogo.src).toMatch(/^\/logo-reduzida-[a-z-]+\.webp(\?v=\d+)?$/);
     const info = pngInfo(pngOf(reducedLogo.src));
     expect(info, reducedLogo.src).not.toBeNull();
     expect(info.png && info.alpha).toBe(true);

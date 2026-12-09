@@ -21,7 +21,7 @@ const EXCLUDED_FORMS = [
 const REGIONAL_GENERATION = { alola: 7, galar: 8, hisui: 8, paldea: 9 };
 const REGIONAL_PATTERN = /-(alola|galar|hisui|paldea)(-|$)/;
 
-// Formas não regionais lançadas numa geração posterior à da espécie.
+// Formas não regionais lançadas em uma geração posterior à da espécie.
 const FORM_GENERATION = {
   'ursaluna-bloodmoon': 9,
   'dialga-origin': 8,

@@ -1,6 +1,6 @@
 """Limite de requisições por janela deslizante, em memória.
 
-O backend roda num processo só (Render), então um contador local basta; com mais de um processo cada um teria
+O backend roda em um processo só (Render), então um contador local basta; com mais de um processo cada um teria
 o seu limite. A chave é o usuário (``sub`` do token) nas rotas autenticadas e o IP nas públicas.
 """
 

@@ -50,6 +50,7 @@ import { moveName } from '../utils/moveNames';
 import { useEffectTranslation } from '../hooks/useEffectTranslation';
 import { useAccurateHeight, useHeightMode } from '../hooks/useHeightMode';
 import { spriteStyleFor, useDataSaver } from '../hooks/useDataSaver';
+import { useActiveTheme } from '../theme/activeTheme';
 import { isGifUrl, useFirstFrame, useReducedMotion } from '../hooks/useReducedMotion';
 import EffectTranslationToggle from './EffectTranslationToggle';
 import { RecordCloseButton, RecordNav } from './layout/RecordModal';
@@ -152,7 +153,7 @@ const getCleanPokemonName = (name) => (name ? name.toLowerCase().trim() : '');
 
 const formatDexNumber = (id) => `Nº ${String(id ?? 0).padStart(4, '0')}`;
 
-// Golpes do Pokémon num jogo: `versionGroups` são os version groups do jogo (o base e as DLCs).
+// Golpes do Pokémon em um jogo: `versionGroups` são os version groups do jogo (o base e as DLCs).
 function collectLearnset(moves, versionGroups) {
   const groups = new Set(versionGroups);
   const seen = new Set();
@@ -176,7 +177,7 @@ function collectLearnset(moves, versionGroups) {
 }
 
 // Os golpes (campo `moves`) de cada pré-evolução da espécie, da anterior à primeira: os golpes de ovo só estão nela.
-// Uma falha numa delas só deixa de fora os golpes herdados.
+// Uma falha em uma delas só deixa de fora os golpes herdados.
 async function ancestorMovesOf(species) {
   const ancestors = [];
   let parent = species?.evolves_from_species?.name;
@@ -319,7 +320,7 @@ function SpriteSpinner({ active }) {
 
 /**
  * Sprite grande da ficha. O GIF (ou a arte) baixa fora da tela (useLoadedSprite): até ele ficar pronto aparece o
- * `placeholder`, o 2D que o card da grade já deixou no cache, e numa troca (shiny, fêmea, costas) o sprite anterior
+ * `placeholder`, o 2D que o card da grade já deixou no cache, e em uma troca (shiny, fêmea, costas) o sprite anterior
  * fica até o novo estar decodificado. O texto alternativo nunca toma o lugar da imagem.
  * Com `onFlip`, um clique vira o Pokémon (de costas e de volta), mas só na pixel art: a arte oficial não tem costas,
  * e nela o sprite não é botão. `onPreloadFlip` adianta o lado de lá quando o ponteiro chega no sprite.
@@ -477,7 +478,7 @@ function MoveEffectText({ move }) {
       {english && (translated || !translation.on) ? (
         <EffectTranslationToggle on={Boolean(translated)} onToggle={translation.toggle} className="ml-1.5 align-middle" />
       ) : (
-        effect.lang !== 'pt-BR' && <span className="ml-1.5 text-xs italic text-umber">(texto em inglês)</span>
+        effect.lang !== 'pt-BR' && <span className="ml-1.5 text-xs text-umber">(texto em inglês)</span>
       )}
     </>
   );
@@ -561,7 +562,7 @@ export default function PokemonDrawer({
   const accurateMode = useHeightMode() === 'accurate';
   // Economia de dados: o sprite 2D parado no alto da ficha e nada baixado antes do clique (shiny, costas).
   const dataSaver = useDataSaver();
-  const heroStyle = spriteStyleFor(preferences.sprite_style, dataSaver);
+  const heroStyle = spriteStyleFor(preferences.sprite_style, dataSaver, 'hero', useActiveTheme());
   const reduceMotion = useReducedMotion();
   const accurateHeight = useAccurateHeight(detail?.id, detail ? detail.height / 10 : null, accurateMode);
   const [shiny, setShiny] = useState(preferences.shiny_sprites);
@@ -1013,7 +1014,7 @@ export default function PokemonDrawer({
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               {currentTypes.map((type) => <PokemonTypeBadge key={type} type={type} />)}
-              {/* Formas num seletor junto aos tipos: em botões, um Pikachu ocupava três linhas da ficha. */}
+              {/* Formas em um seletor junto aos tipos: em botões, um Pikachu ocupava três linhas da ficha. */}
               {forms.length > 0 && (
                 <label className="ml-1 flex items-center gap-1.5">
                   <span className={LABEL}>Forma</span>

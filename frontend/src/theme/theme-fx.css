@@ -103,7 +103,7 @@ html[data-fx-edge] .app-header .ink-brush-edge {
 .fx-bulb-group-3 { animation-delay: -1.8s; }
 
 /*
-  Brilho: um halo fixo (box-shadow) num ::after que só anima a opacidade, junto com a lâmpada. Um filter animado
+  Brilho: um halo fixo (box-shadow) em um ::after que só anima a opacidade, junto com a lâmpada. Um filter animado
   rodaria na thread principal a cada quadro; opacidade fica no compositor.
 */
 .fx-bulb::after {
@@ -161,63 +161,532 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   98% { transform: rotate(-3deg); }
 }
 
-/* ---------- ondas ---------- */
+/* ---------- queda genérica (confete e folhas) ---------- */
 
+/* A queda usa .fx-flake-fall (o mesmo trajeto da neve); aqui só o balanço e o giro de cada peça. */
+.fx-fall-sway {
+  display: block;
+  animation: fx-sway-wide ease-in-out infinite alternate;
+}
+
+.fx-fall-spin {
+  display: block;
+  animation: fx-spin linear infinite;
+}
+
+@keyframes fx-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- junina ---------- */
+
+.fx-confetti {
+  display: block;
+  width: 4px;
+  height: 7px;
+  border-radius: 0.5px;
+  animation: fx-flutter 2.6s ease-in-out infinite alternate;
+}
+
+/* O papel vira no ar: rotação 3D leve, sem sair do plano por inteiro. */
+@keyframes fx-flutter {
+  from { transform: rotateX(0deg) rotateY(0deg); }
+  to { transform: rotateX(60deg) rotateY(50deg); }
+}
+
+@keyframes fx-sway-wide {
+  from { transform: translateX(-18px); }
+  to { transform: translateX(18px); }
+}
+
+/*
+  Varal na borda de baixo do header: o fio é um SVG com caídas de 120px e ~10px de flecha (fio de 1,5px). Cada
+  bandeirinha pende do fio e fica metade sobre o header, metade sobre a página (dentro da faixa da borda rasgada).
+*/
+.fx-bunting {
+  position: absolute;
+  top: -15px;
+  left: 0;
+  height: 30px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M0 1 Q60 21 120 1' fill='none' stroke='%237a4a2a' stroke-width='1.5'/%3E%3C/svg%3E") 0 0 / 120px 12px repeat-x;
+}
+
+.fx-flag {
+  position: absolute;
+  width: 14px;
+  height: 13px;
+  background-color: currentColor;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+  animation: fx-flag ease-in-out infinite alternate;
+}
+
+/* Celular: a borda fica logo abaixo dos botões da barra; o varal desce e as bandeirinhas pendem abaixo dela. */
+@media (max-width: 639px) {
+  .fx-bunting {
+    top: -6px;
+  }
+}
+
+@keyframes fx-flag {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}
+
+/* Fogueira: brilho quente do canto de baixo da página, atrás do conteúdo. */
+.fx-bonfire {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(70vw, 900px);
+  height: 55vh;
+  background: radial-gradient(ellipse at 0% 100%, rgb(244 162 97 / 0.1), transparent 70%);
+  animation: fx-ember 3s ease-in-out infinite alternate;
+}
+
+@keyframes fx-ember {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
+
+/* ---------- halloween ---------- */
+
+.fx-leaf {
+  display: block;
+}
+
+/* Raízes: penduradas na borda de baixo do header, balançando a partir do topo. */
+.fx-root-hang {
+  position: absolute;
+  top: -2px;
+  translate: -50% 0;
+  transform-origin: 50% 0;
+  animation: fx-root-sway ease-in-out infinite alternate;
+}
+
+.fx-root-hang svg {
+  display: block;
+}
+
+/* Header compacto: a busca desce até a borda e a raiz entraria no campo (como os ovos das pontas da Páscoa). */
+.app-header[data-collapsed] .fx-root-hang {
+  display: none;
+}
+
+/* Celular: a raiz começa um pouco abaixo da borda, longe dos botões da barra logo acima. */
+@media (max-width: 639px) {
+  .fx-root-hang {
+    top: 2px;
+  }
+
+  .fx-eyes-left {
+    left: 6px;
+  }
+}
+
+@keyframes fx-root-sway {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+/* Olhos no escuro, nos cantos do header (fora da logo, do menu e dos botões). */
+.fx-eyes {
+  position: absolute;
+  top: 26px;
+  display: flex;
+  gap: 4px;
+}
+
+.fx-eyes-left {
+  left: 10px;
+}
+
+.fx-eyes-right {
+  right: 10px;
+}
+
+.fx-eye {
+  display: block;
+  width: 6px;
+  height: 4px;
+  border-radius: 50%;
+  background: #b98cff;
+  filter: drop-shadow(0 0 4px #b98cff);
+  animation: fx-blink-eye ease-in-out infinite;
+}
+
+/* Abertos quase o tempo todo; uma piscada de ~180ms no fim de cada volta (5–9s). */
+@keyframes fx-blink-eye {
+  0%, 97.5%, 100% { transform: scaleY(1); }
+  98.75% { transform: scaleY(0.1); }
+}
+
+/* Fogo-fátuo: brilho roxo subindo e descendo atrás do conteúdo. */
+.fx-wisp {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b98cff;
+  filter: drop-shadow(0 0 10px #b98cff);
+  /* Parado (movimento reduzido), fica no meio do caminho entre 0,3 e 0,7. */
+  opacity: 0.5;
+  animation: fx-wisp ease-in-out infinite alternate;
+}
+
+@keyframes fx-wisp {
+  from { transform: translateY(-20px); opacity: 0.3; }
+  to { transform: translateY(20px); opacity: 0.7; }
+}
+
+/* ---------- verão ---------- */
+
+/*
+  Mar no pé do header: período de 140px e amplitude de 7px; cada faixa é 140px mais larga e deriva um período inteiro.
+  A de trás, água clara, fica meio período adiante e deriva mais devagar; começa colada no header como a da frente.
+*/
 .fx-waves {
   position: absolute;
   inset: -1px 0 auto;
-  height: 14px;
+  height: 18px;
   overflow: hidden;
 }
 
-/* Período de 120px e amplitude de 6px; a faixa é 120px mais larga e deriva um período inteiro. */
 .fx-wave {
   position: absolute;
   inset: 0 auto 0 0;
-  width: calc(100% + 120px);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14' viewBox='0 0 120 14'%3E%3Cpath d='M0 0 H120 V6 Q90 18 60 6 T0 6 Z'/%3E%3C/svg%3E") 0 0 / 120px 14px repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14' viewBox='0 0 120 14'%3E%3Cpath d='M0 0 H120 V6 Q90 18 60 6 T0 6 Z'/%3E%3C/svg%3E") 0 0 / 120px 14px repeat-x;
-  animation: fx-drift 18s linear infinite;
+  width: calc(100% + 140px);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='16' viewBox='0 0 140 16'%3E%3Cpath d='M0 0 H140 V7 Q105 21 70 7 T0 7 Z'/%3E%3C/svg%3E") 0 0 / 140px 16px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='16' viewBox='0 0 140 16'%3E%3Cpath d='M0 0 H140 V7 Q105 21 70 7 T0 7 Z'/%3E%3C/svg%3E") 0 0 / 140px 16px repeat-x;
+  animation: fx-drift-sea 14s linear infinite;
 }
 
 .fx-wave-front {
   background-color: var(--header);
 }
 
-/* Atrás, deslocada meio período. */
 .fx-wave-back {
-  top: 3px;
-  background-color: #8fe0ff;
-  opacity: 0.45;
-  -webkit-mask-position: 60px 0;
-  mask-position: 60px 0;
-  animation-duration: 26s;
+  background-color: #6fd6e0;
+  opacity: 0.6;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='18' viewBox='0 0 140 18'%3E%3Cpath d='M0 0 H140 V10 Q105 24 70 10 T0 10 Z'/%3E%3C/svg%3E") 70px 0 / 140px 18px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='18' viewBox='0 0 140 18'%3E%3Cpath d='M0 0 H140 V10 Q105 24 70 10 T0 10 Z'/%3E%3C/svg%3E") 70px 0 / 140px 18px repeat-x;
+  animation-duration: 22s;
 }
 
-@keyframes fx-drift {
+@keyframes fx-drift-sea {
   from { transform: translateX(0); }
-  to { transform: translateX(-120px); }
+  to { transform: translateX(-140px); }
 }
 
-.fx-wind {
+/* Cauda de baleia: sobe do pé do header em um vão livre, fica um instante e mergulha. */
+.fx-tail {
   position: absolute;
-  left: 0;
-  height: 2px;
-  border-radius: 1px;
+  bottom: 0;
+  width: 40px;
+  height: 30px;
+  margin-left: -20px;
+  transform: translateY(100%);
+  animation: fx-tail 2.8s ease-in-out var(--tail-wait, 4s) 1 both;
+}
+
+.fx-tail[data-hidden] {
+  visibility: hidden;
+}
+
+.fx-tail svg {
+  display: block;
+}
+
+@keyframes fx-tail {
+  0% { transform: translateY(100%) rotate(-8deg); }
+  30% { transform: translateY(12%) rotate(4deg); }
+  65% { transform: translateY(12%) rotate(-3deg); }
+  100% { transform: translateY(100%) rotate(6deg); }
+}
+
+.fx-drop {
+  position: absolute;
+  top: 2px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
   background: #ffffff;
-  opacity: 0.35;
-  animation: fx-wind linear infinite;
+  opacity: 0;
+  animation: fx-drop 2.8s ease-out var(--tail-wait, 4s) 1 both;
 }
 
-@keyframes fx-wind {
-  from { transform: translateX(-120px); }
-  to { transform: translateX(100vw); }
+.fx-drop-0 { left: 4px; --drop-x: -6px; }
+.fx-drop-1 { left: 19px; --drop-x: 0px; }
+.fx-drop-2 { left: 34px; --drop-x: 6px; }
+
+@keyframes fx-drop {
+  0%, 30% { transform: translate(0, 0); opacity: 0; }
+  40% { transform: translate(calc(var(--drop-x) * 0.6), -9px); opacity: 0.9; }
+  60% { transform: translate(var(--drop-x), 2px); opacity: 0; }
+  100% { transform: translate(var(--drop-x), 2px); opacity: 0; }
 }
 
-@media (max-width: 1023px) {
-  .fx-wind {
-    display: none;
+/* Gaivotas: atravessam da direita para a esquerda, balançando um pouco. */
+.fx-gull {
+  position: absolute;
+  left: 100%;
+  animation: fx-gull linear infinite;
+}
+
+.fx-gull-bob {
+  display: block;
+  animation: fx-gull-bob ease-in-out infinite alternate;
+}
+
+.fx-gull svg {
+  display: block;
+}
+
+@keyframes fx-gull {
+  from { transform: translateX(20px); }
+  to { transform: translateX(calc(-100vw - 40px)); }
+}
+
+@keyframes fx-gull-bob {
+  from { transform: translateY(-2px); }
+  to { transform: translateY(2px); }
+}
+
+/*
+  Sol no canto de cima da página, atrás do conteúdo: meio escondido além da borda direita, para não ficar atrás dos
+  botões do título (o conteúdo vai até 1680px, então não há margem livre na maioria das telas).
+*/
+.fx-sun {
+  position: absolute;
+  top: calc(var(--app-header-reserve, 136px) + 12px);
+  right: -36px;
+  width: 76px;
+  height: 76px;
+  opacity: 0.85;
+}
+
+.fx-sun-rays {
+  display: block;
+  animation: fx-spin 60s linear infinite;
+}
+
+.fx-sun-core {
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  background: #ff9f1c;
+}
+
+@media (max-width: 639px) {
+  .fx-sun {
+    right: -30px;
+    transform: scale(0.7);
+    transform-origin: top right;
   }
+}
+
+/* ---------- Pokémon Day (gameboy) ---------- */
+
+.fx-gb-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/*
+  Sprites pixelados (os do botão "pixel"/"arte" seguem a escolha: arte não leva o filtro) em 4 tons de verde. A logo e
+  os selos de tipo não são <img> pixelados e ficam de fora.
+*/
+html[data-fx-gb] img:is([class*='image-rendering:pixelated'], .profile-photo-pixel) {
+  filter: url('#gb4');
+}
+
+/* Cursor "▶" piscando no item ativo do menu principal. */
+html[data-fx-gb] [data-nav-item='active']::before {
+  content: '▶';
+  position: absolute;
+  left: 1px;
+  top: 50%;
+  margin-top: -5px;
+  font-size: 8px;
+  line-height: 10px;
+  color: var(--header-ink);
+  animation: fx-gb-blink 1s steps(1) infinite;
+}
+
+@keyframes fx-gb-blink {
+  50% { opacity: 0; }
+}
+
+/* Tela de ligar: a logo desce em 8 degraus, uma vez por sessão (ThemeFx marca e desmarca o <html>). */
+html[data-gb-boot] .header-brand img {
+  animation: fx-gb-boot 900ms steps(8) both;
+}
+
+@keyframes fx-gb-boot {
+  from { transform: translateY(-32px); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-fx-gb] [data-nav-item='active']::before,
+  html[data-gb-boot] .header-brand img {
+    animation: none;
+  }
+}
+
+/* ---------- primavera ---------- */
+
+/* Pétala: elipse de 6 × 4px (a branca com fio de folha, para aparecer no fundo claro). */
+.fx-petal {
+  display: block;
+  width: 6px;
+  height: 4px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+}
+
+/* Flores na borda de baixo do header: abrem uma vez (escala 0 → 1, escalonadas) e depois balançam. */
+.fx-flower {
+  position: absolute;
+  top: -9px;
+  translate: -50% 0;
+  transform: scale(0);
+  animation: fx-bloom 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.fx-flower-sway {
+  display: block;
+  animation: fx-flower-sway ease-in-out infinite alternate;
+}
+
+.fx-flower svg {
+  display: block;
+}
+
+/* No celular a barra de filtros fica logo acima da borda: as flores descem para fora dela. */
+@media (max-width: 639px) {
+  .fx-flower {
+    top: -2px;
+  }
+}
+
+@keyframes fx-bloom {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+@keyframes fx-flower-sway {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+/* Movimento reduzido: as flores já abertas e paradas. */
+.fx-root[data-reduced] .fx-flower {
+  transform: none;
+}
+
+/* ---------- 1º de abril (ilusao) ---------- */
+
+/* Neblina: duas manchas grandes, borradas, derivando devagar (a borra é fixa; só o transform anima). */
+.fx-fog {
+  position: absolute;
+  width: 46vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  opacity: 0.08;
+  filter: blur(60px);
+  animation: fx-fog ease-in-out infinite alternate;
+}
+
+.fx-fog-red {
+  top: -12vmax;
+  left: -10vmax;
+  background: #d43d53;
+  animation-duration: 34s;
+}
+
+.fx-fog-teal {
+  right: -12vmax;
+  bottom: -14vmax;
+  background: #3fc0c4;
+  animation-duration: 39s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes fx-fog {
+  from { transform: translate(0, 0); }
+  to { transform: translate(14vw, 10vh); }
+}
+
+/*
+  Sprites da Pokédex: no hover do card (só com mouse), o sprite "vira" Zoroark por 700 ms. Um ::after por cima com o
+  sprite do Zoroark (PokéAPI 571); o original só some e volta. src, alt e dados não mudam; teclado e toque, nada.
+*/
+html[data-fx-illusion] .illusion-sprite::after {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  background: url('https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/571.png') center / contain no-repeat;
+  image-rendering: pixelated;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-fx-illusion] .print-card:hover .illusion-sprite::after {
+    animation: fx-illusion-in 700ms ease-out;
+  }
+
+  html[data-fx-illusion] .print-card:hover .illusion-sprite img {
+    animation: fx-illusion-out 700ms ease-out;
+  }
+}
+
+@keyframes fx-illusion-in {
+  0% { opacity: 0; transform: translateX(-4px); }
+  20%, 75% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(3px); }
+}
+
+@keyframes fx-illusion-out {
+  0%, 100% { opacity: 1; }
+  20%, 75% { opacity: 0; }
+}
+
+/* Tremor da ilusão na logo: 300 ms em degraus, com uma cópia teal a 30% atrás (a sombra não anima). */
+html[data-fx-tremor] .header-brand img {
+  filter: drop-shadow(-3px 0 0 rgb(63 192 196 / 0.3));
+  animation: fx-tremor 300ms steps(6) 1;
+}
+
+@keyframes fx-tremor {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(2px); }
+  50% { transform: translateX(-2px); }
+  75% { transform: translateX(1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* O hover dos sprites só troca a opacidade; sem tremor. */
+  html[data-fx-illusion] .print-card:hover .illusion-sprite::after {
+    animation-name: fx-illusion-fade;
+  }
+
+  html[data-fx-tremor] .header-brand img {
+    animation: none;
+    filter: none;
+  }
+}
+
+html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
+  animation-name: fx-illusion-fade;
+}
+
+@keyframes fx-illusion-fade {
+  0%, 100% { opacity: 0; }
+  20%, 75% { opacity: 1; }
 }
 
 /* ---------- movimento reduzido ---------- */
@@ -240,8 +709,7 @@ html[data-fx-edge] .app-header .ink-brush-edge {
     animation: none !important;
   }
 
-  .fx-snow,
-  .fx-wind {
+  .fx-snow {
     display: none;
   }
 }

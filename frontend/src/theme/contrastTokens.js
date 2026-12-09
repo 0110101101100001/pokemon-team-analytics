@@ -33,7 +33,14 @@ export function block(selector) {
 const derived = block('[data-theme] ');
 // O primeiro bloco do :root em index.css (`:root, [data-theme] { ... }`), onde moram as cores de tipo.
 const rootIndex = declarations(indexCss.match(/:root,?[^{]*\{([^}]*)\}/)[1]);
-export const paletteOf = (id) => ({ ...rootIndex, ...derived, ...block(`[data-theme='${id}']`), ...typeColorsOf(id) });
+// Um tema pode prender derivados em um bloco `[data-theme='id'][data-theme]`, depois dos derivados (o Pikachu).
+export const paletteOf = (id) => ({
+  ...rootIndex,
+  ...derived,
+  ...block(`[data-theme='${id}']`),
+  ...block(`[data-theme='${id}'][data-theme]`),
+  ...typeColorsOf(id),
+});
 
 const hexToRgb = (hex) => {
   const value = hex.replace('#', '');

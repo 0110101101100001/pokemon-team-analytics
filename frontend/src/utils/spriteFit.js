@@ -1,7 +1,7 @@
 import { opaqueBounds } from './heightScale';
 
 /**
- * Múltiplo do tamanho natural para o conteúdo (`content`: { w, h }) caber numa caixa de `fit` px: o maior inteiro
+ * Múltiplo do tamanho natural para o conteúdo (`content`: { w, h }) caber em uma caixa de `fit` px: o maior inteiro
  * que cabe (até `maxScale`); se nem 1× cabe, divide por um inteiro (½, ⅓). Assim os pixels ficam sempre quadrados.
  */
 export function integerScale(content, fit, maxScale = 4) {

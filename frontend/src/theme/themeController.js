@@ -1,4 +1,4 @@
-import { DEFAULT_THEME, isThemeId } from './themes';
+import { DEFAULT_THEME, defaultThemeFor, isThemeId } from './themes';
 
 export const THEME_STORAGE_KEY = 'smearglepedia-theme';
 // A classe que liga a transição de cor fica no <html> só durante a troca (themes.css).
@@ -6,13 +6,13 @@ const SWITCH_CLASS = 'theme-switching';
 const SWITCH_MS = 220;
 const CHECK_VIOLATION = '23514';
 
-/** O tema guardado neste navegador, ou o padrão se não houver, se for inválido ou se o armazenamento falhar. */
-export function readStoredTheme(storage) {
+/** O tema guardado neste navegador, ou `fallback` (o padrão) se não houver, se for inválido ou se o armazenamento falhar. */
+export function readStoredTheme(storage, fallback = DEFAULT_THEME) {
   try {
     const saved = storage?.getItem(THEME_STORAGE_KEY);
-    return isThemeId(saved) ? saved : DEFAULT_THEME;
+    return isThemeId(saved) ? saved : fallback;
   } catch {
-    return DEFAULT_THEME;
+    return fallback;
   }
 }
 
@@ -27,16 +27,18 @@ function writeStoredTheme(storage, theme) {
 
 /**
  * Estado do tema, sem React: aplica o atributo no <html>, espelha no localStorage e salva na conta.
+ * - O padrão depende do mês (defaultThemeFor): Páscoa em abril, Natal em dezembro, Smeargle no resto; `now` dá a data.
  * - Visitante (ou sessão encerrada): sempre o padrão, e a chave local é apagada.
  * - Conta: o tema de user_settings; sem linha, o padrão, sem gravar nada.
  * - Escolha: aplica na hora, guarda e faz o upsert; se o upsert falhar, volta ao último tema confirmado (menos na
  *   violação do CHECK de temas, 23514: aí o tema fica aplicado neste navegador e só sai um aviso).
  * `api` = { fetch(userId), save(userId, theme) }; `root` é o <html> (dataset e classList); `onApply` recebe o id.
  */
-export function createThemeController({ storage, root, api, onApply, onSaveError, schedule = setTimeout }) {
-  let theme = readStoredTheme(storage);
+export function createThemeController({ storage, root, api, onApply, onSaveError, schedule = setTimeout, now = () => new Date() }) {
+  const fallback = () => defaultThemeFor(now());
+  let theme = readStoredTheme(storage, fallback());
   let userId = null;
-  let confirmed = DEFAULT_THEME; // o último tema que o banco tem para a conta (ou o padrão, sem linha)
+  let confirmed = fallback(); // o último tema que o banco tem para a conta (ou o padrão, sem linha)
   let hasRow = false;
   let account = 0; // muda a cada troca de conta: respostas atrasadas da conta anterior são ignoradas
   let choice = 0; // muda a cada escolha: só a última escolha que falhar reverte
@@ -71,10 +73,10 @@ export function createThemeController({ storage, root, api, onApply, onSaveError
       choice += 1;
       userId = nextUserId ?? null;
       hasRow = false;
-      confirmed = DEFAULT_THEME;
+      confirmed = fallback();
       if (!userId) {
         writeStoredTheme(storage, null);
-        apply(DEFAULT_THEME, false);
+        apply(confirmed, false);
         return;
       }
       try {
@@ -87,7 +89,7 @@ export function createThemeController({ storage, root, api, onApply, onSaveError
           apply(saved, false);
         } else {
           writeStoredTheme(storage, null);
-          apply(DEFAULT_THEME, false);
+          apply(confirmed, false);
         }
       } catch (error) {
         // Sem resposta do banco, fica o que este navegador já mostrava.

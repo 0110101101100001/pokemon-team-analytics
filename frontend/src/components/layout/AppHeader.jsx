@@ -1,4 +1,4 @@
-import { Suspense, lazy, memo, useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Suspense, lazy, memo, useCallback, useMemo, useRef, useState } from 'react';
 import SectionTabs from './SectionTabs';
 import { InkEdge, PaintSpeckle } from '../InkDecor';
 import ProfileAvatar from '../profile/ProfileAvatar';
@@ -10,6 +10,7 @@ import { usePreferences } from '../../preferences/usePreferences';
 import { DEFAULT_SECTION, TOOLBAR_SECTIONS, sectionHref } from '../../navigation/sections';
 import { supabase } from '../../services/supabase';
 import { DEFAULT_THEME, THEME_LOGOS, logosFor } from '../../theme/themes';
+import { useActiveTheme } from '../../theme/activeTheme';
 import ErrorBoundary, { ModalErrorPanel } from '../ErrorBoundary';
 
 // As configurações só abrem por ação do usuário (ou link): ficam fora do pacote inicial.
@@ -25,17 +26,9 @@ const LOGO_SIZE = 'h-[clamp(36px,10vw,40px)] w-auto sm:h-[52px] lg:h-16 xl:h-[52
 const LOGO_MOTION = 'origin-left transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
 const BRAND_ALT = 'Smearglepedia — guia de campo competitivo';
 
-// O tema vem do atributo do <html>, que o script do <head> já definiu antes da primeira pintura: a logo nasce
-// certa, sem esperar a sessão.
-const subscribeTheme = (onChange) => {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  return () => observer.disconnect();
-};
-const readTheme = () => document.documentElement.dataset.theme || DEFAULT_THEME;
-
 function BrandMark({ collapsed }) {
-  const theme = useSyncExternalStore(subscribeTheme, readTheme);
+  // O tema vem do atributo do <html>, já definido antes da primeira pintura: a logo nasce certa, sem esperar a sessão.
+  const theme = useActiveTheme();
   // Tema cujo arquivo falhou: cai para as logos do Smeargle.
   const [failedTheme, setFailedTheme] = useState(null);
   const { logo: full, reducedLogo: reduced } = failedTheme === theme ? THEME_LOGOS[DEFAULT_THEME] : logosFor(theme);
@@ -61,7 +54,7 @@ function BrandMark({ collapsed }) {
  * Header fixo pintado a nanquim: marca, abas das seções e as ações passadas em `children` na barra de cima; logo
  * abaixo, em toda a largura, a zona de controle da seção ativa. Os filtros não moram aqui: `toolbarRef` expõe um
  * espaço vazio que a seção preenche com <HeaderToolbar>; se a seção não tem filtros, o espaço some.
- * Do lg em diante só a barra de cima é papel escuro (com a borda rasgada embaixo) e os filtros ficam numa toolbar
+ * Do lg em diante só a barra de cima é papel escuro (com a borda rasgada embaixo) e os filtros ficam em uma toolbar
  * clara (.header-tools); abaixo do lg o papel cobre as duas, como antes. Para isso a barra só é `relative` no lg:
  * abaixo dele a textura, os respingos e a borda rasgada se posicionam pelo <header> inteiro.
  *

@@ -267,7 +267,7 @@ export const fetchMoveSummary = (slug) =>
 const HELD_SUFFIX = /--held$/;
 const isBagCopy = (name) => name.endsWith('--bag');
 
-/** Nomes de todos os itens, numa requisição só (sugestões do campo de item). */
+/** Nomes de todos os itens, em uma requisição só (sugestões do campo de item). */
 export const fetchItemNames = () =>
   cachedJson(`${POKEAPI_BASE}/item?limit=3000`).then((data) =>
     data.results.filter((item) => !isBagCopy(item.name)).map((item) => item.name.replace(HELD_SUFFIX, '')));

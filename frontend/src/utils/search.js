@@ -75,7 +75,7 @@ function textRanks(index, term) {
 }
 
 /**
- * Converte o texto da pesquisa numa função `entrada → relevância` (undefined quando não casa), ou null sem busca.
+ * Converte o texto da pesquisa em uma função `entrada → relevância` (undefined quando não casa), ou null sem busca.
  * - Número: "25", "025", "#25" e "Nº 25" são o número exato (as formas compartilham o da espécie).
  * - Nome: sem acentos, maiúsculas, espaços, hífens, apóstrofos e pontos; igual > começa com > contém > fuzzy.
  */

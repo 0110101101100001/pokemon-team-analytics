@@ -26,7 +26,7 @@ export function fetchGameLocations(gameId) {
 
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 
-/** As linhas [slug, nome, ids] dos arquivos num local só por slug, na ordem dos nomes. */
+/** As linhas [slug, nome, ids] dos arquivos em um local só por slug, na ordem dos nomes. */
 export function mergeLocations(rows) {
   const bySlug = new Map();
   for (const [slug, name, ids] of rows) {

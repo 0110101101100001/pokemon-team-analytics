@@ -1,10 +1,11 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { DEFAULT_THEME, fxFor } from '../theme/themes';
+import { fxFor } from '../theme/themes';
+import { useActiveTheme } from '../theme/activeTheme';
 import { useThemeFxEnabled } from '../theme/themeFxPreference';
 
 /*
-  Decorações animadas dos três temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 16 temas
+  Decorações animadas dos oito temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 16 temas
   só de cor (ou com "Efeitos do tema" desligado) não renderiza nada.
 
   - Tudo aria-hidden e pointer-events: none, em absolute/fixed: nada muda o layout nem recebe clique.
@@ -13,17 +14,9 @@ import { useThemeFxEnabled } from '../theme/themeFxPreference';
     vai para o <body>, em uma camada fixa atrás do conteúdo (z-index -1): aparecem só nos vãos.
   - Animação só em CSS (theme-fx.css, transform e opacity). O JS só gera os elementos, com posições e atrasos
     sorteados por uma semente fixa, e refaz as quantidades no resize (ResizeObserver, 150 ms de espera).
-  - Movimento reduzido (sistema ou "Reduzir animações" da conta): data-reduced na raiz; a neve e o vento
-    nem são criados, e o resto fica parado.
+  - Movimento reduzido (sistema ou "Reduzir animações" da conta): data-reduced na raiz; o que cai (neve, confete,
+    folhas) e o vento nem são criados, e o resto fica parado.
 */
-
-// Tema do <html> (o script do <head> e o controlador do tema o definem).
-const subscribeTheme = (onChange) => {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  return () => observer.disconnect();
-};
-const readTheme = () => document.documentElement.dataset.theme || DEFAULT_THEME;
 
 const REDUCE_QUERY = '(prefers-reduced-motion: reduce)';
 function readReduced() {
@@ -189,29 +182,325 @@ function Eggs({ mobile }) {
   });
 }
 
-// ---------- Vento (ondas) ----------
+// ---------- Queda genérica (confete junino e folhas de Halloween) ----------
 
-function WindStreaks() {
-  const streaks = useMemo(() => {
-    const random = seeded(31);
-    return Array.from({ length: 3 }, (_, index) => {
-      const duration = between(random, 10, 14);
+/**
+ * Peças caindo: três camadas por peça (queda, balanço e giro), cada uma com a sua animação em theme-fx.css.
+ * `piece(random, index)` devolve o conteúdo e o estilo do giro; posições e atrasos saem da semente.
+ */
+function Falling({ count, seed, className, duration, spin, piece }) {
+  const pieces = useMemo(() => {
+    const random = seeded(seed);
+    return Array.from({ length: count }, (_, index) => {
+      const fall = between(random, ...duration);
+      const turn = between(random, ...spin);
       return {
         key: index,
-        top: `${between(random, 18, 78).toFixed(1)}%`,
-        width: `${Math.round(between(random, 40, 90))}px`,
+        left: `${between(random, 0, 100).toFixed(2)}%`,
+        fall: `${fall.toFixed(2)}s`,
+        delay: `${(-random() * fall).toFixed(2)}s`,
+        sway: `${between(random, 2.5, 4.5).toFixed(2)}s`,
+        swayDelay: `${(-random() * 4).toFixed(2)}s`,
+        spin: `${turn.toFixed(2)}s`,
+        spinDelay: `${(-random() * turn).toFixed(2)}s`,
+        // Sentidos alternados: metade gira ao contrário.
+        reverse: index % 2 === 1,
+        ...piece(random, index),
+      };
+    });
+  }, [count, seed, duration, spin, piece]);
+  return (
+    <div className={`fx-snow ${className}`}>
+      {pieces.map((item) => (
+        <span key={item.key} className="fx-flake-fall" style={{ left: item.left, animationDuration: item.fall, animationDelay: item.delay }}>
+          <span className="fx-fall-sway" style={{ animationDuration: item.sway, animationDelay: item.swayDelay }}>
+            <span
+              className="fx-fall-spin"
+              style={{ animationDuration: item.spin, animationDelay: item.spinDelay, animationDirection: item.reverse ? 'reverse' : 'normal', opacity: item.opacity }}
+            >
+              {item.content}
+            </span>
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+// ---------- Festa Junina (junina) ----------
+
+const JUNINA_COLORS = ['#e63946', '#f6c445', '#2a9d8f', '#e86fa6', '#4e7fd1', '#f4a261'];
+// Varal: caídas de 120px com ~10px de flecha (curva quadrática de (0,1) a (120,1), controle em (60,21)).
+const BUNTING_PERIOD = 120;
+const FLAGS_PER_SAG = [0.2, 0.4, 0.6, 0.8];
+const sagY = (t) => 1 + 40 * t * (1 - t);
+
+function Bunting({ width }) {
+  // Só caídas inteiras, como as luzes do Natal: a última bandeirinha nunca passa da janela.
+  const sags = Math.max(1, Math.floor(width / BUNTING_PERIOD));
+  const flags = useMemo(() => {
+    const random = seeded(41);
+    return Array.from({ length: sags * FLAGS_PER_SAG.length }, (_, index) => {
+      const sag = Math.floor(index / FLAGS_PER_SAG.length);
+      const t = FLAGS_PER_SAG[index % FLAGS_PER_SAG.length];
+      const duration = between(random, 2.5, 4);
+      return {
+        key: index,
+        left: sag * BUNTING_PERIOD + BUNTING_PERIOD * t - 7,
+        top: sagY(t),
+        color: JUNINA_COLORS[index % JUNINA_COLORS.length],
         duration: `${duration.toFixed(2)}s`,
         delay: `${(-random() * duration).toFixed(2)}s`,
       };
     });
-  }, []);
-  return streaks.map((streak) => (
+  }, [sags]);
+  return (
+    <div className="fx-bunting" style={{ width: `${sags * BUNTING_PERIOD}px` }}>
+      {flags.map((flag) => (
+        <span
+          key={flag.key}
+          className="fx-flag"
+          style={{ left: `${flag.left}px`, top: `${flag.top.toFixed(1)}px`, color: flag.color, animationDuration: flag.duration, animationDelay: flag.delay }}
+        />
+      ))}
+    </div>
+  );
+}
+
+const confettiPiece = (random, index) => ({
+  opacity: 0.9,
+  content: <span className="fx-confetti" style={{ backgroundColor: JUNINA_COLORS[index % JUNINA_COLORS.length] }} />,
+});
+const CONFETTI_HEADER = { duration: [6, 10], spin: [2, 4] };
+const CONFETTI_PAGE = { duration: [10, 18], spin: [3, 6] };
+
+// ---------- Halloween (halloween) ----------
+
+const LEAF_COLORS = ['#ff5a26', '#e63b1e', '#ff8a3d', '#c92e1a'];
+// Folha pontuda com o talo, a mesma silhueta das folhas da logo.
+const LEAF_PATH = 'M6 0C10.5 3.5 11 9.5 6 15.5 1 9.5 1.5 3.5 6 0z';
+
+const leafPiece = (random, index) => {
+  const size = between(random, 10, 18);
+  return {
+    opacity: between(random, 0.6, 0.9).toFixed(2),
+    content: (
+      <svg className="fx-leaf" width={(size * 0.75).toFixed(1)} height={size.toFixed(1)} viewBox="0 0 12 18">
+        <path d={LEAF_PATH} fill={LEAF_COLORS[index % LEAF_COLORS.length]} />
+        <path d="M6 15.5V18" stroke={LEAF_COLORS[index % LEAF_COLORS.length]} strokeWidth="1.2" />
+      </svg>
+    ),
+  };
+};
+const LEAVES_HEADER = { duration: [9, 14], spin: [4, 8] };
+const LEAVES_PAGE = { duration: [12, 18], spin: [4, 8] };
+
+/*
+  Raízes penduradas na borda do header: posição (% da largura), comprimento e galhinhos (y de saída e lado).
+  Entre a borda e os controles da barra de filtros há uns 25px: com mais que 22px a raiz encostava em "Nacional",
+  "Geração" e "Ordenar" (o brief pedia 26–44px).
+*/
+const ROOTS = [
+  { left: 10, length: 18, twigs: [{ y: 7, side: -1 }], duration: 7.4, delay: -1.2 },
+  { left: 47, length: 15, twigs: [{ y: 6, side: 1 }], duration: 8.6, delay: -4.1 },
+  { left: 88, length: 22, twigs: [{ y: 6, side: 1 }, { y: 13, side: -1 }], duration: 8.1, delay: -2.7 },
+];
+// No celular a borda fica logo abaixo dos botões da barra e logo acima dos da página: só a raiz da direita, com 12px.
+const MOBILE_ROOT = { left: 88, length: 12, twigs: [{ y: 5, side: 1 }], duration: 8.1, delay: -2.7 };
+
+function Root({ root }) {
+  const { length, twigs } = root;
+  return (
+    <span className="fx-root-hang" style={{ left: `${root.left}%`, animationDuration: `${root.duration}s`, animationDelay: `${root.delay}s` }}>
+      <svg width="16" height={length} viewBox={`0 0 16 ${length}`}>
+        <g fill="none" stroke="#e4dfd6" strokeWidth="2.5" strokeLinecap="round">
+          <path d={`M8 0 C7 ${length * 0.4} 9.5 ${length * 0.7} 8 ${length - 1.5}`} />
+          {twigs.map((twig) => (
+            <path key={twig.y} d={`M8 ${twig.y} q${twig.side * 3} 1.5 ${twig.side * 5} 4.5`} strokeWidth="1.6" />
+          ))}
+        </g>
+        {/* Faixa preta de casca no meio. */}
+        <path d={`M6.6 ${length * 0.48} h3 v2.4 h-3z`} fill="#120e14" />
+      </svg>
+    </span>
+  );
+}
+
+// Olhos no escuro: um par à esquerda da logo e outro à direita do menu, cada um com seu ritmo de piscada. No celular
+// fica só o da esquerda: à direita, o cartão da conta encosta na borda da tela.
+const EYE_PAIRS = [
+  { side: 'left', duration: 6.2, delay: -1.5 },
+  { side: 'right', duration: 8.4, delay: -5.2 },
+];
+
+function EyePair({ pair }) {
+  return (
+    <span className={`fx-eyes fx-eyes-${pair.side}`}>
+      {[0, 1].map((eye) => (
+        <span key={eye} className="fx-eye" style={{ animationDuration: `${pair.duration}s`, animationDelay: `${pair.delay}s` }} />
+      ))}
+    </span>
+  );
+}
+
+// Fogos-fátuos: só de 1024px para cima, atrás do conteúdo da página.
+const WISPS = [
+  { left: 6, top: 38, duration: 7.5, delay: -2 },
+  { left: 94, top: 62, duration: 9.5, delay: -5 },
+  { left: 52, top: 84, duration: 6.5, delay: -3.4 },
+];
+
+// ---------- Verão (verao) ----------
+
+// Gaivotas: dois "v" brancos atravessando o header da direita para a esquerda (só de 1024px para cima).
+const GULLS = [
+  { top: 22, size: 13, duration: 21, delay: -6, bob: 2.6 },
+  { top: 48, size: 10, duration: 25, delay: -17, bob: 3.1 },
+];
+
+function Gull({ gull }) {
+  return (
+    <span className="fx-gull" style={{ top: `${gull.top}%`, animationDuration: `${gull.duration}s`, animationDelay: `${gull.delay}s` }}>
+      <span className="fx-gull-bob" style={{ animationDuration: `${gull.bob}s` }}>
+        <svg width={gull.size} height={gull.size * 0.45} viewBox="0 0 14 6">
+          <path d="M1 2 Q4 0 7 4.5 Q10 0 13 2" fill="none" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      </span>
+    </span>
+  );
+}
+
+const TAIL_MIN_GAP = 56;
+const TAIL_MARGIN = 12;
+
+/**
+ * Vãos livres na linha do header (entre a borda, a logo, o menu e os botões), em px a partir da esquerda do encaixe.
+ * Só os vãos com espaço para a cauda, longe da logo e do menu.
+ */
+function freeSpans(slot) {
+  const bar = slot.getBoundingClientRect();
+  // Os itens do menu, não a faixa dele (que estica até os botões).
+  const blocks = [...slot.parentElement.querySelectorAll('.header-brand, .header-nav :is(a, button), .header-actions')]
+    .map((node) => node.getBoundingClientRect())
+    .filter((box) => box.width > 0)
+    .map((box) => [box.left - bar.left - TAIL_MARGIN, box.right - bar.left + TAIL_MARGIN])
+    .sort((a, b) => a[0] - b[0]);
+  const spans = [];
+  let cursor = 0;
+  for (const [start, end] of blocks) {
+    if (start - cursor >= TAIL_MIN_GAP) spans.push([cursor, start]);
+    cursor = Math.max(cursor, end);
+  }
+  if (bar.width - cursor >= TAIL_MIN_GAP) spans.push([cursor, bar.width]);
+  return spans;
+}
+
+/**
+ * Cauda de baleia: um elemento só. A cada volta (12–18s) sobe da onda em um vão livre sorteado, fica 1s e mergulha,
+ * com três gotinhas. Sem vão livre (header estreito), a volta passa em branco.
+ */
+function WhaleTail() {
+  const [cycle, setCycle] = useState(() => ({ key: 0, left: null, wait: 1 }));
+  const random = useMemo(() => seeded(97), []);
+  const next = (event) => {
+    if (event.target !== event.currentTarget) return;
+    const slot = event.currentTarget.closest('[data-fx-slot]');
+    const spans = slot ? freeSpans(slot) : [];
+    const span = spans.length ? spans[Math.floor(random() * spans.length)] : null;
+    setCycle((current) => ({
+      key: current.key + 1,
+      left: span ? Math.round(span[0] + TAIL_MIN_GAP / 2 + random() * (span[1] - span[0] - TAIL_MIN_GAP)) : null,
+      // A volta inteira (espera + 2,8s de animação) fica entre 12 e 18s.
+      wait: between(random, 9.2, 15.2),
+    }));
+  };
+  return (
     <span
-      key={streak.key}
-      className="fx-wind"
-      style={{ top: streak.top, width: streak.width, animationDuration: streak.duration, animationDelay: streak.delay }}
-    />
+      key={cycle.key}
+      className="fx-tail"
+      data-hidden={cycle.left === null || undefined}
+      style={{ left: `${cycle.left ?? 0}px`, '--tail-wait': `${cycle.wait.toFixed(2)}s` }}
+      onAnimationEnd={next}
+    >
+      <svg width="40" height="30" viewBox="0 0 40 30">
+        <path d="M20 30 L18.4 15 C12 15 5 10 1 2 C8 6 14 7 20 10 C26 7 32 6 39 2 C35 10 28 15 21.6 15 Z" fill="#0a3550" />
+      </svg>
+      {[0, 1, 2].map((drop) => <span key={drop} className={`fx-drop fx-drop-${drop}`} />)}
+    </span>
+  );
+}
+
+// ---------- Pokémon Day (gameboy) ----------
+
+/* Filtro de 4 tons do Game Boy: luminância e depois um degrau por tom (#0f380f, #306230, #8bac0f, #9bbc0f). */
+function GameBoyFilter() {
+  return (
+    <svg className="fx-gb-defs" width="0" height="0" focusable="false">
+      <filter id="gb4" colorInterpolationFilters="sRGB">
+        <feColorMatrix type="matrix" values="0.299 0.587 0.114 0 0 0.299 0.587 0.114 0 0 0.299 0.587 0.114 0 0 0 0 0 1 0" />
+        <feComponentTransfer>
+          <feFuncR type="discrete" tableValues="0.059 0.188 0.545 0.608" />
+          <feFuncG type="discrete" tableValues="0.220 0.384 0.675 0.737" />
+          <feFuncB type="discrete" tableValues="0.059 0.188 0.059 0.059" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
+  );
+}
+
+const GB_BOOT_KEY = 'smearglepedia-gb-boot';
+const GB_BOOT_MS = 900;
+
+// ---------- Primavera (primavera) ----------
+
+const PETAL_COLORS = ['#f49ac1', '#ffffff', '#ffd23f'];
+// Pétala: elipse de 6 × 4px; a branca leva um fio de folha para aparecer no fundo claro.
+const petalPiece = (random, index) => {
+  const color = PETAL_COLORS[index % PETAL_COLORS.length];
+  return {
+    opacity: between(random, 0.75, 0.95).toFixed(2),
+    content: <span className="fx-petal" style={{ backgroundColor: color, borderColor: color === '#ffffff' ? '#cfe3bd' : color }} />,
+  };
+};
+const PETALS = { duration: [10, 18], spin: [3, 6] };
+
+// Flores na borda de baixo do header: abrem (escalonadas) ao ativar o tema e depois balançam.
+const FLOWERS = [
+  { left: 8, size: 16, sway: 4.6 },
+  { left: 27, size: 20, sway: 5.4 },
+  { left: 55, size: 14, sway: 4.2 },
+  { left: 74, size: 18, sway: 5.8 },
+  { left: 93, size: 16, sway: 5.0 },
+];
+const MOBILE_FLOWERS = new Set([8, 55, 93]);
+
+function Flowers({ mobile }) {
+  return FLOWERS.filter((flower) => !mobile || MOBILE_FLOWERS.has(flower.left)).map((flower, index) => (
+    <span key={flower.left} className="fx-flower" style={{ left: `${flower.left}%`, animationDelay: `${index * 120}ms` }}>
+      <span className="fx-flower-sway" style={{ animationDuration: `${flower.sway}s`, animationDelay: `${-index * 0.9}s` }}>
+        <svg width={flower.size} height={flower.size} viewBox="-10 -10 20 20">
+          {[0, 72, 144, 216, 288].map((angle) => (
+            <ellipse key={angle} cx="0" cy="-5" rx="3.6" ry="4.6" fill="#f49ac1" stroke="#d9467e" strokeWidth="0.6" transform={`rotate(${angle})`} />
+          ))}
+          <circle r="2.6" fill="#ffd23f" />
+        </svg>
+      </span>
+    </span>
   ));
+}
+
+// ---------- 1º de abril (ilusao) ----------
+
+const TREMOR_MS = 300;
+
+/** Neblina: duas manchas grandes e borradas, vermelho e teal, derivando devagar atrás do conteúdo. */
+function Fog() {
+  return (
+    <>
+      <span className="fx-fog fx-fog-red" />
+      <span className="fx-fog fx-fog-teal" />
+    </>
+  );
 }
 
 // ---------- Montagem por tema ----------
@@ -234,14 +523,73 @@ export function fxParts(fx, { width, reduced }) {
     }
   } else if (fx === 'pascoa') {
     edge.push(<Eggs key="eggs" mobile={mobile} />);
-  } else if (fx === 'ondas') {
+  } else if (fx === 'junina') {
+    edge.push(<Bunting key="bunting" width={width} />);
+    if (!reduced) {
+      inside.push(<Falling key="confetti" className="fx-snow-header" count={mobile ? 4 : 8} seed={53} piece={confettiPiece} {...CONFETTI_HEADER} />);
+    }
+    page = (
+      <>
+        {/* Fogueira: brilho quente saindo do canto de baixo, parado com movimento reduzido. */}
+        <div className="fx-bonfire" />
+        {!reduced && <Falling className="fx-snow-page" count={mobile ? 10 : 20} seed={67} piece={confettiPiece} {...CONFETTI_PAGE} />}
+      </>
+    );
+  } else if (fx === 'halloween') {
+    edge.push(...(mobile ? [MOBILE_ROOT] : ROOTS).map((root) => <Root key={root.left} root={root} />));
+    inside.push(...EYE_PAIRS.filter((pair) => !mobile || pair.side === 'left').map((pair) => <EyePair key={pair.side} pair={pair} />));
+    if (!reduced) {
+      inside.push(<Falling key="leaves" className="fx-snow-header" count={mobile ? 5 : 10} seed={71} piece={leafPiece} {...LEAVES_HEADER} />);
+    }
+    const wisps = width >= 1024 ? WISPS : [];
+    if (!reduced || wisps.length) {
+      page = (
+        <>
+          {wisps.map((wisp) => (
+            <span
+              key={wisp.left}
+              className="fx-wisp"
+              style={{ left: `${wisp.left}%`, top: `${wisp.top}%`, animationDuration: `${wisp.duration}s`, animationDelay: `${wisp.delay}s` }}
+            />
+          ))}
+          {!reduced && <Falling className="fx-snow-page" count={mobile ? 9 : 18} seed={83} piece={leafPiece} {...LEAVES_PAGE} />}
+        </>
+      );
+    }
+  } else if (fx === 'verao') {
     edge.push(
-      <span key="waves" className="fx-waves">
+      <span key="sea" className="fx-waves">
         <span className="fx-wave fx-wave-back" />
         <span className="fx-wave fx-wave-front" />
       </span>,
     );
-    if (!reduced) inside.push(<WindStreaks key="wind" />);
+    if (!reduced) {
+      inside.push(<WhaleTail key="tail" />);
+      if (width >= 1024) inside.push(...GULLS.map((gull) => <Gull key={gull.top} gull={gull} />));
+    }
+    // Sol no canto de cima, atrás do conteúdo; os raios giram devagar (parados com movimento reduzido).
+    page = (
+      <span className="fx-sun">
+        <svg className="fx-sun-rays" width="76" height="76" viewBox="-38 -38 76 76">
+          {Array.from({ length: 12 }, (_, index) => (
+            <rect key={index} x="-1.5" y="-36" width="3" height="10" rx="1.5" fill="#ff9f1c" transform={`rotate(${index * 30})`} />
+          ))}
+        </svg>
+        <span className="fx-sun-core" />
+      </span>
+    );
+  } else if (fx === 'primavera') {
+    edge.push(<Flowers key="flowers" mobile={mobile} />);
+    if (!reduced) {
+      inside.push(<Falling key="petals" className="fx-snow-header" count={mobile ? 5 : 10} seed={89} piece={petalPiece} {...PETALS} />);
+      page = <Falling className="fx-snow-page" count={mobile ? 9 : 18} seed={97} piece={petalPiece} {...PETALS} />;
+    }
+  } else if (fx === 'ilusao') {
+    // A troca dos sprites e o tremor da logo são CSS sobre o <html> marcado (ThemeFx); aqui, só a neblina.
+    page = <Fog />;
+  } else if (fx === 'gameboy') {
+    // Só o filtro dos sprites: o cursor do menu e a tela de ligar são CSS sobre o <html> marcado (ThemeFx).
+    page = <GameBoyFilter />;
   }
 
   return { inside, edge, page };
@@ -266,19 +614,65 @@ function FxParts({ fx, slots, width, reduced }) {
 }
 
 function ThemeFx() {
-  const theme = useSyncExternalStore(subscribeTheme, readTheme);
+  const theme = useActiveTheme();
   const enabled = useThemeFxEnabled();
   const reduced = useSyncExternalStore(subscribeReduced, readReduced);
   const width = useViewportWidth();
   const slots = useSlots();
   const fx = enabled ? fxFor(theme) : null;
 
-  // A onda substitui a borda rasgada do header só enquanto a decoração está montada.
+  // O mar do Verão substitui a borda rasgada do header só enquanto a decoração está montada.
   useEffect(() => {
-    if (fx !== 'ondas') return undefined;
+    if (fx !== 'verao') return undefined;
     document.documentElement.dataset.fxEdge = fx;
     return () => { delete document.documentElement.dataset.fxEdge; };
   }, [fx]);
+
+  // Pokémon Day: o <html> marcado liga o filtro dos sprites e o cursor do menu; desmontado (outro tema ou "Efeitos
+  // do tema" desligado), tudo volta ao normal. Na primeira vez na sessão, a logo desce como na tela de ligar.
+  useEffect(() => {
+    if (fx !== 'gameboy') return undefined;
+    const root = document.documentElement;
+    root.dataset.fxGb = '';
+    let timer = 0;
+    let booted = true;
+    try {
+      booted = window.sessionStorage.getItem(GB_BOOT_KEY) === '1';
+      window.sessionStorage.setItem(GB_BOOT_KEY, '1');
+    } catch {
+      // Sem sessionStorage, a tela de ligar fica de fora.
+    }
+    if (!booted && !reduced) {
+      root.dataset.gbBoot = '';
+      timer = setTimeout(() => { delete root.dataset.gbBoot; }, GB_BOOT_MS);
+    }
+    return () => {
+      clearTimeout(timer);
+      delete root.dataset.fxGb;
+      delete root.dataset.gbBoot;
+    };
+  }, [fx]); // eslint-disable-line react-hooks/exhaustive-deps -- a tela de ligar só olha o movimento reduzido na montagem
+
+  // 1º de abril: o <html> marcado liga a troca dos sprites pelo Zoroark no hover. A logo treme a cada 15–25s
+  // (300 ms), menos com movimento reduzido.
+  useEffect(() => {
+    if (fx !== 'ilusao') return undefined;
+    const root = document.documentElement;
+    root.dataset.fxIllusion = '';
+    let timer = 0;
+    const schedule = () => {
+      timer = setTimeout(() => {
+        root.dataset.fxTremor = '';
+        timer = setTimeout(() => { delete root.dataset.fxTremor; schedule(); }, TREMOR_MS);
+      }, 15000 + Math.random() * 10000);
+    };
+    if (!reduced) schedule();
+    return () => {
+      clearTimeout(timer);
+      delete root.dataset.fxIllusion;
+      delete root.dataset.fxTremor;
+    };
+  }, [fx, reduced]);
 
   if (!fx) return null;
   return <FxParts fx={fx} slots={slots} width={width} reduced={reduced} />;
