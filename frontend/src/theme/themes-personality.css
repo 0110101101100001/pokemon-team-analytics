@@ -92,11 +92,8 @@
   --royal-gold: #c9a227;
   --royal-gold-deep: #9a7614;
   --royal-gold-text: #846410;
-  /* Damasco bem sutil: voluta e folha no verde a 4%, ladrilho de 96px, parado. */
-  --page-texture:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg opacity='0.04'%3E%3Cg transform='translate(48 48)'%3E%3Cg fill='none' stroke='%232f7a3a' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 -14 C6 -8 6 4 0 12 C-6 4 -6 -8 0 -14Z' fill='%232f7a3a'/%3E%3Cpath d='M0 12 C4 16 10 16 12 11 C13 7 9 5 7 8'/%3E%3Cpath d='M0 12 C-4 16 -10 16 -12 11 C-13 7 -9 5 -7 8'/%3E%3Cpath d='M0 -14 C3 -18 8 -18 9 -15'/%3E%3Cpath d='M0 -14 C-3 -18 -8 -18 -9 -15'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(0 0)'%3E%3Cg fill='none' stroke='%232f7a3a' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 -14 C6 -8 6 4 0 12 C-6 4 -6 -8 0 -14Z' fill='%232f7a3a'/%3E%3Cpath d='M0 12 C4 16 10 16 12 11 C13 7 9 5 7 8'/%3E%3Cpath d='M0 12 C-4 16 -10 16 -12 11 C-13 7 -9 5 -7 8'/%3E%3Cpath d='M0 -14 C3 -18 8 -18 9 -15'/%3E%3Cpath d='M0 -14 C-3 -18 -8 -18 -9 -15'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(96 0)'%3E%3Cg fill='none' stroke='%232f7a3a' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 -14 C6 -8 6 4 0 12 C-6 4 -6 -8 0 -14Z' fill='%232f7a3a'/%3E%3Cpath d='M0 12 C4 16 10 16 12 11 C13 7 9 5 7 8'/%3E%3Cpath d='M0 12 C-4 16 -10 16 -12 11 C-13 7 -9 5 -7 8'/%3E%3Cpath d='M0 -14 C3 -18 8 -18 9 -15'/%3E%3Cpath d='M0 -14 C-3 -18 -8 -18 -9 -15'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(0 96)'%3E%3Cg fill='none' stroke='%232f7a3a' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 -14 C6 -8 6 4 0 12 C-6 4 -6 -8 0 -14Z' fill='%232f7a3a'/%3E%3Cpath d='M0 12 C4 16 10 16 12 11 C13 7 9 5 7 8'/%3E%3Cpath d='M0 12 C-4 16 -10 16 -12 11 C-13 7 -9 5 -7 8'/%3E%3Cpath d='M0 -14 C3 -18 8 -18 9 -15'/%3E%3Cpath d='M0 -14 C-3 -18 -8 -18 -9 -15'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(96 96)'%3E%3Cg fill='none' stroke='%232f7a3a' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 -14 C6 -8 6 4 0 12 C-6 4 -6 -8 0 -14Z' fill='%232f7a3a'/%3E%3Cpath d='M0 12 C4 16 10 16 12 11 C13 7 9 5 7 8'/%3E%3Cpath d='M0 12 C-4 16 -10 16 -12 11 C-13 7 -9 5 -7 8'/%3E%3Cpath d='M0 -14 C3 -18 8 -18 9 -15'/%3E%3Cpath d='M0 -14 C-3 -18 -8 -18 -9 -15'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
-    none;
-  --page-texture-size: 96px 96px, auto;
+  /* Fundo só com a trama de pontos do site (o damasco do brief ficou manchado e saiu). */
+  --page-texture: none, none;
 }
 
 /* ---------- 1º de abril · Zoroark ---------- */
