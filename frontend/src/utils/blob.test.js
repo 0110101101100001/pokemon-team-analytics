@@ -11,7 +11,7 @@ describe('mancha do Pokémon', () => {
     const indexes = Array.from({ length: 48 }, (_, i) => blobIndex(i + 1));
     // Nenhum ciclo curto: a sequência de 8 em 8 não se repete (era o defeito de `hash % 12`).
     expect(indexes.slice(0, 8)).not.toEqual(indexes.slice(8, 16));
-    // Numa grade de 7 colunas, quase nenhum card repete a forma do vizinho de cima ou do lado.
+    // Em uma grade de 7 colunas, quase nenhum card repete a forma do vizinho de cima ou do lado.
     const repeats = indexes.filter((value, i) => value === indexes[i - 1] || value === indexes[i - 7]).length;
     expect(repeats).toBeLessThan(12);
     expect(new Set(indexes).size).toBe(12);

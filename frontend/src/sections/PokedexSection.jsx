@@ -8,6 +8,9 @@ import HeaderToolbar, { ToolbarRow } from '../components/layout/HeaderToolbar';
 import SectionHeading, { ResultCount } from '../components/layout/SectionHeading';
 import { useHeaderCollapsed } from '../components/layout/headerContext';
 import { buildRegionalEntries, useRegionalDex } from '../hooks/useRegionalDex';
+import { useFormsByGeneration } from '../hooks/useFormsByGeneration';
+import LocationFilter from '../components/LocationFilter';
+import { regionalFormsByGeneration } from '../utils/pokedex';
 import { useBaseStats, viewNeedsStats } from '../hooks/usePokedexView';
 import { sortEntries } from '../utils/pokedexView';
 import { useTypeLanguage } from '../i18n/typeLanguage';
@@ -132,12 +135,18 @@ function PokedexSection({
   const preferences = usePreferences();
   // Preferência da conta: sem formas, a grade (e as coleções sobre ela) fica só com as espécies.
   const showForms = preferences.values.show_forms;
+  // Preferência do navegador: na Nacional, as formas regionais na geração da região (Rattata de Alola em Alola).
+  const formsByGeneration = useFormsByGeneration();
   const scopedList = useMemo(() => {
-    const list = isRegional
-      ? (regional.numbers ? buildRegionalEntries(pokemonList, regional.numbers, game.region) : [])
-      : pokemonList;
-    return showForms ? list : list.filter((entry) => !entry.isForm);
-  }, [isRegional, pokemonList, regional.numbers, game.region, showForms]);
+    if (isRegional) {
+      const list = regional.numbers ? buildRegionalEntries(pokemonList, regional.numbers, game.region) : [];
+      // A forma regional nativa do jogo (Rattata de Alola em Sun/Moon) é a que está na dex do jogo: fica mesmo com as
+      // formas desligadas nas Preferências, no lugar da espécie (buildRegionalEntries já deixa só ela).
+      return showForms ? list : list.filter((entry) => !entry.isForm || (game.region && entry.region === game.region));
+    }
+    if (!showForms) return pokemonList.filter((entry) => !entry.isForm);
+    return formsByGeneration ? regionalFormsByGeneration(pokemonList) : pokemonList;
+  }, [isRegional, pokemonList, regional.numbers, game.region, showForms, formsByGeneration]);
 
   // Favoritos e histórico são listas de nomes; na grade viram as mesmas entradas da Pokédex,
   // na ordem da coleção (mais recentes primeiro). A busca e os filtros valem sobre a coleção.
@@ -222,7 +231,7 @@ function PokedexSection({
   );
 
   const regionalPending = !showingSpecial && isRegional && regional.status !== 'ready';
-  // Numa coleção sem login, carregando, com falha ou vazia, um aviso ocupa o lugar da grade.
+  // Em uma coleção sem login, carregando, com falha ou vazia, um aviso ocupa o lugar da grade.
   const collectionBlocked = !regionalPending && collection !== 'all' && !showingSpecial && (collections.status !== 'ready' || baseList.length === 0);
   const count = showingMegas ? megas.length : showingGmax ? gmaxForms.length : regionalPending || collectionBlocked ? 0 : filteredList.length;
   const countWords = showingMegas
@@ -285,7 +294,13 @@ function PokedexSection({
         onClear={pokedex.clearFilters}
       />
 
-      {isRegional && game.dexes.length > 1 && (
+      {isRegional && !showingSpecial && (
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          {game.dexes.length > 1 ? <DexAreaTabs dexes={game.dexes} value={dex.slug} onChange={pokedex.selectDex} /> : <span />}
+          <LocationFilter game={game} activeFilters={pokedex.activeFilters} onAddFilter={pokedex.addFilter} onRemoveFilter={pokedex.removeFilter} />
+        </div>
+      )}
+      {isRegional && showingSpecial && game.dexes.length > 1 && (
         <DexAreaTabs dexes={game.dexes} value={dex.slug} onChange={pokedex.selectDex} />
       )}
 
@@ -295,7 +310,7 @@ function PokedexSection({
         title={showingMegas ? 'Megas e Primais' : showingGmax ? 'Gigantamax' : isRegional ? 'Pokédex Regional' : 'Pokédex Nacional'}
         subtitle={(
           <>
-            {/* Celular: o contador numa linha só. */}
+            {/* Celular: o contador em uma linha só. */}
             <span className="flex min-w-0 items-center gap-1.5 sm:hidden">
               <span className="min-w-0 truncate">
                 <span className="font-mono font-semibold tabular-nums text-ink">{count}</span> {showingMegas ? 'Megas' : showingGmax ? 'formas' : 'Pokémon'}

@@ -113,12 +113,12 @@ function TeamStatus({ status, onRetry }) {
 /**
  * Conteúdo da ficha de um treinador: o jogo (começa pelo da batalha inicial), a batalha e, quando ela tiver, a
  * variante do time (Rivais); os fatos e o time valem para a batalha escolhida. Remontado a cada treinador (key); o
- * modal em volta, não. Tocar num Pokémon abre a ficha dele por cima; tocar num golpe abre o golpe.
+ * modal em volta, não. Tocar em um Pokémon abre a ficha dele por cima; tocar em um golpe abre o golpe.
  */
 function TrainerSheet({ trainer, initialBattleId, entryByName, onSelectPokemon, onSelectMove, titleId, closeButton, navProps }) {
   const initial = trainer.battles.find((candidate) => candidate.id === initialBattleId) ?? trainer.battles[0];
   const games = useMemo(() => gameListOf(trainer.battles), [trainer.battles]);
-  // Jogos com o mesmo time num chip só ("Red / Blue"); o jogo escolhido é o primeiro do grupo.
+  // Jogos com o mesmo time em um chip só ("Red / Blue"); o jogo escolhido é o primeiro do grupo.
   const gameGroups = useMemo(() => gameGroupsOf(trainer.battles), [trainer.battles]);
   const [game, setGame] = useState(() => (games.includes(initial.gameList[0]) ? initial.gameList[0] : games[0]));
   const [selectedKey, setSelectedKey] = useState(() => battleKey(initial));

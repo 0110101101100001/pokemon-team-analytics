@@ -51,7 +51,7 @@ def _failure(message: str) -> Dict[str, Any]:
 
 
 async def fetch_pokemon_data(client: httpx.AsyncClient, name: str) -> Dict[str, Any]:
-    """Tipos, atributos base e sprite; numa falha, ``pokeapi_error`` diz o motivo e o resto vem vazio."""
+    """Tipos, atributos base e sprite; em uma falha, ``pokeapi_error`` diz o motivo e o resto vem vazio."""
     normalized = normalize_for_pokeapi(name)
 
     if normalized in _POKEAPI_POKEMON_CACHE:

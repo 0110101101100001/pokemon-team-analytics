@@ -31,7 +31,7 @@ function SwapOptionRow({ option, onSwap, actionLabel = 'Trocar' }) {
       <div className="min-w-0 flex-1 space-y-0.5 text-xs leading-snug">
         <p className="flex flex-wrap items-center gap-1">
           <span className="font-reading text-sm font-semibold text-smeargle-text">{formatSlug(pokemon.name)}</span>
-          {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-[8px]" />)}
+          {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-xs" />)}
         </p>
         <p className="flex flex-wrap gap-x-2">
           <Delta label="Teste do meta" value={delta.gauntlet} />

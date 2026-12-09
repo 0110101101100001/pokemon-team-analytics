@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { REFERENCE_GROUP, SECTIONS, sectionHref } from '../../navigation/sections';
-import { BrushUnderline } from '../InkDecor';
+import { BrushUnderline, paint } from '../InkDecor';
 
 // A aba ativa leva a pincelada embaixo do nome, na tinta da própria aba (verde na Pokédex). Alvo de 40px de altura.
 const LINK_CLASS = 'relative flex flex-col items-center gap-1 rounded-sm px-1 pb-2 pt-1.5 font-reading transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-pistachio/70 sm:min-h-10 sm:flex-row sm:gap-2 sm:px-3 sm:py-2 xl:px-2 min-[1536px]:px-3';
@@ -16,8 +16,8 @@ const firstOfGroup = groupSections[0]?.id;
 function SectionLink({ section, active, compact }) {
   const { label, shortLabel, icon: Icon, pigment } = section;
   return (
-    <a href={sectionHref(section)} aria-label={label} aria-current={active ? 'page' : undefined} className={`${LINK_CLASS} ${stateClass(active)}`}>
-      <Icon className="h-4 w-4 shrink-0" style={active ? { color: pigment } : undefined} aria-hidden="true" />
+    <a href={sectionHref(section)} aria-label={label} aria-current={active ? 'page' : undefined} data-nav-item={active ? 'active' : ''} className={`${LINK_CLASS} ${stateClass(active)}`}>
+      <Icon className="h-4 w-4 shrink-0" style={active ? { color: paint(pigment) } : undefined} aria-hidden="true" />
       <span className={`truncate text-xs leading-none sm:text-[13px] lg:hidden ${compact ? 'sr-only' : ''}`}>{shortLabel}</span>
       <span className="hidden whitespace-nowrap text-[15px] leading-none lg:inline">{label}</span>
       <BrushUnderline color={pigment} active={active} className="inset-x-3 bottom-0.5 h-[4px] w-[calc(100%-1.5rem)]" />
@@ -26,7 +26,7 @@ function SectionLink({ section, active, compact }) {
 }
 
 /**
- * "Referência": Golpes, Habilidades, Itens e Tipos num menu suspenso (padrão de divulgação: botão com
+ * "Referência": Golpes, Habilidades, Itens e Tipos em um menu suspenso (padrão de divulgação: botão com
  * aria-expanded e uma lista de links). Esc fecha e devolve o foco ao botão, clique fora fecha, ↑↓ andam pelos links.
  * Com uma das abas do grupo aberta, o botão fica marcado com a tinta dela.
  */
@@ -98,9 +98,11 @@ function ReferenceMenu({ activeId }) {
         aria-expanded={open}
         aria-controls={`${ids}-referencia`}
         onClick={() => setOpen((current) => !current)}
+        // data-nav-item: item do menu principal (o cursor do tema Pokémon Day marca o ativo, theme-fx.css).
+        data-nav-item={active ? 'active' : ''}
         className={`${LINK_CLASS} cursor-pointer ${stateClass(Boolean(active))}`}
       >
-        <Icon className="h-4 w-4 shrink-0" style={active ? { color: active.pigment } : undefined} aria-hidden="true" />
+        <Icon className="h-4 w-4 shrink-0" style={active ? { color: paint(active.pigment) } : undefined} aria-hidden="true" />
         <span className="whitespace-nowrap text-[13px] leading-none lg:text-[15px]">
           {label}
           {active && <span className="sr-only">: {active.label} aberta</span>}
@@ -127,9 +129,9 @@ function ReferenceMenu({ activeId }) {
                   isActive ? 'font-semibold' : ''
                 }`}
               >
-                <ItemIcon className="h-4 w-4 shrink-0" style={{ color: isActive ? pigment : undefined }} aria-hidden="true" />
+                <ItemIcon className="h-4 w-4 shrink-0" style={{ color: isActive ? paint(pigment) : undefined }} aria-hidden="true" />
                 {name}
-                {isActive && <span className="ml-auto h-2 w-2 rounded-full" style={{ backgroundColor: pigment }} aria-hidden="true" />}
+                {isActive && <span className="ml-auto h-2 w-2 rounded-full" style={{ backgroundColor: paint(pigment) }} aria-hidden="true" />}
               </a>
             </li>
           );

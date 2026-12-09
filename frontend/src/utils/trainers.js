@@ -270,7 +270,7 @@ export function rolesOf(trainers) {
 
 export const FILTER_GROUPS = ['region', 'game', 'type', 'role'];
 
-// Valores de cada batalha num grupo; uma batalha de "Red / Blue" vale para os dois jogos.
+// Valores de cada batalha em um grupo; uma batalha de "Red / Blue" vale para os dois jogos.
 const battleValues = {
   region: (battle) => [battle.region],
   game: (battle) => battle.gameList,

@@ -1,6 +1,7 @@
 // Contraste de cada tema (WCAG 2.1), lido direto de themes.css: uma paleta nova que não passe quebra o CI.
 import { describe, expect, it } from 'vitest';
-import { THEME_IDS } from './themes';
+import { readFileSync } from 'node:fs';
+import { THEMES, THEME_IDS } from './themes';
 import { contrast, css, html, paletteOf, resolve } from './contrastTokens';
 
 // [texto, fundo, mínimo]
@@ -46,8 +47,17 @@ const PAIRS = [
 ];
 
 describe('temas', () => {
+  it('o contorno suave dos cards (themes-personality.css) vale para todos os temas escuros, e só para eles', () => {
+    const personality = readFileSync(new URL('./themes-personality.css', import.meta.url), 'utf8');
+    const block = personality.match(/:is\(([^{]+)\)\s*\{\s*--card-border:[^;]*color-mix/);
+    expect(block, 'regra do contorno dos temas escuros').not.toBeNull();
+    const ids = [...block[1].matchAll(/data-theme="([\w-]+)"/g)].map((m) => m[1]);
+    expect(ids).toEqual(THEMES.filter((theme) => theme.mode === 'dark').map((theme) => theme.id));
+  });
+
   it('a lista de ids é a mesma em themes.js, themes.css e no script do index.html', () => {
-    const cssIds = [...css.matchAll(/\[data-theme='([\w-]+)'\]/g)].map((m) => m[1]);
+    // O bloco `[data-theme='id'][data-theme]` (derivados presos de um tema) não conta como outro tema.
+    const cssIds = [...css.matchAll(/\[data-theme='([\w-]+)'\](?!\[)/g)].map((m) => m[1]);
     expect(cssIds).toEqual(THEME_IDS);
     const inline = html.match(/var THEMES = \[([^\]]+)\]/);
     expect(inline, 'script de tema no <head>').not.toBeNull();

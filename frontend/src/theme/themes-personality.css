@@ -1,0 +1,275 @@
+/*
+  Personalidade dos três temas especiais: textura e enfeites, além da cor de themes.css. O formato é o
+  mesmo em todos os 19 temas (cantos, botões, chips e cards do layout padrão), e as fontes também: nenhum especial
+  muda raios nem tipografia.
+  Os tokens têm valor neutro (= o visual de sempre) no :root e em qualquer [data-theme]; só os especiais os mudam,
+  então os 16 temas só de cor não mudam. Nada aqui mexe em font-size, padding ou espaçamento: trocar de tema não
+  desloca o layout.
+
+  Os seletores daqui usam aspas duplas ([data-theme="..."]) de propósito: o teste themes.test.js lê a lista de ids
+  de themes.css pelas aspas simples, e esta folha não pode entrar nela.
+
+  Tokens (quem lê):
+    --card-border, --card-shadow      contorno e sombra de .print-card e .paper-card (--card-shadow-hover no hover)
+    --card-deco, --card-deco-height   o ::before do card (faixa no topo, 4px por padrão); none = sem enfeite
+    --page-texture (+ -size, -position, -repeat)           duas camadas a mais no fundo do <body>
+*/
+
+:root,
+:where([data-theme]) {
+  --card-border: 1.5px solid var(--ink);
+  --card-shadow: var(--shadow-hard-md);
+  --card-shadow-hover: var(--card-shadow);
+  --card-deco: none;
+  --card-deco-height: 4px;
+  --page-texture: none, none;
+  --page-texture-size: auto, auto;
+  --page-texture-position: 0 0, 0 0;
+  --page-texture-repeat: repeat, repeat;
+}
+
+/*
+  Temas escuros: o contorno dos cards em tinta pura (quase branco) brilhava demais sobre o fundo escuro. Fica a tinta
+  misturada com a superfície, um cinza médio no tom do tema, ainda acima de 3:1 com o fundo. O hover continua na cor
+  de destaque (.print-card:hover).
+*/
+:is([data-theme="groudon"], [data-theme="zoroark"], [data-theme="chandelure"], [data-theme="haxorus"],
+  [data-theme="heracross"], [data-theme="darkrai"], [data-theme="aggron"],
+  [data-theme="trevenant-shiny"]) {
+  --card-border: 1.5px solid color-mix(in srgb, var(--ink) 55%, var(--surface));
+}
+
+/* ---------- Natal · Delibird ---------- */
+[data-theme="delibird"] {
+  /* Bengala de Natal: listras a 45° de 8px, no vermelho do tema e branco. */
+  --card-deco: repeating-linear-gradient(45deg, var(--accent) 0 8px, #ffffff 8px 16px);
+  /* Flocos parados e esparsos (a neve que cai é do ThemeFx). */
+  --page-texture:
+    radial-gradient(circle at 18% 22%, color-mix(in srgb, #b9cde3 6%, transparent) 3px, transparent 3.5px),
+    radial-gradient(circle at 70% 64%, color-mix(in srgb, #b9cde3 6%, transparent) 2px, transparent 2.5px);
+  --page-texture-size: 160px 160px, 110px 110px;
+}
+
+/* ---------- Páscoa · Scorbunny ---------- */
+[data-theme="scorbunny"] {
+  /* Bolinhas pastel (rosa, verde e azul a 8%) em um ladrilho de 48px. */
+  --page-texture:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill-opacity='0.08'%3E%3Ccircle cx='12' cy='12' r='4' fill='%23f38fb9'/%3E%3Ccircle cx='36' cy='36' r='4' fill='%235fcfa6'/%3E%3Ccircle cx='36' cy='12' r='4' fill='%238ec9f5'/%3E%3C/g%3E%3C/svg%3E"),
+    none;
+  --page-texture-size: 48px 48px, auto;
+}
+
+/* ---------- Festa Junina · Alcremie ---------- */
+[data-theme="alcremie"] {
+  /* Toalha xadrez: listras de 6px cruzadas no vermelho-morango a 55%, sobre branco. */
+  --card-deco:
+    repeating-linear-gradient(90deg, rgb(214 48 74 / 0.55) 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(0deg, rgb(214 48 74 / 0.55) 0 6px, transparent 6px 12px),
+    #ffffff;
+  --card-deco-height: 6px;
+  /* Xadrez bem fraco no fundo, parado: quadrados de 24px a 4%. */
+  --page-texture: repeating-conic-gradient(rgb(214 48 74 / 0.04) 0 25%, transparent 0 50%), none;
+  --page-texture-size: 48px 48px, auto;
+}
+
+/* ---------- Halloween · Trevenant Shiny ---------- */
+[data-theme="trevenant-shiny"] {
+  /* Casca de bétula: faixa clara com manchas pretas irregulares. */
+  --card-deco:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='4' viewBox='0 0 96 4'%3E%3Cg fill='%23120e14'%3E%3Cpath d='M9 0h11l-2 2.4 1 1.6H8.5l1.5-2z'/%3E%3Cpath d='M41 1.2h6.5l1.5 1.8-2 1h-7z'/%3E%3Cpath d='M63 0h4l1 1.5-1.5 1H62z'/%3E%3Cpath d='M80 2h9l1.5 2H78.5z'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 96px 4px repeat-x,
+    #e4dfd6;
+  /* Névoa roxa parada no rodapé da página. */
+  --page-texture: radial-gradient(ellipse 70% 40% at 50% 100%, rgb(185 140 255 / 0.06), transparent 70%), none;
+  --page-texture-size: 100% 100%, auto;
+  --page-texture-position: 0 0, 0 0;
+  --page-texture-repeat: no-repeat, repeat;
+}
+
+/* ---------- Primavera · Serperior ---------- */
+[data-theme="serperior"] {
+  /* Folhagem bem fraca: folhas de 12px no verde-folha a 5%, num ladrilho de 120px. */
+  --page-texture:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%234f9a4a' fill-opacity='0.05'%3E%3Cpath d='M14 20c6-6 12-4 12-4s-2 7-8 9-8-1-8-1z'/%3E%3Cpath d='M78 14c3 7 0 12 0 12s-6-3-6-9 2-8 2-8z'/%3E%3Cpath d='M44 70c7-3 12 1 12 1s-4 6-10 5-7-4-7-4z'/%3E%3Cpath d='M98 82c-2 7-8 9-8 9s-2-6 2-11 8-4 8-4z'/%3E%3Cpath d='M20 100c6 2 8 8 8 8s-7 1-10-3-2-7-2-7z'/%3E%3C/g%3E%3C/svg%3E"),
+    none;
+  --page-texture-size: 120px 120px, auto;
+}
+
+/* ---------- 1º de abril · Zoroark ---------- */
+[data-theme="zoroark"] {
+  /* Neblina parada: vermelho a 6% em um canto, teal a 5% no oposto. */
+  --page-texture:
+    radial-gradient(ellipse 60% 45% at 0% 0%, rgb(212 61 83 / 0.06), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 100% 100%, rgb(63 192 196 / 0.05), transparent 70%);
+  --page-texture-size: 100% 100%, 100% 100%;
+  --page-texture-position: 0 0, 0 0;
+  --page-texture-repeat: no-repeat, no-repeat;
+  /* O "duplo" teal da ilusão à esquerda do card; mais forte no hover. */
+  --card-shadow: var(--shadow-hard-md), -3px 0 0 rgb(63 192 196 / 0.35);
+  --card-shadow-hover: var(--shadow-hard-md), -4px 0 0 rgb(63 192 196 / 0.6);
+}
+
+/* ---------- Verão · Wailord ---------- */
+[data-theme="wailord"] {
+  /* Areia: grão fino e parado, pontos de 1px no dourado a 8% em um ladrilho de 64px. */
+  --page-texture:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='%23c9a46a' fill-opacity='0.08'%3E%3Crect x='5' y='7' width='1' height='1'/%3E%3Crect x='23' y='3' width='1' height='1'/%3E%3Crect x='41' y='12' width='1' height='1'/%3E%3Crect x='58' y='5' width='1' height='1'/%3E%3Crect x='14' y='22' width='1' height='1'/%3E%3Crect x='33' y='27' width='1' height='1'/%3E%3Crect x='52' y='24' width='1' height='1'/%3E%3Crect x='7' y='40' width='1' height='1'/%3E%3Crect x='27' y='44' width='1' height='1'/%3E%3Crect x='46' y='38' width='1' height='1'/%3E%3Crect x='61' y='47' width='1' height='1'/%3E%3Crect x='17' y='56' width='1' height='1'/%3E%3Crect x='38' y='60' width='1' height='1'/%3E%3Crect x='55' y='58' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E"),
+    none;
+  --page-texture-size: 64px 64px, auto;
+}
+
+/* ---------- Pokémon Day · Pikachu ---------- */
+/* O único tema que muda fonte e formato: cantos retos, borda de pixel, botões de contorno e Pixelify Sans nos títulos. */
+[data-theme="pikachu"] {
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  /* Borda "pixel" de 3px: quatro sombras sem desfoque, uma por lado; os cantos ficam vazios, em degrau. */
+  --card-border: 0 none;
+  --card-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink);
+  --card-shadow-hover: var(--card-shadow);
+  /* Manchas de tinta (pinceladas, respingos e a mancha atrás dos sprites) no verde médio do Game Boy. */
+  --ink-paint: #306230;
+  /* Grade de LCD: um ponto de 1px a cada 3px, a 5%, parada. */
+  --page-texture:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3'%3E%3Crect width='1' height='1' fill='%230f380f' fill-opacity='0.05'/%3E%3C/svg%3E"),
+    none;
+  --page-texture-size: 3px 3px, auto;
+}
+
+/*
+  Regras só dos especiais. Ficam fora de @layer, então valem sobre os componentes (@layer components) sem
+  !important. Cards e botões leem os tokens direto no index.css (.print-card, .paper-card, .btn-action).
+  Sempre duas camadas em --page-texture: o <body> casa tamanho, posição e repetição camada a camada.
+*/
+
+/* O enfeite do topo (faixa de --card-deco-height), só onde o tema define um. */
+:is([data-theme="delibird"], [data-theme="alcremie"], [data-theme="trevenant-shiny"])
+  :is(.print-card, .paper-card)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--card-deco-height);
+  border-radius: calc(var(--radius-md) - 1.5px) calc(var(--radius-md) - 1.5px) 0 0;
+  background: var(--card-deco);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Scorbunny: chips de tipo com contorno. */
+[data-theme="scorbunny"] .type-chip {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+/* Festa Junina: separadores viram uma fileira de bandeirinhas. */
+[data-theme="alcremie"] hr {
+  height: 12px;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='12' viewBox='0 0 60 12'%3E%3Cpath d='M0 1 H60' stroke='%237a4a2a' stroke-width='1.2'/%3E%3Cpath d='M3 1 h9 l-4.5 9z' fill='%23e63946'/%3E%3Cpath d='M18 1 h9 l-4.5 9z' fill='%23f6c445'/%3E%3Cpath d='M33 1 h9 l-4.5 9z' fill='%232a9d8f'/%3E%3Cpath d='M48 1 h9 l-4.5 9z' fill='%23e86fa6'/%3E%3C/svg%3E") 0 0 / 60px 12px repeat-x;
+}
+
+/* Halloween: marcadores de lista viram folhas (as numeradas seguem com o número). */
+[data-theme="trevenant-shiny"] .list-disc {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5 0.5C8 2.5 9 6 5 9.5 1 6 2 2.5 5 0.5z' fill='%23ff5a26'/%3E%3C/svg%3E");
+}
+
+/*
+  Primavera: um raminho na quina superior direita do card (talo, 2 folhas e uma flor de 5 pétalas), meio para fora,
+  acima do coração de favoritar.
+*/
+[data-theme="serperior"] :is(.print-card, .paper-card)::after {
+  content: '';
+  position: absolute;
+  top: -11px;
+  right: -9px;
+  width: 22px;
+  height: 22px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M24 2 C17 6 11 12 5 23' fill='none' stroke='%234f9a4a' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M15 9c-3-4-7-3-7-3s1 4 5 5z' fill='%234f9a4a'/%3E%3Cpath d='M11 15c4-1 6 2 6 2s-3 2-6 0z' fill='%234f9a4a'/%3E%3Cg fill='%23f49ac1' transform='translate(22 4)'%3E%3Ccircle cx='0' cy='-2.4' r='1.8'/%3E%3Ccircle cx='2.3' cy='-0.7' r='1.8'/%3E%3Ccircle cx='1.4' cy='2' r='1.8'/%3E%3Ccircle cx='-1.4' cy='2' r='1.8'/%3E%3Ccircle cx='-2.3' cy='-0.7' r='1.8'/%3E%3Ccircle r='1.2' fill='%23ffd23f'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Primavera: marcadores de lista viram florzinhas (as numeradas seguem com o número). */
+[data-theme="serperior"] .list-disc {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='-5 -5 10 10'%3E%3Cg fill='%23f49ac1'%3E%3Ccircle cx='0' cy='-2.6' r='1.9'/%3E%3Ccircle cx='2.5' cy='-0.8' r='1.9'/%3E%3Ccircle cx='1.5' cy='2.1' r='1.9'/%3E%3Ccircle cx='-1.5' cy='2.1' r='1.9'/%3E%3Ccircle cx='-2.5' cy='-0.8' r='1.9'/%3E%3C/g%3E%3Ccircle r='1.3' fill='%23ffd23f'/%3E%3C/svg%3E");
+}
+
+/* 1º de abril: no hover de um título de seção, uma sombra teal deslocada 3px (a ilusão). */
+[data-theme="zoroark"] :is(h2, .section-title):hover {
+  text-shadow: 3px 0 0 rgb(63 192 196 / 0.55);
+}
+
+/* Verão: faixa de onda clara no pé do card (o card não muda de forma). */
+[data-theme="wailord"] :is(.print-card, .paper-card)::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 8px;
+  border-radius: 0 0 calc(var(--radius-md) - 1.5px) calc(var(--radius-md) - 1.5px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath fill='%236fd6e0' fill-opacity='0.35' d='M0 5 Q10 2 20 5 T40 5 V8 H0Z'/%3E%3C/svg%3E") 0 100% / 40px 8px repeat-x;
+  pointer-events: none;
+}
+
+/* Verão: separadores viram uma onda. */
+[data-theme="wailord"] hr {
+  height: 8px;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath fill='none' stroke='%236fd6e0' stroke-width='1.5' d='M0 4 Q10 1 20 4 T40 4'/%3E%3C/svg%3E") 0 50% / 40px 8px repeat-x;
+}
+
+/* Pokémon Day: a mancha atrás do sprite sai do verde, não da cor dominante do Pokémon (que vem inline). */
+[data-theme="pikachu"] .blob {
+  --blob-dom: var(--ink-paint) !important;
+}
+
+/* Pokémon Day: a amostra da cor da espécie também vira um tom de verde (o nome da cor continua escrito ao lado). */
+[data-theme="pikachu"] [data-species-swatch] {
+  filter: grayscale(1) sepia(1) hue-rotate(40deg) saturate(3);
+}
+
+/* Pokémon Day: Pixelify Sans nos títulos (Playfair no resto dos temas). */
+[data-theme="pikachu"] :is(.font-serif, .font-display, .section-title) {
+  font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+}
+
+/* Card dentro de card ou de modal perde a sombra (index.css); aqui a sombra é a própria borda, então ela volta. */
+[data-theme="pikachu"] :is(.paper-card, .print-card, .shadow-panel, [role='dialog']) :is(.paper-card, .print-card),
+[data-theme="pikachu"] .paper-card.shadow-panel {
+  box-shadow: var(--card-shadow);
+}
+
+/* Botões: contorno de 2px; o hover inverte as cores, sem transição nem deslocamento. */
+[data-theme="pikachu"] :is(.btn-action, .btn-outline):not(:disabled) {
+  border: 2px solid var(--ink);
+  background-color: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  transition: none;
+  transform: none;
+}
+
+[data-theme="pikachu"] :is(.btn-action, .btn-outline):not(:disabled):is(:hover, :active) {
+  background-color: var(--ink);
+  color: #9bbc0f;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Foco: contorno de 2px na tinta, afastado 2px, sem arredondar. */
+[data-theme="pikachu"] :focus-visible {
+  --tw-ring-color: var(--ink);
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* O destaque é da cor da tinta: link de texto só se distingue pelo sublinhado. */
+[data-theme="pikachu"] :is(a, button, [role='link']):is(.text-vermilion, .text-accent-text),
+[data-theme="pikachu"] :is(main, [role='dialog']) :is(p, li) a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* A prévia do seletor tem um "Entrar" preenchido dentro do header: no vermelho do Delibird e do Scorbunny ele some. */
+:is([data-theme="delibird"], [data-theme="scorbunny"]) .theme-preview-cta {
+  background-color: transparent;
+  color: var(--header-ink);
+  box-shadow: inset 0 0 0 1.5px var(--header-ink);
+}

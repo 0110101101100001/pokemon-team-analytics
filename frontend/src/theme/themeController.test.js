@@ -16,7 +16,10 @@ function fakeRoot() {
   return { dataset: {}, classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) }, classes };
 }
 
-function setup({ stored, saved = {}, saveError = null } = {}) {
+// Julho: fora de abril e dezembro, o padrão é o Smeargle.
+const JULY = new Date(2026, 6, 15);
+
+function setup({ stored, saved = {}, saveError = null, date = JULY } = {}) {
   const storage = fakeStorage(stored ? { [THEME_STORAGE_KEY]: stored } : {});
   const root = fakeRoot();
   const api = {
@@ -27,13 +30,13 @@ function setup({ stored, saved = {}, saveError = null } = {}) {
     }),
   };
   const onSaveError = vi.fn();
-  const controller = createThemeController({ storage, root, api, onSaveError, schedule: () => 0 });
+  const controller = createThemeController({ storage, root, api, onSaveError, schedule: () => 0, now: () => date });
   return { storage, root, api, onSaveError, controller };
 }
 
 describe('readStoredTheme', () => {
   it('id inválido no localStorage cai para smeargle', () => {
-    expect(readStoredTheme(fakeStorage({ [THEME_STORAGE_KEY]: 'mewtwo' }))).toBe('smeargle');
+    expect(readStoredTheme(fakeStorage({ [THEME_STORAGE_KEY]: 'missingno' }))).toBe('smeargle');
     expect(readStoredTheme(fakeStorage({ [THEME_STORAGE_KEY]: '' }))).toBe('smeargle');
     expect(readStoredTheme(fakeStorage())).toBe('smeargle');
   });
@@ -49,6 +52,43 @@ describe('readStoredTheme', () => {
 });
 
 describe('createThemeController', () => {
+  it.each([
+    [new Date(2026, 3, 2), 'scorbunny'],
+    [new Date(2026, 3, 30), 'scorbunny'],
+    [new Date(2027, 0, 1), 'wailord'],
+    [new Date(2027, 0, 31), 'wailord'],
+    [new Date(2027, 1, 27), 'pikachu'],
+    [new Date(2027, 1, 26), 'smeargle'],
+    [new Date(2027, 1, 28), 'smeargle'],
+    [new Date(2026, 5, 1), 'alcremie'],
+    [new Date(2026, 8, 1), 'serperior'],
+    [new Date(2026, 8, 30), 'serperior'],
+    [new Date(2027, 3, 1), 'zoroark'],
+    [new Date(2027, 3, 2), 'scorbunny'],
+    [new Date(2027, 2, 31), 'smeargle'],
+    [new Date(2026, 5, 30), 'alcremie'],
+    [new Date(2026, 9, 1), 'trevenant-shiny'],
+    [new Date(2026, 9, 31), 'trevenant-shiny'],
+    [new Date(2026, 4, 31), 'smeargle'],
+    [new Date(2026, 10, 1), 'smeargle'],
+    [new Date(2026, 11, 1), 'delibird'],
+    [new Date(2026, 11, 31), 'delibird'],
+    [new Date(2026, 2, 31), 'smeargle'],
+  ])('visitante em %s vê o tema %s', async (date, expected) => {
+    const { controller, root, storage } = setup({ stored: 'zoroark', date });
+    await controller.restore(null);
+    expect(root.dataset.theme).toBe(expected);
+    expect(storage.getItem(THEME_STORAGE_KEY)).toBeNull();
+  });
+
+  it('conta sem linha em dezembro fica no Natal; com tema salvo, fica no dela', async () => {
+    const { controller, root } = setup({ saved: { b: 'groudon' }, date: new Date(2026, 11, 8) });
+    await controller.restore('a');
+    expect(root.dataset.theme).toBe('delibird');
+    await controller.restore('b');
+    expect(root.dataset.theme).toBe('groudon');
+  });
+
   it('conta com tema salvo: aplica e espelha no localStorage', async () => {
     const { controller, root, storage } = setup({ saved: { a: 'groudon' } });
     await controller.restore('a');
@@ -91,6 +131,19 @@ describe('createThemeController', () => {
     expect(storage.getItem(THEME_STORAGE_KEY)).toBeNull();
   });
 
+  it('banco sem o id (CHECK, 23514) mantém o tema aplicado e só avisa', async () => {
+    const error = Object.assign(new Error('violates check constraint'), { code: '23514' });
+    const { controller, root, storage, onSaveError } = setup({ saved: { a: 'groudon' }, saveError: error });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await controller.restore('a');
+    await expect(controller.choose('delibird')).resolves.toBe(false);
+    expect(root.dataset.theme).toBe('delibird');
+    expect(storage.getItem(THEME_STORAGE_KEY)).toBe('delibird');
+    expect(onSaveError).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+
   it('logout limpa a chave e volta ao smeargle', async () => {
     const { controller, root, storage } = setup({ saved: { a: 'groudon' } });
     await controller.restore('a');
@@ -128,7 +181,7 @@ describe('createThemeController', () => {
   it('id inválido na escolha é recusado', async () => {
     const { controller, api } = setup();
     await controller.restore('a');
-    await expect(controller.choose('mewtwo')).resolves.toBe(false);
+    await expect(controller.choose('missingno')).resolves.toBe(false);
     expect(api.save).not.toHaveBeenCalled();
   });
 

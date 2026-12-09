@@ -1,7 +1,8 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { fetchPokemonEncounters } from '../services/api';
-import { RARITY_STYLES, groupEncountersByVersion } from '../utils/encounters';
+import { fetchPokemonEncounters, itemSpriteUrl } from '../services/api';
+import { RARITY_STYLES, groupEncountersByVersion, withHeldItems } from '../utils/encounters';
+import { itemName } from '../utils/itemNames';
 import BrushLoader from './BrushLoader';
 
 const EncounterLocation = memo(function EncounterLocation({ location }) {
@@ -33,8 +34,38 @@ const EncounterLocation = memo(function EncounterLocation({ location }) {
   );
 });
 
-const EncounterGroup = memo(function EncounterGroup({ group, open, onToggle }) {
+// Itens que o Pokémon selvagem segura no jogo, com a chance (Leftovers 100% no Snorlax). Um clique abre o item.
+function HeldItems({ items, onOpenItem }) {
+  return (
+    <div className="space-y-1.5 px-3 pt-3">
+      <p className="text-xs font-semibold text-umber">Segurando</p>
+      <ul className="flex flex-wrap gap-1.5">
+        {items.map((item) => {
+          const name = itemName(item.name);
+          return (
+            <li key={item.name}>
+              <button
+                type="button"
+                onClick={onOpenItem ? () => onOpenItem(item.name) : undefined}
+                disabled={!onOpenItem}
+                className={`inline-flex items-center gap-1 rounded-sketch border py-0.5 pl-1 pr-2 text-xs font-semibold transition-colors enabled:cursor-pointer enabled:hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${RARITY_STYLES[item.rarity.tone]}`}
+              >
+                <img src={itemSpriteUrl(item.name)} alt="" width={24} height={24} loading="lazy" decoding="async" className="h-6 w-6 object-contain [image-rendering:pixelated]" />
+                {name}
+                <span className="font-medium opacity-80">· {item.rarity.label} {item.chance}%</span>
+                {item.exclusiveTo && <span className="font-medium opacity-80">· só em {item.exclusiveTo.join(', ')}</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+const EncounterGroup = memo(function EncounterGroup({ group, open, onToggle, onOpenItem }) {
   const count = group.locations.length;
+  const itemCount = group.heldItems.length;
   const panelId = `encounters-${group.key}`;
 
   return (
@@ -50,23 +81,30 @@ const EncounterGroup = memo(function EncounterGroup({ group, open, onToggle }) {
         <span className="flex items-center gap-2 shrink-0">
           <span className="text-xs font-semibold text-umber">
             {count} {count === 1 ? 'local' : 'locais'}
+            {itemCount > 0 && ` · ${itemCount} ${itemCount === 1 ? 'item' : 'itens'}`}
           </span>
           <ChevronDown className={`w-4 h-4 text-umber transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
         </span>
       </button>
       {open && (
-        <ul id={panelId} className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 border-t border-ink/10">
-          {group.locations.map((location) => (
-            <EncounterLocation key={location.id} location={location} />
-          ))}
-        </ul>
+        <div id={panelId} className="border-t border-ink/10">
+          {itemCount > 0 && <HeldItems items={group.heldItems} onOpenItem={onOpenItem} />}
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3">
+            {group.locations.map((location) => (
+              <EncounterLocation key={location.id} location={location} />
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );
 });
 
-/** `focusKey`: jogo que abre já aberto, com a seção rolada até ele (vindo do "Onde encontrar" de um item). */
-function PokemonEncounters({ pokemonId, focusKey = null }) {
+/**
+ * `focusKey`: jogo que abre já aberto, com a seção rolada até ele (vindo do "Onde encontrar" de um item).
+ * `heldItems`: o `held_items` do /pokemon, os itens que ele segura em cada jogo; `onOpenItem` abre um deles.
+ */
+function PokemonEncounters({ pokemonId, heldItems = null, onOpenItem = null, focusKey = null }) {
   const [state, setState] = useState({ status: 'loading', groups: [] });
   const [openKey, setOpenKey] = useState(null);
   const rootRef = useRef(null);
@@ -81,12 +119,12 @@ function PokemonEncounters({ pokemonId, focusKey = null }) {
     fetchPokemonEncounters(pokemonId)
       .then((data) => {
         if (!active) return;
-        setState({ status: 'ready', groups: groupEncountersByVersion(data) });
+        setState({ status: 'ready', groups: withHeldItems(groupEncountersByVersion(data), heldItems) });
       })
       .catch(() => { if (active) setState({ status: 'error', groups: [] }); });
 
     return () => { active = false; };
-  }, [pokemonId]);
+  }, [pokemonId, heldItems]);
 
   const toggle = useCallback((key) => setOpenKey((current) => (current === key ? null : key)), []);
 
@@ -126,7 +164,7 @@ function PokemonEncounters({ pokemonId, focusKey = null }) {
       {status === 'ready' && groups.length > 0 && (
         <div className="space-y-2">
           {groups.map((group) => (
-            <EncounterGroup key={group.key} group={group} open={openKey === group.key} onToggle={toggle} />
+            <EncounterGroup key={group.key} group={group} open={openKey === group.key} onToggle={toggle} onOpenItem={onOpenItem} />
           ))}
         </div>
       )}

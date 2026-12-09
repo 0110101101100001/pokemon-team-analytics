@@ -134,7 +134,7 @@ const BuildCard = memo(function BuildCard({ row, spriteId, onOpen, onRenamed, on
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-umber">
                 {build.teraType && (
                   <span className="inline-flex items-center gap-1">
-                    Tera <PokemonTypeBadge type={toPokeApiSlug(build.teraType)} className="!px-1 !py-0.5 !text-[11px]" />
+                    Tera <PokemonTypeBadge type={toPokeApiSlug(build.teraType)} className="!px-1 !py-0.5 !text-xs" />
                   </span>
                 )}
                 {evSummary(build.evs) && <span className="font-mono">{evSummary(build.evs)}</span>}

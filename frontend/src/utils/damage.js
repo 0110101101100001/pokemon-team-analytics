@@ -703,7 +703,7 @@ export function describeKnockout(result, { attacker, defender, defenderSide, fie
       since = defender.dynamax;
     }
     if (turns > 1) {
-      // `resultAt` dá o golpe num turno em que telas, clima ou salas já acabaram (null se nada mudou).
+      // `resultAt` dá o golpe em um turno em que telas, clima ou salas já acabaram (null se nada mudou).
       const changed = resultAt?.(turns);
       let next = use;
       if (changed) next = changed.reason ? new Map([[0, 1]]) : perUseDistribution(changed);

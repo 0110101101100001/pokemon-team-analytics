@@ -83,7 +83,7 @@ export default function EggParents({ move, species, entries, game, onSelectPokem
               >
                 <img src={thumbnailSpriteUrl(entry.id)} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-14 w-14 object-contain [image-rendering:pixelated]" />
                 <span className="w-full truncate px-0.5 text-center font-reading text-xs leading-tight text-ink">{name}</span>
-                <span className="font-mono text-[11px] font-semibold text-umber">{label.text}</span>
+                <span className="font-mono text-xs font-semibold text-umber">{label.text}</span>
               </button>
             </li>
           );

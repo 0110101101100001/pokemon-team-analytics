@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { BookMarked, ChevronDown, Loader2, LogOut, Palette, Swords, UserRound } from 'lucide-react';
 import ProfilePhoto from '../profile/ProfilePhoto';
 
-// Itens do menu da conta, na ordem: cada um abre o modal das configurações numa aba (ids de account/accountTabs.js).
+// Itens do menu da conta, na ordem: cada um abre o modal das configurações em uma aba (ids de account/accountTabs.js).
 // `menu`: no celular abre na lista de seções (no computador, a aba aparece ao lado da lista de qualquer jeito).
 const TAB_ITEMS = [
   { tab: 'perfil', label: 'Configurações da conta', icon: UserRound, menu: true },

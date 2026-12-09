@@ -74,7 +74,7 @@ describe('escala da ficha', () => {
     expect(joltik.lens).toBeNull();
   });
 
-  it('Pokémon minúsculo num quadro baixo ganha a lupa', () => {
+  it('Pokémon minúsculo em um quadro baixo ganha a lupa', () => {
     const scale = computeScale({ measureM: 0.1, bounds: box(300, 300), lengthMeasured: false, plate: { width: 300, height: 120 } });
     expect(scale.lens.target).toBe('pokemon');
   });

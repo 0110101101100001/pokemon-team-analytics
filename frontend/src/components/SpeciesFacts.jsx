@@ -87,7 +87,7 @@ function SpeciesFacts({ species, formName, formLabel, gridGeneration, isAlternat
               <FactTile label="Cor">
                 <span className="inline-flex items-center gap-1.5">
                   {facts.color.hex && (
-                    <span aria-hidden="true" className="h-3 w-3 rounded-sm border border-ink/40" style={{ backgroundColor: facts.color.hex }} />
+                    <span aria-hidden="true" data-species-swatch className="h-3 w-3 rounded-sm border border-ink/40" style={{ backgroundColor: facts.color.hex }} />
                   )}
                   {facts.color.label}
                 </span>

@@ -1,5 +1,5 @@
 /*
-  Preferências de uso da conta (user_settings), num estado só para a página, como o tema: qualquer tela lê com
+  Preferências de uso da conta (user_settings), em um estado só para a página, como o tema: qualquer tela lê com
   usePreferences() sem receber props. Visitante usa sempre os padrões. Uma escolha vale na hora e é gravada; se a
   gravação falhar, volta ao último valor confirmado.
 */

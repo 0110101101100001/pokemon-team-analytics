@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 /**
  * A primeira URL de `sources` que carregar e decodificar, baixada fora da tela. Enquanto nenhuma fica pronta, devolve
- * a última que ficou (numa troca de shiny, fêmea ou costas, o sprite anterior segue na tela) ou null na primeira vez.
+ * a última que ficou (em uma troca de shiny, fêmea ou costas, o sprite anterior segue na tela) ou null na primeira vez.
  * Assim a imagem nunca aparece pela metade nem dá lugar ao texto alternativo. `onReady` roda quando uma fica pronta.
  * Devolve { src, pending }: `pending` enquanto as `sources` atuais ainda baixam (falhando todas, deixa de ser).
  */

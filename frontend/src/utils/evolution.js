@@ -78,7 +78,7 @@ const TRIGGER_BADGES = {
   other: { icon: 'special', text: 'Condição especial' },
 };
 
-/** Converte um objeto `evolution_details` da PokéAPI numa lista de badges { icon, text }. */
+/** Converte um objeto `evolution_details` da PokéAPI em uma lista de badges { icon, text }. */
 export function parseEvolutionDetail(detail) {
   const badges = [];
   const trigger = detail.trigger?.name ?? 'level-up';
@@ -143,7 +143,7 @@ export function describeEvolution(details = []) {
 }
 
 /**
- * Transforma a `chain` da PokéAPI num layout em grade:
+ * Transforma a `chain` da PokéAPI em um layout em grade:
  * `stage` é a coluna; `row` a linha (as folhas ocupam linhas inteiras,
  * os pais ficam centrados em relação aos filhos).
  */
@@ -208,7 +208,7 @@ const detailRegion = (detail) =>
 /**
  * Condições de uma evolução que valem para a forma aberta no drawer:
  * 1. as que citam essa forma (Lycanroc Dusk → só "ao entardecer"; Raticate de Alola → só "de noite");
- * 2. senão, as da linha da forma (base ou região); numa linha regional sem condição própria
+ * 2. senão, as da linha da forma (base ou região); em uma linha regional sem condição própria
  *    vale a da linha base (Pichu → Pikachu é igual em Alola);
  * 3. senão, todas (Perrserker visto a partir do Meowth normal).
  * Do que sobrar ficam os métodos atuais (`is_default`), sem os de jogos antigos

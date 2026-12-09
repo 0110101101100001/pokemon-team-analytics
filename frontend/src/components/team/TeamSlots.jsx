@@ -10,7 +10,7 @@ const SLOTS = Array.from({ length: TEAM_SIZE }, (_, index) => index);
 const TeamSlot = memo(function TeamSlot({ pokemon, selected, onSelect, onRemove, onAdd, position }) {
   if (!pokemon) {
     return (
-      // Vaga livre: o "+" leva à busca de Pokémon. Baixa com o time vazio; numa linha com Pokémon, estica até os cards.
+      // Vaga livre: o "+" leva à busca de Pokémon. Baixa com o time vazio; em uma linha com Pokémon, estica até os cards.
       <li className="h-full min-h-14">
         <button
           type="button"
@@ -39,7 +39,7 @@ const TeamSlot = memo(function TeamSlot({ pokemon, selected, onSelect, onRemove,
         <img src={thumbnailSpriteUrl(pokemon.id)} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 object-contain" />
         <span className="w-full truncate text-center font-reading text-xs font-semibold text-smeargle-text">{name}</span>
         <span className="flex gap-0.5">
-          {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-[8px]" />)}
+          {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-xs" />)}
         </span>
       </button>
       <button

@@ -4,7 +4,7 @@ import { useCryPlayer } from '../hooks/useCryPlayer';
 
 const WAVE_DELAYS_MS = [0, 160, 320, 480];
 
-/** `iconOnly`: só o ícone, num quadrado de 36px (cabeçalho da ficha); tocando, o anel pulsa em volta. */
+/** `iconOnly`: só o ícone, em um quadrado de 36px (cabeçalho da ficha); tocando, o anel pulsa em volta. */
 function PokemonCry({ pokemonId, criesUrl, label = 'Ouvir cry', iconOnly = false, className = '' }) {
   const { src, status, play } = useCryPlayer({ criesUrl, pokemonId });
 

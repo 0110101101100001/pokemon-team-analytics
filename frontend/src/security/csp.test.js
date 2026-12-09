@@ -1,5 +1,5 @@
 // A Content-Security-Policy mora no netlify.toml. Este teste quebra quando o script de tema do index.html muda
-// sem atualizar o hash, ou quando o código passa a buscar sprites, sons ou dados num domínio que a política bloqueia.
+// sem atualizar o hash, ou quando o código passa a buscar sprites, sons ou dados em um domínio que a política bloqueia.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';

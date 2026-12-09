@@ -24,7 +24,7 @@ function ExternalAnchor({ href, className = '', children }) {
   );
 }
 
-/** Fontes dos dados numa frase: cada nome é o link, com o que veio dele entre parênteses. */
+/** Fontes dos dados em uma frase: cada nome é o link, com o que veio dele entre parênteses. */
 function SourceList() {
   return (
     <p className="leading-relaxed">

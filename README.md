@@ -77,7 +77,7 @@ Dano em batalhas simples pela fórmula da Gen 5+, com simulação de turnos, tro
 
 ### Conta
 
-Com login, o site guarda favoritos, histórico, times, builds e preferências: formato e nível padrão, estilo do sprite da ficha, página inicial, mostrar ou não as formas alternativas na Pokédex, animações reduzidas e tamanho do texto. São 16 temas de cor, cada um com o logo próprio. O modo Pokédex adiciona aos cards um botão para registrar o Pokémon na sua dex e mostra o progresso por geração.
+Com login, o site guarda favoritos, histórico, times, builds e preferências: formato e nível padrão, estilo do sprite da ficha, página inicial, mostrar ou não as formas alternativas na Pokédex, animações reduzidas e tamanho do texto. São 20 temas, cada um com a logo própria: 12 de cor e oito especiais (Verão, Pokémon Day, 1º de abril, Páscoa, Festa Junina, Primavera, Halloween e Natal) com decoração. O Pokémon Day, em 4 tons de Game Boy, é o único que muda fontes e formatos, deixa os tipos e as manchas em verde e usa só pixel art (2D nos cards; 2D ou 2D animado na ficha). Quem não está logado vê o tema de Verão em janeiro, o do Pokémon Day em 27 de fevereiro, o do 1º de abril nesse dia, o de Páscoa no resto de abril, o de Festa Junina em junho, o de Primavera em setembro, o de Halloween em outubro, o de Natal em dezembro e o do Smeargle no resto do ano. O modo Pokédex adiciona aos cards um botão para registrar o Pokémon na sua dex e mostra o progresso por geração.
 
 ### Busca do site
 

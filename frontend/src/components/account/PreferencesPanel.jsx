@@ -5,6 +5,8 @@ import {
 } from '../../preferences/preferences';
 import { MOVE_GAMES, groupByGeneration } from '../../utils/moveGames';
 import { useDataSaver } from '../../hooks/useDataSaver';
+import { useActiveTheme } from '../../theme/activeTheme';
+import { spriteStyleInTheme } from '../../theme/themes';
 import { GAMES } from '../../data/games';
 import { SORTS, VIEWS } from '../../utils/pokedexView';
 import { SINGLES_TIERS } from '../../utils/tiers';
@@ -14,6 +16,7 @@ import { fetchTrainers, subscribeTrainers } from '../../services/trainers';
 import { gamesOf } from '../../utils/trainers';
 import { setEffectTranslationDefault, useEffectTranslationDefault } from '../../hooks/useEffectTranslation';
 import { HEIGHT_MODES, setHeightMode, useHeightMode } from '../../hooks/useHeightMode';
+import { setFormsByGeneration, useFormsByGeneration } from '../../hooks/useFormsByGeneration';
 import { setTypeLanguage, useTypeLanguage } from '../../i18n/typeLanguage';
 
 const LEVEL_OPTIONS = LEVELS.map((level) => ({ value: level, label: `Nível ${level}` }));
@@ -70,8 +73,13 @@ function PreferencesPanel() {
   const games = useLeagueGames();
   const translationDefault = useEffectTranslationDefault();
   const heightMode = useHeightMode();
+  const formsByGeneration = useFormsByGeneration();
   const typeLanguage = useTypeLanguage();
   const dataSaver = useDataSaver();
+  // O tema Pokémon Day só usa pixel art: o estilo escolhido fica guardado e volta nos outros temas.
+  const theme = useActiveTheme();
+  const heroLimited = spriteStyleInTheme(values.sprite_style, theme, 'hero') !== values.sprite_style;
+  const gridLimited = spriteStyleInTheme(values.grid_sprite_style, theme, 'grid') !== values.grid_sprite_style;
   const gameId = useId();
   const homeId = useId();
 
@@ -174,6 +182,8 @@ function PreferencesPanel() {
             <p className="mt-1.5 text-xs text-umber">
               {dataSaver
                 ? 'A economia de dados está ligada (Aparência → Movimento e dados): a ficha abre no 2D parado.'
+                : heroLimited
+                ? 'O tema Pokémon Day usa só pixel art: a ficha abre no 2D animado. Nos outros temas, vale o estilo escolhido.'
                 : SPRITE_STYLES.find((option) => option.value === values.sprite_style)?.hint}
             </p>
           </div>
@@ -203,6 +213,8 @@ function PreferencesPanel() {
           <p className="mt-1.5 text-xs text-umber">
             {dataSaver
               ? 'A economia de dados está ligada (Aparência → Movimento e dados): a grade usa a pixel art.'
+              : gridLimited
+              ? 'O tema Pokémon Day usa só pixel art nos cards. Nos outros temas, vale o estilo escolhido.'
               : GRID_SPRITE_STYLES.find((option) => option.value === values.grid_sprite_style)?.hint}
           </p>
         </div>
@@ -240,6 +252,16 @@ function PreferencesPanel() {
           checked={values.show_forms}
           onChange={(show_forms) => save({ show_forms })}
         />
+        {values.show_forms && (
+          <div className="mt-4">
+            <Toggle
+              label="Formas regionais na geração delas"
+              description="O Rattata de Alola aparece em Alola, o Meowth de Galar em Galar, em vez de logo depois da espécie. Vale para a Pokédex Nacional e fica salvo neste navegador."
+              checked={formsByGeneration}
+              onChange={setFormsByGeneration}
+            />
+          </div>
+        )}
       </PanelSection>
 
       <PanelSection title="Comparar">

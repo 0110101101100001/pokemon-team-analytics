@@ -16,7 +16,7 @@ export default function HeaderToolbar({ children }) {
   );
 }
 
-// Largura a partir da qual os controles cabem numa linha só; abaixo dela, cada grupo ocupa a sua linha.
+// Largura a partir da qual os controles cabem em uma linha só; abaixo dela, cada grupo ocupa a sua linha.
 const ROW_FROM = {
   sm: 'sm:flex-row sm:items-center sm:gap-2',
   lg: 'sm:gap-2 lg:flex-row lg:items-center',

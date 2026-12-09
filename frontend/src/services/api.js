@@ -6,6 +6,7 @@ import { groupHeldByVersion } from '../utils/encounters';
 import { movePowerOf } from '../utils/movePower';
 import { SPRITES_BASE, spriteCdnUrl } from './sprites';
 import { tidyEffectText } from '../utils/effectText';
+import { fetchStaticJson } from './staticData';
 
 export { movePowerOf };
 
@@ -266,7 +267,7 @@ export const fetchMoveSummary = (slug) =>
 const HELD_SUFFIX = /--held$/;
 const isBagCopy = (name) => name.endsWith('--bag');
 
-/** Nomes de todos os itens, numa requisição só (sugestões do campo de item). */
+/** Nomes de todos os itens, em uma requisição só (sugestões do campo de item). */
 export const fetchItemNames = () =>
   cachedJson(`${POKEAPI_BASE}/item?limit=3000`).then((data) =>
     data.results.filter((item) => !isBagCopy(item.name)).map((item) => item.name.replace(HELD_SUFFIX, '')));
@@ -383,7 +384,7 @@ export async function fetchItemInfo(slug) {
     flingPower: data.fling_power ?? null,
     flingEffect: data.fling_effect?.name ?? null,
     attributes: (data.attributes ?? []).map((attribute) => attribute.name),
-    heldBy: groupHeldByVersion(data.held_by_pokemon),
+    heldBy: groupHeldByVersion(data.held_by_pokemon, await fetchStaticJson('wild-by-version.json').catch(() => null)),
     evolutions: await evolutionsByItem(data.name),
   };
 }

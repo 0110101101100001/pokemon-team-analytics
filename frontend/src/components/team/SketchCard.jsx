@@ -346,7 +346,7 @@ function SketchCard({
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <span className="font-semibold text-brown">Brechas:</span>
           {evaluation.holes.length
-            ? evaluation.holes.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-[8px]" />)
+            ? evaluation.holes.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-xs" />)
             : <span className="font-serif text-smeargle-textDim/80">Sem brechas graves</span>}
         </div>
       </div>

@@ -105,7 +105,7 @@ function Figure({ figure, url, crop, color, className = '' }) {
   );
 }
 
-/** Lupa: a figura pequena ampliada num canto de cima, com a linha até onde ela está em escala real. */
+/** Lupa: a figura pequena ampliada em um canto de cima, com a linha até onde ela está em escala real. */
 function Lens({ lens, plate, url, crop, color, className = '' }) {
   return (
     <>

@@ -36,7 +36,7 @@ const SuggestionRow = memo(function SuggestionRow({ pokemon, score, detail, onAd
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-1.5">
             <span className="font-reading text-sm font-semibold text-smeargle-text">{formatSlug(pokemon.name)}</span>
-            {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-[8px]" />)}
+            {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-xs" />)}
           </span>
           {detail && <span className="mt-0.5 block truncate font-serif text-xs text-smeargle-textDim/80">{detail}</span>}
         </span>

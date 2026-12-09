@@ -3,7 +3,7 @@
 // (utils/breeding.js) para mostrar os pais possíveis de um golpe de ovo.
 //
 // Formato: { "<version group>": [[<id da espécie>, <como aprende>], ...] }, por id. "Como aprende" é o nível (0 = ao
-// evoluir), "e" (por ovo, numa corrente de pais), "m" (máquina) ou "t" (tutor), nessa ordem de preferência.
+// evoluir), "e" (por ovo, em uma corrente de pais), "m" (máquina) ou "t" (tutor), nessa ordem de preferência.
 // Só as formas padrão (id ≤ DEX_SIZE): o id do Pokémon é o da espécie.
 // Uso: node scripts/build-egg-parents.mjs
 

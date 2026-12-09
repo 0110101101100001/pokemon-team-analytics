@@ -187,7 +187,7 @@ function teamCore(stat, cores) {
   return { name, strength };
 }
 
-// Média entre o melhor par e a média do time: um núcleo forte conta mesmo num time grande,
+// Média entre o melhor par e a média do time: um núcleo forte conta mesmo em um time grande,
 // mas encaixar com vários membros vale mais do que com um só. O núcleo do time soma por cima.
 function scoreTeammates(stat, { members, cores }) {
   if (!members.length) return { score: 0, partners: [], core: null, linked: false };

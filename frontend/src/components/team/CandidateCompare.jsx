@@ -68,7 +68,7 @@ function CandidateColumn({ option, best, showBest, onRemove, onPlace }) {
         <div className="min-w-0 flex-1">
           <p className="truncate font-serif text-base font-bold leading-tight text-smeargle-text">{name}</p>
           <span className="mt-0.5 flex flex-wrap gap-1">
-            {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-[8px]" />)}
+            {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-xs" />)}
           </span>
         </div>
         <button
@@ -121,7 +121,7 @@ function CandidateColumn({ option, best, showBest, onRemove, onPlace }) {
           <Row label="Brechas de tipo">
             {option.evaluation.holes.length ? (
               <span className="flex flex-wrap gap-1">
-                {option.evaluation.holes.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-[8px]" />)}
+                {option.evaluation.holes.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-xs" />)}
               </span>
             ) : <Empty>Sem brechas graves.</Empty>}
           </Row>

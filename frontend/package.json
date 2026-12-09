@@ -18,6 +18,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/newsreader": "^5.3.0",
     "@fontsource-variable/playfair-display": "^5.3.0",
+    "@fontsource/pixelify-sans": "^5.3.1",
     "@supabase/auth-js": "^2.119.0",
     "@supabase/postgrest-js": "^2.119.0",
     "@tanstack/react-virtual": "^3.13.12",

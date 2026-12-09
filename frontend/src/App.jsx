@@ -10,6 +10,7 @@ import CompareSelectionBar from "./components/compare/CompareSelectionBar";
 import Toast from "./components/Toast";
 import BlobDefs from "./components/BlobDefs";
 import AppHeader from "./components/layout/AppHeader";
+import ThemeFx from "./components/ThemeFx";
 import SmeargleLoader from "./components/SmeargleLoader";
 import BrushLoader from "./components/BrushLoader";
 import PokemonSheet, { loadPokemonDrawer } from "./components/PokemonSheet";
@@ -141,7 +142,7 @@ export default function App() {
   useEffect(() => {
     let active = true;
     // Espécies base + formas regionais/alternativas; Megas e Gigantamax ficam no drawer.
-    // /pokemon?limit=2000 já traz todas as varieties numa só requisição (evita 1025 requisições a /pokemon-species).
+    // /pokemon?limit=2000 já traz todas as varieties em uma só requisição (evita 1025 requisições a /pokemon-species).
 
     Promise.all([fetchPokemonList(), fetchSpeciesList(), fetchTypeIndex(), fetchEggGroupIndex()])
       .then(([pokemon, species, typeIndex, eggGroups]) => {
@@ -300,7 +301,7 @@ export default function App() {
     const firstSection = sectionFromPath(segments[0] ?? (preferences.status === "ready" ? preferences.values.home_section : undefined));
     const tasks = [document.fonts?.ready, SECTION_LOADERS[firstSection.id]?.()];
     const sheetName = params.get(POKEMON_PARAM)?.toLowerCase().trim();
-    // Aberto direto numa ficha: o pacote dela e os dados do Pokémon (as mesmas requisições em cache que ela faz).
+    // Aberto direto em uma ficha: o pacote dela e os dados do Pokémon (as mesmas requisições em cache que ela faz).
     if (sheetName) tasks.push(loadPokemonDrawer(), fetchPokemonDetail(sheetName), fetchPokemonSpecies(sheetName));
     else if (firstSection.id === DEFAULT_SECTION.id && pokedexView.sort === "number" && pokedex.collection === "all") {
       // O sprite recortado do desktop e o da Lista leem os pixels (CORS): o pré-carregamento usa o mesmo modo.
@@ -514,6 +515,8 @@ export default function App() {
           <SearchButton onClick={openSearch} />
           <AboutButton onClick={openAbout} />
         </AppHeader>
+        {/* Decorações animadas dos temas especiais; depois do header, cujos encaixes ela usa. Nos outros temas, nada. */}
+        <ThemeFx />
 
         {/*
           Sem manchas soltas nas margens: elas eram cortadas pelos cards e criavam rolagem horizontal a 1280px.
