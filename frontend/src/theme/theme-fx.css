@@ -1,6 +1,7 @@
 /*
   Decorações dos temas especiais (src/components/ThemeFx.jsx). Só transform e opacity animam (o brilho das luzes é
-  um halo cuja opacidade sobe no pico). Tudo pointer-events: none. Com movimento reduzido nada se mexe: o JS marca
+  um halo cuja opacidade sobe no pico; `translate` e `rotate` também rodam no compositor) e nada que se mexe leva filter: brilhos são box-shadow, esfumados são
+  gradientes. Tudo pointer-events: none. Com movimento reduzido nada se mexe: o JS marca
   data-reduced na raiz e ainda nem cria neve ou vento; a media query cobre o resto.
 */
 
@@ -16,6 +17,8 @@
   inset: 0;
   z-index: -1;
   overflow: hidden;
+  /* Nada aqui dentro mexe no layout ou na pintura do resto da página. */
+  contain: strict;
 }
 
 /* A onda troca a borda rasgada do header enquanto a decoração está montada (ThemeFx marca o <html>). */
@@ -25,40 +28,41 @@ html[data-fx-edge] .app-header .ink-brush-edge {
 
 /* ---------- natal ---------- */
 
+/* Contêiner das peças que caem (o header ou a janela): 100cqh é a altura dele. */
 .fx-snow {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  contain: strict;
+  container-type: size;
 }
 
-/* A queda é a altura do próprio contêiner (o header ou a janela): translateY(100%) leva o floco do topo ao pé. */
-.fx-flake-fall {
+/*
+  Peça caindo: um elemento com duas animações, a queda em `translate` (linear) e o balanço em `transform` (vai e
+  volta), com durações e atrasos próprios nas variáveis que o ThemeFx sorteia. Propriedades diferentes no mesmo
+  elemento: uma camada só, em vez de uma por movimento.
+*/
+.fx-piece {
   position: absolute;
   top: 0;
-  bottom: 0;
-  width: 8px;
-  animation: fx-fall linear infinite;
-  will-change: transform;
-}
-
-.fx-flake-sway {
   display: block;
-  animation: fx-sway ease-in-out infinite alternate;
+  animation:
+    fx-fall var(--fall) linear var(--fall-delay) infinite,
+    fx-sway var(--sway-time) ease-in-out var(--sway-delay) infinite alternate;
 }
 
 .fx-flake {
-  display: block;
   border-radius: 50%;
 }
 
 @keyframes fx-fall {
-  from { transform: translateY(-12px); }
-  to { transform: translateY(100%); }
+  from { translate: 0 -24px; }
+  to { translate: 0 100cqh; }
 }
 
 @keyframes fx-sway {
-  from { transform: translateX(-12px); }
-  to { transform: translateX(12px); }
+  from { transform: translateX(calc(var(--sway) * -1)); }
+  to { transform: translateX(var(--sway)); }
 }
 
 /*
@@ -73,17 +77,43 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='12' viewBox='0 0 64 12'%3E%3Cpath d='M0 1 Q32 17 64 1' fill='none' stroke='%23123a24' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 64px 12px repeat-x;
 }
 
-.fx-bulb {
+/* Cada grupo (uma lâmpada a cada 4) pisca inteiro: as lâmpadas numa camada, o brilho em outra. */
+.fx-bulb-set,
+.fx-bulb-row,
+.fx-glow-group {
+  position: absolute;
+  inset: 0;
+}
+
+.fx-bulb-row {
+  animation: fx-blink 2.4s ease-in-out infinite;
+  animation-delay: inherit;
+}
+
+.fx-glow-group {
+  animation: fx-glow 2.4s ease-in-out infinite;
+  animation-delay: inherit;
+}
+
+.fx-bulb,
+.fx-bulb-glow {
   position: absolute;
   top: 11px;
   width: 7px;
   height: 11px;
   margin-left: -3.5px;
   border-radius: 3.5px 3.5px 4px 4px / 4px 4px 6px 6px;
+}
+
+.fx-bulb {
   background-color: currentColor;
   /* Contorno para a lâmpada branca aparecer no fundo claro. */
   box-shadow: 0 0 0 1px rgba(18, 58, 36, 0.35);
-  animation: fx-blink 2.4s ease-in-out infinite;
+}
+
+/* Brilho: um halo fixo (box-shadow); só a opacidade do grupo anima, no compositor. */
+.fx-bulb-glow {
+  box-shadow: 0 0 5px 1px currentColor;
 }
 
 /* Soquete. */
@@ -101,20 +131,6 @@ html[data-fx-edge] .app-header .ink-brush-edge {
 .fx-bulb-group-1 { animation-delay: -0.6s; }
 .fx-bulb-group-2 { animation-delay: -1.2s; }
 .fx-bulb-group-3 { animation-delay: -1.8s; }
-
-/*
-  Brilho: um halo fixo (box-shadow) em um ::after que só anima a opacidade, junto com a lâmpada. Um filter animado
-  rodaria na thread principal a cada quadro; opacidade fica no compositor.
-*/
-.fx-bulb::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: 0 0 5px 1px currentColor;
-  animation: fx-glow 2.4s ease-in-out infinite;
-  animation-delay: inherit;
-}
 
 /* Menos de uma piscada por segundo, sem liga/desliga seco; o brilho só no pico. */
 @keyframes fx-blink {
@@ -163,15 +179,15 @@ html[data-fx-edge] .app-header .ink-brush-edge {
 
 /* ---------- queda genérica (confete e folhas) ---------- */
 
-/* A queda usa .fx-flake-fall (o mesmo trajeto da neve); aqui só o balanço e o giro de cada peça. */
-.fx-fall-sway {
+/* A queda e o balanço são do .fx-piece (como a neve); a camada de dentro só gira, em `rotate`. */
+.fx-piece-spin {
   display: block;
-  animation: fx-sway-wide ease-in-out infinite alternate;
+  animation: fx-turn var(--spin) linear var(--spin-delay) infinite var(--spin-dir, normal);
 }
 
-.fx-fall-spin {
-  display: block;
-  animation: fx-spin linear infinite;
+@keyframes fx-turn {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
 }
 
 @keyframes fx-spin {
@@ -181,23 +197,20 @@ html[data-fx-edge] .app-header .ink-brush-edge {
 
 /* ---------- junina ---------- */
 
-.fx-confetti {
-  display: block;
+/* O confete gira (rotate) e vira no ar (transform) na mesma camada. */
+.fx-piece-spin.fx-confetti {
   width: 4px;
   height: 7px;
   border-radius: 0.5px;
-  animation: fx-flutter 2.6s ease-in-out infinite alternate;
+  animation:
+    fx-turn var(--spin) linear var(--spin-delay) infinite var(--spin-dir, normal),
+    fx-flutter 2.6s ease-in-out infinite alternate;
 }
 
 /* O papel vira no ar: rotação 3D leve, sem sair do plano por inteiro. */
 @keyframes fx-flutter {
   from { transform: rotateX(0deg) rotateY(0deg); }
   to { transform: rotateX(60deg) rotateY(50deg); }
-}
-
-@keyframes fx-sway-wide {
-  from { transform: translateX(-18px); }
-  to { transform: translateX(18px); }
 }
 
 /*
@@ -312,7 +325,8 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   height: 4px;
   border-radius: 50%;
   background: #b98cff;
-  filter: drop-shadow(0 0 4px #b98cff);
+  /* Brilho em box-shadow (pintado uma vez), não em filter: o filter seria refeito a cada quadro da piscada. */
+  box-shadow: 0 0 4px 1px #b98cff;
   animation: fx-blink-eye ease-in-out infinite;
 }
 
@@ -329,7 +343,7 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   height: 6px;
   border-radius: 50%;
   background: #b98cff;
-  filter: drop-shadow(0 0 10px #b98cff);
+  box-shadow: 0 0 10px 3px #b98cff;
   /* Parado (movimento reduzido), fica no meio do caminho entre 0,3 e 0,7. */
   opacity: 0.5;
   animation: fx-wisp ease-in-out infinite alternate;
@@ -589,28 +603,29 @@ html[data-gb-boot] .header-brand img {
 
 /* ---------- 1º de abril (ilusao) ---------- */
 
-/* Neblina: duas manchas grandes, borradas, derivando devagar (a borra é fixa; só o transform anima). */
+/*
+  Neblina: duas manchas grandes e esfumadas, derivando devagar. O esfumado é um gradiente radial, não um
+  filter: blur (que em uma camada de 46vmax pesava na GPU a cada quadro); só o transform anima.
+*/
 .fx-fog {
   position: absolute;
   width: 46vmax;
   height: 46vmax;
-  border-radius: 50%;
   opacity: 0.08;
-  filter: blur(60px);
   animation: fx-fog ease-in-out infinite alternate;
 }
 
 .fx-fog-red {
   top: -12vmax;
   left: -10vmax;
-  background: #d43d53;
+  background: radial-gradient(closest-side, #d43d53 55%, transparent);
   animation-duration: 34s;
 }
 
 .fx-fog-teal {
   right: -12vmax;
   bottom: -14vmax;
-  background: #3fc0c4;
+  background: radial-gradient(closest-side, #3fc0c4 55%, transparent);
   animation-duration: 39s;
   animation-direction: alternate-reverse;
 }
@@ -957,7 +972,7 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
 }
 
 /* Luzes acesas e paradas. */
-.fx-root[data-reduced] .fx-bulb {
+.fx-root[data-reduced] :is(.fx-bulb-row, .fx-glow-group) {
   opacity: 1;
 }
 

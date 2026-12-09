@@ -18,6 +18,18 @@ import { useThemeFxEnabled } from '../theme/themeFxPreference';
     folhas) e o vento nem são criados, e o resto fica parado.
 */
 
+/**
+ * Aparelho fraco (até 4 núcleos ou até 4 GB de memória, quando o navegador informa) ou economia de dados ligada:
+ * as partículas caem pela metade. Lido uma vez; não muda durante a visita.
+ */
+export function isLiteDevice(nav = typeof navigator === 'undefined' ? undefined : navigator) {
+  if (!nav) return false;
+  if (nav.connection?.saveData) return true;
+  if (nav.hardwareConcurrency && nav.hardwareConcurrency <= 4) return true;
+  return Boolean(nav.deviceMemory && nav.deviceMemory <= 4);
+}
+const LITE = isLiteDevice();
+
 const REDUCE_QUERY = '(prefers-reduced-motion: reduce)';
 function readReduced() {
   const system = typeof window.matchMedia === 'function' && window.matchMedia(REDUCE_QUERY).matches;
@@ -78,38 +90,50 @@ function useSlots() {
   return slots;
 }
 
+// ---------- Queda (neve, confete, folhas e pétalas) ----------
+
+const SNOW_SWAY = { width: 12, time: [2, 4] };
+const WIDE_SWAY = { width: 18, time: [2.5, 4.5] };
+
+/**
+ * Posição, queda e balanço de uma peça que cai, como variáveis do .fx-piece (theme-fx.css): a queda anima `translate`
+ * e o balanço anima `transform`, no mesmo elemento. Atraso negativo: começam espalhadas pela altura, não no topo.
+ */
+function dropStyle(random, duration, sway) {
+  const fall = between(random, ...duration);
+  return {
+    left: `${between(random, 0, 100).toFixed(2)}%`,
+    '--fall': `${fall.toFixed(2)}s`,
+    '--fall-delay': `${(-random() * fall).toFixed(2)}s`,
+    '--sway': `${sway.width}px`,
+    '--sway-time': `${between(random, ...sway.time).toFixed(2)}s`,
+    '--sway-delay': `${(-random() * 4).toFixed(2)}s`,
+  };
+}
+
 // ---------- Neve (natal) ----------
 
+/** Neve: um elemento por floco, que cai e balança ao mesmo tempo (duas animações nele, sem camadas aninhadas). */
 function Snow({ count, seed, className, size, opacity, duration, color }) {
   const flakes = useMemo(() => {
     const random = seeded(seed);
     return Array.from({ length: count }, (_, index) => {
-      const fall = between(random, ...duration);
+      const flake = between(random, ...size).toFixed(1);
       return {
         key: index,
-        left: `${between(random, 0, 100).toFixed(2)}%`,
-        size: between(random, ...size).toFixed(1),
-        opacity: between(random, ...opacity).toFixed(2),
-        fall: `${fall.toFixed(2)}s`,
-        // Atraso negativo: começam espalhados pela altura, não todos no topo.
-        delay: `${(-random() * fall).toFixed(2)}s`,
-        sway: `${between(random, 2, 4).toFixed(2)}s`,
-        swayDelay: `${(-random() * 4).toFixed(2)}s`,
+        style: {
+          ...dropStyle(random, duration, SNOW_SWAY),
+          width: `${flake}px`,
+          height: `${flake}px`,
+          opacity: between(random, ...opacity).toFixed(2),
+          backgroundColor: color,
+        },
       };
     });
-  }, [count, seed, size, opacity, duration]);
+  }, [count, seed, size, opacity, duration, color]);
   return (
     <div className={`fx-snow ${className}`}>
-      {flakes.map((flake) => (
-        <span key={flake.key} className="fx-flake-fall" style={{ left: flake.left, animationDuration: flake.fall, animationDelay: flake.delay }}>
-          <span className="fx-flake-sway" style={{ animationDuration: flake.sway, animationDelay: flake.swayDelay }}>
-            <span
-              className="fx-flake"
-              style={{ width: `${flake.size}px`, height: `${flake.size}px`, opacity: flake.opacity, backgroundColor: color }}
-            />
-          </span>
-        </span>
-      ))}
+      {flakes.map((flake) => <span key={flake.key} className="fx-piece fx-flake" style={flake.style} />)}
     </div>
   );
 }
@@ -119,17 +143,28 @@ const PAGE_SNOW = { size: [3, 7], opacity: [0.5, 0.85], duration: [12, 22] };
 const BULB_COLORS = ['#ffd84d', '#5fe08f', '#8fd8ff', '#ffffff'];
 const BULB_PERIOD = 64;
 
+/**
+ * Pisca-pisca em 4 grupos que piscam defasados: quem anima é o grupo (a lâmpada e o brilho em camadas separadas),
+ * não cada lâmpada, então são 8 animações para a fileira inteira, não duas por lâmpada.
+ */
 function ChristmasLights({ width }) {
   // Só caídas inteiras: a última lâmpada nunca passa da borda da janela.
   const count = Math.max(1, Math.floor(width / BULB_PERIOD));
+  const groups = [0, 1, 2, 3].map((group) => (
+    Array.from({ length: count }, (_, index) => index).filter((index) => index % 4 === group)
+  ));
+  const place = (index) => ({ left: `${index * BULB_PERIOD + BULB_PERIOD / 2}px`, color: BULB_COLORS[index % BULB_COLORS.length] });
   return (
     <div className="fx-lights">
-      {Array.from({ length: count }, (_, index) => (
-        <span
-          key={index}
-          className={`fx-bulb fx-bulb-group-${index % 4}`}
-          style={{ left: `${index * BULB_PERIOD + BULB_PERIOD / 2}px`, color: BULB_COLORS[index % BULB_COLORS.length] }}
-        />
+      {groups.map((bulbs, group) => (
+        <span key={group} className={`fx-bulb-set fx-bulb-group-${group}`}>
+          <span className="fx-glow-group">
+            {bulbs.map((index) => <span key={index} className="fx-bulb-glow" style={place(index)} />)}
+          </span>
+          <span className="fx-bulb-row">
+            {bulbs.map((index) => <span key={index} className="fx-bulb" style={place(index)} />)}
+          </span>
+        </span>
       ))}
     </div>
   );
@@ -185,41 +220,38 @@ function Eggs({ mobile }) {
 // ---------- Queda genérica (confete junino e folhas de Halloween) ----------
 
 /**
- * Peças caindo: três camadas por peça (queda, balanço e giro), cada uma com a sua animação em theme-fx.css.
- * `piece(random, index)` devolve o conteúdo e o estilo do giro; posições e atrasos saem da semente.
+ * Peças caindo que também giram: duas camadas por peça, a de fora cai e balança, a de dentro gira (e o confete ainda
+ * vira no ar, na mesma camada). `piece(random, index)` devolve a classe, o estilo e o conteúdo da camada de dentro.
  */
 function Falling({ count, seed, className, duration, spin, piece }) {
   const pieces = useMemo(() => {
     const random = seeded(seed);
     return Array.from({ length: count }, (_, index) => {
-      const fall = between(random, ...duration);
+      const outer = dropStyle(random, duration, WIDE_SWAY);
       const turn = between(random, ...spin);
+      const inner = piece(random, index);
       return {
         key: index,
-        left: `${between(random, 0, 100).toFixed(2)}%`,
-        fall: `${fall.toFixed(2)}s`,
-        delay: `${(-random() * fall).toFixed(2)}s`,
-        sway: `${between(random, 2.5, 4.5).toFixed(2)}s`,
-        swayDelay: `${(-random() * 4).toFixed(2)}s`,
-        spin: `${turn.toFixed(2)}s`,
-        spinDelay: `${(-random() * turn).toFixed(2)}s`,
-        // Sentidos alternados: metade gira ao contrário.
-        reverse: index % 2 === 1,
-        ...piece(random, index),
+        outer,
+        inner: {
+          ...inner,
+          style: {
+            ...inner.style,
+            '--spin': `${turn.toFixed(2)}s`,
+            '--spin-delay': `${(-random() * turn).toFixed(2)}s`,
+            // Sentidos alternados: metade gira ao contrário.
+            '--spin-dir': index % 2 === 1 ? 'reverse' : 'normal',
+          },
+        },
       };
     });
   }, [count, seed, duration, spin, piece]);
   return (
     <div className={`fx-snow ${className}`}>
       {pieces.map((item) => (
-        <span key={item.key} className="fx-flake-fall" style={{ left: item.left, animationDuration: item.fall, animationDelay: item.delay }}>
-          <span className="fx-fall-sway" style={{ animationDuration: item.sway, animationDelay: item.swayDelay }}>
-            <span
-              className="fx-fall-spin"
-              style={{ animationDuration: item.spin, animationDelay: item.spinDelay, animationDirection: item.reverse ? 'reverse' : 'normal', opacity: item.opacity }}
-            >
-              {item.content}
-            </span>
+        <span key={item.key} className="fx-piece" style={item.outer}>
+          <span className={`fx-piece-spin ${item.inner.className ?? ''}`} style={item.inner.style}>
+            {item.inner.content}
           </span>
         </span>
       ))}
@@ -268,8 +300,8 @@ function Bunting({ width }) {
 }
 
 const confettiPiece = (random, index) => ({
-  opacity: 0.9,
-  content: <span className="fx-confetti" style={{ backgroundColor: JUNINA_COLORS[index % JUNINA_COLORS.length] }} />,
+  className: 'fx-confetti',
+  style: { opacity: 0.9, backgroundColor: JUNINA_COLORS[index % JUNINA_COLORS.length] },
 });
 const CONFETTI_HEADER = { duration: [6, 10], spin: [2, 4] };
 const CONFETTI_PAGE = { duration: [10, 18], spin: [3, 6] };
@@ -283,7 +315,7 @@ const LEAF_PATH = 'M6 0C10.5 3.5 11 9.5 6 15.5 1 9.5 1.5 3.5 6 0z';
 const leafPiece = (random, index) => {
   const size = between(random, 10, 18);
   return {
-    opacity: between(random, 0.6, 0.9).toFixed(2),
+    style: { opacity: between(random, 0.6, 0.9).toFixed(2) },
     content: (
       <svg className="fx-leaf" width={(size * 0.75).toFixed(1)} height={size.toFixed(1)} viewBox="0 0 12 18">
         <path d={LEAF_PATH} fill={LEAF_COLORS[index % LEAF_COLORS.length]} />
@@ -458,8 +490,8 @@ const PETAL_COLORS = ['#f49ac1', '#ffffff', '#ffd23f'];
 const petalPiece = (random, index) => {
   const color = PETAL_COLORS[index % PETAL_COLORS.length];
   return {
-    opacity: between(random, 0.75, 0.95).toFixed(2),
-    content: <span className="fx-petal" style={{ backgroundColor: color, borderColor: color === '#ffffff' ? '#cfe3bd' : color }} />,
+    className: 'fx-petal',
+    style: { opacity: between(random, 0.75, 0.95).toFixed(2), backgroundColor: color, borderColor: color === '#ffffff' ? '#cfe3bd' : color },
   };
 };
 const PETALS = { duration: [10, 18], spin: [3, 6] };
@@ -779,8 +811,10 @@ function useFavoriteBite(on) {
  * O que cada decoração monta, sem DOM: { inside, edge, page } (atrás do conteúdo do header, na borda de baixo dele e
  * na camada fixa da página). Puro, para os testes.
  */
-export function fxParts(fx, { width, reduced }) {
+export function fxParts(fx, { width, reduced, lite = false }) {
   const mobile = width < 640;
+  // Quantas partículas: a metade no celular, e a metade de novo em aparelho fraco ou com economia de dados.
+  const many = (desktop) => Math.max(1, Math.round((mobile ? desktop / 2 : desktop) * (lite ? 0.5 : 1)));
   const inside = [];
   const edge = [];
   let page = null;
@@ -788,28 +822,28 @@ export function fxParts(fx, { width, reduced }) {
   if (fx === 'natal') {
     edge.push(<ChristmasLights key="lights" width={width} />);
     if (!reduced) {
-      inside.push(<Snow key="snow" className="fx-snow-header" count={mobile ? 7 : 14} seed={11} color="#ffffff" {...HEADER_SNOW} />);
-      page = <Snow className="fx-snow-page" count={mobile ? 14 : 28} seed={23} color="#b9cde3" {...PAGE_SNOW} />;
+      inside.push(<Snow key="snow" className="fx-snow-header" count={many(14)} seed={11} color="#ffffff" {...HEADER_SNOW} />);
+      page = <Snow className="fx-snow-page" count={many(28)} seed={23} color="#b9cde3" {...PAGE_SNOW} />;
     }
   } else if (fx === 'pascoa') {
     edge.push(<Eggs key="eggs" mobile={mobile} />);
   } else if (fx === 'junina') {
     edge.push(<Bunting key="bunting" width={width} />);
     if (!reduced) {
-      inside.push(<Falling key="confetti" className="fx-snow-header" count={mobile ? 4 : 8} seed={53} piece={confettiPiece} {...CONFETTI_HEADER} />);
+      inside.push(<Falling key="confetti" className="fx-snow-header" count={many(8)} seed={53} piece={confettiPiece} {...CONFETTI_HEADER} />);
     }
     page = (
       <>
         {/* Fogueira: brilho quente saindo do canto de baixo, parado com movimento reduzido. */}
         <div className="fx-bonfire" />
-        {!reduced && <Falling className="fx-snow-page" count={mobile ? 10 : 20} seed={67} piece={confettiPiece} {...CONFETTI_PAGE} />}
+        {!reduced && <Falling className="fx-snow-page" count={many(20)} seed={67} piece={confettiPiece} {...CONFETTI_PAGE} />}
       </>
     );
   } else if (fx === 'halloween') {
     edge.push(...(mobile ? [MOBILE_ROOT] : ROOTS).map((root) => <Root key={root.left} root={root} />));
     inside.push(...EYE_PAIRS.filter((pair) => !mobile || pair.side === 'left').map((pair) => <EyePair key={pair.side} pair={pair} />));
     if (!reduced) {
-      inside.push(<Falling key="leaves" className="fx-snow-header" count={mobile ? 5 : 10} seed={71} piece={leafPiece} {...LEAVES_HEADER} />);
+      inside.push(<Falling key="leaves" className="fx-snow-header" count={many(10)} seed={71} piece={leafPiece} {...LEAVES_HEADER} />);
     }
     const wisps = width >= 1024 ? WISPS : [];
     if (!reduced || wisps.length) {
@@ -822,7 +856,7 @@ export function fxParts(fx, { width, reduced }) {
               style={{ left: `${wisp.left}%`, top: `${wisp.top}%`, animationDuration: `${wisp.duration}s`, animationDelay: `${wisp.delay}s` }}
             />
           ))}
-          {!reduced && <Falling className="fx-snow-page" count={mobile ? 9 : 18} seed={83} piece={leafPiece} {...LEAVES_PAGE} />}
+          {!reduced && <Falling className="fx-snow-page" count={many(18)} seed={83} piece={leafPiece} {...LEAVES_PAGE} />}
         </>
       );
     }
@@ -851,8 +885,8 @@ export function fxParts(fx, { width, reduced }) {
   } else if (fx === 'primavera') {
     edge.push(<Flowers key="flowers" mobile={mobile} />);
     if (!reduced) {
-      inside.push(<Falling key="petals" className="fx-snow-header" count={mobile ? 5 : 10} seed={89} piece={petalPiece} {...PETALS} />);
-      page = <Falling className="fx-snow-page" count={mobile ? 9 : 18} seed={97} piece={petalPiece} {...PETALS} />;
+      inside.push(<Falling key="petals" className="fx-snow-header" count={many(10)} seed={89} piece={petalPiece} {...PETALS} />);
+      page = <Falling className="fx-snow-page" count={many(18)} seed={97} piece={petalPiece} {...PETALS} />;
     }
   } else if (fx === 'ilusao') {
     // A troca dos sprites e o tremor da logo são CSS sobre o <html> marcado (ThemeFx); aqui, só a neblina.
@@ -860,19 +894,19 @@ export function fxParts(fx, { width, reduced }) {
   } else if (fx === 'aniversario') {
     edge.push(<Candles key="candles" mobile={mobile} />);
     if (!reduced) {
-      inside.push(<Motes key="motes" kind="light" count={mobile ? 3 : 6} seed={101} duration={LIGHT_TIME} />);
+      inside.push(<Motes key="motes" kind="light" count={many(6)} seed={101} duration={LIGHT_TIME} />);
       page = (
         <>
-          <Motes kind="light" count={mobile ? 9 : 18} seed={103} duration={LIGHT_TIME} />
-          <Motes kind="dust" count={mobile ? 6 : 12} seed={107} duration={DUST_TIME} />
+          <Motes kind="light" count={many(18)} seed={103} duration={LIGHT_TIME} />
+          <Motes kind="dust" count={many(12)} seed={107} duration={DUST_TIME} />
         </>
       );
     }
   } else if (fx === 'namorados') {
     if (!reduced) {
-      inside.push(<Hearts key="hearts" count={mobile ? 4 : 8} seed={113} />);
+      inside.push(<Hearts key="hearts" count={many(8)} seed={113} />);
       if (width >= 1024) edge.push(<MouseWalk key="mouse" />);
-      page = <Hearts count={mobile ? 8 : 16} seed={127} />;
+      page = <Hearts count={many(16)} seed={127} />;
     }
   } else if (fx === 'gameboy') {
     // Só o filtro dos sprites: o cursor do menu e a tela de ligar são CSS sobre o <html> marcado (ThemeFx).
@@ -883,7 +917,7 @@ export function fxParts(fx, { width, reduced }) {
 }
 
 function FxParts({ fx, slots, width, reduced }) {
-  const { inside, edge, page } = fxParts(fx, { width, reduced });
+  const { inside, edge, page } = fxParts(fx, { width, reduced, lite: LITE });
 
   const root = (children) => (
     <div aria-hidden="true" className={`fx-root fx-${fx}`} data-fx={fx} data-reduced={reduced || undefined}>

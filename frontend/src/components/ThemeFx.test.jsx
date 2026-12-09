@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { THEME_IDS, THEMES, fxFor } from '../theme/themes';
-import { fxParts, seeded } from './ThemeFx';
+import { fxParts, isLiteDevice, seeded } from './ThemeFx';
 
 const SPECIAL = ['wailord', 'zoroark', 'serperior', 'pikachu', 'heracross', 'maushold', 'delibird', 'scorbunny', 'alcremie', 'trevenant-shiny'];
 const fxCss = readFileSync(fileURLToPath(new URL('../theme/theme-fx.css', import.meta.url)), 'utf8');
@@ -95,11 +95,12 @@ describe('ThemeFx', () => {
   it('movimento reduzido: o CSS desliga toda animação na raiz marcada e na media query do sistema', () => {
     expect(fxCss).toMatch(/\.fx-root\[data-reduced\] \*,[\s\S]*?animation: none !important/);
     expect(fxCss).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?animation: none !important/);
-    // Só transform e opacity nos keyframes: nada que rode na thread principal a cada quadro.
+    // Só transform (e translate/rotate, que também rodam no compositor) e opacity nos keyframes: nada que rode na
+    // thread principal a cada quadro.
     const keyframes = [...fxCss.matchAll(/@keyframes [\w-]+ \{([\s\S]*?)\n\}/g)].map((match) => match[1]);
     for (const body of keyframes) {
       const properties = [...body.matchAll(/([a-z-]+):/g)].map((match) => match[1]);
-      properties.forEach((property) => expect(['transform', 'opacity']).toContain(property));
+      properties.forEach((property) => expect(['transform', 'translate', 'rotate', 'opacity']).toContain(property));
     }
   });
 
@@ -179,6 +180,29 @@ describe('ThemeFx', () => {
     expect(html.match(/tableValues/g)).toHaveLength(3);
     expect(fxCss).toMatch(/html\[data-fx-gb\] img:is\(\[class\*='image-rendering:pixelated'\]/);
     expect(fxCss).toMatch(/animation: fx-gb-boot 900ms steps\(8\)/);
+  });
+
+  it('peça que cai é uma camada só (queda e balanço no mesmo elemento); a que gira, duas', () => {
+    const natal = markup('natal', { width: 1280, reduced: false });
+    expect(count(natal, 'fx-piece')).toBe(14 + 28);
+    const junina = markup('junina', { width: 1280, reduced: false });
+    expect(count(junina, 'fx-piece') + count(junina, 'fx-piece-spin')).toBe(2 * (8 + 20));
+    // Pisca-pisca: 4 grupos, cada um com a camada das lâmpadas e a do brilho.
+    expect(count(natal, 'fx-bulb-row') + count(natal, 'fx-glow-group')).toBe(8);
+  });
+
+  it('aparelho fraco: metade das partículas (e um quarto no celular)', () => {
+    expect(count(markup('natal', { width: 1280, reduced: false, lite: true }), 'fx-flake')).toBe(7 + 14);
+    expect(count(markup('primavera', { width: 412, reduced: false, lite: true }), 'fx-petal')).toBe(3 + 5);
+    expect(count(markup('aniversario', { width: 1280, reduced: false, lite: true }), 'fx-candle')).toBe(5);
+  });
+
+  it('aparelho fraco: até 4 núcleos, até 4 GB ou economia de dados', () => {
+    expect(isLiteDevice({ hardwareConcurrency: 8, deviceMemory: 8 })).toBe(false);
+    expect(isLiteDevice({ hardwareConcurrency: 4 })).toBe(true);
+    expect(isLiteDevice({ hardwareConcurrency: 8, deviceMemory: 4 })).toBe(true);
+    expect(isLiteDevice({ hardwareConcurrency: 8, connection: { saveData: true } })).toBe(true);
+    expect(isLiteDevice(null)).toBe(false);
   });
 
   it('a semente fixa gera as mesmas posições a cada montagem', () => {
