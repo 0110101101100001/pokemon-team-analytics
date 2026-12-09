@@ -87,11 +87,16 @@
 
 /* ---------- Primavera · Serperior ---------- */
 [data-theme="serperior"] {
-  /* Folhagem bem fraca: folhas de 12px no verde-folha a 5%, num ladrilho de 120px. */
+  /* Pokémon Régio: dourado só em ornamentos e linhas; texto dourado só com --royal-gold-text (5,3:1 no branco). No
+     header, que é verde-claro, os ornamentos usam --royal-gold-deep (3,6:1; o --royal-gold some ali). */
+  --royal-gold: #c9a227;
+  --royal-gold-deep: #9a7614;
+  --royal-gold-text: #846410;
+  /* Damasco bem sutil: voluta e folha no verde a 4%, ladrilho de 96px, parado. */
   --page-texture:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%234f9a4a' fill-opacity='0.05'%3E%3Cpath d='M14 20c6-6 12-4 12-4s-2 7-8 9-8-1-8-1z'/%3E%3Cpath d='M78 14c3 7 0 12 0 12s-6-3-6-9 2-8 2-8z'/%3E%3Cpath d='M44 70c7-3 12 1 12 1s-4 6-10 5-7-4-7-4z'/%3E%3Cpath d='M98 82c-2 7-8 9-8 9s-2-6 2-11 8-4 8-4z'/%3E%3Cpath d='M20 100c6 2 8 8 8 8s-7 1-10-3-2-7-2-7z'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg opacity='0.04'%3E%3Cg transform='translate(48 48)'%3E%3Cg fill='none' stroke='%232f7a3a' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 -14 C6 -8 6 4 0 12 C-6 4 -6 -8 0 -14Z' fill='%232f7a3a'/%3E%3Cpath d='M0 12 C4 16 10 16 12 11 C13 7 9 5 7 8'/%3E%3Cpath d='M0 12 C-4 16 -10 16 -12 11 C-13 7 -9 5 -7 8'/%3E%3Cpath d='M0 -14 C3 -18 8 -18 9 -15'/%3E%3Cpath d='M0 -14 C-3 -18 -8 -18 -9 -15'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(0 0)'%3E%3Cg fill='none' stroke='%232f7a3a' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 -14 C6 -8 6 4 0 12 C-6 4 -6 -8 0 -14Z' fill='%232f7a3a'/%3E%3Cpath d='M0 12 C4 16 10 16 12 11 C13 7 9 5 7 8'/%3E%3Cpath d='M0 12 C-4 16 -10 16 -12 11 C-13 7 -9 5 -7 8'/%3E%3Cpath d='M0 -14 C3 -18 8 -18 9 -15'/%3E%3Cpath d='M0 -14 C-3 -18 -8 -18 -9 -15'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(96 0)'%3E%3Cg fill='none' stroke='%232f7a3a' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 -14 C6 -8 6 4 0 12 C-6 4 -6 -8 0 -14Z' fill='%232f7a3a'/%3E%3Cpath d='M0 12 C4 16 10 16 12 11 C13 7 9 5 7 8'/%3E%3Cpath d='M0 12 C-4 16 -10 16 -12 11 C-13 7 -9 5 -7 8'/%3E%3Cpath d='M0 -14 C3 -18 8 -18 9 -15'/%3E%3Cpath d='M0 -14 C-3 -18 -8 -18 -9 -15'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(0 96)'%3E%3Cg fill='none' stroke='%232f7a3a' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 -14 C6 -8 6 4 0 12 C-6 4 -6 -8 0 -14Z' fill='%232f7a3a'/%3E%3Cpath d='M0 12 C4 16 10 16 12 11 C13 7 9 5 7 8'/%3E%3Cpath d='M0 12 C-4 16 -10 16 -12 11 C-13 7 -9 5 -7 8'/%3E%3Cpath d='M0 -14 C3 -18 8 -18 9 -15'/%3E%3Cpath d='M0 -14 C-3 -18 -8 -18 -9 -15'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(96 96)'%3E%3Cg fill='none' stroke='%232f7a3a' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 -14 C6 -8 6 4 0 12 C-6 4 -6 -8 0 -14Z' fill='%232f7a3a'/%3E%3Cpath d='M0 12 C4 16 10 16 12 11 C13 7 9 5 7 8'/%3E%3Cpath d='M0 12 C-4 16 -10 16 -12 11 C-13 7 -9 5 -7 8'/%3E%3Cpath d='M0 -14 C3 -18 8 -18 9 -15'/%3E%3Cpath d='M0 -14 C-3 -18 -8 -18 -9 -15'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
     none;
-  --page-texture-size: 120px 120px, auto;
+  --page-texture-size: 96px 96px, auto;
 }
 
 /* ---------- 1º de abril · Zoroark ---------- */
@@ -242,6 +247,322 @@
 /* Dia dos Namorados: o coração de favoritar fica preenchido no hover. */
 [data-theme="maushold"] .group\/fav:hover svg path {
   fill: currentColor;
+}
+
+/*
+  ---------- Primavera · Serperior: acabamento de realeza ----------
+  Só camadas por cima (pseudo-elementos e fundos): formato, borda, sombra e fontes dos cards e do header ficam os do
+  site. Tudo é decorativo (sem clique, fora do fluxo).
+*/
+
+/* Card: filete dourado interno (moldura dupla) a 4px da borda, com cantoneiras no par diagonal (sem no celular). */
+[data-theme="serperior"] .print-card::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid color-mix(in srgb, var(--royal-gold) 75%, transparent);
+  border-radius: inherit;
+  background: none;
+  pointer-events: none;
+  transition: border-color 150ms ease;
+}
+
+@media (min-width: 640px) {
+  [data-theme="serperior"] .print-card::before {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='1.4' stroke-linecap='round' transform='rotate(0 9 9)'%3E%3Cpath d='M1.5 17V5.5Q1.5 1.5 5.5 1.5H17'/%3E%3Cpath d='M4.5 9.5Q4.5 4.5 9.5 4.5Q7 7 4.5 9.5Z'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 18px 18px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='1.4' stroke-linecap='round' transform='rotate(180 9 9)'%3E%3Cpath d='M1.5 17V5.5Q1.5 1.5 5.5 1.5H17'/%3E%3Cpath d='M4.5 9.5Q4.5 4.5 9.5 4.5Q7 7 4.5 9.5Z'/%3E%3C/g%3E%3C/svg%3E") 100% 100% / 18px 18px no-repeat;
+  }
+}
+
+[data-theme="serperior"] .print-card:is(:hover, :has(> button:focus-visible))::before {
+  border-color: var(--royal-gold);
+}
+
+/* Número do card: só a cor. */
+[data-theme="serperior"] .print-card span.font-mono.whitespace-nowrap {
+  color: var(--royal-gold-text);
+}
+
+/*
+  Medalhão atrás do sprite. A mancha é recortada por clip-path (um box-shadow some), então os anéis ficam dentro da
+  forma, sem mudar o tamanho dela: a borda da mancha vira o anel dourado, a camada de cima vira o vão na cor da
+  superfície e a cor da mancha passa para uma camada um pouco menor.
+*/
+[data-theme="serperior"] :is(.print-card, .list-row) .blob {
+  background-color: color-mix(in srgb, var(--royal-gold) 60%, var(--surface));
+}
+
+[data-theme="serperior"] :is(.print-card, .list-row) .blob::before {
+  background: var(--surface);
+}
+
+[data-theme="serperior"] :is(.print-card, .list-row) .blob::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: inherit;
+  transform: translate(0.4%, 0.6%) scale(0.86);
+  background:
+    radial-gradient(ellipse 36% 32% at 45% 42%, color-mix(in srgb, var(--sprite-blot, var(--surface)) 35%, transparent), transparent),
+    var(--blob-fill);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--royal-gold) 30%, transparent);
+}
+
+[data-theme="serperior"] [data-sketched='true'] .blob::after {
+  display: none;
+}
+
+/* Favoritado: o coração cheio segue no secondary, com um contorno fino dourado. */
+[data-theme="serperior"] [data-favorite][aria-pressed='true'] svg path {
+  stroke: var(--royal-gold-deep);
+  stroke-width: 1.8;
+}
+
+/* Abaixo do título da página: divisor ornamental (duas linhas com volutas e um losango verde), à esquerda. */
+@media (min-width: 640px) {
+  [data-theme="serperior"] main h1 + p {
+    position: relative;
+  }
+
+  [data-theme="serperior"] main h1 + p::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(100% - 1px);
+    width: 220px;
+    height: 16px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='16' viewBox='0 0 220 16'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M2 8H92Q100 8 100 4Q100 1.5 97.5 1.5Q95.5 1.5 95.5 3.5'/%3E%3Cpath d='M218 8H128Q120 8 120 12Q120 14.5 122.5 14.5Q124.5 14.5 124.5 12.5'/%3E%3C/g%3E%3Cpath d='M110 2L116 8L110 14L104 8Z' fill='%234f9a4a' stroke='%239a7614' stroke-width='0.8'/%3E%3C/svg%3E") 0 0 / 220px 16px no-repeat;
+    pointer-events: none;
+  }
+}
+
+/* Cabeçalho de seção ("Geração 1 · Kanto · 187"): o "·" vira um losango dourado de 6px. */
+[data-theme="serperior"] h2 > span.text-muted > span:first-child:not(.font-mono) {
+  position: relative;
+  color: transparent;
+}
+
+[data-theme="serperior"] h2 > span.text-muted > span:first-child:not(.font-mono)::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  translate: -50% -50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23c9a227'/%3E%3C/svg%3E") center / 6px 6px no-repeat;
+}
+
+/* Divisórias: linha dourada a 50% com um losango no centro. */
+[data-theme="serperior"] hr {
+  height: 12px;
+  border: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 1L11 6L6 11L1 6Z' fill='%23c9a227'/%3E%3C/svg%3E") 50% 50% / 12px 12px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--royal-gold) 50%, transparent), color-mix(in srgb, var(--royal-gold) 50%, transparent)) 0 50% / 100% 1px no-repeat;
+}
+
+/* Abas de geração: a ativa ganha linha dupla dourada com losango verde; as outras, uma linha fina. */
+[data-theme="serperior"] .generation-bar button[aria-current='true'] > span:last-child {
+  border-radius: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' viewBox='0 0 6 6'%3E%3Cpath d='M3 0L6 3L3 6L0 3Z' fill='%234f9a4a'/%3E%3C/svg%3E") 50% 50% / 6px 6px no-repeat,
+    linear-gradient(var(--royal-gold-deep), var(--royal-gold-deep)) 0 1px / 100% 1px no-repeat,
+    linear-gradient(var(--royal-gold-deep), var(--royal-gold-deep)) 0 4px / 100% 1px no-repeat;
+}
+
+[data-theme="serperior"] .generation-bar button:not([aria-current]) > span:last-child:not(.border-dashed) {
+  border-radius: 0;
+  background: linear-gradient(var(--border), var(--border)) 0 50% / 100% 1px no-repeat;
+}
+
+/* Filtros Todos / Favoritos / Histórico: o ativo ganha o filete interno dourado. */
+[data-theme="serperior"] main [role='tablist'] > [role='tab'][aria-selected='true'] {
+  position: relative;
+}
+
+[data-theme="serperior"] main [role='tablist'] > [role='tab'][aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid color-mix(in srgb, var(--royal-gold) 75%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* ---------- Header (ornamentos em --royal-gold-deep) ---------- */
+
+/* Fio dourado de 2px acompanhando a borda rasgada, 3px acima dela: a própria forma da borda, deslocada, em XOR. */
+[data-theme="serperior"] .ink-brush-edge::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--royal-gold-deep);
+  -webkit-mask:
+    var(--ink-edge-shape) 0 -3px / var(--ink-edge-size) repeat-x,
+    var(--ink-edge-shape) 0 -5px / var(--ink-edge-size) repeat-x;
+  -webkit-mask-composite: xor;
+  mask:
+    var(--ink-edge-shape) 0 -3px / var(--ink-edge-size) repeat-x,
+    var(--ink-edge-shape) 0 -5px / var(--ink-edge-size) repeat-x;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1; /* por cima do papel recortado (.ink-brush-paper) */
+}
+
+/* Avatar: anel de medalhão (dourado, vão na cor do header, dourado fraco). */
+[data-theme="serperior"] .app-header .profile-avatar {
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--royal-gold-deep) 60%, transparent),
+    0 0 0 4.5px var(--header),
+    0 0 0 5.5px color-mix(in srgb, var(--royal-gold-deep) 30%, transparent),
+    0 1px 4px color-mix(in srgb, var(--shadow-base) 30%, transparent);
+}
+
+[data-theme="serperior"] .account-card .lucide-chevron-down {
+  color: var(--royal-gold-deep);
+}
+
+@media (min-width: 640px) {
+  /* Filete de 1px a 4px do topo, de ponta a ponta, e as cantoneiras nos cantos de cima (eco da moldura dos cards). */
+  [data-theme="serperior"] .header-bar > [data-fx-slot='inside']::before {
+    content: '';
+    position: absolute;
+    inset: 4px 6px auto;
+    height: 18px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cg fill='none' stroke='%239a7614' stroke-width='1.4' stroke-linecap='round' transform='rotate(0 9 9)'%3E%3Cpath d='M1.5 17V5.5Q1.5 1.5 5.5 1.5H17'/%3E%3Cpath d='M4.5 9.5Q4.5 4.5 9.5 4.5Q7 7 4.5 9.5Z'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 18px 18px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cg fill='none' stroke='%239a7614' stroke-width='1.4' stroke-linecap='round' transform='rotate(90 9 9)'%3E%3Cpath d='M1.5 17V5.5Q1.5 1.5 5.5 1.5H17'/%3E%3Cpath d='M4.5 9.5Q4.5 4.5 9.5 4.5Q7 7 4.5 9.5Z'/%3E%3C/g%3E%3C/svg%3E") 100% 0 / 18px 18px no-repeat,
+      linear-gradient(color-mix(in srgb, var(--royal-gold-deep) 60%, transparent), color-mix(in srgb, var(--royal-gold-deep) 60%, transparent)) 0 0 / 100% 1px no-repeat;
+  }
+
+  /* Volutas de 14px dos dois lados da logo, sem encostar nela. */
+  [data-theme="serperior"] .header-brand::before,
+  [data-theme="serperior"] .header-brand::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+
+  [data-theme="serperior"] .header-brand::before {
+    left: -20px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath transform='translate(14 0) scale(-1 1)' d='M13 7H6Q2 7 2 4Q2 1.5 4.5 1.5Q6.5 1.5 6.5 3.5Q6.5 5 5 5M6 7Q2 7 2 10Q2 12.5 4.5 12.5Q6.5 12.5 6.5 10.5Q6.5 9 5 9' fill='none' stroke='%239a7614' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+  }
+
+  [data-theme="serperior"] .header-brand::after {
+    right: -20px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M13 7H6Q2 7 2 4Q2 1.5 4.5 1.5Q6.5 1.5 6.5 3.5Q6.5 5 5 5M6 7Q2 7 2 10Q2 12.5 4.5 12.5Q6.5 12.5 6.5 10.5Q6.5 9 5 9' fill='none' stroke='%239a7614' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+  }
+
+  /* Header compacto: sem cantoneiras e volutas, para não apertar. */
+  [data-theme="serperior"] .app-header[data-collapsed] .header-bar > [data-fx-slot='inside']::before {
+    background: linear-gradient(color-mix(in srgb, var(--royal-gold-deep) 60%, transparent), color-mix(in srgb, var(--royal-gold-deep) 60%, transparent)) 0 0 / 100% 1px no-repeat;
+  }
+
+  [data-theme="serperior"] .app-header[data-collapsed] .header-brand::before,
+  [data-theme="serperior"] .app-header[data-collapsed] .header-brand::after {
+    display: none;
+  }
+
+  /* Menu: losangos de 5px entre os itens, no meio do vão. */
+  [data-theme="serperior"] .header-nav > ul > li {
+    position: relative;
+  }
+
+  [data-theme="serperior"] .header-nav > ul > li + li::before {
+    content: '';
+    position: absolute;
+    left: -4.5px;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    translate: 0 -50%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%239a7614'/%3E%3C/svg%3E") center / 5px 5px no-repeat;
+    pointer-events: none;
+  }
+
+  /* Ícones na cor do texto; dourados no hover e no item ativo (por cima da cor de pigmento do item). */
+  [data-theme="serperior"] .header-nav [data-nav-item] > svg.lucide:first-child {
+    color: currentColor !important;
+  }
+
+  [data-theme="serperior"] .header-nav [data-nav-item]:is(:hover, [data-nav-item='active']) > svg.lucide:first-child,
+  [data-theme="serperior"] .header-text-link:hover .header-action-icon {
+    color: var(--royal-gold-deep) !important;
+  }
+
+  /* O sublinhado de pincel sai; o ativo ganha a linha dupla dourada com losango verde, o hover um filete simples. */
+  [data-theme="serperior"] .header-nav [data-nav-item] > svg.absolute {
+    display: none;
+  }
+
+  [data-theme="serperior"] .header-nav [data-nav-item]::after,
+  [data-theme="serperior"] .header-text-link::after {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.125rem;
+    height: 6px;
+    pointer-events: none;
+  }
+
+  [data-theme="serperior"] .header-text-link {
+    position: relative;
+  }
+
+  [data-theme="serperior"] .header-text-link::after {
+    left: 0.25rem;
+    right: 0.25rem;
+    bottom: 0;
+  }
+
+  [data-theme="serperior"] .header-nav [data-nav-item]:hover::after,
+  [data-theme="serperior"] .header-text-link:hover::after {
+    background: linear-gradient(var(--royal-gold-deep), var(--royal-gold-deep)) 0 100% / 100% 1px no-repeat;
+  }
+
+  [data-theme="serperior"] .header-nav [data-nav-item='active']::after,
+  [data-theme="serperior"] .header-nav [data-nav-item='active']:hover::after {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' viewBox='0 0 6 6'%3E%3Cpath d='M3 0L6 3L3 6L0 3Z' fill='%234f9a4a'/%3E%3C/svg%3E") 50% 50% / 6px 6px no-repeat,
+      linear-gradient(var(--royal-gold-deep), var(--royal-gold-deep)) 0 1px / 100% 1px no-repeat,
+      linear-gradient(var(--royal-gold-deep), var(--royal-gold-deep)) 0 4px / 100% 1px no-repeat;
+  }
+}
+
+@media (min-width: 1280px) {
+  [data-theme="serperior"] .header-nav > ul > li + li::before {
+    left: -3.5px;
+  }
+}
+
+@media (min-width: 1536px) {
+  [data-theme="serperior"] .header-nav > ul > li + li::before {
+    left: -4.5px;
+  }
+}
+
+/* Celular: a gaveta "Mais seções" usa losangos como marcadores dos itens. */
+[data-theme="serperior"] [aria-label='Mais seções'] li > :is(a, button) {
+  position: relative;
+}
+
+[data-theme="serperior"] [aria-label='Mais seções'] li > :is(a, button)::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  translate: 0 -50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23c9a227'/%3E%3C/svg%3E") center / 5px 5px no-repeat;
+  pointer-events: none;
 }
 
 /* 1º de abril: no hover de um título de seção, uma sombra teal deslocada 3px (a ilusão). */
