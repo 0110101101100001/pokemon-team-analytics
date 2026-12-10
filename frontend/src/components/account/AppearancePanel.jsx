@@ -9,6 +9,8 @@ import { ChoiceGroup, SaveStatus, Toggle } from './settingsUi';
 import { FONT_SCALES } from '../../preferences/preferences';
 import { usePreferenceSaver, usePreferences } from '../../preferences/usePreferences';
 import { setDataSaver, useDataSaver } from '../../hooks/useDataSaver';
+import { setCardReferences, useCardReferences } from '../../hooks/useCardReferences';
+import { BIRTHDAY_THEME } from '../../theme/birthday';
 
 // A faixa de cores da prévia: os seis papéis da paleta, lidos do próprio tema.
 const SWATCHES = ['bg', 'surface', 'border', 'ink', 'accent', 'secondary'];
@@ -139,6 +141,7 @@ function AppearancePanel({ theme, onChooseTheme }) {
           ))}
         </div>
         {fxFor(theme) && <ThemeFxToggle />}
+        {theme === BIRTHDAY_THEME && <CardReferencesToggle />}
       </section>
       <AccessibilitySection />
       <MotionAndDataSection />
@@ -156,6 +159,21 @@ function ThemeFxToggle() {
         description="Neve, luzes e outros enfeites que se mexem nos temas especiais. Só neste aparelho."
         checked={enabled}
         onChange={setThemeFxEnabled}
+      />
+    </div>
+  );
+}
+
+/** Só com o tema de aniversário: liga ou desliga as referências nos cards da Pokédex (fica neste navegador). */
+function CardReferencesToggle() {
+  const enabled = useCardReferences();
+  return (
+    <div className="mt-4">
+      <Toggle
+        label="Referências nos cards"
+        description="Números trocados, legendas e enfeites nos cards de alguns Pokémon. As falas da ficha continuam. Só neste aparelho."
+        checked={enabled}
+        onChange={setCardReferences}
       />
     </div>
   );

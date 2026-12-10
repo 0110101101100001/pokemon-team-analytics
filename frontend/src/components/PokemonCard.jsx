@@ -10,6 +10,7 @@ import { cachedSpriteBounds, measureSpriteBounds, spriteScale } from '../utils/s
 import { blobStyle } from '../utils/blob';
 import { CardReference, CheckeredFlagIcon, KnightMaskIcon } from './BirthdayIcons';
 import { BIRTHDAY_ID, CARD_REFS, RACE_NUMBER_ID } from '../theme/birthday';
+import { useCardReferences } from '../hooks/useCardReferences';
 
 // Tinta da segunda passada da impressão fora de registro (hover do card, index.css): o token do tipo no tema.
 const risoStyles = new Map();
@@ -137,7 +138,9 @@ function PokemonCard({
   // Com o modo Pokédex ligado (`registered` booleano), quem não está registrado aparece a lápis.
   const sketched = registered === false;
   // Aniversário: o enfeite de referência deste Pokémon, se tiver (só o CSS do tema mostra).
-  const cardRef = CARD_REFS[id];
+  // Desligado na Aparência, o card fica como nos outros cards do tema.
+  const refs = useCardReferences();
+  const cardRef = refs ? CARD_REFS[id] : undefined;
   const compareDisabled = compareFull && !isCompared;
 
   return (
@@ -147,12 +150,12 @@ function PokemonCard({
       data-card-index={index}
       // Aniversário (theme/birthday.js): o nº 16 do Leclerc no Pidgey, a bandeira da pole e a máscara do Cavaleiro no
       // Heracross. Só o CSS do tema os mostra.
-      data-race-number={id === RACE_NUMBER_ID || undefined}
-      data-birthday-star={id === BIRTHDAY_ID || undefined}
+      data-race-number={(refs && id === RACE_NUMBER_ID) || undefined}
+      data-birthday-star={(refs && id === BIRTHDAY_ID) || undefined}
       className="print-card select-none p-2 sm:p-4 lg:p-3"
     >
-      {pole && <CheckeredFlagIcon className="pole-flag" />}
-      {id === BIRTHDAY_ID && <KnightMaskIcon className="star-mask" />}
+      {refs && pole && <CheckeredFlagIcon className="pole-flag" />}
+      {refs && id === BIRTHDAY_ID && <KnightMaskIcon className="star-mask" />}
       {/*
         O card inteiro abre a ficha por este botão, esticado sobre ele. Favorito e comparar ficam acima (z-20) como irmãos,
         e não dentro: controle interativo aninhado em outro é HTML inválido e confunde leitores de tela.

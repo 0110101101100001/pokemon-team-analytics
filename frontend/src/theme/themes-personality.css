@@ -639,8 +639,10 @@
   }
 }
 
-/* Número trocado (Rowlet "Yahaha!", os códigos HTTP, o 44 do Hamilton...): o "Nº 0000" dá lugar ao texto. */
+/* Número trocado (o "Yahaha!" do Rowlet, os códigos HTTP...): o "Nº 0000" dá lugar ao texto. */
 [data-theme="heracross"] .card-number[data-alt-number] {
+  min-width: 0;
+  overflow: hidden;
   font-size: 0;
 }
 
@@ -658,17 +660,6 @@
 [data-theme="heracross"] .card-number[data-alt-tone="code"]::after {
   font: 500 0.7rem/1 ui-monospace, 'Cascadia Code', Consolas, monospace;
   color: #8fd6a0;
-}
-
-/* O 44 do Hamilton na mesma placa do 16 do Leclerc. */
-[data-theme="heracross"] .card-number[data-alt-tone="race"]::after {
-  padding: 0 6px;
-  border-radius: 3px;
-  background: #e10600;
-  color: #ffffff;
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-  font-weight: 800;
 }
 
 /* Dark Souls: o Gimmighoul é o baú-mímico e "morde" quando o mouse passa no card. */
