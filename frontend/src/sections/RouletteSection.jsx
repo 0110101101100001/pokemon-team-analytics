@@ -3,7 +3,8 @@ import { CircleHelp, Dices, Loader2, RotateCcw } from 'lucide-react';
 import SectionHeading from '../components/layout/SectionHeading';
 import RouletteWheel from '../components/roulette/RouletteWheel';
 import PokemonPoolPanel from '../components/roulette/PokemonPoolPanel';
-import { TYPE_ICONS } from '../components/roulette/typeIcons';
+import TypeIcon from '../components/types/TypeIcon';
+import { TYPE_ICON_PATHS } from '../components/types/typeIconPaths';
 import Sprite from '../components/Sprite';
 import { TYPE_NAMES } from '../data/typeChart';
 import { gameById } from '../data/games';
@@ -105,14 +106,13 @@ function TypePoolPanel({ selected, onChange }) {
 }
 
 /**
- * Miolo da roda, chapado com contorno de tinta: o ícone do tipo sorteado sobre a cor dele (o nome só se faltar um
- * ícone em TYPE_ICONS), ou o sprite do Pokémon sorteado. Antes do primeiro giro e durante ele, um ponto de interrogação.
+ * Miolo da roda, chapado com contorno de tinta: o ícone do tipo sorteado sobre a cor dele (o nome só se faltar o
+ * ícone em TYPE_ICON_PATHS), ou o sprite do Pokémon sorteado. Antes do primeiro giro e durante ele, um ponto de interrogação.
  */
 function WheelHub({ item }) {
   const { typeLabel } = useTypeNames();
   const base = 'flex h-full w-full items-center justify-center overflow-hidden rounded-full border-[1.5px] border-ink';
   if (item?.type) {
-    const Icon = TYPE_ICONS[item.type];
     return (
       <div
         role="img"
@@ -120,7 +120,7 @@ function WheelHub({ item }) {
         className={`${base} px-1 text-center font-serif text-[clamp(0.7rem,3.2vw,0.875rem)] font-semibold leading-tight`}
         style={{ backgroundColor: `var(--type-${item.type})`, color: `var(--type-${item.type}-text)` }}
       >
-        {Icon ? <Icon className="h-[60%] w-[60%]" strokeWidth={1.75} aria-hidden="true" /> : <span aria-hidden="true">{typeLabel(item.type)}</span>}
+        {TYPE_ICON_PATHS[item.type] ? <TypeIcon type={item.type} className="h-[60%] w-[60%]" /> : <span aria-hidden="true">{typeLabel(item.type)}</span>}
       </div>
     );
   }
@@ -311,7 +311,7 @@ export default function RouletteSection({ pokemonList, onSelectPokemon, onShowPo
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-3">
             <label className="flex cursor-pointer items-center gap-2 font-reading text-sm text-ink">
-              <input type="checkbox" checked={noRepeat} onChange={(event) => setNoRepeat(event.target.checked)} className="h-4 w-4 cursor-pointer accent-olive" />
+              <input type="checkbox" checked={noRepeat} disabled={spinning} onChange={(event) => setNoRepeat(event.target.checked)} className="h-4 w-4 cursor-pointer accent-olive disabled:cursor-not-allowed" />
               Sem repetir (o sorteado sai da roleta)
             </label>
             {removed.size > 0 && (
@@ -329,6 +329,8 @@ export default function RouletteSection({ pokemonList, onSelectPokemon, onShowPo
 
         <div className="min-w-0 space-y-6">
           <section aria-label="O que entra na roleta" className="paper-card p-4 sm:p-5">
+            {/* Girando, nada entra nem sai da roleta: o fieldset desliga todos os campos e botões de dentro. */}
+            <fieldset disabled={spinning} aria-busy={spinning} className="min-w-0 transition-opacity disabled:opacity-60">
             {mode === 'types' ? (
               <TypePoolPanel selected={types} onChange={setTypes} />
             ) : (
@@ -344,6 +346,7 @@ export default function RouletteSection({ pokemonList, onSelectPokemon, onShowPo
                 pokemonList={pokemonList}
               />
             )}
+            </fieldset>
           </section>
 
           {history.length > 0 && (
