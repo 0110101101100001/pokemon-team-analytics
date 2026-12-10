@@ -1,15 +1,23 @@
-import { CircleDashed, Orbit, Swords } from 'lucide-react';
 import { DAMAGE_CLASS_LABELS } from '../../i18n/labels';
 
-// Ícone de cada categoria, sempre ao lado do texto (o ícone sozinho não diz a categoria).
-const ICONS = { physical: Swords, special: Orbit, status: CircleDashed };
+// Ícones de categoria dos jogos (pixel art 32 × 14, os do Pokémon Showdown), em public/sprites/categorias/.
+const ICONS = new Set(['physical', 'special', 'status']);
 
-/** "⚔ Físico", "◎ Especial", "◌ Status": a categoria do golpe com o ícone antes do nome. */
+/** A categoria do golpe: o ícone dos jogos e o nome ao lado (o ícone sozinho não diz a categoria). */
 export default function CategoryLabel({ category, className = '' }) {
-  const Icon = ICONS[category];
+  if (!category) return null;
   return (
     <span className={`inline-flex items-center gap-1.5 whitespace-nowrap ${className}`}>
-      {Icon && <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+      {ICONS.has(category) && (
+        <img
+          src={`/sprites/categorias/${category}.png`}
+          alt=""
+          width={32}
+          height={14}
+          decoding="async"
+          className="h-[14px] w-8 shrink-0 [image-rendering:pixelated]"
+        />
+      )}
       {DAMAGE_CLASS_LABELS[category] ?? category}
     </span>
   );

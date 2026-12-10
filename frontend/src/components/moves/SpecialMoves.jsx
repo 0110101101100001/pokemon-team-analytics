@@ -1,6 +1,6 @@
 import { memo, useMemo } from 'react';
 import SpecialMoveCard from './SpecialMoveCard';
-import { DAMAGE_CLASS_LABELS } from './moveTableStyles';
+import CategoryLabel from './CategoryLabel';
 import { GMAX_MOVE_LIST } from '../../data/gmaxMoves';
 import { MAX_MOVES } from '../../data/maxMoves';
 import { EXCLUSIVE_Z_MOVES, GENERIC_Z_MOVES } from '../../data/zMoves';
@@ -97,7 +97,7 @@ function SpecialMoves({ kind, filters, entryByName, onSelectPokemon, onClearFilt
               badge="Exclusivo"
               effect={move.effect}
               facts={[
-                ['Categoria', DAMAGE_CLASS_LABELS[move.category]],
+                ['Categoria', move.category && <CategoryLabel category={move.category} />],
                 ['Poder', move.power ?? '—'],
                 ['Golpe base', move.baseMove],
                 ['Cristal Z', move.crystal],

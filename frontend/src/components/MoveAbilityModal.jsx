@@ -2,6 +2,7 @@ import { memo, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, ChevronDown, Loader2, Package, Sparkles, Swords, TriangleAlert, X } from 'lucide-react';
 import PokemonTypeBadge from './PokemonTypeBadge';
+import CategoryLabel from './moves/CategoryLabel';
 import { fetchAbilityInfo, fetchItemInfo, fetchMoveInfo, thumbnailSpriteUrl, toPokeApiSlug } from '../services/api';
 import { formatSlug } from '../utils/filters';
 import { evolutionConditionLabel } from '../utils/itemData';
@@ -17,7 +18,6 @@ const KINDS = {
   item: { label: 'Item', icon: Package, load: fetchItemInfo },
 };
 
-const DAMAGE_CLASS_LABELS = { physical: 'Físico', special: 'Especial', status: 'Status' };
 
 const TARGET_LABELS = {
   'selected-pokemon': 'Um alvo à escolha',
@@ -43,7 +43,7 @@ const generationLabel = (name) => (name ? `Geração ${name.split('-')[1]?.toUpp
 const ATTRIBUTES = {
   move: (info) => [
     ['Tipo', info.type && <PokemonTypeBadge type={info.type} />],
-    ['Categoria', DAMAGE_CLASS_LABELS[info.damageClass] ?? (info.damageClass && formatSlug(info.damageClass))],
+    ['Categoria', info.damageClass && <CategoryLabel category={info.damageClass} />],
     ['Poder', info.power ?? '—'],
     ['Precisão', info.accuracy ? `${info.accuracy}%` : '—'],
     ['PP', info.pp ?? '—'],

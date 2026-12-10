@@ -37,7 +37,7 @@ import EggParents from './moves/EggParents';
 import { gmaxMoveFor } from '../data/gmaxMoves';
 import { zMovesFor } from '../data/zMoves';
 import SpecialMoveCard from './moves/SpecialMoveCard';
-import { DAMAGE_CLASS_LABELS, MOVE_NAME_BUTTON } from './moves/moveTableStyles';
+import { MOVE_NAME_BUTTON } from './moves/moveTableStyles';
 import CategoryLabel from './moves/CategoryLabel';
 import { teamSlotFor } from '../utils/teamScore';
 import { COMPARE_LIMIT } from '../utils/compare';
@@ -1323,7 +1323,7 @@ export default function PokemonDrawer({
                     badge="Golpe Z"
                     effect={move.effect}
                     facts={[
-                      ['Categoria', DAMAGE_CLASS_LABELS[move.category]],
+                      ['Categoria', move.category && <CategoryLabel category={move.category} />],
                       ['Poder', move.power ?? '—'],
                       ['Golpe base', move.baseMove],
                       ['Cristal Z', move.crystal],

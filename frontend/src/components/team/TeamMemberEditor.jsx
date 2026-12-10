@@ -1,6 +1,7 @@
 import { memo, useCallback } from 'react';
 import { Eraser, Loader2, TriangleAlert } from 'lucide-react';
 import PokemonTypeBadge from '../PokemonTypeBadge';
+import CategoryLabel from '../moves/CategoryLabel';
 import SuggestField from '../SuggestField';
 import StatSpreadEditor from '../battle/StatSpreadEditor';
 import { fetchItemNames, fetchMoveSummary, officialSpriteUrl } from '../../services/api';
@@ -11,7 +12,6 @@ import SaveBuildButton from '../builds/SaveBuildButton';
 import { buildFromSet, speciesName } from '../../utils/builds';
 import { useTypeNames } from '../../i18n/typeLanguage';
 
-const DAMAGE_CLASS_LABELS = { physical: 'Físico', special: 'Especial', status: 'Status' };
 const MOVE_SLOTS = [0, 1, 2, 3];
 
 function MoveField({ index, move, learnset, onPick }) {
@@ -30,7 +30,7 @@ function MoveField({ index, move, learnset, onPick }) {
         {move && (
           <>
             <PokemonTypeBadge type={move.type} className="!px-1.5 !text-xs" />
-            {DAMAGE_CLASS_LABELS[move.damageClass]}
+            <CategoryLabel category={move.damageClass} />
             {move.power ? ` · poder ${move.power}` : ''}
           </>
         )}

@@ -1,5 +1,6 @@
 import { memo, useCallback } from 'react';
 import PokemonTypeBadge from '../PokemonTypeBadge';
+import CategoryLabel from '../moves/CategoryLabel';
 import SuggestField from '../SuggestField';
 import { fetchMoveSummary } from '../../services/api';
 import { defaultHits } from './calcState';
@@ -8,7 +9,6 @@ import { effectiveMode } from '../../utils/dynamax';
 import { POWERED_MODES, canPowerUp, poweredMove } from '../../utils/poweredMoves';
 import { useTypeNames } from '../../i18n/typeLanguage';
 
-const CATEGORY_LABELS = { physical: 'Físico', special: 'Especial', status: 'Status' };
 
 const modeTitle = (mode, label, gmaxMove, typeLabel) => {
   if (!mode) return 'Usar o golpe normal';
@@ -76,7 +76,7 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
       {move && (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-smeargle-textDim">
           <PokemonTypeBadge type={battleType || move.type} className="!px-1.5 !text-xs" />
-          <span>{CATEGORY_LABELS[move.damageClass]}</span>
+          <CategoryLabel category={move.damageClass} />
           {isStatus ? (
             <span>{dynamax ? '· vira Max Guard' : '· não causa dano'}</span>
           ) : powered ? (

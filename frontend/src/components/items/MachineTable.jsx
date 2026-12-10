@@ -2,7 +2,8 @@ import { memo, useCallback } from 'react';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import { LearnersRow, LearnersToggle } from '../moves/LearnersToggle';
 import { fetchMachineLearners, hasMachineLearners } from '../../services/machineLearners';
-import { CELL, DAMAGE_CLASS_LABELS, HEAD, MOVE_NAME_BUTTON, ROW } from '../moves/moveTableStyles';
+import { CELL, HEAD, MOVE_NAME_BUTTON, ROW } from '../moves/moveTableStyles';
+import CategoryLabel from '../moves/CategoryLabel';
 import EmptyState from '../EmptyState';
 import { moveName } from '../../utils/moveNames';
 
@@ -23,7 +24,7 @@ const MachineRow = memo(function MachineRow({
           </button>
         </td>
         <td className={CELL}>{type && <PokemonTypeBadge type={type} />}</td>
-        <td className={`${CELL} text-smeargle-textDim max-sm:hidden`}>{DAMAGE_CLASS_LABELS[damageClass] ?? '—'}</td>
+        <td className={`${CELL} text-smeargle-textDim max-sm:hidden`}>{damageClass ? <CategoryLabel category={damageClass} /> : '—'}</td>
         <td className={`${CELL} text-right font-mono tabular-nums`}>{power ?? '—'}</td>
         <td className={`${CELL} text-right font-mono tabular-nums max-sm:hidden`}>{accuracy ? `${accuracy}%` : '—'}</td>
         {loadLearners && (

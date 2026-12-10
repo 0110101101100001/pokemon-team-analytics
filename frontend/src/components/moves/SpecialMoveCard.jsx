@@ -26,7 +26,7 @@ function SpecialMoveCard({ name, type, badge, facts = [], effect, users = [], on
           {shownFacts.map(([label, value]) => (
             <div key={label} className="min-w-0 rounded-md border border-ink/10 bg-paper/80 px-2 py-1.5">
               <dt className={LABEL}>{label}</dt>
-              <dd className="truncate text-xs font-bold text-ink" title={String(value)}>{value}</dd>
+              <dd className="truncate text-xs font-bold text-ink" title={typeof value === 'object' ? undefined : String(value)}>{value}</dd>
             </div>
           ))}
         </dl>
