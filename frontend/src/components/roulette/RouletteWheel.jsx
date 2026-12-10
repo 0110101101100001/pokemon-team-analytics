@@ -123,20 +123,26 @@ function RouletteWheel({ items, rotation, spinning, reducedMotion, onSpinEnd, la
   return (
     <div className="mx-auto w-full max-w-[26rem] pt-3">
       <div className="relative aspect-square w-full">
-        <div
-          role="img"
-          aria-label={label}
-          className="h-full w-full"
-          style={{
-            transform: `rotate(${rotation}deg)`,
-            transition: spinning ? `transform ${reducedMotion ? REDUCED_MS : SPIN_MS}ms cubic-bezier(0.15, 0.65, 0.2, 1)` : 'none',
-          }}
-        >
-          <svg viewBox="-100 -100 200 200" className="block h-full w-full" aria-hidden="true">
-            <circle r={RADIUS} style={{ fill: 'var(--paper-2)' }} />
-            {items.length > 0 && <WheelFace items={items} restAngle={rotation % 360} />}
-            <circle r={RADIUS} fill="none" style={{ stroke: 'var(--ink)' }} strokeWidth={RIM_PX} vectorEffect="non-scaling-stroke" />
-          </svg>
+        {/*
+          Recorte redondo em volta do que gira: girado, o quadrado ocupa até √2 da largura na diagonal e, sem ele,
+          alarga a página no celular (rolagem lateral e layout pulando durante o giro).
+        */}
+        <div className="h-full w-full overflow-hidden rounded-full [contain:paint]">
+          <div
+            role="img"
+            aria-label={label}
+            className="h-full w-full"
+            style={{
+              transform: `rotate(${rotation}deg)`,
+              transition: spinning ? `transform ${reducedMotion ? REDUCED_MS : SPIN_MS}ms cubic-bezier(0.15, 0.65, 0.2, 1)` : 'none',
+            }}
+          >
+            <svg viewBox="-100 -100 200 200" className="block h-full w-full" aria-hidden="true">
+              <circle r={RADIUS} style={{ fill: 'var(--paper-2)' }} />
+              {items.length > 0 && <WheelFace items={items} restAngle={rotation % 360} />}
+              <circle r={RADIUS} fill="none" style={{ stroke: 'var(--ink)' }} strokeWidth={RIM_PX} vectorEffect="non-scaling-stroke" />
+            </svg>
+          </div>
         </div>
 
         {hub && (
