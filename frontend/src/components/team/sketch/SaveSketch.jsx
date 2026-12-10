@@ -2,6 +2,8 @@ import { memo, useEffect, useId, useRef, useState } from 'react';
 import { Check, Loader2, Save, X } from 'lucide-react';
 import { SAVED_TEAM_NAME_MAX, describeSavedTeamError } from '../../../utils/savedTeams';
 import { TOOL_BUTTON_CLASS } from './shared';
+import { BenchIcon } from '../../BirthdayIcons';
+import { BENCH_MESSAGE, useBirthdayTheme } from '../../../theme/birthday';
 
 const toolButton = TOOL_BUTTON_CLASS;
 
@@ -10,6 +12,7 @@ const toolButton = TOOL_BUTTON_CLASS;
  * do builder. Sem conta, o botão fica desativado e diz por quê. `onSave(name)` rejeita com o erro do banco.
  */
 function SaveSketch({ defaultName, canSave, disabled, onSave }) {
+  const birthday = useBirthdayTheme();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(defaultName);
   const [status, setStatus] = useState({ state: 'idle' });
@@ -52,8 +55,9 @@ function SaveSketch({ defaultName, canSave, disabled, onSave }) {
       <>
         {status.state === 'saved' && (
           <span role="status" className="inline-flex items-center gap-1 font-reading text-xs text-olive-deep">
-            <Check className="h-3.5 w-3.5" aria-hidden="true" />
-            Salvo em Meus times
+            {/* No aniversário, o banco do Hollow Knight. */}
+            {birthday ? <BenchIcon className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+            {birthday ? BENCH_MESSAGE : 'Salvo em Meus times'}
           </span>
         )}
         <button

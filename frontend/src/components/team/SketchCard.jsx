@@ -15,6 +15,8 @@ import { setLine } from '../../utils/sketchExplain';
 import { fixesForSlot, checksOf, pickFix, worstThreat } from '../../utils/sketchEdit';
 import { ROLE_LABELS } from '../../utils/teamRoles';
 import { formatPercent } from '../../utils/formatPercent';
+import { CheckeredFlagIcon } from '../BirthdayIcons';
+import { BOX_MESSAGE, isBirthdayTheme } from '../../theme/birthday';
 
 /** Por quanto tempo o retorno da última edição (deltas e pulso na grade) fica visível. */
 const FEEDBACK_MS = 4000;
@@ -192,6 +194,13 @@ function SketchCard({
   const [swapSlot, setSwapSlot] = useState(null);
   const [fix, setFix] = useState({ status: 'idle' });
   const [notice, setNotice] = useState(null);
+  // "Box, box!" (Leclerc) por alguns segundos depois de uma troca, só no aniversário.
+  const [boxCall, setBoxCall] = useState(0);
+  useEffect(() => {
+    if (!boxCall) return undefined;
+    const timer = setTimeout(() => setBoxCall(0), 2600);
+    return () => clearTimeout(timer);
+  }, [boxCall]);
   const [feedback, setFeedback] = useState(null);
 
   // Retorno da última edição: deltas perto das notas e pulso nas ameaças que mudaram, por ~4 s.
@@ -211,6 +220,7 @@ function SketchCard({
     setFix({ status: 'idle' });
     setNotice(null);
     onEdit(index, { type: 'swap', slotIndex: option.slotIndex, member: option.member });
+    if (isBirthdayTheme()) setBoxCall(Date.now());
     focusSlot(option.slotIndex);
   }, [index, onEdit]);
 
@@ -312,6 +322,12 @@ function SketchCard({
             onClose={() => setFix({ status: 'idle' })}
           />
         </div>
+      )}
+      {boxCall > 0 && (
+        <p role="status" className="mt-2 flex items-center gap-1.5 font-reading text-xs text-ink-soft">
+          <CheckeredFlagIcon className="h-4 w-4 text-ink" />
+          {BOX_MESSAGE}
+        </p>
       )}
       {notice && <p role="status" className="mt-2 rounded-md border border-danger/30 bg-danger/5 p-2.5 font-reading text-xs text-smeargle-text">{notice}</p>}
 

@@ -8,7 +8,7 @@ import { LearnersRow } from './LearnersToggle';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import ShowMoreButton from '../ShowMoreButton';
 import { useIncrementalList } from '../../hooks/useIncrementalList';
-import { CELL, HEAD, MOVE_NAME_BUTTON, ROW } from './moveTableStyles';
+import { CELL, CLICKABLE_ROW, HEAD, ROW, ROW_NAME_BUTTON, rowClick } from './moveTableStyles';
 import EmptyState from '../EmptyState';
 import { MOVE_FLAG_LABELS, TARGET_LABELS } from '../../utils/moveFilters';
 import { moveName } from '../../utils/moveNames';
@@ -47,9 +47,9 @@ const MoveRow = memo(function MoveRow({ move, description, open, onToggle, onSel
   const effectId = `efeito-${slug}`;
   return (
     <>
-      <tr className={`${ROW} ${open ? 'bg-olive/10' : ''}`}>
+      <tr onClick={rowClick(() => onSelectMove(slug))} className={`${ROW} ${CLICKABLE_ROW} ${open ? 'bg-olive/10' : ''}`}>
         <td className={`${CELL} whitespace-nowrap`}>
-          <button type="button" onClick={() => onSelectMove(slug)} className={`${MOVE_NAME_BUTTON} text-left`}>
+          <button type="button" onClick={() => onSelectMove(slug)} className={ROW_NAME_BUTTON}>
             {moveName(slug)}
           </button>
         </td>

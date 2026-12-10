@@ -441,6 +441,9 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
   const current = allRows.find((row) => row.side === selected.side && row.slotIndex === selected.slot) ?? allRows[0];
   const detail = current && {
     ...current,
+    // Golpe de Água na chuva: o "Must be the water" do Leclerc no tema de aniversário (DamageResult).
+    rainWater: ['rain', 'heavy-rain'].includes(battleField.weather)
+      && battleTypeOf(current.move, sideStates[current.side].combatant, battleField) === 'water',
     attackerName: shownPokemon(sides[current.side], battles[current.side]).name,
     defenderName: shownPokemon(sides[1 - current.side], battles[1 - current.side]).name,
   };

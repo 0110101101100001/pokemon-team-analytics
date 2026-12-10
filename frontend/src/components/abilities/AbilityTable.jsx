@@ -2,7 +2,7 @@ import { memo } from 'react';
 import ShowMoreButton from '../ShowMoreButton';
 import { LearnersRow, LearnersToggle } from '../moves/LearnersToggle';
 import { useIncrementalList } from '../../hooks/useIncrementalList';
-import { CELL, HEAD, MOVE_NAME_BUTTON, ROW } from '../moves/moveTableStyles';
+import { CELL, CLICKABLE_ROW, HEAD, ROW, ROW_NAME_BUTTON, rowClick } from '../moves/moveTableStyles';
 import { formatSlug } from '../../utils/filters';
 import EmptyState from '../EmptyState';
 import { categoryLabel } from '../../data/abilityCategories';
@@ -27,9 +27,9 @@ const AbilityRow = memo(function AbilityRow({ ability, translated, open, onToggl
   const panelId = holdersPanelId(slug);
   return (
     <>
-      <tr className={`${ROW} ${open ? 'bg-olive/10' : ''}`}>
+      <tr onClick={rowClick(() => onSelectAbility(slug))} className={`${ROW} ${CLICKABLE_ROW} ${open ? 'bg-olive/10' : ''}`}>
         <td className={`${CELL} whitespace-nowrap`}>
-          <button type="button" onClick={() => onSelectAbility(slug)} className={MOVE_NAME_BUTTON}>
+          <button type="button" onClick={() => onSelectAbility(slug)} className={ROW_NAME_BUTTON}>
             {formatSlug(slug)}
           </button>
           {categories.length > 0 && (

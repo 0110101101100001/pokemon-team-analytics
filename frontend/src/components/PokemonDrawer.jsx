@@ -51,6 +51,8 @@ import { useEffectTranslation } from '../hooks/useEffectTranslation';
 import { useAccurateHeight, useHeightMode } from '../hooks/useHeightMode';
 import { spriteStyleFor, useDataSaver } from '../hooks/useDataSaver';
 import { useActiveTheme } from '../theme/activeTheme';
+import { BIRTHDAY_NOTE, BIRTHDAY_SPECIES, HUNTER_NOTE, SHEET_QUOTES, useBirthdayTheme } from '../theme/birthday';
+import { KnightMaskIcon, SheetQuote } from './BirthdayIcons';
 import { isGifUrl, useFirstFrame, useReducedMotion } from '../hooks/useReducedMotion';
 import EffectTranslationToggle from './EffectTranslationToggle';
 import { RecordCloseButton, RecordNav } from './layout/RecordModal';
@@ -670,6 +672,10 @@ export default function PokemonDrawer({
   // As estatísticas são buscadas pelo nome exato da variedade na Smogon ("Urshifu-Rapid-Strike").
   // Uma forma sem nome próprio na Smogon fica sem dados; nunca recebe os da espécie base.
   const speciesName = species?.name ?? detail?.species?.name;
+  // Aniversário: a fala da espécie (SHEET_QUOTES) e, no Heracross, o Diário do Caçador (Hollow Knight).
+  const birthday = useBirthdayTheme();
+  const sheetQuote = birthday ? SHEET_QUOTES[speciesName] : null;
+  const birthdayStar = birthday && speciesName === BIRTHDAY_SPECIES;
   const variety = useMemo(
     () => ({ name: currentFormName, species: speciesName, isForm: currentFormName !== baseFormName }),
     [currentFormName, speciesName, baseFormName],
@@ -978,6 +984,12 @@ export default function PokemonDrawer({
                   Forma alternativa
                 </>
               )}
+              {birthdayStar && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-semibold text-ink">{BIRTHDAY_NOTE}</span>
+                </>
+              )}
             </p>
             {/* Nome à esquerda e as ações à direita na mesma linha, centradas na altura do nome. */}
             <div className="flex items-center gap-3">
@@ -1032,6 +1044,15 @@ export default function PokemonDrawer({
             </div>
             {/* O indicador saiu dos cards da Pokédex: aqui fica a nota, só quando não há estatísticas. */}
             {smogonListed === false && <p className="mt-1.5 font-reading text-xs text-umber">Sem estatísticas de uso na Smogon</p>}
+            {sheetQuote && <SheetQuote quote={sheetQuote} />}
+            {birthdayStar && (
+              <div className="mt-2 flex max-w-xl items-center gap-2.5">
+                <KnightMaskIcon className="h-6 w-6 shrink-0" />
+                <p className="font-reading text-sm italic leading-snug text-ink-soft">
+                  <span className="font-semibold not-italic text-ink">Diário do Caçador:</span> {HUNTER_NOTE}
+                </p>
+              </div>
+            )}
           </div>
 
         </div>

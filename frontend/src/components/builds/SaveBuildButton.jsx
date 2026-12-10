@@ -5,6 +5,7 @@ import { useAppActions } from './appActions';
 import { useModalBehavior } from '../../hooks/useModalBehavior';
 import { insertBuild, isBuildLimitError } from '../../services/userBuilds';
 import { BUILD_NAME_MAX, defaultBuildName, validateBuild } from '../../utils/builds';
+import { COMMIT_MESSAGE, isBirthdayTheme } from '../../theme/birthday';
 
 /** Mini-modal com o nome da build. Fica acima da ficha e das configurações (z-[80]). */
 function SaveBuildDialog({ build, userId, onClose, notify }) {
@@ -24,7 +25,9 @@ function SaveBuildDialog({ build, userId, onClose, notify }) {
     setError(null);
     try {
       await insertBuild(userId, trimmed, build);
-      notify('Build salva');
+      // No aniversário, a build sai como um commit.
+      if (isBirthdayTheme()) notify(COMMIT_MESSAGE, { flavor: 'commit' });
+      else notify('Build salva');
       onClose();
     } catch (saveError) {
       console.warn('Build não salva:', saveError);

@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { fxFor, partyThemeFor } from '../theme/themes';
 import { useActiveTheme } from '../theme/activeTheme';
@@ -537,99 +537,6 @@ function Fog() {
 
 // ---------- Aniversário (aniversario) ----------
 
-// Velas de alma em pé na borda de baixo do header; no celular, 3.
-const CANDLES = [
-  { left: 10, flicker: 1.6, delay: 0 },
-  { left: 30, flicker: 1.9, delay: -0.7 },
-  { left: 52, flicker: 1.4, delay: -1.1 },
-  { left: 72, flicker: 1.8, delay: -0.4 },
-  { left: 90, flicker: 1.5, delay: -0.9 },
-];
-const MOBILE_CANDLES = new Set([10, 52, 90]);
-
-const CANDLE_MARGIN = 10;
-const CANDLE_GAP = 28; // duas velas nunca mais perto que isto
-
-/**
- * Vãos livres na altura das velas (13px acima e 12px abaixo da borda do encaixe): fora de qualquer coisa clicável ou
- * de leitura do header que cruze essa faixa, na linha de cima (logo, menu) ou na de baixo (busca, filtros).
- */
-function candleSpans(slot) {
-  const bar = slot.getBoundingClientRect();
-  const header = slot.closest('header') ?? slot.parentElement;
-  const top = bar.top - 16;
-  const bottom = bar.top + 14;
-  const blocks = [...header.querySelectorAll('.header-brand, .header-actions > *, a, button, input, select, img, [role="tab"]')]
-    .filter((node) => !node.closest('.fx-root'))
-    .map((node) => node.getBoundingClientRect())
-    .filter((box) => box.width > 0 && box.bottom > top && box.top < bottom)
-    .map((box) => [box.left - bar.left - CANDLE_MARGIN, box.right - bar.left + CANDLE_MARGIN])
-    .sort((a, b) => a[0] - b[0]);
-  const spans = [];
-  let cursor = 0;
-  for (const [start, end] of blocks) {
-    if (start > cursor) spans.push([cursor, start]);
-    cursor = Math.max(cursor, end);
-  }
-  if (bar.width > cursor) spans.push([cursor, bar.width]);
-  return spans;
-}
-
-/** O ponto livre (fora da logo, do menu e dos botões) mais perto de `x`, em px; null sem vão nenhum. */
-function nearestFree(spans, x) {
-  let best = null;
-  for (const [start, end] of spans) {
-    const lo = start + 4;
-    const hi = end - 4;
-    if (hi < lo) continue;
-    const point = Math.min(Math.max(x, lo), hi);
-    if (best === null || Math.abs(point - x) < Math.abs(best - x)) best = point;
-  }
-  return best;
-}
-
-/**
- * As velas miram as posições do brief (10%, 30%, 52%, 72% e 90%) e escorregam para o vão livre mais perto, para não
- * ficar em cima da logo, do menu, da busca ou dos botões. Duas que caírem perto demais viram uma; sem vão, nenhuma.
- */
-function Candles({ mobile }) {
-  const anchor = useRef(null);
-  // Antes de medir (e sem DOM), as posições do brief em %.
-  const [lefts, setLefts] = useState(null);
-  const targets = useMemo(() => CANDLES.filter((candle) => !mobile || MOBILE_CANDLES.has(candle.left)), [mobile]);
-  useLayoutEffect(() => {
-    const slot = anchor.current?.closest('[data-fx-slot]');
-    if (!slot) return undefined;
-    const place = () => {
-      const spans = candleSpans(slot);
-      const width = slot.getBoundingClientRect().width;
-      const placed = [];
-      setLefts(targets.map((candle) => {
-        const point = nearestFree(spans, (candle.left / 100) * width);
-        if (point === null || placed.some((other) => Math.abs(other - point) < CANDLE_GAP)) return null;
-        placed.push(point);
-        return point;
-      }));
-    };
-    place();
-    const observer = new ResizeObserver(place);
-    observer.observe(slot);
-    return () => observer.disconnect();
-  }, [targets]);
-  return (
-    <>
-      <span ref={anchor} hidden />
-      {targets.map((candle, index) => (lefts && lefts[index] == null ? null : (
-        <span key={candle.left} className="fx-candle" style={{ left: lefts ? `${Math.round(lefts[index])}px` : `${candle.left}%` }}>
-          <span className="fx-candle-halo" style={{ animationDuration: `${candle.flicker * 1.7}s`, animationDelay: `${candle.delay}s` }} />
-          <span className="fx-candle-flame" style={{ animationDuration: `${candle.flicker}s`, animationDelay: `${candle.delay}s` }} />
-          <span className="fx-candle-wax" />
-        </span>
-      )))}
-    </>
-  );
-}
-
 /**
  * Partículas de luz (subindo) ou poeira (caindo): um elemento por grão, em um trajeto só (sobe ou desce com deriva
  * lateral e opacidade no próprio keyframe), para caber no orçamento de animação.
@@ -639,7 +546,7 @@ function Motes({ count, seed, kind, duration }) {
     const random = seeded(seed);
     return Array.from({ length: count }, (_, index) => {
       const time = between(random, ...duration);
-      const size = kind === 'light' ? between(random, 2, 4) : between(random, 1, 2);
+      const size = kind === 'dust' ? between(random, 1, 2) : between(random, 2, 4);
       return {
         key: index,
         left: `${between(random, 0, 100).toFixed(2)}%`,
@@ -653,7 +560,7 @@ function Motes({ count, seed, kind, duration }) {
   return motes.map((mote) => (
     <span
       key={mote.key}
-      className={kind === 'light' ? 'fx-mote' : 'fx-dust'}
+      className={{ light: 'fx-mote', dust: 'fx-dust', lumafly: 'fx-mote fx-lumafly' }[kind]}
       style={{ left: mote.left, width: mote.size, height: mote.size, '--drift': mote.drift, animationDuration: mote.time, animationDelay: mote.delay }}
     />
   ));
@@ -664,8 +571,8 @@ const DUST_TIME = [25, 40];
 const RIBBON_MS = 6000;
 
 /**
- * Só no dia de festa: um enfeite desce logo abaixo do header por 6s e sobe (a faixa "Parabéns" no aniversário, a
- * fileira de corações nos Dias dos Namorados). Uma vez por sessão, fixo (não empurra a página). Com movimento
+ * Só no dia de festa: um enfeite desce logo abaixo do header por 6s e sobe (a fileira de corações nos Dias dos
+ * Namorados). Uma vez por sessão, fixo (não empurra a página). Com movimento
  * reduzido, aparece parado e some sem animação.
  */
 function PartyBanner({ reduced, storageKey, children }) {
@@ -892,12 +799,13 @@ export function fxParts(fx, { width, reduced, lite = false }) {
     // A troca dos sprites e o tremor da logo são CSS sobre o <html> marcado (ThemeFx); aqui, só a neblina.
     page = <Fog />;
   } else if (fx === 'aniversario') {
-    edge.push(<Candles key="candles" mobile={mobile} />);
     if (!reduced) {
       inside.push(<Motes key="motes" kind="light" count={many(6)} seed={101} duration={LIGHT_TIME} />);
+      // Algumas luzes da página são lumimoscas (Hollow Knight): corpo e asas, subindo como as outras.
       page = (
         <>
-          <Motes kind="light" count={many(18)} seed={103} duration={LIGHT_TIME} />
+          <Motes kind="light" count={many(14)} seed={103} duration={LIGHT_TIME} />
+          <Motes kind="lumafly" count={many(4)} seed={109} duration={LIGHT_TIME} />
           <Motes kind="dust" count={many(12)} seed={107} duration={DUST_TIME} />
         </>
       );
@@ -1002,9 +910,6 @@ function ThemeFx() {
   return (
     <>
       <FxParts fx={fx} slots={slots} width={width} reduced={reduced} />
-      {fx === 'aniversario' && party === 'heracross' && (
-        <PartyBanner reduced={reduced} storageKey="smearglepedia-parabens"><span className="fx-ribbon">Parabéns</span></PartyBanner>
-      )}
       {fx === 'namorados' && party === 'maushold' && (
         <PartyBanner reduced={reduced} storageKey="smearglepedia-coracoes"><HeartGarland /></PartyBanner>
       )}

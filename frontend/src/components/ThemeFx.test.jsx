@@ -142,20 +142,19 @@ describe('ThemeFx', () => {
     expect(fxCss).toContain('sprites/pokemon/571.png');
   });
 
-  it('aniversário: 5 velas, 6 luzes no header, 18 na página e 12 grãos de poeira; no celular, 3 velas e a metade', () => {
+  it('aniversário: 6 luzes no header, 18 na página (4 delas lumimoscas) e 12 grãos de poeira, sem velas; no celular, a metade', () => {
     const desktop = markup('aniversario', { width: 1280, reduced: false });
-    expect(count(desktop, 'fx-candle')).toBe(5);
+    expect(count(desktop, 'fx-candle')).toBe(0);
     expect(count(desktop, 'fx-mote')).toBe(6 + 18);
+    expect(count(desktop, 'fx-lumafly')).toBe(4);
     expect(count(desktop, 'fx-dust')).toBe(12);
-    // Orçamento: chama e halo por vela, um elemento por grão.
-    expect(5 * 2 + 6 + 18 + 12).toBeLessThanOrEqual(46);
+    // Orçamento: um elemento por grão.
+    expect(6 + 18 + 12).toBeLessThanOrEqual(46);
     const phone = markup('aniversario', { width: 412, reduced: false });
-    expect(count(phone, 'fx-candle')).toBe(3);
     expect(count(phone, 'fx-mote')).toBe(3 + 9);
     expect(count(phone, 'fx-dust')).toBe(6);
     const reduced = markup('aniversario', { width: 1280, reduced: true });
     expect(count(reduced, 'fx-mote') + count(reduced, 'fx-dust')).toBe(0);
-    expect(count(reduced, 'fx-candle')).toBe(5);
   });
 
   it('namorados: 8 corações no header, 16 na página e o ratinho (≥1024px); no celular, a metade e sem ratinho', () => {
@@ -194,7 +193,7 @@ describe('ThemeFx', () => {
   it('aparelho fraco: metade das partículas (e um quarto no celular)', () => {
     expect(count(markup('natal', { width: 1280, reduced: false, lite: true }), 'fx-flake')).toBe(7 + 14);
     expect(count(markup('primavera', { width: 412, reduced: false, lite: true }), 'fx-petal')).toBe(3 + 5);
-    expect(count(markup('aniversario', { width: 1280, reduced: false, lite: true }), 'fx-candle')).toBe(5);
+    expect(count(markup('aniversario', { width: 1280, reduced: false, lite: true }), 'fx-dust')).toBe(6);
   });
 
   it('aparelho fraco: até 4 núcleos, até 4 GB ou economia de dados', () => {

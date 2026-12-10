@@ -4,6 +4,7 @@ import { formatSlug } from '../../utils/filters';
 import { barTone } from './BattleScoreboard';
 import { usePreferences } from '../../preferences/usePreferences';
 import { moveName } from '../../utils/moveNames';
+import { GOTCHA_KO, WATER_MESSAGE, useBirthdayTheme } from '../../theme/birthday';
 
 const effectLabel = (multiplier) => {
   if (multiplier > 1) return `super efetivo ×${multiplier}`;
@@ -18,6 +19,7 @@ const share = (value, hp) => `${Math.min((value / hp) * 100, 100)}%`;
 /** Detalhe do golpe escolhido: faixa de dano, percentual do HP, veredito de nocaute e os 16 resultados. */
 function DamageResult({ entry, hint }) {
   const inPoints = usePreferences().values.damage_display === 'hp';
+  const birthday = useBirthdayTheme();
   if (!entry) {
     // Sem os dois Pokémon o painel do turno já diz o que falta: nada de um card só com a mesma frase.
     if (!hint) return null;
@@ -28,7 +30,7 @@ function DamageResult({ entry, hint }) {
     );
   }
 
-  const { attackerName, defenderName, move, result, ko } = entry;
+  const { attackerName, defenderName, move, result, ko, rainWater } = entry;
   const { rolls, extraRolls, hits, min, max, hp, typeMultiplier, stabMultiplier = 1, crit, reason, variablePower } = result;
 
   return (
@@ -62,7 +64,8 @@ function DamageResult({ entry, hint }) {
               </>
             )}
           </div>
-          <p className="mt-1 font-serif text-base font-bold text-ink">{ko.text}</p>
+          {/* Aniversário: o OHKO garantido vira o "Gotcha!" do Jaden (Yu-Gi-Oh! GX). */}
+          <p className="mt-1 font-serif text-base font-bold text-ink">{birthday && ko.text === 'OHKO garantido.' ? GOTCHA_KO : ko.text}</p>
           <p className="font-reading text-xs text-smeargle-textDim">
             {variablePower && `Poder ${variablePower.power} (${variablePower.note}) · `}
             {variablePower ? effectLabel(typeMultiplier) : capitalize(effectLabel(typeMultiplier))}{stabMultiplier > 1 ? ` · STAB ×${String(stabMultiplier).replace('.', ',')}` : ''}{hits > 1 ? ` · ${hits} acertos` : ''}{extraRolls ? ' · Parental Bond (2º acerto ×0,25)' : ''}
@@ -73,6 +76,13 @@ function DamageResult({ entry, hint }) {
             <span className="absolute inset-y-0 right-0 bg-danger/25 [background-image:repeating-linear-gradient(135deg,transparent_0_4px,color-mix(in_srgb,var(--danger)_45%,transparent)_4px_7px)]" style={{ width: share(max, hp) }} />
             <span className="absolute inset-y-0 right-0 bg-vermilion-deep" style={{ width: share(min, hp) }} />
           </div>
+          {/* Aniversário (Leclerc): o mínimo é o "Plano B"; na chuva, o golpe de Água ganha o "Must be the water". */}
+          {birthday && (
+            <p className="mt-1 font-reading text-xs text-smeargle-textDim">
+              <span className="font-semibold text-ink">Plano A:</span> {damagePercent(max, hp)}% · <span className="font-semibold text-ink">Plano B:</span> {damagePercent(min, hp)}%
+              {rainWater && <span className="ml-2 italic">{WATER_MESSAGE}</span>}
+            </p>
+          )}
 
           <details className="mt-2">
             <summary className="cursor-pointer font-hand text-base leading-none text-umber focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt">

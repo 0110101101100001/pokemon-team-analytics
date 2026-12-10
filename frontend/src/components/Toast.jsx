@@ -1,13 +1,19 @@
 import { memo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Info, X } from 'lucide-react';
+import { Check, GitCommitHorizontal, Info, X } from 'lucide-react';
+import { BenchIcon, ChestIcon } from './BirthdayIcons';
 
 const DURATION_MS = 3200;
+
+// Avisos do tema de aniversário (theme/birthday.js): o ícone da referência no lugar do ✓ ou do i.
+const CommitIcon = ({ className }) => <GitCommitHorizontal className={className} aria-hidden="true" />;
+const FLAVOR_ICONS = { bench: BenchIcon, chest: ChestIcon, commit: CommitIcon };
 
 /**
  * Aviso rápido no pé da tela, por cima até da ficha: confirma uma ação (entrou no time, foi para a comparação)
  * e pode oferecer o passo seguinte (`action`: { label, onClick } ou { label, href }). Some sozinho.
- * `toast`: { id, message, tone: 'success' | 'info', action } ou null.
+ * `toast`: { id, message, tone: 'success' | 'info', action, flavor } ou null. `flavor` (bench, chest, commit): o aviso
+ * de uma referência do tema de aniversário, com o ícone dela.
  */
 function Toast({ toast, onDismiss }) {
   useEffect(() => {
@@ -16,6 +22,7 @@ function Toast({ toast, onDismiss }) {
     return () => clearTimeout(timer);
   }, [toast, onDismiss]);
 
+  const FlavorIcon = FLAVOR_ICONS[toast?.flavor];
   const Icon = toast?.tone === 'info' ? Info : Check;
   const { action } = toast ?? {};
   const runAction = () => {
@@ -28,9 +35,12 @@ function Toast({ toast, onDismiss }) {
       {toast && (
         <div
           key={toast.id}
+          data-flavor={toast.flavor}
           className="pointer-events-auto flex max-w-md items-center gap-2.5 rounded-sm border-[1.5px] border-ink bg-paper py-2 pl-3 pr-1.5 font-reading text-sm text-ink shadow-hard animate-bubble-pop motion-reduce:animate-none"
         >
-          <Icon className={`h-4 w-4 shrink-0 ${toast.tone === 'info' ? 'text-umber' : 'text-olive-ink'}`} aria-hidden="true" />
+          {FlavorIcon
+            ? <FlavorIcon className="h-4 w-4 shrink-0 text-ink" />
+            : <Icon className={`h-4 w-4 shrink-0 ${toast.tone === 'info' ? 'text-umber' : 'text-olive-ink'}`} aria-hidden="true" />}
           <span className="min-w-0">{toast.message}</span>
           {action && (action.href ? (
             <a href={action.href} onClick={onDismiss} className="shrink-0 rounded-sm px-2 py-1 font-semibold text-vermilion underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt">

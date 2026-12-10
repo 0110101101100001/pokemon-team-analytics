@@ -4,7 +4,7 @@ import PokemonTypeBadge from '../PokemonTypeBadge';
 import ShowMoreButton from '../ShowMoreButton';
 import { useIncrementalList } from '../../hooks/useIncrementalList';
 import { CONTEST_CATEGORIES } from '../../utils/contests';
-import { CELL, HEAD, MOVE_NAME_BUTTON, ROW } from './moveTableStyles';
+import { CELL, CLICKABLE_ROW, HEAD, MOVE_NAME_BUTTON, ROW, ROW_NAME_BUTTON, rowClick } from './moveTableStyles';
 import EmptyState from '../EmptyState';
 import { moveName } from '../../utils/moveNames';
 
@@ -68,9 +68,9 @@ const ContestRow = memo(function ContestRow({ move, open, onToggle, onSelectMove
   const panelId = combosPanelId(move.slug);
   return (
     <>
-      <tr className={`${ROW} align-top ${open ? 'bg-olive/10' : ''}`}>
+      <tr onClick={rowClick(() => onSelectMove(move.slug))} className={`${ROW} ${CLICKABLE_ROW} align-top ${open ? 'bg-olive/10' : ''}`}>
         <td className={CELL}>
-          <button type="button" onClick={() => onSelectMove(move.slug)} className={MOVE_NAME_BUTTON}>{moveName(move.slug)}</button>
+          <button type="button" onClick={() => onSelectMove(move.slug)} className={ROW_NAME_BUTTON}>{moveName(move.slug)}</button>
           <span className="mt-1 block sm:hidden">{move.type && <PokemonTypeBadge type={move.type} />}</span>
         </td>
         <td className={`${CELL} max-sm:hidden`}>{move.type && <PokemonTypeBadge type={move.type} />}</td>

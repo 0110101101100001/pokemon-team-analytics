@@ -20,6 +20,7 @@ import { buildFromSet, speciesName } from '../../utils/builds';
 import { useTypeNames } from '../../i18n/typeLanguage';
 import { useDataSaver } from '../../hooks/useDataSaver';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { CHECKING_MESSAGE, useBirthdayTheme } from '../../theme/birthday';
 
 const SELECT = 'paper-field h-9 min-w-0 cursor-pointer px-2 text-[13px]';
 const MAX_STAGE = BOOST_STAGES[0];
@@ -127,6 +128,7 @@ function LevelInput({ level, onChange }) {
  * os estágios de cada atributo, os quatro golpes e, recolhidos, natureza, EVs e IVs.
  */
 function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMove, moveTypes, ownTypes, hpPreview, ability, speed, faster, airborne, pool, teams, loggedIn, teamsOpen, userId = null, onLoadBuild, onLoadReserveBuild, extraSource, planned, inBattle, onBring, onAddReserve, onRemoveReserve, onChange, onMoveChange, onPick, onLogin, className = '' }) {
+  const birthday = useBirthdayTheme();
   const { language: typeLanguage, typeLabel } = useTypeNames();
   const { pokemon, set, boosts } = side;
   // Tipo Tera escolhido; lados antigos só tinham `tera` (o ativo).
@@ -178,6 +180,10 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
               <p className="flex items-center gap-2 truncate font-serif text-xl font-black tracking-tight text-ink">
                 {formatSlug(side.form || pokemon.name)}
                 {battle.status === 'loading' && <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-umber" aria-label="carregando atributos" />}
+                {/* Aniversário: a estratégia da Ferrari enquanto os atributos carregam. */}
+                {battle.status === 'loading' && birthday && (
+                  <span className="font-reading text-xs font-normal italic tracking-normal text-ink-soft">{CHECKING_MESSAGE}</span>
+                )}
               </p>
               <div className="mt-1 flex flex-wrap items-center gap-1">
                 {shownTypes.map((type) => (

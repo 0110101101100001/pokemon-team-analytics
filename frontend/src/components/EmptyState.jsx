@@ -1,6 +1,7 @@
 import { memo, useState } from 'react';
 import { SPRITES_BASE, spriteRawUrl } from '../services/sprites';
 import { stateCopy } from '../copy/states';
+import { DEATH_TITLE, NOT_FOUND_TITLE, PRECEPT_STATES, randomPrecept, useBirthdayTheme } from '../theme/birthday';
 
 const SMEARGLE_ID = 235;
 const SHOWDOWN_GIF = `${SPRITES_BASE}/pokemon/other/showdown/${SMEARGLE_ID}.gif`;
@@ -60,11 +61,33 @@ function Illustration() {
 function EmptyState({ copy = 'pokedexSearch', values, action, role = 'status', className = 'py-16', titleAs: Title = 'p', children }) {
   const text = stateCopy(copy, values);
   const label = action?.label ?? text.action;
+  // Aniversário: o texto troca pela referência, sem somar frases. No erro de rede, o "VOCÊ MORREU" do Dark Souls no
+  // lugar do título; na 404, o "funciona na minha máquina"; nas buscas vazias, um preceito do Zote (Hollow Knight) no
+  // lugar da dica, sorteado uma vez por estado montado.
+  const birthday = useBirthdayTheme();
+  const [precept] = useState(() => randomPrecept());
+  const died = birthday && copy === 'networkError';
+  const showPrecept = birthday && PRECEPT_STATES.has(copy);
+  const title = birthday && copy === 'notFound' ? NOT_FOUND_TITLE : text.title;
   return (
     <div role={role} className={`col-span-full flex flex-col items-center justify-center text-center ${className}`}>
-      <Illustration />
-      <Title className="mt-4 font-serif text-xl font-bold leading-tight text-ink">{text.title}</Title>
-      {text.description && <p className="mt-1.5 max-w-sm font-reading text-sm text-ink-soft">{text.description}</p>}
+      {died ? (
+        <Title className="you-died w-full py-4 font-serif text-4xl font-normal uppercase tracking-[0.25em] sm:text-5xl">
+          {DEATH_TITLE}
+        </Title>
+      ) : (
+        <>
+          <Illustration />
+          <Title className="mt-4 font-serif text-xl font-bold leading-tight text-ink">{title}</Title>
+        </>
+      )}
+      {showPrecept ? (
+        <p className="mt-1.5 max-w-sm font-reading text-sm italic text-ink-soft">
+          <span className="font-semibold not-italic text-ink">Preceito {precept.number} do Zote:</span> {precept.text}
+        </p>
+      ) : (
+        text.description && <p className="mt-1.5 max-w-sm font-reading text-sm text-ink-soft">{text.description}</p>
+      )}
       {action && label && (action.href
         ? <a href={action.href} className="btn-action mt-5">{label}</a>
         : <button type="button" onClick={action.onClick} className="btn-action mt-5">{label}</button>)}

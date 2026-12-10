@@ -8,6 +8,8 @@ import { useGridSprite } from '../hooks/useGridSprite';
 import { useSpriteSource } from '../hooks/useSpriteSource';
 import { cachedSpriteBounds, measureSpriteBounds, spriteScale } from '../utils/spriteFit';
 import { blobStyle } from '../utils/blob';
+import { CardReference, CheckeredFlagIcon, KnightMaskIcon } from './BirthdayIcons';
+import { BIRTHDAY_ID, CARD_REFS, RACE_NUMBER_ID } from '../theme/birthday';
 
 // Tinta da segunda passada da impressão fora de registro (hover do card, index.css): o token do tipo no tema.
 const risoStyles = new Map();
@@ -127,16 +129,30 @@ function PokemonCard({
   onToggleFavorite,
   onToggleCompare,
   onToggleRegistered,
+  pole = false,
 }) {
   const gridSprite = useGridSprite();
   const name = displayName(pokemon);
   const tablet = useSyncExternalStore(subscribeTablet, readTablet, () => false);
   // Com o modo Pokédex ligado (`registered` booleano), quem não está registrado aparece a lápis.
   const sketched = registered === false;
+  // Aniversário: o enfeite de referência deste Pokémon, se tiver (só o CSS do tema mostra).
+  const cardRef = CARD_REFS[id];
   const compareDisabled = compareFull && !isCompared;
 
   return (
-    <article data-selected={isSelected} data-sketched={sketched || undefined} data-card-index={index} className="print-card select-none p-2 sm:p-4 lg:p-3">
+    <article
+      data-selected={isSelected}
+      data-sketched={sketched || undefined}
+      data-card-index={index}
+      // Aniversário (theme/birthday.js): o nº 16 do Leclerc no Pidgey, a bandeira da pole e a máscara do Cavaleiro no
+      // Heracross. Só o CSS do tema os mostra.
+      data-race-number={id === RACE_NUMBER_ID || undefined}
+      data-birthday-star={id === BIRTHDAY_ID || undefined}
+      className="print-card select-none p-2 sm:p-4 lg:p-3"
+    >
+      {pole && <CheckeredFlagIcon className="pole-flag" />}
+      {id === BIRTHDAY_ID && <KnightMaskIcon className="star-mask" />}
       {/*
         O card inteiro abre a ficha por este botão, esticado sobre ele. Favorito e comparar ficam acima (z-20) como irmãos,
         e não dentro: controle interativo aninhado em outro é HTML inválido e confunde leitores de tela.
@@ -172,7 +188,10 @@ function PokemonCard({
 
       {/* Linha de cima com 40px: as áreas de toque dos botões (40 × 40) entram sem mudar a altura do card. */}
       <div className="-mx-1 -mt-1 flex h-11 items-center justify-between gap-1 pl-1.5 sm:-mx-1.5 sm:-mt-1.5 sm:h-10 lg:h-9">
-        <span className={`card-number whitespace-nowrap font-reading text-xs font-semibold text-ink-soft tabular-nums ${selecting ? 'invisible' : ''}`}>
+        <span
+          data-alt-number={cardRef?.number}
+          data-alt-tone={cardRef?.tone}
+          className={`card-number race-number-host whitespace-nowrap font-reading text-xs font-semibold text-ink-soft tabular-nums ${selecting ? 'invisible' : ''}`}>
           Nº {String(number).padStart(4, '0')}
         </span>
         <div className="flex items-center">
@@ -189,9 +208,14 @@ function PokemonCard({
         z-20 sobre o botão esticado do card, para o botão da dex ser clicável (o isolate da mancha prende o z-index aqui
         dentro); pointer-events-none deixa o clique no sprite passar para o botão que abre a ficha.
       */}
-      <div className="illusion-sprite pointer-events-none relative isolate z-20 my-1 flex h-[104px] items-center justify-center sm:h-[150px] lg:my-0 lg:h-[96px]" style={risoStyleFor(types[0] ?? 'normal')}>
+      <div
+        data-mimic={cardRef?.mimic || undefined}
+        className="illusion-sprite pointer-events-none relative isolate z-20 my-1 flex h-[104px] items-center justify-center sm:h-[150px] lg:my-0 lg:h-[96px]"
+        style={risoStyleFor(types[0] ?? 'normal')}
+      >
         <span aria-hidden="true" className="blob absolute -z-10 h-[80%] aspect-[1.1]" style={blobStyle(id ?? number, types[0])} />
         <FittedSprite {...gridSprite(id ?? number)} priority={priority} blob={desktop ? DESKTOP_BLOB : tablet ? TABLET_BLOB : PHONE_BLOB} />
+        {cardRef && <CardReference entry={cardRef} />}
         {onToggleRegistered && registered !== null && (
           <DexRegisterButton
             className="pointer-events-auto absolute -bottom-1 -right-1.5"
