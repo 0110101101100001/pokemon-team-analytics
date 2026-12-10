@@ -88,7 +88,7 @@ export const SHEET_QUOTES = {
   // Portal: o bolo.
   alcremie: 'O bolo é uma mentira.',
   // Dark Souls: o Solaire.
-  solrock: 'Louvado seja o Sol!',
+  solrock: 'Praise the sun!',
   // Hollow Knight: a Hornet.
   vespiquen: 'Shaw!',
   // Zelda: as Cucco, com a galinha do Ocarina of Time ao lado.
@@ -139,17 +139,89 @@ export const SHEET_QUOTES = {
   volcarona: 'A luz esquecida volta a brilhar.',
   // Kirby.
   tinkaton: 'O Rei Dedede pediu o martelo de volta.',
+  // Devoradores de Estrelas: o Rocky (rocha com cinco pernas e carapaça), o Astrófago que come o Sol, a Taumoeba que
+  // come o Astrófago e os besouros John, Paul, George e Ringo que levam os dados para casa.
+  dwebble: 'Fist my bump.',
+  crustle: 'Amaze! Amaze! Amaze!',
+  solgaleo: 'O Sol está esfriando. Culpa do Astrófago.',
+  necrozma: 'Nem o Astrófago come tanta luz.',
+  solosis: 'Come Astrófago. Salva o Sol.',
+  duosion: 'Come Astrófago. Salva o Sol.',
+  reuniclus: 'Come Astrófago. Salva o Sol.',
+  vikavolt: 'John, Paul, George e Ringo levam os dados para casa.',
+  // Monster Hunter: o Rathalos que foge para outra área e o Palico.
+  charizard: 'Fugiu para outra área. Rathalos, é você?',
+  espurr: 'Seu Palico está pronto para a caçada.',
+  // O rugido que paralisa, o Diablos na areia, o Kirin, a carne no espeto e o Poogie.
+  exploud: 'Tampa os ouvidos, é rugido de Tigrex.',
+  excadrill: 'Mergulhou na areia igual um Diablos.',
+  zebstrika: 'Um Kirin, só que sem o chifre.',
+  tauros: 'Carne bem passada!',
+  lechonk: 'Faz carinho no Poogie.',
+  // Digimon: a digievolução, o Mundo Digital e os parceiros dos Digiescolhidos.
+  charmander: 'Agumon digivolve para… Charmeleon?',
+  seel: 'O Gomamon mandou um oi.',
+  ledyba: 'Tentomon, o mais esperto do grupo.',
+  oddish: 'A Palmon mandou um oi.',
+  grimer: 'Pelo menos não é um Numemon.',
+  crobat: 'Vamdemon mandou lembranças.',
+  'porygon-z': 'Bem-vindo ao Mundo Digital.',
+  // Homem-Aranha.
+  spinarak: 'Com grandes poderes vêm grandes responsabilidades.',
+  ariados: 'Seu amigão da vizinhança.',
+  galvantula: 'Meu sentido aranha está formigando!',
+  // The Last of Us: o Cordyceps, os esporos, os Vagalumes e as girafas.
+  parasect: 'Cordyceps em estágio avançado.',
+  amoonguss: 'Esporos no ar. Põe a máscara.',
+  volbeat: 'Quando estiver perdido na escuridão, procure a luz.',
+  illumise: 'Quando estiver perdido na escuridão, procure a luz.',
+  girafarig: 'Ei, olha as girafas.',
+  farigiraf: 'Ei, olha as girafas.',
+  // R.E.P.O.: o pato em que não se deve encostar e o valor que cai a cada pancada.
+  psyduck: 'Não encoste no pato.',
+  gholdengo: 'Leva devagar. Se bater, o valor cai.',
+  // PEAK: o Bing Bong.
+  teddiursa: 'Bing Bong!',
+  // Cyberpunk 2077: o Johnny Silverhand, a banda Samurai, o "breathtaking" do Keanu e a ciberpsicose.
+  samurott: 'Acorda, samurai. Temos uma cidade pra queimar.',
+  toxtricity: 'Faria um show com a Samurai.',
+  milotic: 'You’re breathtaking!',
+  genesect: 'Cromado demais. Cuidado com a ciberpsicose.',
+  // Fortnite: o Peely, a banana.
+  tropius: 'Primo do Peely.',
+  // Gamble With Your Friends: a conta e a dívida divididas com os amigos, e a rodada que nunca é a última.
+  gimmighoul: 'A conta é de todo mundo. A dívida também.',
+  chansey: 'Só mais uma rodada. Agora vai.',
+  // Risk of Rain: os Lemurianos, o Fungo Agitado que cura parado e o ursinho dos Tempos Difíceis.
+  salandit: 'Lemuriano. Nunca vem sozinho.',
+  foongus: 'Fica parado que ele cura.',
+  ursaring: 'Tempos Difíceis. Às vezes o golpe nem pega.',
+  // Fallout: a frase de abertura, o Radscorpion e o Mirelurk.
+  kingambit: 'A guerra… a guerra nunca muda.',
+  drapion: 'Radscorpion. Mira na cauda.',
+  kingler: 'Mirelurk. Mira na cara, a carapaça aguenta.',
+  // Enigma do Medo: o Lupi e o Outro Lado.
+  lillipup: 'Cadê o Lupi?',
+  gengar: 'Veio do Outro Lado.',
   // Os favoritos do dev.
   mudkip: 'Ouvi dizer que você gosta de Mudkip.',
   swampert: 'Inicial favorito do dev.',
   shaymin: { text: 'Obrigado por existir.', petals: true },
   shellos: 'Rosa ou azul? Leste ou oeste? Os dois, né?',
   gastrodon: 'Rosa ou azul? Leste ou oeste? Os dois, né?',
-  // Recados do dev para os Pokémon dos outros temas.
+  // Recados do dev: para os Pokémon dos outros temas e mais alguns.
   zoroark: 'Pokémon de twink.',
   wailord: 'Por que isso é teu bicho favorito?',
   haxorus: 'Não, você não precisa de 31 em ataque especial.',
-  empoleon: 'Mlk indeciso, não sei nem em que Pokémon boto esse texto.',
+  empoleon: 'Vai, Corinthians!',
+  serperior: 'Mlk indeciso, não sei nem em que Pokémon boto esse texto.',
+  delibird: 'Feliz Natal!',
+  maushold: 'Odeio gente feliz.',
+  groudon: 'Inter na série B!!!',
+  chandelure: 'Espero que o São Paulo vá pra série B logo logo.',
+  lopunny: 'Não, só não…',
+  squirtle: 'Praise the dog.',
+  vaporeon: 'Sim, eu já sei.',
 };
 
 // O aniversariante: o Heracross, um inseto, ganha a sua entrada no Diário do Caçador.

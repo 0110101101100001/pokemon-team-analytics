@@ -107,7 +107,7 @@ export const THEMES = [
   {
     // Aniversário da Smearglepedia (9 de outubro): reino de insetos à noite, velas de alma e bolo.
     id: 'heracross', name: 'Aniversário · Heracross', group: 'especial', mode: 'dark', fx: 'aniversario',
-    pokemon: pokemon(214, ['bug', 'fighting']), ...logos('heracross', 2),
+    pokemon: pokemon(214, ['bug', 'fighting']), ...logos('heracross', 3),
   },
   {
     id: 'darkrai', name: 'Darkrai Shiny', group: 'dark', pokemon: pokemon(491, ['dark'], true), ...logos('darkraishiny'),

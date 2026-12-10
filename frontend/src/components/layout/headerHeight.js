@@ -48,6 +48,15 @@ export function useMeasureHeader(ref, collapsed, expectsToolbar = false) {
     observer.observe(node);
     return () => observer.disconnect();
   }, [ref]);
+
+  // Ao abrir, o header pode já ter mudado de altura enquanto estava recolhido (ex.: rolou a Pokédex e foi para a
+  // Roleta, que não tem filtros): o observer não dispara de novo, então a reserva é refeita aqui com a altura atual.
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || collapsed) return;
+    const waiting = expectsToolbar && !node.querySelector('[data-toolbar-slot]')?.childElementCount;
+    if (!waiting) document.documentElement.style.setProperty('--app-header-reserve', `${Math.round(node.getBoundingClientRect().height)}px`);
+  }, [ref, collapsed, expectsToolbar]);
 }
 
 // Altura esperada do header aberto em cada seção (medida em 375px e em 1280px), para a reserva começar certa antes

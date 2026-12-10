@@ -1,18 +1,46 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { partyThemeFor } from '../theme/themes';
 import { usePartyOffer } from '../theme/useTheme';
+import { animatedSpriteUrl, thumbnailSpriteUrl } from '../services/api';
+import { useDataSaver } from '../hooks/useDataSaver';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 
-// O convite de cada festa (partyThemeFor).
+// O convite de cada festa (partyThemeFor). `title` em destaque acima do texto; `sprite`: o nº da Pokédex do Pokémon
+// que aparece ao lado (o GIF de Black/White; parado com movimento reduzido ou economia de dados).
 const INVITES = {
-  heracross: { label: 'Convite do aniversário', text: 'Hoje é dia de festa na Smearglepedia. Experimentar o tema de aniversário?' },
-  maushold: { label: 'Convite do Dia dos Namorados', text: 'Hoje é Dia dos Namorados. Experimentar o tema do Maushold?' },
+  heracross: {
+    label: 'Convite do aniversário',
+    title: 'Hey, listen!',
+    text: 'Hoje é aniversário do dev.',
+    accept: 'Usar o tema para comemorar',
+    sprite: 214,
+  },
+  maushold: { label: 'Convite do Dia dos Namorados', text: 'Hoje é Dia dos Namorados. Experimentar o tema do Maushold?', accept: 'Experimentar' },
 };
+
+/** O Pokémon da festa em pixel art; se o GIF falhar, o sprite parado. */
+function InviteSprite({ id }) {
+  const dataSaver = useDataSaver();
+  const reduceMotion = useReducedMotion();
+  const [failed, setFailed] = useState(false);
+  const animated = !dataSaver && !reduceMotion && !failed;
+  return (
+    <img
+      src={animated ? animatedSpriteUrl(id) : thumbnailSpriteUrl(id)}
+      alt=""
+      width={72}
+      height={72}
+      onError={() => setFailed(true)}
+      className="h-[72px] w-[72px] shrink-0 object-contain [image-rendering:pixelated]"
+    />
+  );
+}
 
 /*
   Convite do dia de festa (aniversário do site em 9/10, Dias dos Namorados em 14/2 e 12/6) para quem escolheu outro tema: fixo no topo, logo abaixo
-  do header, sem empurrar a página. "Experimentar" vale só hoje e não grava na conta; "Agora não" (ou o X) só fecha.
+  do header, sem empurrar a página. O botão principal aplica o tema só hoje e não grava na conta; "Agora não" (ou o X) só fecha.
   Uma vez no dia (themeController).
 */
 function PartyNotice() {
@@ -24,25 +52,31 @@ function PartyNotice() {
       <div
         role="region"
         aria-label={invite.label}
-        className="pointer-events-auto flex max-w-lg flex-wrap items-center gap-x-3 gap-y-2 rounded-sm border-[1.5px] border-ink bg-paper py-2 pl-3 pr-1.5 font-reading text-sm text-ink shadow-hard animate-bubble-pop motion-reduce:animate-none"
+        className="pointer-events-auto relative flex max-w-lg items-center gap-3 rounded-sm border-[1.5px] border-ink bg-paper py-2 pl-3 pr-9 font-reading text-sm text-ink shadow-hard animate-bubble-pop motion-reduce:animate-none"
       >
-        <p className="min-w-0 basis-full sm:basis-auto sm:flex-1">{invite.text}</p>
-        <span className="ml-auto flex items-center gap-1">
-          <button type="button" onClick={accept} className="btn-action h-9 px-3 text-sm">
-            Experimentar
-          </button>
-          <button type="button" onClick={decline} className="cursor-pointer rounded-sm px-2 py-1 font-semibold text-ink-soft underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt">
-            Agora não
-          </button>
-          <button
-            type="button"
-            onClick={decline}
-            aria-label="Fechar o convite"
-            className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-soft transition-colors hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </span>
+        {invite.sprite && <InviteSprite id={invite.sprite} />}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="min-w-0 basis-full sm:basis-auto sm:flex-1">
+            {invite.title && <strong className="block font-serif text-base font-bold">{invite.title}</strong>}
+            {invite.text}
+          </p>
+          <span className="flex flex-wrap items-center gap-1">
+            <button type="button" onClick={accept} className="btn-action h-9 px-3 text-sm">
+              {invite.accept}
+            </button>
+            <button type="button" onClick={decline} className="cursor-pointer rounded-sm px-2 py-1 font-semibold text-ink-soft underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt">
+              Agora não
+            </button>
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={decline}
+          aria-label="Fechar o convite"
+          className="absolute right-1.5 top-1.5 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-ink-soft transition-colors hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
       </div>
     </div>,
     document.body,
