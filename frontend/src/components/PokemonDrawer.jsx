@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BarChart3, BookOpen, Check, ChevronDown, Egg, Images, NotebookPen, Scale, Search, Sparkles, Swords,
+  Check, ChevronDown, Egg, Images, Scale, Search, Sparkles, Swords,
 } from 'lucide-react';
 import PokemonTypeBadge, { TYPE_INK } from './PokemonTypeBadge';
 import PokemonEncounters from './PokemonEncounters';
@@ -92,10 +92,10 @@ const Z_METHOD = { value: 'z', label: 'Z exclusivo' };
 const GMAX_METHOD = { value: 'gmax', label: 'G-Max' };
 
 const TABS = [
-  { value: 'overview', label: 'Resumo', icon: BookOpen },
-  { value: 'moves', label: 'Golpes', icon: Swords },
-  { value: 'builds', label: 'Builds', icon: NotebookPen },
-  { value: 'competitive', label: 'Competitivo', icon: BarChart3 },
+  { value: 'overview', label: 'Resumo' },
+  { value: 'moves', label: 'Golpes' },
+  { value: 'builds', label: 'Builds' },
+  { value: 'competitive', label: 'Competitivo' },
 ];
 
 const EFFECTIVENESS_ROWS = {
@@ -971,7 +971,7 @@ export default function PokemonDrawer({
           <div className="min-w-0 flex-1">
             {/* O número na Pokédex e, só nas formas, a nota de que é uma forma alternativa (o mono fica no número). */}
             <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-reading text-xs text-brown">
-              <span className="font-mono font-bold tabular-nums">{formatDexNumber(species?.id ?? detail.id)}</span>
+              <span className="font-reading font-semibold tabular-nums">{formatDexNumber(species?.id ?? detail.id)}</span>
               {isAlternateForm && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -1053,7 +1053,7 @@ export default function PokemonDrawer({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <SectionCard
                 title="Atributos base"
-                action={<span className="rounded-sm border border-ink/60 bg-olive-deep px-2.5 py-1 font-mono text-xs font-bold tabular-nums text-accent-on">Total {totalStat}</span>}
+                action={<span className="font-reading text-sm text-ink-soft">Total <span className="font-bold tabular-nums text-ink">{totalStat}</span></span>}
               >
                 <div className="space-y-2">
                   {baseStats.map((stat) => <StatBar key={stat.name} {...stat} />)}
@@ -1088,24 +1088,18 @@ export default function PokemonDrawer({
 
               {/* Com a própria altura: o card não estica até a dos Atributos base ao lado. */}
               <SectionCard title="Altura e peso" className="flex flex-col self-start">
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="flex items-center gap-2 p-2.5 rounded-md bg-paper/80 border border-ink/10">
-                    <div>
-                      <span className="block text-xs font-semibold text-umber">Altura</span>
-                      <span className="block text-xs font-bold text-ink">{formatHeight(detail.height / 10, preferences.units)}</span>
-                    </div>
+                <dl className="flex flex-wrap gap-x-6 gap-y-1 font-reading text-sm">
+                  <div className="flex items-baseline gap-1.5">
+                    <dt className="text-umber">Altura</dt>
+                    <dd className="font-semibold text-ink">{formatHeight(detail.height / 10, preferences.units)}</dd>
                   </div>
-                  <div className="flex items-center gap-2 p-2.5 rounded-md bg-paper/80 border border-ink/10">
-                    <div>
-                      <span className="block text-xs font-semibold text-umber">Peso</span>
-                      <span className="text-xs font-bold text-ink">
-                        {detail.weight
-                          ? formatWeight(detail.weight / 10, preferences.units)
-                          : 'Sem peso registrado'}
-                      </span>
-                    </div>
+                  <div className="flex items-baseline gap-1.5">
+                    <dt className="text-umber">Peso</dt>
+                    <dd className="font-semibold text-ink">
+                      {detail.weight ? formatWeight(detail.weight / 10, preferences.units) : 'Sem registro'}
+                    </dd>
                   </div>
-                </div>
+                </dl>
                 <HeightScale
                   measureM={accurateHeight.meters ?? pokedexHeightM}
                   pokedexM={accurateHeight.meters ? pokedexHeightM : null}

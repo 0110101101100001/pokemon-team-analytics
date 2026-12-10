@@ -102,6 +102,19 @@ describe('efeitos de Z e Max no turno', () => {
   });
 });
 
+describe('Light Ball', () => {
+  it('dobra o ataque do Pikachu, físico e especial, e não muda os outros', () => {
+    const physical = summary('return');
+    const special = summary('thunderbolt');
+    const pikachu = (item) => combatant({ species: 'pikachu', item });
+    expect(hit(physical, { attacker: pikachu('light-ball') }).max).toBeGreaterThan(hit(physical, { attacker: pikachu('') }).max * 1.9);
+    expect(hit(special, { attacker: pikachu('light-ball') }).max).toBeGreaterThan(hit(special, { attacker: pikachu('') }).max * 1.9);
+    expect(hit(physical, { attacker: combatant({ species: 'pikachu-alola-cap', item: 'light-ball' }) }).max)
+      .toBe(hit(physical, { attacker: pikachu('light-ball') }).max);
+    expect(hit(physical, { attacker: combatant({ species: 'raichu', item: 'light-ball' }) }).max).toBe(hit(physical).max);
+  });
+});
+
 describe('regras de dano de Z e Max', () => {
   it('Choice Band e Gorilla Tactics não valem em Dynamax', () => {
     const max = used('return', { mode: 'max' });

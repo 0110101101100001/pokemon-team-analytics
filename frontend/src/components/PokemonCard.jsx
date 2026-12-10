@@ -172,7 +172,7 @@ function PokemonCard({
 
       {/* Linha de cima com 40px: as áreas de toque dos botões (40 × 40) entram sem mudar a altura do card. */}
       <div className="-mx-1 -mt-1 flex h-11 items-center justify-between gap-1 pl-1.5 sm:-mx-1.5 sm:-mt-1.5 sm:h-10 lg:h-9">
-        <span className={`whitespace-nowrap font-mono text-xs font-bold text-ink tabular-nums sm:text-xs ${selecting ? 'invisible' : ''}`}>
+        <span className={`card-number whitespace-nowrap font-reading text-xs font-semibold text-ink-soft tabular-nums ${selecting ? 'invisible' : ''}`}>
           Nº {String(number).padStart(4, '0')}
         </span>
         <div className="flex items-center">

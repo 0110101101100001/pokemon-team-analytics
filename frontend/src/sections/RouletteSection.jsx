@@ -23,7 +23,7 @@ const HISTORY_SIZE = 12;
 // Até aqui a roda escreve os nomes (RouletteWheel) e as fatias ficam na ordem da Pokédex.
 const MAX_LABELED = 40;
 const TYPE_ORDER = new Map(TYPE_NAMES.map((type, index) => [type, index]));
-const INITIAL_FILTERS = { gameId: '', dexSlug: '', location: null, generation: '', type: '', rarity: '', includeForms: false };
+const INITIAL_FILTERS = { gameId: '', dexSlug: '', location: null, generation: '', type: '', rarity: '', fossil: false, includeForms: false };
 
 const prefersReducedMotion = () =>
   document.documentElement.classList.contains('reduce-motion') || Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -279,12 +279,11 @@ export default function RouletteSection({ pokemonList, onSelectPokemon, onShowPo
     <div className="space-y-4 sm:space-y-6">
       <SectionHeading
         title="Roleta"
-        subtitle="Sorteie um Pokémon ou um tipo. Os filtros e os Pokémon escolhidos decidem o que entra na roleta."
         aside={<ModeSwitch mode={mode} onChange={changeMode} disabled={spinning} />}
       />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:gap-8">
-        <section aria-label="Roleta" data-no-deco className="paper-card space-y-5 p-4 sm:p-5">
+        <section aria-label="Roleta" className="paper-card space-y-5 p-4 sm:p-5">
           <RouletteWheel
             items={items}
             rotation={rotation}
@@ -301,7 +300,7 @@ export default function RouletteSection({ pokemonList, onSelectPokemon, onShowPo
               ) : failed ? (
                 'Não foi possível carregar esta Pokédex regional agora.'
               ) : (
-                <><span className="font-mono font-semibold tabular-nums text-ink">{items.length}</span> {items.length === 1 ? noun[0] : noun[1]} na roleta</>
+                <><span className="font-semibold tabular-nums text-ink">{items.length}</span> {items.length === 1 ? noun[0] : noun[1]} na roleta</>
               )}
             </p>
             <button type="button" onClick={startSpin} disabled={spinning || loading || !items.length} className="btn-action">

@@ -413,6 +413,8 @@ export function calculateDamage({ attacker: user, defender: target, move, field,
   if (!physical && defender.ability === 'vessel-of-ruin' && attacker.ability !== 'vessel-of-ruin') attackMods.push(3072);
   if (physical && !dynamaxed && attackerItem === 'choice-band') attackMods.push(6144);
   if (!physical && !dynamaxed && attackerItem === 'choice-specs') attackMods.push(6144);
+  // Light Ball: dobra Atk e AtqE de qualquer Pikachu (as formas de boné também).
+  if (attackerItem === 'light-ball' && /^pikachu(-|$)/.test(attacker.species ?? '')) attackMods.push(8192);
   if (defenderAbility === 'thick-fat' && ['fire', 'ice'].includes(moveType)) attackMods.push(2048);
   if (defenderAbility === 'heatproof' && moveType === 'fire') attackMods.push(2048);
   if (defenderAbility === 'purifying-salt' && moveType === 'ghost') attackMods.push(2048);

@@ -52,6 +52,7 @@ export function createFiltersMatcher(activeFilters, remoteFilterSets = {}, { for
     else if (f.type === 'eggGroup') eggGroups.push(f.value);
     else if (f.type === 'gmax') flags.push(['hasGmax', f.value === 'with']);
     else if (f.type === 'gender') flags.push(['hasGenderDiff', true]);
+    else if (f.type === 'fossil') flags.push(['isFossil', true]);
     else if (remoteFilterSets[filterKey(f)] instanceof Set) idSets.push(remoteFilterSets[filterKey(f)]);
   }
   const regionMatches = (region) => regions.has('any') || regions.has(region);
@@ -144,6 +145,7 @@ export const FIXED_FILTERS = {
   ],
   builds: [{ value: 'with', label: 'Com build da Smogon', option: 'Com build da Smogon' }],
   gender: [{ value: 'with', label: 'Diferença de gênero', option: 'Diferença de gênero' }],
+  fossil: [{ value: 'with', label: 'Fósseis', option: 'Fósseis' }],
   // Estatísticas de uso na Smogon (o indicador saiu dos cards): Todos é não ter o filtro.
   smogon: [
     { value: 'with', label: 'Com estatísticas Smogon', option: 'Com' },
@@ -162,7 +164,7 @@ export const locationFilter = (gameId, location) => ({
 });
 
 // Tipos em que só um valor faz sentido por vez: escolher "Sem Gigantamax" substitui "Com Gigantamax".
-export const SINGLE_VALUE_FILTERS = new Set(['gmax', 'builds', 'smogon', 'gender', LOCATION_FILTER]);
+export const SINGLE_VALUE_FILTERS = new Set(['gmax', 'builds', 'smogon', 'gender', 'fossil', LOCATION_FILTER]);
 // Um Pokémon tem no máximo dois tipos e o filtro exige todos: um terceiro tipo só esvaziaria a grade.
 export const MAX_TYPE_FILTERS = 2;
 

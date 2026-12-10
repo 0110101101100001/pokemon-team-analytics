@@ -1,5 +1,6 @@
 import { rarityOf } from './rarity';
 import { hasGenderDifference } from './genderDifferences';
+import { isFossil } from './fossils';
 
 export const DEX_SIZE = 1025;
 
@@ -75,6 +76,7 @@ function resolveSpeciesId(formName, speciesIds) {
  * os seus tipos e a geração em que foram lançadas (Alola 7, Galar/Hisui 8, Paldea 9).
  * `hasGmax` vale para a variedade exata (a forma base do nome, sem o sufixo -gmax).
  * `hasGenderDiff`: macho e fêmea diferentes (utils/genderDifferences).
+ * `isFossil`: revivido de um fóssil ou evolução de um (utils/fossils).
  * `regionalForms`: nas espécies, as regiões das suas formas regionais (o filtro "Com forma regional" sem as formas).
  */
 export function buildPokedexEntries({ pokemon, typeIndex, eggGroupIndex = null, species = null }) {
@@ -104,6 +106,7 @@ export function buildPokedexEntries({ pokemon, typeIndex, eggGroupIndex = null, 
       rarity: rarityOf(number),
       hasGmax: gmaxBases.has(name),
       hasGenderDiff: hasGenderDifference(number, name, isForm),
+      isFossil: isFossil(number),
       regionalForms: [],
     });
   }

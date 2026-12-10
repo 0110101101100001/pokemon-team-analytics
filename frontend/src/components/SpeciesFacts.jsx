@@ -3,7 +3,8 @@ import { SPECIES_STAT_MAX, captureDifficulty, formGenerationLabel, speciesFacts 
 import MechanicIcon from './MechanicIcon';
 
 const LABEL = 'block text-xs font-semibold text-umber';
-const TILE = 'rounded-md border border-ink/10 bg-paper/80 p-2.5';
+// Sem caixa própria: os dados já ficam dentro do card da seção.
+const TILE = 'min-w-0 py-0.5';
 const VALUE = 'text-xs font-bold text-ink';
 
 const formatXp = (xp) => xp.toLocaleString('pt-BR');

@@ -164,7 +164,7 @@ function EmailForm({ currentEmail }) {
 function SecurityPanel({ email }) {
   return (
     <div>
-      <PanelSection title="Senha" description="A troca vale para todos os aparelhos. Se o seu login for antigo, pedimos um código por e-mail.">
+      <PanelSection title="Senha" description="Se o seu login for antigo, pedimos um código por e-mail.">
         <PasswordForm />
       </PanelSection>
       <PanelSection title="E-mail" description="Usado para entrar e para recuperar a conta.">

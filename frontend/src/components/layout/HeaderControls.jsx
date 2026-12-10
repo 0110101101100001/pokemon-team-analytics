@@ -1,3 +1,4 @@
+import { useEffect, useId, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { BrushUnderline, InkMarker } from '../InkDecor';
 
@@ -81,6 +82,83 @@ export function HeaderSegmented({ label, options, value, onChange, disabled = fa
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/**
+ * Select de várias escolhas, no desenho do HeaderSelect: o campo mostra as escolhidas (ou `placeholder`) e abre uma
+ * lista de caixas de marcar. Fecha com Esc, ao clicar fora ou quando o foco sai do filtro.
+ * `options`: [{ value, label }]; `value`: os valores marcados; `onToggle(value)` liga ou desliga um.
+ */
+export function HeaderMultiSelect({ label, placeholder, options, value, onToggle, className = 'lg:w-40 lg:shrink-0' }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const buttonRef = useRef(null);
+  const listId = useId();
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointer = (event) => {
+      if (!rootRef.current?.contains(event.target)) setOpen(false);
+    };
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    // O foco foi parar fora (Tab). Não usa o blur do botão: apertar o mouse em uma opção tira o foco dele antes do
+    // clique, e a lista fecharia sem marcar.
+    const onFocus = (event) => {
+      if (!rootRef.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('focusin', onFocus);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('focusin', onFocus);
+    };
+  }, [open]);
+
+  const chosen = options.filter((option) => value.includes(option.value)).map((option) => option.label);
+  const summary = chosen.length === 0 ? placeholder : chosen.length <= 2 ? chosen.join(', ') : `${chosen.length} marcas`;
+
+  return (
+    <div ref={rootRef} className={`relative w-full ${className}`}>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-label={chosen.length ? `${label}: ${chosen.join(', ')}` : label}
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((current) => !current)}
+        className={`${SELECT_CLASS} truncate text-left`}
+      >
+        {summary}
+      </button>
+      <InkMarker className="pointer-events-none absolute right-1 top-1/2 h-2.5 w-3 -translate-y-1/2 text-header-ink/90 sm:right-1.5" />
+      {open && (
+        <div
+          id={listId}
+          role="group"
+          aria-label={label}
+          className="absolute right-0 top-full z-50 mt-1 min-w-full rounded-sm border-[1.5px] border-[color:var(--control-border)] bg-header-solid py-1 shadow-lg"
+        >
+          {options.map((option) => (
+            <label key={option.value} className="flex cursor-pointer items-center gap-2 whitespace-nowrap px-3 py-1.5 font-reading text-sm text-header-ink hover:bg-[color-mix(in_srgb,var(--header-solid)_82%,#000)]">
+              <input
+                type="checkbox"
+                checked={value.includes(option.value)}
+                onChange={() => onToggle(option.value)}
+                className="h-4 w-4 cursor-pointer accent-[color:var(--paint-pistachio)]"
+              />
+              {option.label}
+            </label>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

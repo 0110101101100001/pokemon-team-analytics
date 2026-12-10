@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, NotebookPen, Scale, Search, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
+import { Loader2, Scale, Search, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
 import GameOptions from './GameOptions';
 import { BrushUnderline } from './InkDecor';
 import {
@@ -14,7 +14,6 @@ import ViewToggle from './layout/ViewToggle';
 import BottomSheet from './layout/BottomSheet';
 import { useTypeNames } from '../i18n/typeLanguage';
 import { usePreferences } from '../preferences/usePreferences';
-import MechanicIcon from './MechanicIcon';
 
 // No celular os selects de filtro dividem a linha em três (6 colunas, 2 cada); do sm em diante, uma coluna cada.
 // Em uma linha só (xl), todos os selects com a mesma largura: os sublinhados ficam do mesmo tamanho.
@@ -414,11 +413,14 @@ const BUILDS_KEY = filterKey(BUILDS_FILTER);
 // Interruptor também: só os Pokémon com macho e fêmea diferentes.
 const GENDER_FILTER = createFilter('gender', 'with');
 const GENDER_KEY = filterKey(GENDER_FILTER);
+// E outro: só os Pokémon revividos de fósseis e as suas evoluções.
+const FOSSIL_FILTER = createFilter('fossil', 'with');
+const FOSSIL_KEY = filterKey(FOSSIL_FILTER);
 
-// Coleções especiais da Pokédex, ligadas nos filtros avançados.
+// Coleções especiais da Pokédex, no select "Mostrar" dos filtros avançados: trocam a grade pelas fichas delas.
 const SPECIAL_VIEWS = [
-  { value: 'megas', label: 'Megas e Primais', mechanic: 'mega' },
-  { value: 'gmax', label: 'Gigantamax', mechanic: 'dynamax' },
+  { value: 'megas', label: 'Megas e Primais' },
+  { value: 'gmax', label: 'Gigantamax' },
 ];
 
 function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], onRemoveFilter, special = null, onToggleSpecial }) {
@@ -445,6 +447,16 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
   const toggleGender = useCallback(
     () => (genderOn ? onRemoveFilter?.(GENDER_KEY) : onAddFilter(GENDER_FILTER)),
     [genderOn, onAddFilter, onRemoveFilter],
+  );
+  // "Mostrar: Pokémon" volta para a grade comum; as outras opções ligam a coleção escolhida.
+  const handleSpecial = useCallback((e) => {
+    const { value } = e.target;
+    if (value !== (special ?? '')) onToggleSpecial?.(value || special);
+  }, [onToggleSpecial, special]);
+  const fossilOn = activeFilters.some((filter) => filterKey(filter) === FOSSIL_KEY);
+  const toggleFossil = useCallback(
+    () => (fossilOn ? onRemoveFilter?.(FOSSIL_KEY) : onAddFilter(FOSSIL_FILTER)),
+    [fossilOn, onAddFilter, onRemoveFilter],
   );
 
   const addAbility = useCallback((slug) => onAddFilter(createFilter('ability', slug)), [onAddFilter]);
@@ -474,7 +486,7 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
         </HeaderSelect>
       </div>
 
-      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:mt-2 sm:grid-cols-3 sm:gap-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto_auto_auto_auto]">
+      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:mt-2 sm:grid-cols-3 sm:gap-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto_auto_auto]">
         <HeaderSelect label="Estatísticas de uso na Smogon" value={smogonValue} onChange={handleSmogon} className="">
           <option value="" className={OPTION_CLASS}>Smogon: Todos</option>
           {FIXED_FILTERS.smogon.map(({ value, option }) => (
@@ -494,48 +506,31 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
             ))}
           </HeaderSelect>
         ))}
-        <button
-          type="button"
-          onClick={toggleBuilds}
-          aria-pressed={buildsOn}
-          className={`${HEADER_BUTTON_CLASS} whitespace-nowrap ${buildsOn ? 'border-paint-pistachio font-semibold' : ''}`}
-        >
-          <NotebookPen className="w-4 h-4 shrink-0" aria-hidden="true" />
-          Com build da Smogon
-          <BrushUnderline color="var(--header-underline)" active={buildsOn} className="inset-x-3 bottom-1 h-[4px] w-[calc(100%-1.5rem)]" />
-        </button>
-        <button
-          type="button"
-          onClick={toggleGender}
-          aria-pressed={genderOn}
-          className={`${HEADER_BUTTON_CLASS} whitespace-nowrap ${genderOn ? 'border-paint-pistachio font-semibold' : ''}`}
-        >
-          <span aria-hidden="true" className="font-serif text-base leading-none">♂♀</span>
-          Diferença de gênero
-          <BrushUnderline color="var(--header-underline)" active={genderOn} className="inset-x-3 bottom-1 h-[4px] w-[calc(100%-1.5rem)]" />
-        </button>
-        {/* Não são filtros da grade: trocam a grade pelas fichas das Megas e Primais ou das formas Gigantamax. */}
-        {onToggleSpecial && SPECIAL_VIEWS.map(({ value, label, mechanic }) => {
-          const on = special === value;
-          return (
-            <button
-              key={value}
-              type="button"
-              onClick={() => onToggleSpecial(value)}
-              aria-pressed={on}
-              className={`${HEADER_BUTTON_CLASS} whitespace-nowrap ${on ? 'border-paint-pistachio font-semibold' : ''}`}
-            >
-              <MechanicIcon mechanic={mechanic} className="h-5 w-5" />
-              {label}
-              <BrushUnderline color="var(--header-underline)" active={on} className="inset-x-3 bottom-1 h-[4px] w-[calc(100%-1.5rem)]" />
-            </button>
-          );
-        })}
+        {onToggleSpecial && (
+          <HeaderSelect label="Mostrar na grade" value={special ?? ''} onChange={handleSpecial} className="">
+            <option value="" className={OPTION_CLASS}>Mostrar: Pokémon</option>
+            {SPECIAL_VIEWS.map(({ value, label }) => (
+              <option key={value} value={value} className={OPTION_CLASS}>Mostrar: {label}</option>
+            ))}
+          </HeaderSelect>
+        )}
+        {[
+          { on: buildsOn, toggle: toggleBuilds, label: 'Com build da Smogon' },
+          { on: genderOn, toggle: toggleGender, label: 'Diferença de gênero' },
+          { on: fossilOn, toggle: toggleFossil, label: 'Fósseis' },
+        ].map(({ on, toggle, label }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={toggle}
+            aria-pressed={on}
+            className={`${HEADER_BUTTON_CLASS} whitespace-nowrap ${on ? 'border-paint-pistachio font-semibold' : ''}`}
+          >
+            {label}
+            <BrushUnderline color="var(--header-underline)" active={on} className="inset-x-3 bottom-1 h-[4px] w-[calc(100%-1.5rem)]" />
+          </button>
+        ))}
       </div>
-
-      <p className="mt-2 px-1 pb-0.5 font-hand text-base leading-tight text-header-ink/90">
-        gerações, regiões e raridades se somam dentro do grupo (ou); os demais filtros precisam ser todos atendidos (e).
-      </p>
     </div>
   );
 }

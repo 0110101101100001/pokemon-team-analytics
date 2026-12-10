@@ -35,10 +35,12 @@ export const REDUCED_LOGO_SIZE = { width: 377, height: 60 };
 
 /*
   As logos ficam 7 dias no cache do navegador (netlify.toml, /logo-*). Ao trocar a arte de um tema, aumente a `version`
-  dele: o ?v= muda o endereço e quem já visitou baixa a nova na hora.
+  dele: o ?v= muda o endereço e quem já visitou baixa a nova na hora. LOGO_REVISION vale para todas: sobe quando o
+  recorte do build:logos muda (3: o slogan saiu da logo completa).
 */
+const LOGO_REVISION = 3;
 const logos = (file, version = 0) => {
-  const query = version ? `?v=${version}` : '';
+  const query = `?v=${LOGO_REVISION + version}`;
   return {
     logo: { src: `/logo-${file}.webp${query}`, src2x: `/logo-${file}@2x.webp${query}`, ...LOGO_SIZE },
     reducedLogo: { src: `/logo-reduzida-${file}.webp${query}`, ...REDUCED_LOGO_SIZE },
@@ -84,7 +86,7 @@ export const THEMES = [
   },
   {
     id: 'serperior', name: 'Primavera · Serperior', group: 'especial', mode: 'light', fx: 'primavera',
-    pokemon: pokemon(497, ['grass']), ...logos('serperior', 2),
+    pokemon: pokemon(497, ['grass']), ...logos('serperior', 3),
   },
   {
     // O único tema que muda fontes e formato (cantos, borda de pixel, botões): themes-personality.css.

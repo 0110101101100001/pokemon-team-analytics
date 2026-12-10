@@ -53,13 +53,14 @@ export function locationEntries(entries, ids, { includeForms = false } = {}) {
  * Os filtros da roleta sobre uma lista já recortada (nacional, regional ou de um local). Sem `includeForms`, só as
  * espécies; `keepRegion` mantém as formas regionais dessa região (a nativa do jogo) ou de todas (`true`).
  */
-export function filterPool(list, { includeForms = false, keepRegion = null, generation = '', type = '', rarity = '' } = {}) {
+export function filterPool(list, { includeForms = false, keepRegion = null, generation = '', type = '', rarity = '', fossil = false } = {}) {
   const generationNumber = Number(generation);
   return list.filter((entry) =>
     (includeForms || !entry.isForm || (entry.region && (keepRegion === true || entry.region === keepRegion)))
     && (!generationNumber || entry.generation === generationNumber)
     && (!type || entry.types.includes(type))
-    && (!rarity || (entry.rarity ?? 'common') === rarity));
+    && (!rarity || (entry.rarity ?? 'common') === rarity)
+    && (!fossil || entry.isFossil));
 }
 
 /** A lista com os escolhidos à mão no fim, sem repetir quem já estava. */

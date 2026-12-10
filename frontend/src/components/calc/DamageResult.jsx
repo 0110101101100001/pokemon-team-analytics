@@ -19,6 +19,8 @@ const share = (value, hp) => `${Math.min((value / hp) * 100, 100)}%`;
 function DamageResult({ entry, hint }) {
   const inPoints = usePreferences().values.damage_display === 'hp';
   if (!entry) {
+    // Sem os dois Pokémon o painel do turno já diz o que falta: nada de um card só com a mesma frase.
+    if (!hint) return null;
     return (
       <section className="paper-card px-5 py-5" aria-label="Resultado" aria-live="polite">
         <p className="font-reading text-base text-ink-soft">{hint}</p>

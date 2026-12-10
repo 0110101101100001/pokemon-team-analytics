@@ -1,8 +1,9 @@
 import { memo, useMemo } from 'react';
 import { BookOpen, Shield, Swords } from 'lucide-react';
-import { TYPE_NAMES, defensiveProfile, offensiveProfile } from '../../data/typeChart';
+import { defensiveProfile, offensiveProfile } from '../../data/typeChart';
 import { useTypeNames } from '../../i18n/typeLanguage';
 import TypeIcon from './TypeIcon';
+import TypeSelect from './TypeSelect';
 
 const CHIP = 'type-chip gap-1 cursor-pointer !text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-1';
 
@@ -38,7 +39,7 @@ function Group({ label, multiplier, types, onSelect }) {
 
 /**
  * Resumo de um tipo: no ataque, quem ele acerta bem, mal ou não afeta; na defesa, de quem leva 2×, o que resiste
- * e a que é imune. Sem tipo escolhido, mostra os 18 para escolher. "Ver Pokémon desse tipo" abre a Pokédex filtrada.
+ * e a que é imune. Sem tipo escolhido, um select (a matriz ao lado também escolhe). "Ver Pokémon desse tipo" abre a Pokédex filtrada.
  */
 function TypePanel({ type, onSelect, onShowPokemon }) {
   const { typeLabel } = useTypeNames();
@@ -52,10 +53,7 @@ function TypePanel({ type, onSelect, onShowPokemon }) {
       </h2>
 
       {!type ? (
-        <div className="space-y-2">
-          <p className="font-reading text-sm text-ink-soft">Escolha um tipo na matriz ou aqui.</p>
-          <TypeChips types={TYPE_NAMES} onSelect={onSelect} />
-        </div>
+        <TypeSelect label="Tipo" value="" onChange={(value) => value && onSelect(value)} />
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -64,18 +62,18 @@ function TypePanel({ type, onSelect, onShowPokemon }) {
                 <Swords className="h-3.5 w-3.5" aria-hidden="true" />
                 No ataque
               </p>
-              <Group label="Ataca bem" multiplier="2×" types={offense.superEffective} onSelect={onSelect} />
-              <Group label="Ataca mal" multiplier="½×" types={offense.notVery} onSelect={onSelect} />
-              <Group label="Não afeta" multiplier="0×" types={offense.noEffect} onSelect={onSelect} />
+              <Group label="Super efetivo contra" multiplier="2×" types={offense.superEffective} onSelect={onSelect} />
+              <Group label="Pouco efetivo contra" multiplier="½×" types={offense.notVery} onSelect={onSelect} />
+              <Group label="Sem efeito em" multiplier="0×" types={offense.noEffect} onSelect={onSelect} />
             </div>
             <div className="space-y-3">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-brown">
                 <Shield className="h-3.5 w-3.5" aria-hidden="true" />
                 Na defesa
               </p>
-              <Group label="Defende mal (recebe 2×)" multiplier="2×" types={defense.x2} onSelect={onSelect} />
-              <Group label="Resiste" multiplier="½×" types={defense.x05} onSelect={onSelect} />
-              <Group label="Imune" multiplier="0×" types={defense.x0} onSelect={onSelect} />
+              <Group label="Fraco contra" multiplier="2×" types={defense.x2} onSelect={onSelect} />
+              <Group label="Resistente a" multiplier="½×" types={defense.x05} onSelect={onSelect} />
+              <Group label="Imune a" multiplier="0×" types={defense.x0} onSelect={onSelect} />
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">

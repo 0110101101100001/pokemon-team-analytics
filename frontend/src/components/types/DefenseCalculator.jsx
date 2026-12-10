@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 import { Eraser } from 'lucide-react';
-import { TYPE_NAMES, defensiveProfile } from '../../data/typeChart';
+import { defensiveProfile } from '../../data/typeChart';
+import TypeSelect from './TypeSelect';
 import { useTypeNames } from '../../i18n/typeLanguage';
 
 // Grupos da defesa combinada, do pior ao melhor; as faixas usam as cores fixas de efetividade (themes.css).
@@ -12,21 +13,6 @@ const GROUPS = [
   { key: 'x025', label: '¼×', caption: 'resiste muito', tone: 'bg-eff-resist4 text-fixed-light' },
   { key: 'x0', label: '0×', caption: 'imune', tone: 'bg-ink text-paper' },
 ];
-
-function TypeSelect({ label, value, onChange, optional = false, exclude = null }) {
-  const { typeLabel } = useTypeNames();
-  return (
-    <label className="block min-w-0 flex-1">
-      <span className="paper-label">{label}</span>
-      <select value={value} onChange={(event) => onChange(event.target.value)} className="paper-field cursor-pointer">
-        <option value="">{optional ? '—' : 'Escolha um tipo'}</option>
-        {TYPE_NAMES.filter((type) => type !== exclude).map((type) => (
-          <option key={type} value={type}>{typeLabel(type)}</option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 /**
  * Defesa de um Pokémon de 1 ou 2 tipos: quanto dano cada tipo de ataque causa, agrupado em 4×, 2×, 1×, ½×, ¼× e
@@ -43,9 +29,6 @@ function DefenseCalculator({ first, second, onChange }) {
   return (
     <section aria-labelledby="tipos-defesa" className="paper-card space-y-4 p-4 sm:p-5">
       <h2 id="tipos-defesa" className="section-title !mb-0">Calculadora de defesa</h2>
-      <p className="font-reading text-sm text-ink-soft">
-        Escolha um ou dois tipos para ver quanto dano cada tipo de ataque causa nessa combinação.
-      </p>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <TypeSelect label="Tipo 1" value={first} onChange={(value) => onChange({ first: value, second: value === second ? '' : second })} />
@@ -63,7 +46,7 @@ function DefenseCalculator({ first, second, onChange }) {
         </button>
       </div>
 
-      {profile ? (
+      {profile && (
         <dl className="space-y-2" aria-live="polite">
           {GROUPS.map(({ key, label, caption, tone }) => (
             <div key={key} className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-2 border-t border-line/60 pt-2 first:border-t-0 first:pt-0">
@@ -79,8 +62,6 @@ function DefenseCalculator({ first, second, onChange }) {
             </div>
           ))}
         </dl>
-      ) : (
-        <p className="font-reading text-sm text-ink-soft">Escolha o tipo 1 para ver a defesa.</p>
       )}
     </section>
   );

@@ -215,7 +215,6 @@ function PokedexSection({
     [filteredList, suggestFor, baseList],
   );
 
-  const speciesCount = useMemo(() => pokemonList.filter((p) => !p.isForm).length, [pokemonList]);
   const dexMode = Boolean(preferences.userId) && preferences.values.dex_mode;
   const registered = useMemo(
     () => (dexMode ? new Set(preferences.values.dex_registered) : null),
@@ -310,34 +309,18 @@ function PokedexSection({
         title={showingMegas ? 'Megas e Primais' : showingGmax ? 'Gigantamax' : isRegional ? 'Pokédex Regional' : 'Pokédex Nacional'}
         subtitle={(
           <>
-            {/* Celular: o contador em uma linha só. */}
-            <span className="flex min-w-0 items-center gap-1.5 sm:hidden">
-              <span className="min-w-0 truncate">
-                <span className="font-mono font-semibold tabular-nums text-ink">{count}</span> {showingMegas ? 'Megas' : showingGmax ? 'formas' : 'Pokémon'}
-                <span className="text-brown">
-                  {showingSpecial ? '' : isRegional
-                    ? ` · ${scopedList.length} entradas regionais`
-                    : ` · ${speciesCount} espécies · ${pokemonList.length - speciesCount} formas`}
-                </span>
-              </span>
+            {/* Só o total (e, na regional, que a numeração é a do jogo); o celular usa a forma curta. */}
+            <span className="sm:hidden">
+              <span className="font-semibold tabular-nums text-ink">{count}</span> {showingMegas ? 'Megas' : showingGmax ? 'formas' : 'Pokémon'}
             </span>
             <span className="max-sm:hidden">
               <ResultCount count={count} {...countWords} query={searchTerm} />
-              <span className="text-brown">
-                {' · '}
-                {showingMegas
-                  ? 'busca por Mega, Pokémon ou pedra'
-                  : showingGmax
-                    ? 'busca por Pokémon ou golpe G-Max'
-                    : isRegional
-                    ? `numeração regional, ${scopedList.length} entradas`
-                    : `${speciesCount} espécies e ${pokemonList.length - speciesCount} formas até a 9ª geração`}
-              </span>
+              {isRegional && !showingSpecial && <span className="text-brown"> · numeração regional</span>}
             </span>
             {registered && (
               <span className="mt-1 block text-brown">
-                Minha dex: <span className="font-mono font-semibold tabular-nums text-ink">{registeredCount}</span> de{' '}
-                <span className="font-mono tabular-nums">{pokemonList.length}</span> registrados
+                Minha dex: <span className="font-semibold tabular-nums text-ink">{registeredCount}</span> de{' '}
+                <span className="tabular-nums">{pokemonList.length}</span> registrados
               </span>
             )}
           </>

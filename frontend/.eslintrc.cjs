@@ -10,11 +10,13 @@ module.exports = {
     'plugin:react/jsx-runtime',
     'plugin:react-hooks/recommended',
   ],
-  ignorePatterns: ['dist', 'node_modules'],
+  ignorePatterns: ['dist', 'node_modules', 'eslint-rules'],
   rules: {
     'react/prop-types': 'off',
     // Avisos de dependências ficam visíveis sem travar o CI: várias listas são intencionais.
     'react-hooks/exhaustive-deps': 'warn',
+    // Regra local (eslint-rules/no-pt-pt.js, carregada pelo --rulesdir do npm run lint): pt-BR, nunca pt-PT.
+    'no-pt-pt': 'error',
   },
   overrides: [
     {

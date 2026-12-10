@@ -164,8 +164,7 @@ function sideAfterTurn(side, turn, index) {
 const withEffects = (move) => (move && move.effects?.flinchChance === undefined ? fetchMoveSummary(move.slug).then((fresh) => fresh ?? move) : move);
 
 function resultHint(sides) {
-  if (!sides[0].pokemon) return 'Escolha o seu Pokémon.';
-  if (!sides[1].pokemon) return 'Escolha o oponente.';
+  if (!sides[0].pokemon || !sides[1].pokemon) return null;
   if (sides.every((side) => side.moves.every((slot) => !slot.move))) return 'Escolha ao menos um golpe de um dos lados.';
   return 'Nenhum dos golpes escolhidos causa dano (são todos de status).';
 }
@@ -562,7 +561,6 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
     <div className={`space-y-4 ${fighters.every(Boolean) ? 'pb-32 lg:pb-0' : ''}`}>
       <SectionHeading
         title="Calculadora de dano"
-        subtitle="Dano e simulação de turnos pela fórmula da Gen 5+, em batalhas simples"
       />
 
       <BattleScoreboard fighters={fighters} />

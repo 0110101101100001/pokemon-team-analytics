@@ -153,7 +153,7 @@ function ThemeFxToggle() {
     <div className="mt-5">
       <Toggle
         label="Efeitos do tema"
-        description="Neve, luzes, ovos, ondas, pétalas e bandeirinhas do tema especial. Desligado, o tema fica só com as cores, sem nada se mexendo. Vale só para este aparelho."
+        description="Neve, luzes e outros enfeites que se mexem nos temas especiais. Só neste aparelho."
         checked={enabled}
         onChange={setThemeFxEnabled}
       />
@@ -206,13 +206,13 @@ function MotionAndDataSection() {
       <div className="mt-3 space-y-4">
         <Toggle
           label="Reduzir animações"
-          description="Tira transições, pinceladas animadas e rolagem suave, e os sprites animados aparecem parados (ficha, calculadora e carregamento), mesmo que o sistema não peça. Fica salvo na conta."
+          description="Sem transições nem rolagem suave, e sprites parados."
           checked={values.reduce_motion}
           onChange={(reduce_motion) => save({ reduce_motion })}
         />
         <Toggle
           label="Economia de dados"
-          description="A grade usa a pixel art, a ficha abre no sprite 2D parado, a calculadora não baixa os sprites animados e o shiny e as costas só são baixados quando você pede. Vale só para este aparelho; sem escolha salva, segue a economia de dados do navegador."
+          description="Sprites leves, e o shiny e as costas só carregam quando você pede. Só neste aparelho."
           checked={dataSaver}
           onChange={setDataSaver}
         />

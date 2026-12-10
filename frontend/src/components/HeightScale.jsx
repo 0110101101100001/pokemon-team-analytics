@@ -173,7 +173,8 @@ function HeightScale({ measureM, pokedexM = null, ready = true, artworkUrl, name
           )}
         </span>
         <span>
-          {humanLabel}: {height(reference.heightM, 2)} · {name}: {height(measureM)}{pokedexM ? ` em pé (Pokédex: ${height(pokedexM)})` : ''}
+          {/* A altura da Pokédex já está acima do desenho: o Pokémon só entra aqui quando a medida do sprite é outra. */}
+          {humanLabel}: {height(reference.heightM, 2)}{pokedexM ? ` · ${name}: ${height(measureM)} em pé` : ''}
           {magnified ? ` (${magnified})` : ''}
         </span>
       </figcaption>

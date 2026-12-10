@@ -6,9 +6,9 @@ import EffectTranslationToggle from '../EffectTranslationToggle';
 
 const LANGUAGE_NOTE = { en: 'texto em inglês' };
 
-/** Botão que abre e fecha a linha do efeito logo abaixo do golpe (aria-expanded/aria-controls). */
+/** Botão que abre e fecha as linhas de detalhe logo abaixo do golpe (aria-expanded/aria-controls). */
 export function MoveEffectToggle({ label, open, panelId, onToggle }) {
-  const text = `${open ? 'Esconder' : 'Ver'} o efeito de ${label}`;
+  const text = `${open ? 'Esconder' : 'Ver'} o efeito e quem aprende ${label}`;
   return (
     <button
       type="button"
@@ -26,9 +26,9 @@ export function MoveEffectToggle({ label, open, panelId, onToggle }) {
 
 /**
  * Linha com o efeito curto do golpe, carregado da PokéAPI quando abre: em português ou, sem ele, em inglês com a nota
- * do idioma.
+ * do idioma. `flags`: as marcas do golpe (Contato, Som...), em uma linha embaixo, quando ele tem alguma.
  */
-export function MoveEffectRow({ id, slug, columns }) {
+export function MoveEffectRow({ id, slug, columns, flags = '' }) {
   const [state, setState] = useState({ status: 'loading', effect: null, chance: null });
   const translation = useEffectTranslation('move');
   useEffect(() => {
@@ -59,6 +59,7 @@ export function MoveEffectRow({ id, slug, columns }) {
             )}
           </>
         )}
+        {flags && <span className="mt-1 block text-umber">Marcas: {flags}</span>}
       </td>
     </tr>
   );

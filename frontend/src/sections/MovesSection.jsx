@@ -6,7 +6,7 @@ import ContestTable from '../components/moves/ContestTable';
 import { CONTEST_CATEGORIES, CONTEST_MOVES, filterContestMoves } from '../utils/contests';
 import { BrushUnderline } from '../components/InkDecor';
 import { DAMAGE_CLASS_LABELS } from '../components/moves/moveTableStyles';
-import { HeaderSearch, HeaderSegmented, HeaderSelect, OPTION_CLASS } from '../components/layout/HeaderControls';
+import { HeaderMultiSelect, HeaderSearch, HeaderSegmented, HeaderSelect, OPTION_CLASS } from '../components/layout/HeaderControls';
 import HeaderToolbar, { ToolbarRow } from '../components/layout/HeaderToolbar';
 import MobileFilters from '../components/layout/MobileFilters';
 import SectionHeading, { ResultCount } from '../components/layout/SectionHeading';
@@ -41,45 +41,6 @@ const specialTotal = (kind) => {
   return first.length + second.length;
 };
 const TOTALS = { learnable: MOVES.length, contest: CONTEST_MOVES.length, max: specialTotal('max'), z: specialTotal('z') };
-
-const FLAG_BUTTON =
-  'h-9 cursor-pointer whitespace-nowrap rounded-sm border-[1.5px] px-2.5 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2';
-// `page`: na página, acima da tabela; `header`: no sheet de filtros do celular, que usa as cores do header.
-const FLAG_TONES = {
-  page: {
-    base: 'focus-visible:ring-paint-cobalt',
-    on: 'border-ink bg-ink font-semibold text-page',
-    off: 'border-ink/40 bg-transparent text-ink hover:border-ink',
-  },
-  header: {
-    base: 'focus-visible:ring-paint-pistachio/70',
-    on: 'border-header-ink bg-header-ink font-semibold text-header',
-    off: 'border-[color:var(--control-border)] text-header-ink hover:border-header-ink',
-  },
-};
-
-/** Marcas do golpe (contato, som, prioridade...): botões que se somam; o ligado fica preenchido. */
-function FlagToggles({ value, onToggle, tone = 'page', className = '' }) {
-  const colors = FLAG_TONES[tone];
-  return (
-    <div role="group" aria-label="Marcas do golpe" className={`flex flex-wrap items-center gap-1.5 ${className}`}>
-      {MOVE_FLAGS.map((flag) => {
-        const selected = value.includes(flag.value);
-        return (
-          <button
-            key={flag.value}
-            type="button"
-            aria-pressed={selected}
-            onClick={() => onToggle(flag.value)}
-            className={`${FLAG_BUTTON} ${colors.base} ${selected ? colors.on : colors.off}`}
-          >
-            {flag.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 // Golpes comuns (os que algum Pokémon aprende) e os especiais, que entram só por Dynamax ou cristal Z.
 const KINDS = [
@@ -221,6 +182,8 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
                   <option value="" className={OPTION_CLASS}>Qualquer alvo</option>
                   {TARGET_GROUPS.map((group) => <option key={group.value} value={group.value} className={OPTION_CLASS}>{group.label}</option>)}
                 </HeaderSelect>
+                {/* Contato, som, prioridade...: as marcas se somam (o golpe precisa ter todas). */}
+                <HeaderMultiSelect label="Filtrar por marcas do golpe" placeholder="Qualquer marca" options={MOVE_FLAGS} value={flags} onToggle={toggleFlag} className="lg:w-36 lg:shrink-0" />
               </>
             )}
     </>
@@ -234,7 +197,6 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
             <HeaderSearch label="Pesquisar golpe por nome" placeholder="Nome do golpe..." value={query} onChange={handleQuery} className="min-w-[200px] lg:flex-1" />
             <MobileFilters count={filterCount} onClear={clearFilters}>
               {filterControls}
-              {learnable && <FlagToggles value={flags} onToggle={toggleFlag} tone="header" />}
             </MobileFilters>
           </div>
           <div className={`grid grid-cols-2 gap-1.5 max-sm:hidden sm:gap-2 lg:contents ${learnable ? 'sm:grid-cols-3' : ''}`}>{filterControls}</div>
@@ -247,7 +209,6 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
       />
 
       <KindTabs value={kind} onChange={setKind} />
-      {learnable && <FlagToggles value={flags} onToggle={toggleFlag} className="max-sm:hidden" />}
 
       {contest && <ContestTable moves={contestMoves} openMove={openMove} onToggleMove={toggleMove} onSelectMove={setDetail} onClearFilters={clearFilters} />}
       {special && (

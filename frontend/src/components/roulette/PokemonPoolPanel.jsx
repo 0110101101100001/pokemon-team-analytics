@@ -106,6 +106,9 @@ function PokemonPoolPanel({ filters, onChange, chosen, onChoose, onUnchoose, onC
         <Check checked={filters.includeForms} onChange={(includeForms) => patch({ includeForms })}>
           Incluir formas alternativas
         </Check>
+        <Check checked={filters.fossil} onChange={(fossil) => patch({ fossil })}>
+          Só fósseis
+        </Check>
       </fieldset>
 
       <section aria-labelledby="roleta-escolhidos" className="space-y-3">

@@ -29,11 +29,10 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
   const { move } = slot;
   const chosenMode = effectiveMode(slot.mode, { dynamax, dynamaxSpent });
   const mode = chosenMode === 'gmax' && !gmaxMove ? 'max' : chosenMode;
-  // Em Dynamax só existem Max e G-Max; depois que ele acaba, nenhum dos dois.
+  // Em Dynamax só existem Max e G-Max; sem ele, nenhum dos dois (só Normal e Z).
   const modes = [['', 'Normal'], ...Object.entries(POWERED_MODES), ...(gmaxMove ? [['gmax', 'G-Max']] : [])].filter(([option]) => {
     const isMax = option === 'max' || option === 'gmax';
-    if (dynamax) return isMax;
-    return !(dynamaxSpent && isMax);
+    return dynamax ? isMax : !isMax;
   });
   const isStatus = move?.damageClass === 'status';
   const variableHits = move?.maxHits > move?.minHits && !mode;

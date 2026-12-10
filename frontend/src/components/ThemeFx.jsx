@@ -631,7 +631,7 @@ function Candles({ mobile }) {
 }
 
 /**
- * Partículas de luz (subindo) ou poeira (caindo): um elemento por grão, num trajeto só (sobe ou desce com deriva
+ * Partículas de luz (subindo) ou poeira (caindo): um elemento por grão, em um trajeto só (sobe ou desce com deriva
  * lateral e opacidade no próprio keyframe), para caber no orçamento de animação.
  */
 function Motes({ count, seed, kind, duration }) {
@@ -698,7 +698,7 @@ function PartyBanner({ reduced, storageKey, children }) {
 
 // ---------- Dia dos Namorados (namorados) ----------
 
-// O coração da logo, num quadrado de 10 × 10.
+// O coração da logo, em um quadrado de 10 × 10.
 const HEART = 'M5 9C1.5 6.6 0.5 4.6 0.5 3.1 0.5 1.6 1.7 0.5 3 0.5c0.9 0 1.6 0.5 2 1.2C5.4 1 6.1 0.5 7 0.5c1.3 0 2.5 1.1 2.5 2.6 0 1.5-1 3.5-4.5 5.9z';
 const HEART_COLORS = ['#e2456a', '#f38ba3', '#c8324f'];
 const HEART_TIME = [14, 24];
@@ -769,7 +769,7 @@ const BITE_MS = 700;
 
 /**
  * Mordida no clique: ao favoritar (qualquer [data-favorite]), o botão dá um pulo de 300ms e saem 3 coraçõezinhos
- * dele, numa camada fixa por cima, só visual. A lógica do botão não muda.
+ * dele, em uma camada fixa por cima, só visual. A lógica do botão não muda.
  */
 function useFavoriteBite(on) {
   useEffect(() => {

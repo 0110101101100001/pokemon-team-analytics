@@ -54,7 +54,7 @@ function TrainerCard({ trainer, region, entryByName, onOpen }) {
       <p className="mt-0.5 line-clamp-2 text-center font-reading text-sm text-ink-soft" title={roleLine}>{roleLine}</p>
 
       <div className="mt-auto space-y-2 pt-3">
-        <p className="text-center font-mono text-xs font-bold tabular-nums text-ink-soft" title={meta}>{meta}</p>
+        <p className="text-center font-reading text-xs tabular-nums text-ink-soft" title={meta}>{meta}</p>
         <div className="flex min-h-6 justify-center">
           <SpecialtyStamp type={trainer.type} />
         </div>

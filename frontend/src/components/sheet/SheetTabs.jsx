@@ -66,7 +66,7 @@ function SheetTabs({ tabs, active, onChange, renderMark, className = '' }) {
       style={mask ? { WebkitMaskImage: mask, maskImage: mask } : undefined}
       className={`flex shrink-0 snap-x snap-proximity gap-0.5 overflow-x-auto whitespace-nowrap px-2 [scrollbar-width:none] sm:gap-1 sm:px-5 [&::-webkit-scrollbar]:hidden ${className}`}
     >
-      {tabs.map(({ value, label, icon: Icon }) => {
+      {tabs.map(({ value, label }) => {
         const selected = active === value;
         return (
           <button
@@ -81,7 +81,6 @@ function SheetTabs({ tabs, active, onChange, renderMark, className = '' }) {
               selected ? 'text-ink' : 'text-brown/80 hover:text-ink'
             }`}
           >
-            <Icon className={`hidden h-3.5 w-3.5 sm:block ${selected ? 'text-olive-ink' : ''}`} aria-hidden="true" />
             {label}
             {renderMark(selected)}
           </button>

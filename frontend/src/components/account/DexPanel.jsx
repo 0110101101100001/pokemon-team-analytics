@@ -73,7 +73,7 @@ function RegisterPokemon({ pool, registered, onToggle }) {
                   <img src={thumbnailSpriteUrl(entry.id)} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 shrink-0 object-contain [image-rendering:pixelated]" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-serif text-sm font-bold text-ink">{name}</span>
-                    <span className="font-mono text-xs text-ink-soft">Nº {String(entry.number).padStart(4, '0')}</span>
+                    <span className="font-reading text-xs tabular-nums text-ink-soft">Nº {String(entry.number).padStart(4, '0')}</span>
                   </span>
                   <button
                     type="button"
@@ -127,17 +127,17 @@ function DexPanel({ pool }) {
       <PanelSection title="Modo Pokédex">
         <Toggle
           label="Registrar Pokémon pelos cards"
-          description="Cada card da Pokédex ganha um botão para registrar o Pokémon na sua dex. Quem ainda não está registrado aparece a lápis."
+          description="Um botão em cada card da Pokédex para registrar o Pokémon."
           checked={values.dex_mode}
           onChange={(dex_mode) => save({ dex_mode })}
         />
       </PanelSection>
 
-      <PanelSection title="Registrar um Pokémon" description="Busque pelo nome ou número e registre direto daqui, sem passar pela Pokédex.">
+      <PanelSection title="Registrar um Pokémon" description="Pelo nome ou número.">
         <RegisterPokemon pool={pool} registered={registered} onToggle={toggle} />
       </PanelSection>
 
-      <PanelSection title="Progresso" description="Espécies e formas regionais ou alternativas contam separado. Embaixo, as espécies de cada geração.">
+      <PanelSection title="Progresso" description="Espécies e formas contam separado.">
         <div className="grid gap-3 sm:grid-cols-2">
           <Count label="Espécies" part={progress.species} />
           <Count label="Formas" part={progress.forms} />
@@ -151,7 +151,7 @@ function DexPanel({ pool }) {
         </ul>
       </PanelSection>
 
-      <PanelSection title="Limpar dex" description="Tira todos os Pokémon registrados. O modo Pokédex continua como está.">
+      <PanelSection title="Limpar dex" description="Tira todos os Pokémon registrados.">
         {confirming ? (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-umber">Apagar os {registered.length} registros?</span>

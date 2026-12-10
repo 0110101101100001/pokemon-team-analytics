@@ -140,7 +140,7 @@ function DataPanel({ userId, email, onAccountDeleted }) {
     <div>
       <PanelSection
         title="Exportar meus dados"
-        description="Um arquivo JSON com tudo o que a sua conta guarda aqui: perfil, preferências, times, builds, favoritos e histórico."
+        description="Um arquivo JSON com perfil, preferências, times, builds, favoritos e histórico."
       >
         <ErrorNote>{state.error}</ErrorNote>
         <SuccessNote>{state.success}</SuccessNote>

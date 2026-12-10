@@ -87,7 +87,7 @@ function PreferencesPanel() {
     <div>
       <div className="mb-3 flex justify-end"><SaveStatus status={status} /></div>
 
-      <PanelSection title="Batalha" description="O ponto de partida da ficha e da calculadora. Você ainda pode trocar em cada tela.">
+      <PanelSection title="Batalha" description="O padrão da ficha e da calculadora.">
         <div className="space-y-4">
           <ChoiceGroup
             label="Formato padrão"
@@ -124,7 +124,7 @@ function PreferencesPanel() {
         </div>
       </PanelSection>
 
-      <PanelSection title="Ficha" description="Como a ficha do Pokémon abre.">
+      <PanelSection title="Ficha">
         <div className="space-y-4">
           <ChoiceGroup
             label="Aba inicial"
@@ -170,7 +170,7 @@ function PreferencesPanel() {
         </div>
       </PanelSection>
 
-      <PanelSection title="Sprites" description="Como o Pokémon aparece no alto da ficha.">
+      <PanelSection title="Sprites">
         <div className="space-y-4">
           <div>
             <ChoiceGroup
@@ -189,13 +189,12 @@ function PreferencesPanel() {
           </div>
           <Toggle
             label="Abrir em shiny"
-            description="A ficha já começa com a coloração shiny; o botão da ficha continua alternando."
             checked={values.shiny_sprites}
             onChange={(shiny_sprites) => save({ shiny_sprites })}
           />
           <Toggle
             label="Abrir na fêmea"
-            description="Nos Pokémon em que a fêmea tem outro visual (Pikachu, Hippowdon, Meowstic...), a ficha já começa nela; o botão da ficha continua alternando."
+            description="Nos Pokémon em que macho e fêmea são diferentes."
             checked={values.female_sprites}
             onChange={(female_sprites) => save({ female_sprites })}
           />
@@ -248,7 +247,7 @@ function PreferencesPanel() {
         </div>
         <Toggle
           label="Mostrar formas alternativas"
-          description="Desligado, a Pokédex mostra só as 1025 espécies, sem formas regionais e alternativas. Elas continuam na ficha de cada Pokémon."
+          description="Desligado, a Pokédex mostra só as espécies; as formas ficam na ficha."
           checked={values.show_forms}
           onChange={(show_forms) => save({ show_forms })}
         />
@@ -256,7 +255,7 @@ function PreferencesPanel() {
           <div className="mt-4">
             <Toggle
               label="Formas regionais na geração delas"
-              description="O Rattata de Alola aparece em Alola, o Meowth de Galar em Galar, em vez de logo depois da espécie. Vale para a Pokédex Nacional e fica salvo neste navegador."
+              description="O Rattata de Alola aparece em Alola, e não logo depois do Rattata."
               checked={formsByGeneration}
               onChange={setFormsByGeneration}
             />
@@ -283,7 +282,7 @@ function PreferencesPanel() {
         </p>
       </PanelSection>
 
-      <PanelSection title="Idioma" description="Estas escolhas ficam salvas neste navegador.">
+      <PanelSection title="Idioma">
         <div className="space-y-4">
           <div>
             <ChoiceGroup

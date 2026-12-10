@@ -1,4 +1,4 @@
-import { Backpack, BookOpen, Calculator, Dices, Disc3, Grid3x3, Library, Medal, Sparkles, Swords } from 'lucide-react';
+import { Backpack, BookOpen, Calculator, Dices, Disc3, Grid3x3, Library, Fingerprint, Medal, Swords } from 'lucide-react';
 import { formatHash, parseHash } from './hashRoute';
 
 // `pigment` é a tinta da seção: pinta a pincelada da aba ativa e a mancha do header.
@@ -6,7 +6,7 @@ import { formatHash, parseHash } from './hashRoute';
 export const SECTIONS = [
   { id: 'pokedex', path: 'pokedex', label: 'Pokédex', shortLabel: 'Pokédex', icon: BookOpen, pigment: '#A4C294' },
   { id: 'moves', path: 'golpes', label: 'Golpes', shortLabel: 'Golpes', icon: Disc3, pigment: '#F2D27A' },
-  { id: 'abilities', path: 'habilidades', label: 'Habilidades', shortLabel: 'Habilid.', icon: Sparkles, pigment: '#E89A8A' },
+  { id: 'abilities', path: 'habilidades', label: 'Habilidades', shortLabel: 'Habilid.', icon: Fingerprint, pigment: '#E89A8A' },
   { id: 'items', path: 'itens', label: 'Itens', shortLabel: 'Itens', icon: Backpack, pigment: '#F0B37E' },
   {
     id: 'types',

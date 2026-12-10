@@ -1,6 +1,6 @@
 import { memo, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, ChevronDown, Loader2, Package, Sparkles, Swords, TriangleAlert, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Fingerprint, Loader2, Package, Swords, TriangleAlert, X } from 'lucide-react';
 import PokemonTypeBadge from './PokemonTypeBadge';
 import CategoryLabel from './moves/CategoryLabel';
 import { fetchAbilityInfo, fetchItemInfo, fetchMoveInfo, thumbnailSpriteUrl, toPokeApiSlug } from '../services/api';
@@ -14,7 +14,7 @@ import EffectTranslationToggle from './EffectTranslationToggle';
 
 const KINDS = {
   move: { label: 'Golpe', icon: Swords, load: fetchMoveInfo },
-  ability: { label: 'Habilidade', icon: Sparkles, load: fetchAbilityInfo },
+  ability: { label: 'Habilidade', icon: Fingerprint, load: fetchAbilityInfo },
   item: { label: 'Item', icon: Package, load: fetchItemInfo },
 };
 

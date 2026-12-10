@@ -37,7 +37,12 @@ export function toggleDynamax(side, maxHp, species = side.pokemon?.name) {
       ? withoutDynamax(Math.min(currentHp, maxHp * ratio), species)
       : Math.min(currentHp, maxHp) * ratio;
   }
-  return { dynamax: side.dynamax ? 0 : DYNAMAX_TURNS, dynamaxSpent: false, bide: null, currentHp };
+  const patch = { dynamax: side.dynamax ? 0 : DYNAMAX_TURNS, dynamaxSpent: false, bide: null, currentHp };
+  // Desligar o Dynamax tira o Max e o G-Max escolhidos: sem ele, os golpes voltam ao normal.
+  if (side.dynamax && side.moves) {
+    patch.moves = side.moves.map((slot) => (slot.mode === 'max' || slot.mode === 'gmax' ? { ...slot, mode: '' } : slot));
+  }
+  return patch;
 }
 
 /** Modo em que o golpe sai de fato: o Dynamax obriga o Max, e depois que ele acaba o Max volta ao normal. */

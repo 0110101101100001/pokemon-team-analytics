@@ -101,7 +101,7 @@ function TypeMatrix({ selected, onSelectType }) {
   return (
     <div>
       <p aria-hidden="true" className="mb-2 min-h-5 font-reading text-sm text-ink">
-        {readout ?? <span className="text-ink-soft">Passe o mouse ou use as setas em uma célula para ler o confronto.</span>}
+        {readout}
       </p>
       {/*
         Sem rolagem vertical própria: a linha dos defensores gruda sob o header do site enquanto a página rola. Abaixo

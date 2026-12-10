@@ -22,7 +22,7 @@ const NOTICES = {
  * Seletor entre a Pokédex completa, os favoritos e o histórico do usuário: botões compactos, na linha do contador.
  * Mesma troca de coleção de antes (o estado vive em usePokedexFilters); só o desenho mudou.
  * No celular, ao lado do título, cada botão vira só o ícone (44 × 44); o nome e a contagem ficam para leitores de
- * tela e no title.
+ * tela e no title. Do sm em diante, só o nome, sem ícone.
  */
 function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error }) {
   return (
@@ -45,7 +45,7 @@ function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error
                   : 'text-ink-soft hover:bg-ink/5 hover:text-ink'
               }`}
             >
-              <Icon className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+              <Icon className="h-4 w-4 sm:hidden" aria-hidden="true" />
               <span className="max-sm:sr-only">{label}</span>
               {counts[key] > 0 && (
                 <span className="font-mono text-xs tabular-nums text-ink-soft max-sm:sr-only">{counts[key]}</span>

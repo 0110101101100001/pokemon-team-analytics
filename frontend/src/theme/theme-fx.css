@@ -77,7 +77,7 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='12' viewBox='0 0 64 12'%3E%3Cpath d='M0 1 Q32 17 64 1' fill='none' stroke='%23123a24' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 64px 12px repeat-x;
 }
 
-/* Cada grupo (uma lâmpada a cada 4) pisca inteiro: as lâmpadas numa camada, o brilho em outra. */
+/* Cada grupo (uma lâmpada a cada 4) pisca inteiro: as lâmpadas em uma camada, o brilho em outra. */
 .fx-bulb-set,
 .fx-bulb-row,
 .fx-glow-group {
@@ -944,7 +944,7 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
   to { transform: translate(calc(var(--dir) * 14px), -22px) scale(1); opacity: 0; }
 }
 
-/* Fileira de corações de papel: pendurados num fio, descem logo abaixo do header e recolhem (6s). */
+/* Fileira de corações de papel: pendurados em um fio, descem logo abaixo do header e recolhem (6s). */
 .fx-garland {
   display: flex;
   gap: 18px;

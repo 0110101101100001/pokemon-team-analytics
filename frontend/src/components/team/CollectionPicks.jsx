@@ -1,5 +1,5 @@
 import { memo, useCallback, useId, useMemo, useState } from 'react';
-import { ChevronDown, Heart, History, Loader2, NotebookPen } from 'lucide-react';
+import { ChevronDown, Loader2 } from 'lucide-react';
 import { BrushUnderline } from '../InkDecor';
 import { thumbnailSpriteUrl } from '../../services/api';
 import { formatSlug } from '../../utils/filters';
@@ -9,9 +9,9 @@ import { useSavedBuilds } from '../../hooks/useSavedBuilds';
 import { entryForBuild, setFromBuild } from '../../utils/builds';
 
 const SOURCES = [
-  { key: 'favorites', label: 'Favoritos', icon: Heart, empty: 'Nenhum favorito ainda. Toque no coração de um card da Pokédex.' },
-  { key: 'history', label: 'Vistos recentemente', icon: History, empty: 'Nenhuma ficha visitada ainda. As que você abrir na Pokédex aparecem aqui.' },
-  { key: 'builds', label: 'Builds salvas', icon: NotebookPen, empty: 'Nenhuma build salva ainda. Salve uma na aba Builds da ficha ou na Calculadora.' },
+  { key: 'favorites', label: 'Favoritos', empty: 'Nenhum favorito ainda. Toque no coração de um card da Pokédex.' },
+  { key: 'history', label: 'Vistos recentemente', empty: 'Nenhuma ficha visitada ainda. As que você abrir na Pokédex aparecem aqui.' },
+  { key: 'builds', label: 'Builds salvas', empty: 'Nenhuma build salva ainda. Salve uma na aba Builds da ficha ou na Calculadora.' },
 ];
 
 const BUTTON_CLASS = 'flex cursor-pointer flex-col items-center rounded-md border border-transparent px-1 py-1 transition-colors hover:border-smeargle-olive/50 hover:bg-smeargle-olive/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-transparent disabled:hover:bg-transparent';
@@ -153,7 +153,7 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
       {open && (
       <div id={panelId} className="mt-2.5">
       <div role="tablist" className="mb-2.5 flex flex-wrap gap-1 border-b-[1.5px] border-ink/70">
-        {sources.map(({ key, label, icon: Icon }) => {
+        {sources.map(({ key, label }) => {
           const selected = key === source;
           const count = key === 'favorites' ? collections.favorites.length
             : key === 'history' ? collections.history.length
@@ -169,7 +169,6 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
                 selected ? 'font-semibold text-ink' : 'text-ink-soft hover:text-ink'
               }`}
             >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
               {label}
               {count > 0 && (
                 <span className="font-mono text-xs tabular-nums text-ink-soft">{count}</span>

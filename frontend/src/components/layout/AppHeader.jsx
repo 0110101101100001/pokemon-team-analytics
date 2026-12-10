@@ -24,7 +24,7 @@ const AccountSettings = lazy(() => import('../account/AccountSettings'));
 */
 const LOGO_SIZE = 'h-[clamp(36px,10vw,40px)] w-auto sm:h-[52px] lg:h-16 xl:h-[52px] min-[1340px]:h-16';
 const LOGO_MOTION = 'origin-left transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
-const BRAND_ALT = 'Smearglepedia — guia de campo competitivo';
+const BRAND_ALT = 'Smearglepedia';
 
 function BrandMark({ collapsed }) {
   // O tema vem do atributo do <html>, já definido antes da primeira pintura: a logo nasce certa, sem esperar a sessão.

@@ -73,6 +73,7 @@ function buildItemGroups(language) {
       items: [
         ['choice-band', 'Choice Band · Atk ×1,5'],
         ['choice-specs', 'Choice Specs · AtqE ×1,5'],
+        ['light-ball', 'Light Ball · Pikachu: Atk e AtqE ×2'],
         ['life-orb', 'Life Orb · dano ×1,3'],
         ['expert-belt', 'Expert Belt · super efetivo ×1,2'],
         ['muscle-band', 'Muscle Band · físico ×1,1'],

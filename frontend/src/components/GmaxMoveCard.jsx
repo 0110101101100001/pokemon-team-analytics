@@ -18,13 +18,13 @@ function GmaxMoveCard({ move, formLabel }) {
       <p className="font-reading text-[15px] text-ink">{move.effect}</p>
 
       <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <div className="rounded-md border border-ink/10 bg-paper/80 p-2.5">
+        <div className="min-w-0">
           <dt className={LABEL}>Quando entra</dt>
           <dd className="text-xs font-bold text-ink">
             {formLabel} usa um golpe de dano do tipo {typeLabel(move.type)}: ele vira {move.name} no lugar do golpe Max.
           </dd>
         </div>
-        <div className="rounded-md border border-ink/10 bg-paper/80 p-2.5">
+        <div className="min-w-0">
           <dt className={LABEL}>Poder</dt>
           <dd className="text-xs font-bold text-ink">
             {move.power ? `${move.power}, fixo` : 'O mesmo do golpe Max: depende do poder do golpe base'}

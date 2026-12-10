@@ -1,5 +1,5 @@
 // Logos do header por tema, a partir das artes em design/logos-2026 (não vão para o deploy):
-//   logo-<arquivo>.png           3120 × 771, logo completa com margem transparente
+//   logo-<arquivo>.png           3120 × 771, logo completa com margem transparente (o slogan embaixo fica fora do recorte)
 //   logo-reduzida-<arquivo>.png  1131 × 216, emblema + "Smearglepedia" (celular)
 // Todas as artes de um tipo dividem a mesma tela, então todas são recortadas no mesmo retângulo (a união das áreas
 // opacas de todos os temas): a caixa do header é a mesma em qualquer tema e nada pula ao trocar.
@@ -22,7 +22,11 @@ const KINDS = [
   {
     prefix: 'logo-',
     canvas: { width: 3120, height: 771 },
-    crop: { left: 62, top: 90, width: 3035, height: 589 },
+    // O slogan "guia de campo competitivo" (linhas 620–678 das artes) saiu do header: tudo da linha `eraseFrom` para
+    // baixo é apagado antes do recorte, e o topo sobe o mesmo tanto que o slogan liberava, para o nome ficar centrado
+    // na mesma caixa.
+    eraseFrom: 600,
+    crop: { left: 62, top: 29, width: 3035, height: 589 },
     outputs: [
       { suffix: '', width: 495, height: 96 },
       { suffix: '@2x', width: 990, height: 192 },
@@ -80,7 +84,16 @@ function cropFor(box, crop) {
   return { region: { left, top, width, height }, pad: true };
 }
 
-async function croppedArt(source, canvas, crop) {
+/** A arte com as linhas de `eraseFrom` para baixo transparentes (sem `eraseFrom`, o próprio arquivo). */
+async function erasedArt(source, eraseFrom) {
+  if (eraseFrom == null) return source;
+  const { data, info } = await sharp(source).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  data.fill(0, eraseFrom * info.width * 4);
+  return sharp(data, { raw: info }).png().toBuffer();
+}
+
+async function croppedArt(file, canvas, crop, eraseFrom) {
+  const source = await erasedArt(file, eraseFrom);
   const { region, pad } = cropFor(await opaqueBox(source), crop);
   if (!pad) return sharp(source).extract(region);
   const extend = {
@@ -95,7 +108,7 @@ async function croppedArt(source, canvas, crop) {
 }
 
 for (const theme of themes) {
-  for (const { prefix, canvas, crop, outputs } of KINDS) {
+  for (const { prefix, canvas, crop, eraseFrom, outputs } of KINDS) {
     const source = `${SOURCE}/${prefix}${theme}.png`;
     const { width, height, hasAlpha } = await sharp(source).metadata();
     if (width !== canvas.width || height !== canvas.height || !hasAlpha) {
@@ -103,7 +116,7 @@ for (const theme of themes) {
     }
     for (const size of outputs) {
       const target = `${ROOT}public/${prefix}${theme}${size.suffix}.png`;
-      const info = await (await croppedArt(source, canvas, crop))
+      const info = await (await croppedArt(source, canvas, crop, eraseFrom))
         .resize(size.width, size.height, { fit: 'fill', kernel: 'lanczos3' })
         // RGBA de verdade (sem paleta): a borda suave do pincel precisa do alfa inteiro.
         .png({ compressionLevel: 9, adaptiveFiltering: true, palette: false })

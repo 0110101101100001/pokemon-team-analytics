@@ -60,13 +60,10 @@ export default function TypesSection({ onShowPokemon }) {
     <div className="space-y-4 sm:space-y-6">
       <SectionHeading
         title="Tabela de tipos"
-        subtitle="Quanto dano cada tipo de ataque causa em cada tipo, na geração atual (com Fairy)."
       />
 
-      {/* Em telas largas a matriz fica à esquerda e o resumo do tipo e a defesa ao lado, no espaço que sobrava. */}
-      <div className="grid items-start gap-6 min-[1400px]:grid-cols-[auto_minmax(0,1fr)]">
-      <section aria-labelledby="tipos-matriz" className="min-w-0 space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+      <section aria-labelledby="tipos-matriz" className="space-y-3">
+        <div className="flex flex-wrap items-end gap-x-8 gap-y-2">
           <h2 id="tipos-matriz" className="section-title !mb-0">Matriz de efetividade</h2>
           <ul className="flex flex-wrap gap-x-3 gap-y-1 font-reading text-xs text-ink-soft" aria-label="Legenda da matriz">
             <li className="flex items-center gap-1.5"><span className="type-cell inline-flex h-5 w-6 items-center justify-center rounded-sm font-mono font-bold" data-value="2">2</span>super efetivo</li>
@@ -75,18 +72,24 @@ export default function TypesSection({ onShowPokemon }) {
             <li className="flex items-center gap-1.5"><span className="inline-flex h-5 w-6 rounded-sm border border-line" />vazio: normal (1×)</li>
           </ul>
         </div>
-        <TypeMatrix selected={selected} onSelectType={selectType} />
-      </section>
 
-      <div className="grid items-start gap-6 lg:grid-cols-2 min-[1400px]:grid-cols-1">
-        <div ref={panelRef} className="min-w-0 scroll-mt-28">
-          <TypePanel type={selected} onSelect={selectType} onShowPokemon={onShowPokemon} />
+        {/* Em telas largas a matriz fica à esquerda e o resumo do tipo e a defesa ao lado, no espaço que sobrava. Os
+            painéis descem a altura da linha de leitura da matriz (min-h-5 + mb-2) para começar junto da tabela. */}
+        <div className="grid items-start gap-6 min-[1400px]:grid-cols-[auto_minmax(0,1fr)]">
+          <div className="min-w-0">
+            <TypeMatrix selected={selected} onSelectType={selectType} />
+          </div>
+
+          <div className="grid items-start gap-6 lg:grid-cols-2 min-[1400px]:grid-cols-1 min-[1400px]:pt-7">
+            <div ref={panelRef} className="min-w-0 scroll-mt-28">
+              <TypePanel type={selected} onSelect={selectType} onShowPokemon={onShowPokemon} />
+            </div>
+            <div className="min-w-0">
+              <DefenseCalculator first={first} second={second} onChange={changeDefense} />
+            </div>
+          </div>
         </div>
-        <div className="min-w-0">
-          <DefenseCalculator first={first} second={second} onChange={changeDefense} />
-        </div>
-      </div>
-      </div>
+      </section>
     </div>
   );
 }

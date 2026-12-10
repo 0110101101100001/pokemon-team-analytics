@@ -165,7 +165,7 @@ function TurnPanel({ sides, picks, incoming, trapped, error, turn, history, name
       {/* Sem os dois Pokémon não há golpe para escolher: os campos ficam desativados e a frase diz por quê. */}
       {locked && (
         <p id="turno-bloqueado" className="mt-2 font-reading text-sm text-ink-soft">
-          Escolha o seu Pokémon e o do oponente acima para liberar os golpes.
+          Escolha os dois Pokémon para liberar os golpes.
         </p>
       )}
       <div className="mt-2.5 grid grid-cols-2 gap-2">

@@ -8,8 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "eslint . --ext js,jsx --report-unused-disable-directives",
+    "lint": "eslint . --ext js,jsx --rulesdir eslint-rules --report-unused-disable-directives",
     "build:logos": "node scripts/build-logos.mjs",
+    "build:move-descriptions": "node scripts/build-move-descriptions.mjs",
     "audit:contrast": "vitest run src/theme/contrast-audit.test.js src/theme/themes.test.js",
     "audit:contrast:page": "node scripts/contrast-audit/run.mjs",
     "build:heights": "node scripts/build-accurate-heights.mjs"

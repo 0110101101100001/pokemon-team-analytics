@@ -11,7 +11,6 @@ import { BERRY_CATEGORIES, filterBerries } from '../utils/itemData';
 import { HeaderSearch, HeaderSegmented, HeaderSelect, OPTION_CLASS } from '../components/layout/HeaderControls';
 import HeaderToolbar, { ToolbarRow } from '../components/layout/HeaderToolbar';
 import MobileFilters from '../components/layout/MobileFilters';
-import ViewToggle from '../components/layout/ViewToggle';
 import SectionHeading, { ResultCount } from '../components/layout/SectionHeading';
 import { DEFAULT_GAME_ID, GAMES } from '../data/games';
 import { ITEM_GROUPS, OTHER_GROUP, categoryLabel, categoryOrder, itemGroupOf } from '../data/itemCategories';
@@ -70,16 +69,6 @@ const machinesOf = (gameId) =>
     return { code, move, type, damageClass, power: movePowerOf({ name: move, power }), accuracy: moveAccuracyOf(accuracy) };
   });
 
-// Grade ou Lista dos itens, guardada no navegador para voltar igual na próxima visita.
-const ITEM_LAYOUT_KEY = 'smearglepedia-items-view';
-
-function useItemLayout() {
-  // Lista por padrão: o efeito de cada item fica à vista (os cards só mostram nome e sprite).
-  const [layout, setLayout] = useState(() => (readStored(ITEM_LAYOUT_KEY) === 'grid' ? 'grid' : 'list'));
-  useEffect(() => writeStored(ITEM_LAYOUT_KEY, layout), [layout]);
-  return [layout, setLayout];
-}
-
 // Ordem dos itens: alfabética por padrão; "Por grupo" volta à ordem dos grupos com o título de cada categoria.
 const ITEM_SORT_KEY = 'smearglepedia-items-sort';
 const ITEM_SORTS = [
@@ -115,7 +104,6 @@ function useItemIndex(enabled) {
 export default function ItemsSection({ entryByName, onSelectPokemon }) {
   const { typeLabel } = useTypeNames();
   const [view, setView] = useState('items');
-  const [itemLayout, setItemLayout] = useItemLayout();
   const [itemSort, setItemSort] = useItemSort();
   const effectTranslation = useEffectTranslation('item');
   const [query, setQuery] = useState('');
@@ -208,7 +196,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
   const filterControls = (
     <>
           {showingItems ? (
-            <div className={`grid ${group ? 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]'} gap-1.5 max-sm:grid-cols-1 sm:gap-2 lg:contents`}>
+            <div className={`grid ${group ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5 max-sm:grid-cols-1 sm:gap-2 lg:contents`}>
               <HeaderSelect label="Filtrar por grupo de itens" value={group} onChange={handleGroup} className="lg:w-44 lg:shrink-0">
                 <option value="" className={OPTION_CLASS}>Todos os grupos</option>
                 {groups.map(({ id, label }) => (
@@ -226,7 +214,6 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
               <HeaderSelect label="Ordenar os itens" value={itemSort} onChange={(e) => setItemSort(e.target.value)} className="lg:w-44 lg:shrink-0">
                 {ITEM_SORTS.map(({ value, label }) => <option key={value} value={value} className={OPTION_CLASS}>{label}</option>)}
               </HeaderSelect>
-              <ViewToggle value={itemLayout} onChange={setItemLayout} className="w-[5.5rem] sm:w-auto" />
             </div>
           ) : showingBerries ? (
             <div className="grid grid-cols-2 gap-1.5 max-sm:grid-cols-1 sm:gap-2 lg:contents">
@@ -278,6 +265,14 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
       <SectionHeading
         title="Itens"
         subtitle={<ResultCount count={count} {...COUNT_WORDS[view]} query={deferredQuery} />}
+        asideBesideTitle
+        aside={showingItems && index.status === 'ready' && (
+          // Os efeitos da lista vêm do pacote em inglês (public/data/item-effects.json) ou da tradução feita por IA.
+          <p className="flex items-center justify-end gap-1.5 text-xs text-umber">
+            Efeitos:
+            <EffectTranslationToggle on={effectTranslation.on && effectTranslation.ready} onToggle={effectTranslation.toggle} />
+          </p>
+        )}
       />
 
       {showingBerries ? (
@@ -295,16 +290,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
           onClearFilters={() => setMoveType('')}
         />
       ) : index.status === 'ready' ? (
-        <>
-          {/* Os efeitos da lista vêm do pacote em inglês (public/data/item-effects.json) ou da tradução feita por IA. */}
-          {itemLayout === 'list' && (
-            <p className="-mt-2 flex items-center justify-end gap-1.5 text-xs text-umber sm:-mt-4">
-              Efeitos:
-              <EffectTranslationToggle on={effectTranslation.on && effectTranslation.ready} onToggle={effectTranslation.toggle} />
-            </p>
-          )}
-          <ItemGrid items={items} onSelect={selectItem} view={itemLayout} grouped={itemSort === 'group'} onClearFilters={clearFilters} />
-        </>
+        <ItemGrid items={items} onSelect={selectItem} grouped={itemSort === 'group'} onClearFilters={clearFilters} />
       ) : index.status === 'error' ? (
         <LoadError onRetry={index.retry} />
       ) : (

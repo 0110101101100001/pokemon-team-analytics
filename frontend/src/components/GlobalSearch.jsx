@@ -1,5 +1,5 @@
 import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Backpack, BookOpen, Disc3, Medal, Search, Sparkles, X } from 'lucide-react';
+import { Backpack, BookOpen, Disc3, Fingerprint, Medal, Search, X } from 'lucide-react';
 import { fetchItemIndex } from '../services/api';
 import { fetchTrainers } from '../services/trainers';
 import { SEARCH_PARAM, SECTIONS, sectionHref, trainerHref } from '../navigation/sections';
@@ -17,7 +17,7 @@ const GROUPS = [
   { key: 'sections', label: 'Seções' },
   { key: 'pokemon', label: 'Pokémon', icon: BookOpen },
   { key: 'moves', label: 'Golpes', icon: Disc3, path: 'golpes' },
-  { key: 'abilities', label: 'Habilidades', icon: Sparkles, path: 'habilidades' },
+  { key: 'abilities', label: 'Habilidades', icon: Fingerprint, path: 'habilidades' },
   { key: 'items', label: 'Itens', icon: Backpack, path: 'itens' },
   { key: 'trainers', label: 'Treinadores', icon: Medal },
 ];

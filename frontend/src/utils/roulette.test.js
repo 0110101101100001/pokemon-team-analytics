@@ -67,6 +67,11 @@ describe('filterPool', () => {
     expect(filterPool(ENTRIES, { rarity: 'legendary' }).map((e) => e.name)).toEqual(['mewtwo']);
     expect(filterPool(ENTRIES, { rarity: 'common' })).toHaveLength(2);
   });
+
+  it('com fossil, só os Pokémon de fóssil', () => {
+    const kabuto = entry(140, 'kabuto', { types: ['rock', 'water'], isFossil: true });
+    expect(filterPool([...ENTRIES, kabuto], { fossil: true }).map((e) => e.name)).toEqual(['kabuto']);
+  });
 });
 
 describe('locationEntries', () => {

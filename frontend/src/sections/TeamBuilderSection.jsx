@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { BookOpen, Crosshair, FileInput, PenLine, Save, Scale, ShieldHalf, Sparkles } from 'lucide-react';
+import { BookOpen, FileInput, Save } from 'lucide-react';
 import PokemonPicker from '../components/battle/PokemonPicker';
 import CandidateCompare from '../components/team/CandidateCompare';
 import CollectionPicks from '../components/team/CollectionPicks';
@@ -29,11 +29,11 @@ const OUTLINE_BUTTON = 'btn-outline cursor-pointer font-serif disabled:cursor-no
 // Abas na ordem de uso: primeiro analisar o time como está (as fraquezas antes da cobertura dos golpes), depois decidir
 // quem entra (o próximo Pokémon, a dúvida entre candidatos e, por fim, o time inteiro de uma vez).
 const PANELS = [
-  { key: 'defense', label: 'Fraquezas', icon: ShieldHalf },
-  { key: 'coverage', label: 'Cobertura', icon: Crosshair },
-  { key: 'suggestions', label: 'Sugestões', icon: Sparkles },
-  { key: 'compare', label: 'Comparar', icon: Scale },
-  { key: 'sketch', label: 'Esboço', icon: PenLine },
+  { key: 'defense', label: 'Fraquezas' },
+  { key: 'coverage', label: 'Cobertura' },
+  { key: 'suggestions', label: 'Sugestões' },
+  { key: 'compare', label: 'Comparar' },
+  { key: 'sketch', label: 'Esboço' },
 ];
 
 export default function TeamBuilderSection({ team, onTeamChange, pool, session, collections, entryByName }) {
@@ -184,28 +184,26 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
         subtitle={(
           // Fora da pincelada do título, em 14px: quantos Pokémon o time já tem.
           <span className="font-reading text-sm text-ink-soft">
-            <span className="font-mono font-bold tabular-nums text-ink">{team.length}/{TEAM_SIZE}</span> Pokémon no time
+            <span className="font-bold tabular-nums text-ink">{team.length}/{TEAM_SIZE}</span> Pokémon no time
           </span>
         )}
         aside={(
           <div className="flex flex-wrap gap-2">
-            {/* Copiar e Salvar só fazem sentido com alguém no time; "Meus times" abre também com o time vazio. */}
+            {/* Copiar e Salvar só aparecem com alguém no time; "Meus times" abre também com o time vazio. */}
             <button type="button" onClick={() => setImporting((open) => !open)} aria-expanded={importing} className={OUTLINE_BUTTON}>
               <FileInput className="h-4 w-4" aria-hidden="true" />
               Importar do Showdown
             </button>
-            <CopyShowdownButton getTeam={getTeam} disabled={team.length === 0} className={OUTLINE_BUTTON} />
-            <ShareTeamButton team={team} disabled={team.length === 0} className={OUTLINE_BUTTON} />
-            <button
-              type="button"
-              onClick={openManager}
-              disabled={team.length === 0}
-              title={team.length === 0 ? 'Adicione um Pokémon para salvar o time.' : undefined}
-              className={OUTLINE_BUTTON}
-            >
-              <Save className="h-4 w-4" aria-hidden="true" />
-              Salvar
-            </button>
+            {team.length > 0 && (
+              <>
+                <CopyShowdownButton getTeam={getTeam} className={OUTLINE_BUTTON} />
+                <ShareTeamButton team={team} className={OUTLINE_BUTTON} />
+                <button type="button" onClick={openManager} className={OUTLINE_BUTTON}>
+                  <Save className="h-4 w-4" aria-hidden="true" />
+                  Salvar
+                </button>
+              </>
+            )}
             <button type="button" onClick={openManager} className="btn-outline cursor-pointer font-serif">
               <BookOpen className="h-4 w-4" aria-hidden="true" />
               Meus times
@@ -249,18 +247,12 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
             userId={session?.user?.id ?? null}
             onPickBuild={addBuild}
           />
-          {selected ? (
-            <TeamMemberEditor key={selected.id} member={selected} onChange={updateSet} />
-          ) : (
-            <p className="px-1 py-2 font-reading text-sm text-ink-soft">
-              Adicione um Pokémon para montar o set: item, natureza, EVs, IVs e golpes.
-            </p>
-          )}
+          {selected && <TeamMemberEditor key={selected.id} member={selected} onChange={updateSet} />}
         </div>
 
         <section className="paper-card p-4 pt-5 sm:p-5 sm:pt-6" aria-label="Análise do time">
           <div role="tablist" aria-label="Painéis de análise do time" className="isolate mb-4 flex flex-wrap gap-x-1 gap-y-2">
-            {PANELS.map(({ key, label, icon: Icon }) => (
+            {PANELS.map(({ key, label }) => (
               <button
                 key={key}
                 type="button"
@@ -271,7 +263,6 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
                 onClick={() => !isPanelDisabled(key) && setPanel(key)}
                 className="ink-tab"
               >
-                <Icon className="h-4 w-4" aria-hidden="true" />
                 {label}
               </button>
             ))}
@@ -279,7 +270,7 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
 
           {team.length === 0 && activePanel !== 'sketch' ? (
             <p className="py-8 text-center font-reading text-sm text-ink-soft">
-              Com um Pokémon no time, a análise aparece aqui. O esboço monta um time do zero.
+              Nenhum Pokémon no time ainda.
             </p>
           ) : activePanel === 'coverage' ? (
             <MoveCoverage team={team} />

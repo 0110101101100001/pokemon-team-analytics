@@ -116,6 +116,7 @@ function PokemonListRow({
       data-selected={isSelected}
       data-sketched={sketched || undefined}
       data-card-index={index}
+      data-no-deco
       className={`print-card list-row grid h-16 select-none items-center pl-2 pr-0.5 lg:pl-3 ${LIST_COLUMNS} ${LIST_GAP}`}
     >
       <button
@@ -125,7 +126,7 @@ function PokemonListRow({
         aria-label={`Abrir a ficha de ${name}${sketched ? ' (fora da sua dex)' : ''}`}
         className="absolute inset-0 z-10 cursor-pointer rounded-md focus:outline-none"
       />
-      <span className="font-mono text-xs font-bold tabular-nums text-ink sm:text-xs">{String(number).padStart(4, '0')}</span>
+      <span className="font-reading text-xs font-semibold tabular-nums text-ink-soft">{String(number).padStart(4, '0')}</span>
       {/* A mesma mancha do card, em miniatura, atrás do sprite. */}
       <span className="illusion-sprite relative isolate flex h-14 w-14 items-center justify-center">
         <span aria-hidden="true" className="blob absolute -z-10 h-[86%] aspect-[1.1]" style={blobStyle(id ?? number, types[0])} />

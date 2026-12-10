@@ -7,7 +7,8 @@ import { breedingPartners, eggGroupsOf, genderRatio, hatchInfo } from '../utils/
 import { eggGroupLabel, formatSlug } from '../utils/filters';
 
 const LABEL = 'block text-xs font-semibold text-umber';
-const TILE = 'rounded-md border border-ink/10 bg-paper/80 p-2.5';
+// Sem caixa própria: os dados já ficam dentro do card da seção.
+const TILE = 'min-w-0 py-0.5';
 const NOTE = 'font-reading text-sm text-ink-soft';
 // Tokens de themes.css: o azul e o magenta misturados à tinta do tema, com 4,5:1 nos cards de todos os temas.
 const MALE = 'var(--gender-male)';

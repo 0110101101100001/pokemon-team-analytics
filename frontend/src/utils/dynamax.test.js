@@ -45,6 +45,12 @@ describe('Dynamax', () => {
     expect(toggleDynamax({ dynamax: 0, currentHp: null }, 400)).toMatchObject({ dynamax: 3, currentHp: null });
   });
 
+  it('desligar o Dynamax tira o Max e o G-Max dos golpes', () => {
+    const moves = [{ mode: 'gmax' }, { mode: 'max' }, { mode: 'z' }, { mode: '' }];
+    expect(toggleDynamax({ dynamax: 2, currentHp: null, moves }, 400).moves.map((slot) => slot.mode)).toEqual(['', '', 'z', '']);
+    expect(toggleDynamax({ dynamax: 0, currentHp: null, moves }, 400).moves).toBeUndefined();
+  });
+
   it('Shedinja continua com 1 HP', () => {
     expect(dynamaxed(combatant({ species: 'shedinja', stats: { hp: 1 } })).stats.hp).toBe(1);
   });

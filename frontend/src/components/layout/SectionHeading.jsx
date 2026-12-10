@@ -47,8 +47,8 @@ export function ResultCount({ count, total, singular, plural, query = '' }) {
   const filtered = total != null && count !== total;
   return (
     <>
-      <span className="font-mono font-semibold tabular-nums text-ink">{count}</span>
-      {filtered && <> de <span className="font-mono tabular-nums">{total}</span></>}
+      <span className="font-semibold tabular-nums text-ink">{count}</span>
+      {filtered && <> de <span className="tabular-nums">{total}</span></>}
       {' '}{counted === 1 ? singular : plural}
       {term && <> para <span className="font-serif italic">“{term}”</span></>}
     </>
