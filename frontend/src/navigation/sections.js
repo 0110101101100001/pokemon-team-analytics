@@ -1,4 +1,4 @@
-import { Backpack, BookOpen, Calculator, Disc3, Grid3x3, Library, Medal, Sparkles, Swords } from 'lucide-react';
+import { Backpack, BookOpen, Calculator, Dices, Disc3, Grid3x3, Library, Medal, Sparkles, Swords } from 'lucide-react';
 import { formatHash, parseHash } from './hashRoute';
 
 // `pigment` é a tinta da seção: pinta a pincelada da aba ativa e a mancha do header.
@@ -17,6 +17,18 @@ export const SECTIONS = [
     pigment: '#93AEE6',
     title: 'Tabela de tipos',
     description: 'Tabela de tipos Pokémon interativa: matriz 18×18 de efetividade, resumo de cada tipo e calculadora de defesa para tipo duplo.',
+  },
+  {
+    id: 'roulette',
+    path: 'roleta',
+    label: 'Roleta',
+    shortLabel: 'Roleta',
+    icon: Dices,
+    pigment: '#9CD3B0',
+    title: 'Roleta de Pokémon e tipos',
+    description: 'Roleta de Pokémon e de tipos: sorteie com filtros de Pokédex regional, rota, geração, tipo e raridade, ou com os Pokémon que você escolher.',
+    // A página inicial da conta é validada no banco (user_settings_home_section): a roleta fica fora da lista.
+    homeOption: false,
   },
   { id: 'trainers', path: 'treinadores', label: 'Liga', shortLabel: 'Liga', icon: Medal, pigment: '#F28FB8' },
   { id: 'teamBuilder', path: 'times', label: 'Times', shortLabel: 'Times', icon: Swords, pigment: '#BFA2F2' },
@@ -40,7 +52,7 @@ export const REFERENCE_GROUP = {
   id: 'reference',
   label: 'Referência',
   icon: Library,
-  sectionIds: ['moves', 'abilities', 'items', 'types'],
+  sectionIds: ['moves', 'abilities', 'items', 'types', 'roulette'],
 };
 
 // Caminhos antigos que ainda chegam por links salvos: o endereço é trocado pelo novo (sem entrada no histórico).

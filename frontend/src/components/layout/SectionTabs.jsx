@@ -26,7 +26,7 @@ function SectionLink({ section, active, compact }) {
 }
 
 /**
- * "Referência": Golpes, Habilidades, Itens e Tipos em um menu suspenso (padrão de divulgação: botão com
+ * "Referência": Golpes, Habilidades, Itens, Tipos e Roleta em um menu suspenso (padrão de divulgação: botão com
  * aria-expanded e uma lista de links). Esc fecha e devolve o foco ao botão, clique fora fecha, ↑↓ andam pelos links.
  * Com uma das abas do grupo aberta, o botão fica marcado com a tinta dela.
  */
@@ -144,12 +144,12 @@ function ReferenceMenu({ activeId }) {
 /**
  * Navegação principal: as abas em texto, a ativa marcada pela pincelada na tinta da seção.
  * No celular é um bloco com os ícones de todas as seções (`compact` esconde os rótulos ao rolar); do sm em diante,
- * as abas de consulta (REFERENCE_GROUP) entram no menu "Referência" para as oito caberem sem se espremer.
+ * as abas de consulta (REFERENCE_GROUP) entram no menu "Referência" para todas caberem sem se espremer.
  */
 function SectionTabs({ activeId, compact = false, className = '' }) {
   return (
     <nav aria-label="Seções" className={`relative z-20 flex justify-center ${className}`}>
-      <ul className="header-menu-stroke grid w-full grid-cols-8 gap-0.5 sm:hidden">
+      <ul className="header-menu-stroke grid w-full grid-cols-9 gap-0.5 sm:hidden">
         {SECTIONS.map((section) => (
           <li key={section.id} className="min-w-0">
             <SectionLink section={section} active={section.id === activeId} compact={compact} />

@@ -20,7 +20,7 @@ import { setFormsByGeneration, useFormsByGeneration } from '../../hooks/useForms
 import { setTypeLanguage, useTypeLanguage } from '../../i18n/typeLanguage';
 
 const LEVEL_OPTIONS = LEVELS.map((level) => ({ value: level, label: `Nível ${level}` }));
-const HOME_OPTIONS = SECTIONS.map((section) => ({ value: section.path, label: section.label }));
+const HOME_OPTIONS = SECTIONS.filter((section) => section.homeOption !== false).map((section) => ({ value: section.path, label: section.label }));
 // '' no select = null na conta: a Pokédex lembra a última escolha deste navegador.
 const VIEW_OPTIONS = [{ value: '', label: 'A última usada' }, ...VIEWS];
 // Jogos da aba Golpes, por geração. Pokémon Champions fica de fora: lá os golpes vêm só por "train", que a aba não lista.
