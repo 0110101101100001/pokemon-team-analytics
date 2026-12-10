@@ -1,11 +1,11 @@
 import {
-  BicepsFlexed, Bug, Circle, Droplet, Eye, Feather, Flame, FlaskConical, Gem, Ghost, Leaf, Moon, Mountain, PawPrint, Shield,
-  Snowflake, Sparkles, Zap,
+  BicepsFlexed, Bug, Circle, Droplet, Eye, Feather, Flame, FlaskConical, Gem, Ghost, Leaf, Moon, Mountain, Shield,
+  Snowflake, Sparkles, Sword, Zap,
 } from 'lucide-react';
 
 /**
  * Ícone de cada tipo no miolo da roleta, do lucide (o projeto não tem ícones próprios de tipo). O lucide não tem
- * dragão: o Dragão leva a pegada de garra.
+ * dragão: o Dragão leva a espada.
  */
 export const TYPE_ICONS = {
   normal: Circle,
@@ -22,7 +22,7 @@ export const TYPE_ICONS = {
   bug: Bug,
   rock: Gem,
   ghost: Ghost,
-  dragon: PawPrint,
+  dragon: Sword,
   dark: Moon,
   steel: Shield,
   fairy: Sparkles,
