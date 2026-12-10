@@ -169,9 +169,9 @@
   Sempre duas camadas em --page-texture: o <body> casa tamanho, posição e repetição camada a camada.
 */
 
-/* O enfeite do topo (faixa de --card-deco-height), só onde o tema define um. */
+/* O enfeite do topo (faixa de --card-deco-height), só onde o tema define um. `data-no-deco`: o card fica sem ele. */
 :is([data-theme="delibird"], [data-theme="alcremie"], [data-theme="trevenant-shiny"], [data-theme="heracross"])
-  :is(.print-card, .paper-card)::before {
+  :is(.print-card, .paper-card):not([data-no-deco])::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;

@@ -37,6 +37,12 @@ describe('spinRotation', () => {
     }
   });
 
+  it('sem voltas (movimento reduzido), anda menos de uma volta e para na mesma fatia', () => {
+    const rotation = spinRotation(250, 7, 18, 0.5, 0);
+    expect(sliceAt(rotation, 18)).toBe(7);
+    expect(rotation - 250).toBeLessThan(360);
+  });
+
   it('não para na borda da fatia', () => {
     const count = 4;
     for (const offset of [0, 1]) {

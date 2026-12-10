@@ -16,14 +16,15 @@ export function randomInt(n) {
 
 /**
  * Rotação final (graus, sentido horário) que leva a fatia `index` de `count` até a seta no topo, partindo de
- * `current`. A fatia i ocupa [i, i + 1] × 360/count a partir do topo; `offset` (0–1) é o ponto dentro dela.
+ * `current`, com `turns` voltas inteiras antes. A fatia i ocupa [i, i + 1] × 360/count a partir do topo; `offset`
+ * (0–1) é o ponto dentro dela.
  */
-export function spinRotation(current, index, count, offset = 0.5) {
+export function spinRotation(current, index, count, offset = 0.5, turns = FULL_TURNS) {
   const slice = 360 / count;
   const inside = EDGE_MARGIN + offset * (1 - 2 * EDGE_MARGIN);
   const target = (index + inside) * slice;
   const delta = (((-target - current) % 360) + 360) % 360;
-  return current + FULL_TURNS * 360 + delta;
+  return current + turns * 360 + delta;
 }
 
 /** Índice da fatia sob a seta com a roda girada em `rotation` graus (o inverso de spinRotation). */

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Dices, Loader2, RotateCcw } from 'lucide-react';
+import { CircleHelp, Dices, Loader2, RotateCcw } from 'lucide-react';
 import SectionHeading from '../components/layout/SectionHeading';
 import RouletteWheel from '../components/roulette/RouletteWheel';
 import PokemonPoolPanel from '../components/roulette/PokemonPoolPanel';
+import { TYPE_ICONS } from '../components/roulette/typeIcons';
 import Sprite from '../components/Sprite';
 import { TYPE_NAMES } from '../data/typeChart';
 import { gameById } from '../data/games';
@@ -103,20 +104,38 @@ function TypePoolPanel({ selected, onChange }) {
   );
 }
 
-/** Miolo da roda: o sorteado (sprite ou a cor do tipo) depois do giro; antes, o dado. */
+/**
+ * Miolo da roda, chapado com contorno de tinta: o ícone do tipo sorteado sobre a cor dele (o nome só se faltar um
+ * ícone em TYPE_ICONS), ou o sprite do Pokémon sorteado. Antes do primeiro giro e durante ele, um ponto de interrogação.
+ */
 function WheelHub({ item }) {
   const { typeLabel } = useTypeNames();
+  const base = 'flex h-full w-full items-center justify-center overflow-hidden rounded-full border-[1.5px] border-ink';
   if (item?.type) {
+    const Icon = TYPE_ICONS[item.type];
     return (
-      <span className="flex h-full w-full items-center justify-center px-1 text-center font-serif text-xs font-bold leading-tight sm:text-sm" style={{ backgroundColor: `var(--type-${item.type})`, color: `var(--type-${item.type}-text)` }}>
-        {typeLabel(item.type)}
-      </span>
+      <div
+        role="img"
+        aria-label={`Tipo sorteado: ${typeLabel(item.type)}`}
+        className={`${base} px-1 text-center font-serif text-[clamp(0.7rem,3.2vw,0.875rem)] font-semibold leading-tight`}
+        style={{ backgroundColor: `var(--type-${item.type})`, color: `var(--type-${item.type}-text)` }}
+      >
+        {Icon ? <Icon className="h-[60%] w-[60%]" strokeWidth={1.75} aria-hidden="true" /> : <span aria-hidden="true">{typeLabel(item.type)}</span>}
+      </div>
     );
   }
   if (item?.entry) {
-    return <img src={thumbnailSpriteUrl(item.entry.id)} alt="" className="h-[115%] w-[115%] max-w-none object-contain [image-rendering:pixelated]" />;
+    return (
+      <div role="img" aria-label={`Pokémon sorteado: ${item.label}`} className={`${base} bg-surface`}>
+        <img src={thumbnailSpriteUrl(item.entry.id)} alt="" className="h-[115%] w-[115%] max-w-none object-contain [image-rendering:pixelated]" />
+      </div>
+    );
   }
-  return <Dices className="h-1/3 w-1/3 text-ink-soft" aria-hidden="true" />;
+  return (
+    <div role="img" aria-label="Nada sorteado ainda" className={`${base} bg-surface`}>
+      <CircleHelp className="h-[60%] w-[60%] text-ink-soft" strokeWidth={1.5} aria-hidden="true" />
+    </div>
+  );
 }
 
 function ResultCard({ item, onSelectPokemon, onShowPokemon }) {
@@ -226,9 +245,11 @@ export default function RouletteSection({ pokemonList, onSelectPokemon, onShowPo
     }
     if (!available.length) return;
     const index = randomInt(available.length);
+    const reduced = prefersReducedMotion();
     setResult(null);
-    setSpin({ item: available[index], reducedMotion: prefersReducedMotion() });
-    setRotation((current) => spinRotation(current, index, available.length, Math.random()));
+    setSpin({ item: available[index], reducedMotion: reduced });
+    // Com movimento reduzido, sem voltas: a roda só corre até a fatia sorteada.
+    setRotation((current) => spinRotation(current, index, available.length, Math.random(), reduced ? 0 : undefined));
   };
 
   const finishSpin = useCallback(() => {
@@ -263,7 +284,7 @@ export default function RouletteSection({ pokemonList, onSelectPokemon, onShowPo
       />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:gap-8">
-        <section aria-label="Roleta" className="paper-card space-y-5 p-4 sm:p-5">
+        <section aria-label="Roleta" data-no-deco className="paper-card space-y-5 p-4 sm:p-5">
           <RouletteWheel
             items={items}
             rotation={rotation}
