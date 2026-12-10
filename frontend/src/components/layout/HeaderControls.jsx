@@ -57,9 +57,10 @@ export function HeaderSearch({ label, placeholder, value, onChange, className = 
 }
 
 /** Alternador do header: opções em texto, a ativa marcada por uma pincelada pistache em vez de fundo. */
-export function HeaderSegmented({ label, options, value, onChange, className = 'sm:shrink-0' }) {
+/** Opções lado a lado. `option.name`: o nome para leitores de tela e o tooltip, quando o `label` da opção é só um ícone. */
+export function HeaderSegmented({ label, options, value, onChange, disabled = false, className = 'sm:shrink-0' }) {
   return (
-    <div role="group" aria-label={label} className={`flex h-11 items-stretch gap-1 sm:h-10 lg:h-11 ${className}`}>
+    <div role="group" aria-label={label} className={`flex h-11 items-stretch gap-1 sm:h-10 lg:h-11 ${disabled ? 'opacity-50' : ''} ${className}`}>
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -67,8 +68,11 @@ export function HeaderSegmented({ label, options, value, onChange, className = '
             key={option.value}
             type="button"
             aria-pressed={selected}
+            aria-label={option.name}
+            title={option.name}
+            disabled={disabled}
             onClick={() => onChange(option.value)}
-            className={`relative flex-1 cursor-pointer whitespace-nowrap px-2 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-pistachio/70 sm:px-2.5 ${
+            className={`relative flex flex-1 cursor-pointer items-center justify-center whitespace-nowrap disabled:cursor-not-allowed px-2 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-pistachio/70 sm:px-2.5 ${
               selected ? 'font-semibold text-header-ink' : 'text-header-ink hover:underline hover:decoration-header-ink/50 hover:underline-offset-[6px]'
             }`}
           >

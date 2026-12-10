@@ -17,6 +17,7 @@ import {
 } from '../../utils/builds';
 import { toPokeApiSlug } from '../../utils/slug';
 import MOVE_LIST from '../../data/moves.json';
+import TeraIcon from '../types/TeraIcon';
 
 // Tipo de cada golpe (data/moves.json: [slug, tipo, ...]) para pintar os chips sem ir à PokéAPI.
 const MOVE_TYPE = new Map(MOVE_LIST.map(([slug, type]) => [slug, type]));
@@ -134,6 +135,7 @@ const BuildCard = memo(function BuildCard({ row, spriteId, onOpen, onRenamed, on
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-umber">
                 {build.teraType && (
                   <span className="inline-flex items-center gap-1">
+                    <TeraIcon type={toPokeApiSlug(build.teraType)} className="h-5 w-5" />
                     Tera <PokemonTypeBadge type={toPokeApiSlug(build.teraType)} className="!px-1 !py-0.5 !text-xs" />
                   </span>
                 )}

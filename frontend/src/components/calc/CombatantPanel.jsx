@@ -5,6 +5,8 @@ import MoveSlot from './MoveSlot';
 import PartyStrip from './PartyStrip';
 import SavedTeamPicker from './SavedTeamPicker';
 import PokemonTypeBadge from '../PokemonTypeBadge';
+import MechanicIcon from '../MechanicIcon';
+import TeraIcon from '../types/TeraIcon';
 import PokemonPicker from '../battle/PokemonPicker';
 import StatSpreadEditor from '../battle/StatSpreadEditor';
 import { TYPE_NAMES, animatedSpriteUrl, thumbnailSpriteUrl } from '../../services/api';
@@ -184,7 +186,8 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                   <PokemonTypeBadge key={type} type={type} className={side.tera && side.tera !== 'stellar' ? 'line-through opacity-50' : ''} />
                 ))}
                 {side.tera && (
-                  <span className="type-chip" data-type={side.tera}>
+                  <span className="type-chip gap-1" data-type={side.tera}>
+                    <TeraIcon type={side.tera} className="-my-1 h-5 w-5" />
                     Tera {side.tera === 'stellar' ? 'Stellar' : typeLabel(side.tera)}
                   </span>
                 )}
@@ -242,16 +245,19 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
               </select>
             </Field>
             <Field label="Tera">
-              <select
-                value={teraChoice}
-                data-type={teraChoice || undefined}
-                onChange={(e) => onChange({ teraType: e.target.value, tera: side.tera ? e.target.value : '' })}
-                className={SELECT}
-              >
-                <option value="" className="bg-paper text-ink">Sem tipo Tera</option>
-                {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type}>Tera {typeLabel(type)}</option>)}
-                <option value="stellar" data-type="stellar">Tera Stellar</option>
-              </select>
+              <span className="flex items-center gap-1.5">
+                <TeraIcon type={teraChoice} className="h-8 w-8" />
+                <select
+                  value={teraChoice}
+                  data-type={teraChoice || undefined}
+                  onChange={(e) => onChange({ teraType: e.target.value, tera: side.tera ? e.target.value : '' })}
+                  className={`${SELECT} w-full flex-1`}
+                >
+                  <option value="" className="bg-paper text-ink">Sem tipo Tera</option>
+                  {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type}>Tera {typeLabel(type)}</option>)}
+                  <option value="stellar" data-type="stellar">Tera Stellar</option>
+                </select>
+              </span>
             </Field>
           </div>
 
@@ -262,10 +268,11 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
             disabled={!teraChoice}
             aria-pressed={Boolean(side.tera)}
             title={!teraChoice ? 'Escolha um tipo Tera primeiro' : side.tera ? 'Desfazer a Terastalização' : `Terastalizar em ${formatSlug(teraChoice)}`}
-            className={`inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-sm border-[1.5px] px-2.5 font-reading text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-sm border-[1.5px] px-2.5 font-reading text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-50 ${
               side.tera ? 'border-paint-magenta bg-paint-magenta/15 text-paint-magenta' : 'border-ink/40 bg-paper text-ink hover:border-ink'
             }`}
           >
+            <MechanicIcon mechanic="tera" className="h-6 w-6" />
             {side.tera ? 'Terastalizado' : 'Terastalizar'}
           </button>
 
@@ -282,10 +289,11 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                 aria-pressed={Boolean(side.dynamax)}
                 onClick={() => onChange(toggleDynamax(side, stats.hp))}
                 title="HP dobrado por 3 turnos; os golpes viram Max e os de status, Max Guard"
-                className={`h-7 cursor-pointer rounded-sm border px-2.5 font-serif text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+                className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-sm border px-2.5 font-serif text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
                   side.dynamax ? 'border-vermilion bg-vermilion text-paper' : 'border-umber/25 bg-paper/70 text-umber hover:border-umber/50'
                 }`}
               >
+                <MechanicIcon mechanic="dynamax" className="h-5 w-5" />
                 {side.dynamax ? `Em Dynamax · ${side.dynamax} ${side.dynamax > 1 ? 'turnos' : 'turno'}` : 'Dynamax'}
               </button>
             </>

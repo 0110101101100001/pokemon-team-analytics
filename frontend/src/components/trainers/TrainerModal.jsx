@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Calculator, Loader2, TriangleAlert } from 'lucide-react';
 import MoveAbilityModal from '../MoveAbilityModal';
 import TrainerSprite from './TrainerSprite';
+import GymBadge from './GymBadge';
 import BattlePicker from './BattlePicker';
 import TrainerTeam from './TrainerTeam';
 import { SpecialtyStamp, trainerBlobStyle } from './TrainerCard';
@@ -28,7 +29,12 @@ const formatLevel = (level) => (Math.round(level * 10) / 10).toLocaleString('pt-
 function battleFacts(battle, team) {
   const ace = team?.find((member) => member.isAce);
   return [
-    { label: 'Local', value: battle.location ?? '—', note: [positionLabel(battle), battle.badge].filter(Boolean).join(' · ') },
+    {
+      label: 'Local',
+      value: battle.location ?? '—',
+      note: [positionLabel(battle), battle.badge].filter(Boolean).join(' · '),
+      badge: battle.badge && { name: battle.badge, region: battle.region },
+    },
     { label: 'Jogos', value: battle.games, note: battle.gimmick ? `Mecânica: ${battle.gimmick}` : '' },
     {
       label: 'Nível médio',
@@ -42,11 +48,14 @@ function battleFacts(battle, team) {
 function FactCards({ facts }) {
   return (
     <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-      {facts.map(({ label, value, note }) => (
-        <div key={label} className="flex h-[4.75rem] min-w-0 flex-col justify-center rounded-sm border border-ink/20 bg-paper-2/60 px-3">
-          <dt className={LABEL}>{label}</dt>
-          <dd className="truncate font-reading text-[15px] text-ink" title={value}>{value}</dd>
-          <dd className="truncate font-reading text-xs text-ink-soft" title={note || undefined}>{note || NBSP}</dd>
+      {facts.map(({ label, value, note, badge }) => (
+        <div key={label} className="flex h-[4.75rem] min-w-0 items-center gap-2.5 rounded-sm border border-ink/20 bg-paper-2/60 px-3">
+          <div className="flex min-w-0 flex-1 flex-col justify-center">
+            <dt className={LABEL}>{label}</dt>
+            <dd className="truncate font-reading text-[15px] text-ink" title={value}>{value}</dd>
+            <dd className="truncate font-reading text-xs text-ink-soft" title={note || undefined}>{note || NBSP}</dd>
+          </div>
+          {badge && <dd className="shrink-0"><GymBadge name={badge.name} region={badge.region} className="h-11 w-11" /></dd>}
         </div>
       ))}
     </dl>

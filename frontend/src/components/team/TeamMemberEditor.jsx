@@ -11,6 +11,7 @@ import { usePokemonBattleData } from '../../hooks/usePokemonBattleData';
 import SaveBuildButton from '../builds/SaveBuildButton';
 import { buildFromSet, speciesName } from '../../utils/builds';
 import { useTypeNames } from '../../i18n/typeLanguage';
+import TeraIcon from '../types/TeraIcon';
 
 const MOVE_SLOTS = [0, 1, 2, 3];
 
@@ -131,15 +132,18 @@ function TeamMemberEditor({ member, onChange }) {
             </label>
             <label>
               <span className="paper-label">Tera</span>
-              <select
-                value={set.teraType ?? ''}
-                data-type={set.teraType || undefined}
-                onChange={(e) => patch({ teraType: e.target.value || null })}
-                className="paper-field cursor-pointer"
-              >
-                <option value="" className="bg-paper text-ink">Sem Tera</option>
-                {TERA_TYPES.map((type) => <option key={type} value={type} data-type={type}>{typeLabel(type)}</option>)}
-              </select>
+              <span className="flex items-center gap-1.5">
+                <TeraIcon type={set.teraType} className="h-8 w-8" />
+                <select
+                  value={set.teraType ?? ''}
+                  data-type={set.teraType || undefined}
+                  onChange={(e) => patch({ teraType: e.target.value || null })}
+                  className="paper-field min-w-0 flex-1 cursor-pointer"
+                >
+                  <option value="" className="bg-paper text-ink">Sem Tera</option>
+                  {TERA_TYPES.map((type) => <option key={type} value={type} data-type={type}>{typeLabel(type)}</option>)}
+                </select>
+              </span>
             </label>
           </div>
 

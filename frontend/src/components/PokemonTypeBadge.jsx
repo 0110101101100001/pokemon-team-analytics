@@ -1,4 +1,5 @@
 import { useTypeNames } from '../i18n/typeLanguage';
+import TypeIcon from './types/TypeIcon';
 
 // Cores terrosas por tipo — alinhadas com o tema de tinta/pintura do card
 export const TYPE_INK = {
@@ -22,11 +23,15 @@ export const TYPE_INK = {
   flying:  { bg: '#ede7f3', border: '#8a70b8', text: '#54466e' },
 };
 
-/** Chip de tipo: a cor vem de data-type (index.css, .type-chip); o nome do tipo fica sempre escrito. */
-export default function PokemonTypeBadge({ type, className = '' }) {
+/**
+ * Chip de tipo: a cor vem de data-type (index.css, .type-chip); o nome do tipo fica sempre escrito.
+ * `icon`: o símbolo oficial do tipo antes do nome.
+ */
+export default function PokemonTypeBadge({ type, icon = false, className = '' }) {
   const { typeLabel } = useTypeNames();
   return (
-    <span className={`type-chip ${className}`} data-type={type}>
+    <span className={`type-chip ${icon ? 'gap-1' : ''} ${className}`} data-type={type}>
+      {icon && <TypeIcon type={type} className="h-3.5 w-3.5 shrink-0" />}
       {typeLabel(type)}
     </span>
   );

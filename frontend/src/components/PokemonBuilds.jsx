@@ -10,6 +10,7 @@ import SaveBuildButton from './builds/SaveBuildButton';
 import { parseShowdown } from '../utils/builds';
 import { MOVE_NAME_BUTTON } from './moves/moveTableStyles';
 import { searchKey } from '../utils/textMatch';
+import TeraIcon from './types/TeraIcon';
 
 const FIELD = 'h-9 cursor-pointer rounded-sm border-[1.5px] border-ink bg-paper px-3 font-reading text-sm font-medium text-ink';
 const LINK = `${MOVE_NAME_BUTTON} text-left text-ink`;
@@ -108,7 +109,12 @@ const BuildCard = memo(function BuildCard({ pokemonName, set, onOpenItem, onOpen
         )}
         {set.teraTypes.length > 0 && (
           <Field label="Tera">
-            {set.teraTypes.map((type) => <PokemonTypeBadge key={type} type={type.toLowerCase()} />)}
+            {set.teraTypes.map((type) => (
+              <span key={type} className="inline-flex items-center gap-1">
+                <TeraIcon type={type} className="h-5 w-5" />
+                <PokemonTypeBadge type={type.toLowerCase()} />
+              </span>
+            ))}
           </Field>
         )}
       </dl>

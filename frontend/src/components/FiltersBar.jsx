@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Gem, Loader2, Maximize2, NotebookPen, Scale, Search, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
+import { Loader2, NotebookPen, Scale, Search, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
 import GameOptions from './GameOptions';
 import { BrushUnderline } from './InkDecor';
 import {
@@ -14,6 +14,7 @@ import ViewToggle from './layout/ViewToggle';
 import BottomSheet from './layout/BottomSheet';
 import { useTypeNames } from '../i18n/typeLanguage';
 import { usePreferences } from '../preferences/usePreferences';
+import MechanicIcon from './MechanicIcon';
 
 // No celular os selects de filtro dividem a linha em três (6 colunas, 2 cada); do sm em diante, uma coluna cada.
 // Em uma linha só (xl), todos os selects com a mesma largura: os sublinhados ficam do mesmo tamanho.
@@ -416,8 +417,8 @@ const GENDER_KEY = filterKey(GENDER_FILTER);
 
 // Coleções especiais da Pokédex, ligadas nos filtros avançados.
 const SPECIAL_VIEWS = [
-  { value: 'megas', label: 'Megas e Primais', Icon: Gem },
-  { value: 'gmax', label: 'Gigantamax', Icon: Maximize2 },
+  { value: 'megas', label: 'Megas e Primais', mechanic: 'mega' },
+  { value: 'gmax', label: 'Gigantamax', mechanic: 'dynamax' },
 ];
 
 function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], onRemoveFilter, special = null, onToggleSpecial }) {
@@ -514,7 +515,7 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
           <BrushUnderline color="var(--header-underline)" active={genderOn} className="inset-x-3 bottom-1 h-[4px] w-[calc(100%-1.5rem)]" />
         </button>
         {/* Não são filtros da grade: trocam a grade pelas fichas das Megas e Primais ou das formas Gigantamax. */}
-        {onToggleSpecial && SPECIAL_VIEWS.map(({ value, label, Icon }) => {
+        {onToggleSpecial && SPECIAL_VIEWS.map(({ value, label, mechanic }) => {
           const on = special === value;
           return (
             <button
@@ -524,7 +525,7 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
               aria-pressed={on}
               className={`${HEADER_BUTTON_CLASS} whitespace-nowrap ${on ? 'border-paint-pistachio font-semibold' : ''}`}
             >
-              <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <MechanicIcon mechanic={mechanic} className="h-5 w-5" />
               {label}
               <BrushUnderline color="var(--header-underline)" active={on} className="inset-x-3 bottom-1 h-[4px] w-[calc(100%-1.5rem)]" />
             </button>

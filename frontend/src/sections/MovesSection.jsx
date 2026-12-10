@@ -6,7 +6,7 @@ import ContestTable from '../components/moves/ContestTable';
 import { CONTEST_CATEGORIES, CONTEST_MOVES, filterContestMoves } from '../utils/contests';
 import { BrushUnderline } from '../components/InkDecor';
 import { DAMAGE_CLASS_LABELS } from '../components/moves/moveTableStyles';
-import { HeaderSearch, HeaderSelect, OPTION_CLASS } from '../components/layout/HeaderControls';
+import { HeaderSearch, HeaderSegmented, HeaderSelect, OPTION_CLASS } from '../components/layout/HeaderControls';
 import HeaderToolbar, { ToolbarRow } from '../components/layout/HeaderToolbar';
 import MobileFilters from '../components/layout/MobileFilters';
 import SectionHeading, { ResultCount } from '../components/layout/SectionHeading';
@@ -19,6 +19,16 @@ import { useTypeNames } from '../i18n/typeLanguage';
 import { formatSlug } from '../utils/filters';
 import { useConsumeHashParam } from '../hooks/useHashParam';
 import { SEARCH_PARAM } from '../navigation/sections';
+
+// Categoria do golpe em botões com os ícones dos jogos; o nome vai no aria-label e no tooltip.
+const CATEGORY_OPTIONS = [
+  { value: '', label: 'Todas', name: 'Todas as categorias' },
+  ...Object.entries(DAMAGE_CLASS_LABELS).map(([value, name]) => ({
+    value,
+    name,
+    label: <img src={`/sprites/categorias/${value}.png`} alt="" width={32} height={14} className="h-[14px] w-8 [image-rendering:pixelated]" />,
+  })),
+];
 
 // moves.json (scripts/build-moves.mjs): [slug, tipo, categoria, poder, precisão, PP, geração, prioridade, alvo, marcas].
 const MOVES = MOVE_LIST.map(([slug, type, damageClass, power, accuracy, pp, generation, priority, target, flags]) => ({
@@ -188,12 +198,14 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
                 ))}
               </HeaderSelect>
             ) : (
-              <HeaderSelect label="Filtrar por categoria do golpe" value={damageClass} onChange={(e) => setDamageClass(e.target.value)} disabled={special} className="lg:w-44 lg:shrink-0">
-                <option value="" className={OPTION_CLASS}>Todas as categorias</option>
-                {Object.entries(DAMAGE_CLASS_LABELS).map(([value, label]) => (
-                  <option key={value} value={value} className={OPTION_CLASS}>{label}</option>
-                ))}
-              </HeaderSelect>
+              <HeaderSegmented
+                label="Filtrar por categoria do golpe"
+                options={CATEGORY_OPTIONS}
+                value={damageClass}
+                onChange={setDamageClass}
+                disabled={special}
+                className="lg:shrink-0"
+              />
             )}
             {learnable && (
               <>

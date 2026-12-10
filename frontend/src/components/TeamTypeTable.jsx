@@ -69,7 +69,7 @@ function TeamTypeTable({ team }) {
               >
                 <th scope="row" className={`sticky left-0 py-1 pl-3 pr-2 text-left font-normal ${alert ? 'border-l-4 border-danger bg-[color-mix(in_srgb,var(--danger)_10%,var(--paper))] pl-2' : 'bg-paper'}`}>
                   {alert && <span className="sr-only">Atenção: </span>}
-                  <PokemonTypeBadge type={type} className="!px-1.5 !text-xs" />
+                  <PokemonTypeBadge type={type} icon className="!px-1.5 !text-xs" />
                 </th>
                 {multipliers.map((value, index) => {
                   const style = MULTIPLIER_STYLE[value];

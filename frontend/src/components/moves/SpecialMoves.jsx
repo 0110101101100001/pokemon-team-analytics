@@ -7,6 +7,7 @@ import { EXCLUSIVE_Z_MOVES, GENERIC_Z_MOVES } from '../../data/zMoves';
 import { resolveTrainerPokemon } from '../../utils/trainers';
 import EmptyState from '../EmptyState';
 import { createTextMatcher } from '../../utils/textMatch';
+import MechanicIcon from '../MechanicIcon';
 
 const GRID = 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3';
 const BY_BASE_POWER = 'Pelo golpe base';
@@ -28,11 +29,14 @@ function usersOf(names, entryByName) {
   return [...new Map(entries.map((entry) => [entry.name, entry])).values()];
 }
 
-function Group({ title, note, children }) {
+function Group({ title, note, mechanic, children }) {
   return (
     <section className="space-y-3">
       <header>
-        <h3 className="section-title !mb-0">{title}</h3>
+        <h3 className="section-title !mb-0 flex items-center gap-2">
+          <MechanicIcon mechanic={mechanic} className="h-7 w-7" />
+          {title}
+        </h3>
         {note && <p className="font-reading text-sm text-brown">{note}</p>}
       </header>
       <div className={GRID}>{children}</div>
@@ -53,7 +57,7 @@ function SpecialMoves({ kind, filters, entryByName, onSelectPokemon, onClearFilt
       <div className="space-y-8">
         {/* Os golpes Max, que qualquer Pokémon usa, vêm antes; os G-Max exclusivos, por último. */}
         {second.length > 0 && (
-          <Group title="Golpes Max" note="Qualquer Pokémon em Dynamax: o golpe de dano de cada tipo vira o golpe Max desse tipo.">
+          <Group title="Golpes Max" mechanic="dynamax" note="Qualquer Pokémon em Dynamax: o golpe de dano de cada tipo vira o golpe Max desse tipo.">
             {second.map((move) => (
               <SpecialMoveCard
                 key={move.name}
@@ -66,7 +70,7 @@ function SpecialMoves({ kind, filters, entryByName, onSelectPokemon, onClearFilt
           </Group>
         )}
         {first.length > 0 && (
-          <Group title="Golpes G-Max" note="Exclusivos das formas Gigantamax: substituem o golpe Max do mesmo tipo.">
+          <Group title="Golpes G-Max" mechanic="dynamax" note="Exclusivos das formas Gigantamax: substituem o golpe Max do mesmo tipo.">
             {first.map((move) => (
               <SpecialMoveCard
                 key={move.name}
@@ -88,7 +92,7 @@ function SpecialMoves({ kind, filters, entryByName, onSelectPokemon, onClearFilt
   return (
     <div className="space-y-8">
       {first.length > 0 && (
-        <Group title="Golpes Z exclusivos" note="Só para certos Pokémon, com o cristal Z próprio e o golpe base certo.">
+        <Group title="Golpes Z exclusivos" mechanic="z" note="Só para certos Pokémon, com o cristal Z próprio e o golpe base certo.">
           {first.map((move) => (
             <SpecialMoveCard
               key={move.name}
@@ -109,7 +113,7 @@ function SpecialMoves({ kind, filters, entryByName, onSelectPokemon, onClearFilt
         </Group>
       )}
       {second.length > 0 && (
-        <Group title="Golpes Z por tipo" note="Qualquer Pokémon com o cristal do tipo: o golpe de dano daquele tipo vira o golpe Z.">
+        <Group title="Golpes Z por tipo" mechanic="z" note="Qualquer Pokémon com o cristal do tipo: o golpe de dano daquele tipo vira o golpe Z.">
           {second.map((move) => (
             <SpecialMoveCard
               key={move.name}

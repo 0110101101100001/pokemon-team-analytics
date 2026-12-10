@@ -509,10 +509,11 @@ html[data-fx-edge] .app-header .ink-brush-edge {
 }
 
 /*
-  Sprites pixelados (os do botão "pixel"/"arte" seguem a escolha: arte não leva o filtro) em 4 tons de verde. A logo e
-  os selos de tipo não são <img> pixelados e ficam de fora.
+  Sprites pixelados (os do botão "pixel"/"arte" seguem a escolha: arte não leva o filtro) em 4 tons de verde, e as
+  imagens oficiais que não são pixel art (.official-art: joias Tera, insígnias, Tera Orb). A logo e os selos de tipo
+  não são <img> e ficam de fora.
 */
-html[data-fx-gb] img:is([class*='image-rendering:pixelated'], .profile-photo-pixel) {
+html[data-fx-gb] img:is([class*='image-rendering:pixelated'], .profile-photo-pixel, .official-art) {
   filter: url('#gb4');
 }
 

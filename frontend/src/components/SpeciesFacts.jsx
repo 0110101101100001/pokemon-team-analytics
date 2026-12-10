@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react';
 import { SPECIES_STAT_MAX, captureDifficulty, formGenerationLabel, speciesFacts } from '../utils/speciesInfo';
+import MechanicIcon from './MechanicIcon';
 
 const LABEL = 'block text-xs font-semibold text-umber';
 const TILE = 'rounded-md border border-ink/10 bg-paper/80 p-2.5';
@@ -8,11 +9,14 @@ const VALUE = 'text-xs font-bold text-ink';
 const formatXp = (xp) => xp.toLocaleString('pt-BR');
 
 /** Valor de 0 a 255 com a barra de tinta da ficha. */
-function ScaleTile({ label, value, note }) {
+function ScaleTile({ label, value, note, mechanic }) {
   return (
     <div className={TILE}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className={LABEL}>{label}</span>
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-umber">
+          {mechanic && <MechanicIcon mechanic={mechanic} className="h-4 w-4 self-center" />}
+          {label}
+        </span>
         <span className="font-mono text-sm font-bold tabular-nums text-ink">
           {value}
           <span className="text-xs font-medium text-umber">/{SPECIES_STAT_MAX}</span>
@@ -56,7 +60,7 @@ function SpeciesFacts({ species, formName, formLabel, gridGeneration, isAlternat
           <h4 className="font-reading text-sm font-bold text-ink">Captura e criação</h4>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {facts.captureRate != null && (
-              <ScaleTile label="Taxa de captura" value={facts.captureRate} note={captureDifficulty(facts.captureRate)} />
+              <ScaleTile label="Taxa de captura" mechanic="capture" value={facts.captureRate} note={captureDifficulty(facts.captureRate)} />
             )}
             {facts.baseHappiness != null && <ScaleTile label="Felicidade inicial" value={facts.baseHappiness} />}
           </div>

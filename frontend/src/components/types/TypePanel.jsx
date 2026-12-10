@@ -2,8 +2,9 @@ import { memo, useMemo } from 'react';
 import { BookOpen, Shield, Swords } from 'lucide-react';
 import { TYPE_NAMES, defensiveProfile, offensiveProfile } from '../../data/typeChart';
 import { useTypeNames } from '../../i18n/typeLanguage';
+import TypeIcon from './TypeIcon';
 
-const CHIP = 'type-chip cursor-pointer !text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-1';
+const CHIP = 'type-chip gap-1 cursor-pointer !text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-1';
 
 /** Chips clicáveis de tipo: clicar troca o tipo escolhido. */
 function TypeChips({ types, onSelect }) {
@@ -14,6 +15,7 @@ function TypeChips({ types, onSelect }) {
       {types.map((type) => (
         <li key={type}>
           <button type="button" onClick={() => onSelect(type)} data-type={type} className={CHIP} aria-label={`Ver ${typeLabel(type)}`}>
+            <TypeIcon type={type} className="h-3.5 w-3.5 shrink-0" />
             {typeLabel(type)}
           </button>
         </li>
@@ -46,7 +48,7 @@ function TypePanel({ type, onSelect, onShowPokemon }) {
   return (
     <section aria-labelledby="tipos-resumo" className="paper-card space-y-4 p-4 sm:p-5">
       <h2 id="tipos-resumo" className="section-title !mb-0">
-        {type ? <>Resumo do tipo <span className="type-chip !text-xs" data-type={type}>{typeLabel(type)}</span></> : 'Resumo de um tipo'}
+        {type ? <>Resumo do tipo <span className="type-chip gap-1 !text-xs" data-type={type}><TypeIcon type={type} className="h-3.5 w-3.5 shrink-0" />{typeLabel(type)}</span></> : 'Resumo de um tipo'}
       </h2>
 
       {!type ? (
