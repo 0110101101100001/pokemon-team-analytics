@@ -103,6 +103,22 @@ function TypePoolPanel({ selected, onChange }) {
   );
 }
 
+/** Miolo da roda: o sorteado (sprite ou a cor do tipo) depois do giro; antes, o dado. */
+function WheelHub({ item }) {
+  const { typeLabel } = useTypeNames();
+  if (item?.type) {
+    return (
+      <span className="flex h-full w-full items-center justify-center px-1 text-center font-serif text-xs font-bold leading-tight sm:text-sm" style={{ backgroundColor: `var(--type-${item.type})`, color: `var(--type-${item.type}-text)` }}>
+        {typeLabel(item.type)}
+      </span>
+    );
+  }
+  if (item?.entry) {
+    return <img src={thumbnailSpriteUrl(item.entry.id)} alt="" className="h-[115%] w-[115%] max-w-none object-contain [image-rendering:pixelated]" />;
+  }
+  return <Dices className="h-1/3 w-1/3 text-ink-soft" aria-hidden="true" />;
+}
+
 function ResultCard({ item, onSelectPokemon, onShowPokemon }) {
   const { typeLabel } = useTypeNames();
   if (!item) {
@@ -186,6 +202,7 @@ export default function RouletteSection({ pokemonList, onSelectPokemon, onShowPo
     const pokemon = pokemonPool.list.map((entry) => ({
       key: `p:${entry.id}`,
       label: formatSlug(entry.name),
+      sprite: thumbnailSpriteUrl(entry.id),
       entry,
       ...typeColors(entry.types[0] ?? 'normal'),
     }));
@@ -254,6 +271,7 @@ export default function RouletteSection({ pokemonList, onSelectPokemon, onShowPo
             reducedMotion={reducedMotion}
             onSpinEnd={finishSpin}
             label={wheelLabel}
+            hub={<WheelHub item={spinning ? null : result} />}
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="font-reading text-sm text-ink-soft">
