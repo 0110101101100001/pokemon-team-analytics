@@ -243,7 +243,6 @@ export default function App() {
     navigateHash(sectionHref(DEFAULT_SECTION));
   }, [setPokedexSearch, setCollection]);
 
-
   // `flavor`: o ícone de uma referência do tema de aniversário (Toast, theme/birthday.js).
   const notify = useCallback((message, { tone = "success", action = null, flavor = null } = {}) => {
     setToast({ id: Date.now(), message, tone, action, flavor });

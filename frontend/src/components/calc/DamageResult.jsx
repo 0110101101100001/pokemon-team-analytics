@@ -4,7 +4,7 @@ import { formatSlug } from '../../utils/filters';
 import { barTone } from './BattleScoreboard';
 import { usePreferences } from '../../preferences/usePreferences';
 import { moveName } from '../../utils/moveNames';
-import { GOTCHA_KO, WATER_MESSAGE, useBirthdayTheme } from '../../theme/birthday';
+import { WATER_MESSAGE, gotchaKnockout, useBirthdayTheme } from '../../theme/birthday';
 
 const effectLabel = (multiplier) => {
   if (multiplier > 1) return `super efetivo ×${multiplier}`;
@@ -65,7 +65,7 @@ function DamageResult({ entry, hint }) {
             )}
           </div>
           {/* Aniversário: o OHKO garantido vira o "Gotcha!" do Jaden (Yu-Gi-Oh! GX). */}
-          <p className="mt-1 font-serif text-base font-bold text-ink">{birthday && ko.text === 'OHKO garantido.' ? GOTCHA_KO : ko.text}</p>
+          <p className="mt-1 font-serif text-base font-bold text-ink">{birthday ? gotchaKnockout(ko.text) : ko.text}</p>
           <p className="font-reading text-xs text-smeargle-textDim">
             {variablePower && `Poder ${variablePower.power} (${variablePower.note}) · `}
             {variablePower ? effectLabel(typeMultiplier) : capitalize(effectLabel(typeMultiplier))}{stabMultiplier > 1 ? ` · STAB ×${String(stabMultiplier).replace('.', ',')}` : ''}{hits > 1 ? ` · ${hits} acertos` : ''}{extraRolls ? ' · Parental Bond (2º acerto ×0,25)' : ''}

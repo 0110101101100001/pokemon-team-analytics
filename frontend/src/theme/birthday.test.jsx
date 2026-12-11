@@ -4,9 +4,15 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { STATES } from '../copy/states';
 import { fxParts } from '../components/ThemeFx';
-import { CARD_REFS, PRECEPT_STATES, SHEET_QUOTES, ZOTE_PRECEPTS, randomPrecept } from './birthday';
+import { CARD_REFS, PRECEPT_STATES, SHEET_QUOTES, ZOTE_PRECEPTS, gotchaKnockout, randomPrecept } from './birthday';
 
 describe('referências do aniversário', () => {
+  it('o Gotcha! troca só o OHKO garantido e mantém as observações', () => {
+    expect(gotchaKnockout('OHKO garantido.')).toBe('Gotcha! Nocaute em um golpe.');
+    expect(gotchaKnockout('OHKO garantido (com Stealth Rock).')).toBe('Gotcha! Nocaute em um golpe (com Stealth Rock).');
+    expect(gotchaKnockout('2HKO garantido.')).toBe('2HKO garantido.');
+  });
+
   it('o preceito sorteado é um dos do Zote, com número', () => {
     expect(randomPrecept(() => 0)).toEqual({ number: ZOTE_PRECEPTS[0][0], text: ZOTE_PRECEPTS[0][1] });
     expect(randomPrecept(() => 0.999)).toEqual({ number: ZOTE_PRECEPTS.at(-1)[0], text: ZOTE_PRECEPTS.at(-1)[1] });

@@ -65,7 +65,9 @@ export const DEATH_TITLE = 'VOCÊ MORREU';
 export const CHECKING_MESSAGE = 'We are checking…';
 export const WATER_MESSAGE = 'Must be the water.';
 export const SHORT_MESSAGE = 'Quem você está chamando de baixinho?!';
-export const GOTCHA_KO = 'Gotcha! Nocaute em um golpe.';
+const SURE_OHKO = 'OHKO garantido';
+/** O veredito com o "Gotcha!" no lugar do OHKO garantido, mantendo as observações (hazards, Sturdy); senão, o mesmo. */
+export const gotchaKnockout = (text) => (text.startsWith(SURE_OHKO) ? `Gotcha! Nocaute em um golpe${text.slice(SURE_OHKO.length)}` : text);
 export const NOT_FOUND_TITLE = '404. Mas funciona na minha máquina.';
 export const teamFullMessage = (size) => `Stack overflow! O time já tem ${size} Pokémon.`;
 export const scienceMessage = (name, slot) => `${name} na comparação (${slot}). Pela ciência.`;
