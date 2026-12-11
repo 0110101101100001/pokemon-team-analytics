@@ -53,3 +53,27 @@ export function measureSpriteBounds(image) {
   bounds.set(src, box);
   return box;
 }
+
+// Downloads antecipados em andamento, com teto: rolando rápido, as linhas adiante mudam antes de os anteriores
+// terminarem, e o que passar do teto é baixado quando o card montar.
+const prefetching = new Set();
+const PREFETCH_LIMIT = 24;
+
+/**
+ * Baixa e mede um sprite antes de o card montar (a grade chama para as linhas logo abaixo da tela): quando o card
+ * chega, a imagem já está no cache e a caixa medida, e o sprite aparece sem esperar. Mesmo crossOrigin do card, para
+ * reaproveitar a resposta.
+ */
+export function prefetchSprite(src) {
+  if (!src || bounds.has(src) || prefetching.has(src) || prefetching.size >= PREFETCH_LIMIT) return;
+  prefetching.add(src);
+  const image = new Image();
+  image.crossOrigin = 'anonymous';
+  image.decoding = 'async';
+  image.onload = () => {
+    prefetching.delete(src);
+    measureSpriteBounds(image);
+  };
+  image.onerror = () => prefetching.delete(src);
+  image.src = src;
+}

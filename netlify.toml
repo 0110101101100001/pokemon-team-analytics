@@ -25,6 +25,12 @@
   [headers.values]
     Cache-Control = "public, max-age=604800, stale-while-revalidate=604800"
 
+# Sprites e imagens de public/sprites (nome fixo, sem hash): uma semana de cache, revalidando em segundo plano depois
+[[headers]]
+  for = "/sprites/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=604800"
+
 # index.html sempre revalidado, para os deploys novos aparecerem de imediato
 [[headers]]
   for = "/index.html"

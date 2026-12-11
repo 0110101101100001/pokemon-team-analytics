@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Check } from 'lucide-react';
 import { TypeStamp } from './PokemonTypeBadge';
 import FavoriteButton from './FavoriteButton';
@@ -28,14 +28,29 @@ const PRIORITY_LOADING = { loading: 'eager', fetchpriority: 'high' };
 const LAZY_LOADING = { loading: 'lazy' };
 
 /**
+ * Ref de um <img> da grade que cancela o download quando o card sai (a grade é virtualizada): sem isso, ao rolar rápido
+ * o navegador segue baixando os sprites dos cards que já passaram, e os da tela esperam no fim da fila. É uma ref de
+ * callback, e não um efeito, porque o StrictMode desmonta e remonta os efeitos e o <img> ficaria sem src.
+ */
+function useAbortingRef(imageRef) {
+  return useCallback((node) => {
+    const previous = imageRef.current;
+    if (!node && previous && !previous.complete) previous.removeAttribute('src');
+    imageRef.current = node;
+  }, [imageRef]);
+}
+
+/**
  * Sprite da PokéAPI em 128px; se faltar (algumas formas não têm), um sinal de interrogação a tinta sobre a mancha.
  * `priority`: card visível na abertura, carregado sem esperar o lazy loading.
  */
 function CardSprite({ src: requested, priority, pixel = true }) {
   const [src, onError] = useSpriteSource(requested);
+  const abortingRef = useAbortingRef(useRef(null));
   if (!src) return <MissingSprite />;
   return (
     <img
+      ref={abortingRef}
       src={src}
       alt=""
       width={128}
@@ -76,6 +91,7 @@ export function FittedSprite({ src: requested, fallback = null, pixel = true, pr
   const [src, onError] = useSpriteSource(requested);
   const [box, setBox] = useState(() => cachedSpriteBounds(requested));
   const imageRef = useRef(null);
+  const abortingRef = useAbortingRef(imageRef);
   const measure = () => {
     const image = imageRef.current;
     if (image?.complete && image.naturalWidth) setBox(measureSpriteBounds(image));
@@ -93,7 +109,7 @@ export function FittedSprite({ src: requested, fallback = null, pixel = true, pr
       style={box ? { width: box.w * scale, height: box.h * scale } : { width: blob.h, height: blob.h }}
     >
       <img
-        ref={imageRef}
+        ref={abortingRef}
         src={src}
         alt=""
         crossOrigin="anonymous"

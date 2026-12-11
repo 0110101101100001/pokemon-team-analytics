@@ -173,11 +173,14 @@ export function officialSpriteUrl(nameOrId) {
   return `${SPRITES_BASE}/pokemon/other/official-artwork/${nameOrId}.png`;
 }
 
+// A arte oficial e o HOME da grade são miniaturas de 192 px servidas pelo próprio site (scripts/build-grid-sprites.mjs):
+// os originais pesam ~120 KB e não acompanham a rolagem. Um id sem miniatura cai na pixel art (useGridSprite).
+const GRID_FOLDERS = { official: 'oficial', home: 'home' };
+
 /** Sprite dos cards e da Lista da Pokédex no estilo das Preferências (GRID_SPRITE_STYLES). */
 export function gridSpriteUrl(id, style = '2d') {
-  if (style === 'official') return officialSpriteUrl(id);
-  if (style === 'home') return `${SPRITES_BASE}/pokemon/other/home/${id}.png`;
-  return thumbnailSpriteUrl(id);
+  const folder = GRID_FOLDERS[style];
+  return folder ? `/sprites/grade/${folder}/${id}.webp` : thumbnailSpriteUrl(id);
 }
 
 /**

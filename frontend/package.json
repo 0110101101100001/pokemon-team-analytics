@@ -13,7 +13,8 @@
     "build:move-descriptions": "node scripts/build-move-descriptions.mjs",
     "audit:contrast": "vitest run src/theme/contrast-audit.test.js src/theme/themes.test.js",
     "audit:contrast:page": "node scripts/contrast-audit/run.mjs",
-    "build:heights": "node scripts/build-accurate-heights.mjs"
+    "build:heights": "node scripts/build-accurate-heights.mjs",
+    "build:grid-sprites": "node scripts/build-grid-sprites.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",

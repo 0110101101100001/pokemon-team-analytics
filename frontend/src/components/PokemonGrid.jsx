@@ -1,4 +1,4 @@
-import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { measureElement } from '@tanstack/react-virtual';
 import PokemonCard from './PokemonCard';
 import PokemonListRow, { LIST_ROW_HEIGHT, PokemonListHeader } from './PokemonListRow';
@@ -9,6 +9,8 @@ import { formatSlug } from '../utils/filters';
 import { statsOf } from '../utils/pokedexView';
 import EmptyState from './EmptyState';
 import { useWindowRows } from '../hooks/useWindowRows';
+import { useGridSprite } from '../hooks/useGridSprite';
+import { prefetchSprite } from '../utils/spriteFit';
 import { getHeaderHeight, useHeaderHeight } from './layout/headerHeight';
 
 // Até o lg, colunas fixas por breakpoint (md, e 360px: no celular duas colunas, uma abaixo de 360px). Do lg em diante
@@ -26,6 +28,9 @@ export const PRIORITY_CARDS = 10;
 // Folga entre o header (e a barra de gerações, quando aparece) e a linha de destino de um salto.
 const JUMP_GAP = 8;
 const OVERSCAN_ROWS = 3;
+// Linhas além das montadas cujos sprites já são baixados: as de baixo (para onde a rolagem costuma ir) e as de cima.
+const PREFETCH_AHEAD = 6;
+const PREFETCH_BEHIND = 2;
 // Altura estimada de uma linha ainda não medida: o card da grade ou a linha da lista.
 const ESTIMATE = { grid: 300, list: LIST_ROW_HEIGHT };
 // No salto pelo índice, quantas telas antes do alvo a rolagem passa a ser suave.
@@ -253,6 +258,24 @@ function PokemonGrid({
     // Só na montagem: a âncora vale para a troca que remontou a grade.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Sprites das linhas logo fora das montadas, para o card já chegar com a imagem.
+  const gridSprite = useGridSprite();
+  const mounted = virtualizer.getVirtualItems();
+  const firstMounted = mounted[0]?.index ?? 0;
+  const lastMounted = mounted.at(-1)?.index ?? -1;
+  useEffect(() => {
+    const prefetchRow = (index) => {
+      const row = rows[index];
+      if (row?.kind !== 'cards') return;
+      for (let card = row.first; card < row.end; card += 1) {
+        const { id, number } = pokemonList[card];
+        prefetchSprite(gridSprite(id ?? number).src);
+      }
+    };
+    for (let index = lastMounted + 1; index <= lastMounted + PREFETCH_AHEAD; index += 1) prefetchRow(index);
+    for (let index = firstMounted - 1; index >= firstMounted - PREFETCH_BEHIND; index -= 1) prefetchRow(index);
+  }, [firstMounted, lastMounted, rows, pokemonList, gridSprite]);
 
   const lastColumns = useRef(columns);
   useLayoutEffect(() => {
