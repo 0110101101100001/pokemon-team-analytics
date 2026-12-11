@@ -20,7 +20,7 @@ function hashDirectory(dir) {
 
 // Preload da fonte do texto corrido (Newsreader, recorte latin): o nome tem hash, então entra no index.html só no
 // build. Sem isso o navegador só descobre o arquivo depois de baixar e ler o CSS.
-const PRELOADED_FONT = /newsreader-latin-opsz-normal-[\w-]+\.woff2$/;
+const PRELOADED_FONT = /newsreader-latin-wght-normal-[\w-]+\.woff2$/;
 const preloadFont = () => ({
   name: 'preload-font',
   apply: 'build',
@@ -28,7 +28,8 @@ const preloadFont = () => ({
     order: 'post',
     handler: (html, { bundle }) => {
       const file = Object.keys(bundle ?? {}).find((name) => PRELOADED_FONT.test(name));
-      if (!file) return html;
+      // Trocar o arquivo da fonte em fonts.css sem atualizar PRELOADED_FONT tirava o preload sem aviso.
+      if (!file) throw new Error(`preload-font: nenhum arquivo do build casa com ${PRELOADED_FONT}`);
       return [{ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${file}`, crossorigin: '' }, injectTo: 'head' }];
     },
   },
