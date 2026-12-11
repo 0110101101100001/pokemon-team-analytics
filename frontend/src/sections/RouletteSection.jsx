@@ -12,6 +12,7 @@ import { buildRegionalEntries, useRegionalDex } from '../hooks/useRegionalDex';
 import { useTypeNames } from '../i18n/typeLanguage';
 import { fetchGameLocations } from '../services/gameLocations';
 import { thumbnailSpriteUrl } from '../services/api';
+import { ROULETTE_IDLE_MESSAGE, useBirthdayTheme } from '../theme/birthday';
 import { formatSlug } from '../utils/filters';
 import { filterPool, locationEntries, randomInt, spinRotation, withChosen } from '../utils/roulette';
 
@@ -140,8 +141,10 @@ function WheelHub({ item }) {
 
 function ResultCard({ item, onSelectPokemon, onShowPokemon }) {
   const { typeLabel } = useTypeNames();
+  // No aniversário, o "Let's go gambling!" no lugar do convite para girar.
+  const birthday = useBirthdayTheme();
   if (!item) {
-    return <p className="font-reading text-sm text-ink-soft">Gire a roleta para sortear.</p>;
+    return <p className="font-reading text-sm text-ink-soft">{birthday ? ROULETTE_IDLE_MESSAGE : 'Gire a roleta para sortear.'}</p>;
   }
   if (item.type) {
     return (

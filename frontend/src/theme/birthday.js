@@ -11,6 +11,8 @@ import { readTheme, useActiveTheme } from './activeTheme';
   - Dark Souls: "VOCÊ MORREU" no erro de carregamento, o Abismo no Darkrai e o Solaire no Solrock.
   - Fullmetal Alchemist: "Quem você está chamando de baixinho?!" na escala de altura.
   - Portal 2: o Núcleo do Espaço nos Pokémon do espaço, o Wheatley no Slowpoke, "Para a ciência" na comparação.
+  - Red Dead Redemption 2: o Dutch, o Tio e o cavalo em algumas fichas (Cacturne, Honchkrow, Bisharp...).
+  - Roleta: "Let's go gambling!" antes do primeiro giro.
   - Kirby: "Poyo!" no Jigglypuff, a habilidade de cópia no Ditto.
   - Yu-Gi-Oh! GX: "Gotcha!" no OHKO garantido, "Polimerização!" no Kyurem.
   - Programação: "Hello, world!" no Porygon, o Rotom do suporte técnico, a 404, o commit da build e o time cheio.
@@ -64,6 +66,7 @@ export const ALONE_MESSAGE = 'É perigoso ir sozinho! Leve isto.';
 export const DEATH_TITLE = 'VOCÊ MORREU';
 export const CHECKING_MESSAGE = 'We are checking…';
 export const WATER_MESSAGE = 'Must be the water.';
+export const ROULETTE_IDLE_MESSAGE = 'Let’s go gambling!';
 export const SHORT_MESSAGE = 'Quem você está chamando de baixinho?!';
 const SURE_OHKO = 'OHKO garantido';
 /** O veredito com o "Gotcha!" no lugar do OHKO garantido, mantendo as observações (hazards, Sturdy); senão, o mesmo. */
@@ -205,6 +208,13 @@ export const SHEET_QUOTES = {
   // Enigma do Medo: o Lupi e o Outro Lado.
   lillipup: 'Cadê o Lupi?',
   gengar: 'Veio do Outro Lado.',
+  // Red Dead Redemption 2: o plano e a fé do Dutch, o Taiti, o lumbago do Tio e o elogio ao cavalo.
+  cacturne: 'Eu tenho um plano!',
+  honchkrow: 'Tenha um pouco de fé, Arthur!',
+  bisharp: 'Só precisamos de mais dinheiro. Depois, Taiti.',
+  slaking: 'Não posso ajudar, é o meu lumbago.',
+  mudsdale: 'Belo cavalo, parceiro.',
+  rapidash: 'Belo cavalo, parceiro.',
   // Os favoritos do dev.
   mudkip: 'Ouvi dizer que você gosta de Mudkip.',
   swampert: 'Inicial favorito do dev.',
