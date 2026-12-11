@@ -3,13 +3,27 @@ import { computeScale, humanFor, opaqueBounds } from '../utils/heightScale';
 import { formatHeight, formatScaleBar } from '../utils/units';
 import { usePreferences } from '../preferences/usePreferences';
 import { SHORT_LIMIT_M, SHORT_MESSAGE, useBirthdayTheme } from '../theme/birthday';
+import { resizedSources } from '../services/sprites';
 
 // Altura mínima do quadro, em px; no card ele cresce até ocupar a altura que sobra.
 const PLATE_MIN_PX = 300;
 
 
-// Caixa opaca de cada arte já medida (a escala é recalculada a cada redimensionamento, a arte não).
+// Caixa opaca de cada arte já medida (a escala é recalculada a cada redimensionamento, a arte não), com a URL que
+// carregou: { bounds, url }.
 const boundsCache = new Map();
+
+// A arte vem em WebP pelo wsrv.nl (~35 KB em vez de ~120 KB), no tamanho original para a lupa não borrar.
+const ARTWORK_WIDTH = 512;
+
+/** Mede a primeira das URLs que carregar: { bounds, url }, ou null se nenhuma carregar. */
+async function measureFirst(urls) {
+  for (const url of urls) {
+    const bounds = await measureArtwork(url);
+    if (bounds) return { bounds, url };
+  }
+  return null;
+}
 
 /** Mede a arte uma vez por URL (id da forma). Sem leitura de pixels (CORS), usa a imagem inteira e avisa. */
 function measureArtwork(url) {
@@ -37,22 +51,23 @@ function measureArtwork(url) {
   });
 }
 
-function useArtworkBounds(url) {
-  const [bounds, setBounds] = useState(() => boundsCache.get(url) ?? null);
+/** A arte medida: { bounds, url } (a reduzida ou, se ela falhar, a original), ou null enquanto mede. */
+function useArtwork(url) {
+  const [artwork, setArtwork] = useState(() => boundsCache.get(url) ?? null);
   useEffect(() => {
     if (boundsCache.has(url)) {
-      setBounds(boundsCache.get(url));
+      setArtwork(boundsCache.get(url));
       return undefined;
     }
     let active = true;
-    setBounds(null);
-    measureArtwork(url).then((measured) => {
+    setArtwork(null);
+    measureFirst(resizedSources(url, ARTWORK_WIDTH)).then((measured) => {
       if (measured) boundsCache.set(url, measured);
-      if (active) setBounds(measured);
+      if (active) setArtwork(measured);
     });
     return () => { active = false; };
   }, [url]);
-  return bounds;
+  return artwork;
 }
 
 /** Tamanho atual do elemento em px (null antes da primeira medida). */
@@ -136,7 +151,8 @@ function HeightScale({ measureM, pokedexM = null, ready = true, artworkUrl, name
   const reference = humanFor(gender, heightCm);
   const humanLabel = reference.own ? 'Você' : reference.name;
   const height = (value, digits) => formatHeight(value, units, digits);
-  const bounds = useArtworkBounds(artworkUrl);
+  const artwork = useArtwork(artworkUrl);
+  const bounds = artwork?.bounds;
   const [plateRef, plate] = useElementSize();
   if (!artworkUrl) return null;
   if (!measureM) return <p className="mt-2 text-sm text-ink-soft">Sem altura registrada.</p>;
@@ -145,7 +161,7 @@ function HeightScale({ measureM, pokedexM = null, ready = true, artworkUrl, name
   const magnified = scale?.lens ? (scale.lens.target === 'human' ? humanMagnified : 'Pokémon ampliado') : null;
   const summary = `Comparação de escala: ${humanLabel}, de ${height(reference.heightM, 2)}, e ${name}, de ${height(measureM)}${magnified ? `, ${magnified}` : ''}`;
   const human = { url: reference.url, crop: reference.crop, color: 'var(--ink)', className: 'opacity-[0.55]' };
-  const pokemon = { url: artworkUrl, crop: bounds, color };
+  const pokemon = { url: artwork?.url, crop: bounds, color };
 
   return (
     <figure className="mt-1 flex min-h-0 flex-1 flex-col">

@@ -4,6 +4,29 @@ export const SPRITES_BASE = 'https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/
 const RAW_SPRITES_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites';
 const POKEMON = `${SPRITES_BASE}/pokemon`;
 
+// Redimensionamento gratuito do wsrv.nl (na rede da Cloudflare, com cache de um ano): as artes de 475–512 px (~120 KB)
+// chegam no tamanho em que aparecem, em WebP. Só imagens paradas; GIF fica como está.
+const RESIZER = 'https://wsrv.nl/';
+const RESIZABLE = /\.(png|jpe?g)$/i;
+
+/**
+ * A imagem reduzida para `width` px de largura (nunca ampliada), ou a própria URL se não der para reduzir. Quem usa
+ * tenta a original logo depois, para o site não depender do serviço (originalImageUrl, useSpriteSource).
+ */
+export function resizedImageUrl(url, width) {
+  if (!url || !RESIZABLE.test(url) || !/^https:\/\//.test(url)) return url;
+  return `${RESIZER}?url=${url.slice('https://'.length)}&w=${width}&we&output=webp`;
+}
+
+/** A URL de antes de resizedImageUrl (ou a própria, se não passou pelo serviço). */
+export function originalImageUrl(url) {
+  if (!url?.startsWith(RESIZER)) return url;
+  return `https://${new URL(url).searchParams.get('url')}`;
+}
+
+/** A imagem reduzida, a original e a do GitHub, nessa ordem de tentativa. */
+export const resizedSources = (url, width) => [...new Set([resizedImageUrl(url, width), url, spriteRawUrl(url)].filter(Boolean))];
+
 /** As URLs de sprite que a PokéAPI devolve apontam para o raw do GitHub; aqui passam a usar a CDN. */
 export const spriteCdnUrl = (url) => (url?.startsWith(RAW_SPRITES_BASE) ? SPRITES_BASE + url.slice(RAW_SPRITES_BASE.length) : url);
 
@@ -72,7 +95,7 @@ function facingSources(detail, sprites, { shiny, style, female, facing }) {
       home: [home, showdown, flat2d],
       static: [home, showdown, flat2d],
     }[style] ?? [showdown, home, flat2d];
-    const own = order.filter(Boolean).flatMap((url) => [url, spriteRawUrl(url)]).filter(Boolean);
+    const own = order.filter(Boolean).flatMap(heroUrls);
     return [...new Set([...own, ...facingSources(detail, sprites, { shiny, style, female: false, facing })])];
   }
   const other = sprites.other ?? {};
@@ -100,14 +123,21 @@ function facingSources(detail, sprites, { shiny, style, female, facing }) {
     static: [artwork, showdown, flat2d],
   }[style] ?? [showdown, artwork, flat2d];
 
-  return [...new Set(order.filter(Boolean).flatMap((url) => [url, spriteRawUrl(url)]).filter(Boolean))];
+  return [...new Set(order.filter(Boolean).flatMap(heroUrls))];
 }
+
+// O sprite da ficha ocupa até 84 px: a arte oficial e o HOME vêm reduzidos para 192 (telas de alta densidade).
+const HERO_ART_WIDTH = 192;
+const heroUrls = (url) => (isPixelSprite(url) ? [url, spriteRawUrl(url)].filter(Boolean) : resizedSources(url, HERO_ART_WIDTH));
 
 /** Se a PokéAPI tem o sprite da fêmea (Pokémon com diferença visível entre os gêneros: Venusaur, Pikachu...). */
 export const hasFemaleSprite = (detail) => Boolean(detail?.sprites?.front_female);
 
 /** Arte oficial e HOME são imagens lisas; o resto é pixel art e cresce sem borrar. */
-export const isPixelSprite = (url) => !url.includes('/official-artwork/') && !url.includes('/other/home/');
+export const isPixelSprite = (url) => {
+  const original = originalImageUrl(url);
+  return !original.includes('/official-artwork/') && !original.includes('/other/home/');
+};
 
 // Imagens em download: a referência fica até terminar, para o navegador não descartar o pedido.
 const inFlight = new Set();

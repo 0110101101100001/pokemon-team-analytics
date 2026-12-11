@@ -49,9 +49,9 @@
     # Content-Security-Policy: só roda script do próprio site, mais o script de tema do <head> do index.html,
     # liberado pelo hash (o teste src/security/csp.test.js confere que o hash bate com o script).
     # connect-src: Supabase (login e tabelas), PokéAPI e o backend no Render. img-src/media-src: sprites e cries
-    # (jsDelivr e raw.githubusercontent.com) e os treinadores do Showdown. style-src precisa de 'unsafe-inline'
-    # pelos estilos que o React e o Tailwind aplicam direto nos elementos.
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-MqvcRF+Rmvt3ITWveQXSigSUsQOLrlSl+c8Oeln7GPQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com https://play.pokemonshowdown.com; media-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com; font-src 'self'; connect-src 'self' https://vuuvajofidpkjneasvlx.supabase.co https://pokeapi.co https://pokemon-team-analytics.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    # (jsDelivr e raw.githubusercontent.com), os treinadores do Showdown e as artes reduzidas pelo wsrv.nl.
+    # style-src precisa de 'unsafe-inline' pelos estilos que o React e o Tailwind aplicam direto nos elementos.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-MqvcRF+Rmvt3ITWveQXSigSUsQOLrlSl+c8Oeln7GPQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com https://play.pokemonshowdown.com https://wsrv.nl; media-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com; font-src 'self'; connect-src 'self' https://vuuvajofidpkjneasvlx.supabase.co https://pokeapi.co https://pokemon-team-analytics.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
 
 # Fallback de SPA
 [[redirects]]

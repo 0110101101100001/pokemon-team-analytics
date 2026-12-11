@@ -1,10 +1,10 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useState } from 'react';
 import { Eraser, Loader2, TriangleAlert } from 'lucide-react';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import CategoryLabel from '../moves/CategoryLabel';
 import SuggestField from '../SuggestField';
 import StatSpreadEditor from '../battle/StatSpreadEditor';
-import { fetchItemNames, fetchMoveSummary, officialSpriteUrl } from '../../services/api';
+import { fetchItemNames, fetchMoveSummary, gridSpriteUrl, officialSpriteUrl } from '../../services/api';
 import { formatSlug } from '../../utils/filters';
 import { TERA_TYPES, clampLevel, createBattleSet } from '../../utils/stats';
 import { usePokemonBattleData } from '../../hooks/usePokemonBattleData';
@@ -14,6 +14,22 @@ import { useTypeNames } from '../../i18n/typeLanguage';
 import TeraIcon from '../types/TeraIcon';
 
 const MOVE_SLOTS = [0, 1, 2, 3];
+
+/** A arte oficial em 72 px: a miniatura do próprio site (a da grade) e, se faltar, a original da PokéAPI. */
+function MemberArtwork({ id }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <img
+      src={failed ? officialSpriteUrl(id) : gridSpriteUrl(id, 'official')}
+      alt=""
+      width={72}
+      height={72}
+      decoding="async"
+      onError={failed ? undefined : () => setFailed(true)}
+      className="h-[72px] w-[72px] shrink-0 object-contain"
+    />
+  );
+}
 
 function MoveField({ index, move, learnset, onPick }) {
   const handlePick = useCallback((slug) => onPick(index, slug), [index, onPick]);
@@ -72,7 +88,7 @@ function TeamMemberEditor({ member, onChange }) {
   return (
     <section className="paper-card p-4 pt-5 sm:p-5 sm:pt-6" aria-label={`Set de ${formatSlug(name)}`}>
       <header className="flex items-center gap-3 border-b border-sepia/25 pb-3">
-        <img src={officialSpriteUrl(id)} alt="" width={72} height={72} decoding="async" className="h-[72px] w-[72px] shrink-0 object-contain" />
+        <MemberArtwork id={id} />
         <div className="min-w-0 flex-1">
           <p className="font-hand text-lg leading-none text-umber">Ficha de batalha</p>
           <h3 className="truncate font-serif text-xl font-black tracking-tight text-ink">{formatSlug(name)}</h3>

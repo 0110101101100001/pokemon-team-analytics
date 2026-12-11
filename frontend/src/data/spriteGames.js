@@ -1,4 +1,4 @@
-import { hasSwappedGen5Front, hasWrongGen5Sprite, spriteCdnUrl } from '../services/sprites';
+import { hasSwappedGen5Front, hasWrongGen5Sprite, resizedImageUrl, spriteCdnUrl } from '../services/sprites';
 
 /*
   Sprites por geração (modal da ficha): cada entrada aponta para um nó do objeto `sprites` de /pokemon/{id} da PokéAPI.
@@ -110,6 +110,11 @@ const fieldsFor = (facing, color, female) => {
 };
 
 const sources = (url) => [...new Set([spriteCdnUrl(url), url])];
+// A arte oficial e o HOME têm até 512 px e cabem em uma caixa de 112: vêm reduzidos pelo wsrv.nl, com os originais de
+// reserva. Os sprites dos jogos já são pequenos.
+const LARGE_ART = new Set(['artwork', 'home']);
+const ART_WIDTH = 224;
+const artSources = (url) => [...new Set([resizedImageUrl(spriteCdnUrl(url), ART_WIDTH), ...sources(url)])];
 const firstOf = (node, fields) => fields.map((field) => node?.[field]).find(Boolean) ?? null;
 // Os arquivos da PokéAPI se chamam pelo id do Pokémon ou da forma (".../x-y/5.png"): o nome confere a entrada.
 const belongsTo = (url, pokemonId) => pokemonId == null || new RegExp(`/${pokemonId}\\.(png|gif|svg|webp)$`, 'i').test(url);
@@ -147,7 +152,7 @@ export function spriteGroups(sprites, { shiny = false, back = false, pokemonId =
       label: female ? `${entry.label} ♀` : entry.label,
       kind: entry.kind,
       animated: /\.gif$/i.test(raw),
-      urls: sources(raw),
+      urls: LARGE_ART.has(entry.id) ? artSources(raw) : sources(raw),
       stillUrls: still ? sources(still) : null,
       whiteBackground: entry.animated ? Boolean(still && plainOnly(still)) : plainOnly(raw),
     };

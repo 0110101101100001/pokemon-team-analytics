@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SPRITES_BASE } from '../services/api';
 import { trainerSpriteUrl } from '../utils/trainers';
+import { resizedImageUrl } from '../services/sprites';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const csp = read('../../../netlify.toml').match(/Content-Security-Policy = "([^"]+)"/)[1];
@@ -30,7 +31,8 @@ describe('Content-Security-Policy do netlify.toml', () => {
   });
 
   it('libera os domínios de imagem, som e dados que o código usa', () => {
-    expect(directive('img-src')).toEqual(expect.arrayContaining([origin(SPRITES_BASE), origin(trainerSpriteUrl('red'))]));
+    const resized = resizedImageUrl(`${SPRITES_BASE}/pokemon/25.png`, 192);
+    expect(directive('img-src')).toEqual(expect.arrayContaining([origin(SPRITES_BASE), origin(trainerSpriteUrl('red')), origin(resized)]));
     const cries = read('../hooks/useCryPlayer.js').match(/CRIES_BASE = '([^']+)'/)[1];
     expect(directive('media-src')).toContain(origin(cries));
     const pokeApi = read('../services/api.js').match(/POKEAPI_BASE = '([^']+)'/)[1];

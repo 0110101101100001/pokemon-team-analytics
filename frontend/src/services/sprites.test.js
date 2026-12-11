@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SPRITES_BASE, heroSpriteSources, isPixelSprite, preloadHeroSprite } from './sprites';
+import { SPRITES_BASE, heroSpriteSources, isPixelSprite, originalImageUrl, preloadHeroSprite, resizedImageUrl, resizedSources } from './sprites';
 import { SPRITE_STYLES } from '../preferences/preferences';
 
 const RAW = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
@@ -88,7 +88,7 @@ describe('heroSpriteSources', () => {
       },
     };
     expect(heroSpriteSources(venusaur, { female: true })[0]).toBe(`${CDN}/other/showdown/female/3.gif`);
-    expect(heroSpriteSources(venusaur, { female: true, style: 'static' })[0]).toBe(`${CDN}/other/home/female/3.png`);
+    expect(originalImageUrl(heroSpriteSources(venusaur, { female: true, style: 'static' })[0])).toBe(`${CDN}/other/home/female/3.png`);
     expect(heroSpriteSources(venusaur, { female: true, style: '2d', shiny: true })[0]).toBe(`${CDN}/shiny/female/3.png`);
     expect(heroSpriteSources(venusaur, { female: true })).toContain(`${CDN}/other/showdown/3.gif`);
     // Sem sprite de fêmea na API, o pedido é ignorado.
@@ -99,9 +99,9 @@ describe('heroSpriteSources', () => {
     expect(heroSpriteSources(pikachu, { style: '2d' })[0]).toBe(`${CDN}/25.png`);
     expect(heroSpriteSources(pikachu, { style: '2d-animated' })[0]).toBe(`${CDN}/versions/generation-v/black-white/animated/25.gif`);
     expect(heroSpriteSources(pikachu, { style: '3d-animated' })[0]).toBe(`${CDN}/other/showdown/25.gif`);
-    expect(heroSpriteSources(pikachu, { style: 'static' })[0]).toBe(`${CDN}/other/official-artwork/25.png`);
-    expect(heroSpriteSources(pikachu, { style: 'home' })[0]).toBe(`${CDN}/other/home/25.png`);
-    expect(heroSpriteSources(pikachu, { style: 'home', shiny: true })[0]).toBe(`${CDN}/other/home/shiny/25.png`);
+    expect(originalImageUrl(heroSpriteSources(pikachu, { style: 'static' })[0])).toBe(`${CDN}/other/official-artwork/25.png`);
+    expect(originalImageUrl(heroSpriteSources(pikachu, { style: 'home' })[0])).toBe(`${CDN}/other/home/25.png`);
+    expect(originalImageUrl(heroSpriteSources(pikachu, { style: 'home', shiny: true })[0])).toBe(`${CDN}/other/home/shiny/25.png`);
   });
 
   it('HOME não tem costas: de costas vem a pixel art, e o HOME fica só de reserva de frente', () => {
@@ -191,7 +191,8 @@ describe('preloadHeroSprite', () => {
     preloadHeroSprite(150, { style: 'static' });
     preloadHeroSprite(150, { style: 'static' });
     expect(created).toHaveLength(1);
-    expect(created[0]).toMatchObject({ src: `${CDN}/other/official-artwork/150.png`, fetchPriority: 'high' });
+    expect(originalImageUrl(created[0].src)).toBe(`${CDN}/other/official-artwork/150.png`);
+    expect(created[0].fetchPriority).toBe('high');
   });
 
   it('a outra cor (para o botão Shiny) pode sair com prioridade baixa', () => {
@@ -204,5 +205,30 @@ describe('preloadHeroSprite', () => {
     const created = fakeImages();
     expect(preloadHeroSprite(undefined)).toBeNull();
     expect(created).toHaveLength(0);
+  });
+});
+
+describe('artes reduzidas pelo wsrv.nl', () => {
+  const art = `${SPRITES_BASE}/pokemon/other/official-artwork/25.png`;
+
+  it('reduz PNG e volta à original; GIF e SVG ficam como estão', () => {
+    const resized = resizedImageUrl(art, 192);
+    expect(resized).toMatch(/^https:\/\/wsrv\.nl\/\?url=cdn\.jsdelivr\.net\/.+&w=192&we&output=webp$/);
+    expect(originalImageUrl(resized)).toBe(art);
+    expect(resizedImageUrl(`${SPRITES_BASE}/pokemon/other/showdown/25.gif`, 192)).toMatch(/\.gif$/);
+    expect(isPixelSprite(resized)).toBe(false);
+  });
+
+  it('a original e a do GitHub ficam de reserva', () => {
+    const [resized, original, raw] = resizedSources(art, 192);
+    expect(resized).toMatch(/^https:\/\/wsrv\.nl\//);
+    expect(original).toBe(art);
+    expect(raw).toMatch(/^https:\/\/raw\.githubusercontent\.com\//);
+  });
+
+  it('a ficha pede a arte oficial reduzida primeiro', () => {
+    const [first, second] = heroSpriteSources({ id: 25 }, { style: 'static' });
+    expect(originalImageUrl(first)).toBe(art);
+    expect(second).toBe(art);
   });
 });
