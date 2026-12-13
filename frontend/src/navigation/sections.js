@@ -1,4 +1,4 @@
-import { Backpack, BookOpen, Calculator, Dices, Disc3, Grid3x3, Library, Fingerprint, Medal, Swords } from 'lucide-react';
+import { Backpack, BookOpen, Calculator, Dices, Disc3, Grid3x3, LayoutGrid, Library, Fingerprint, Medal, Swords } from 'lucide-react';
 import { formatHash, parseHash } from './hashRoute';
 
 // `pigment` é a tinta da seção: pinta a pincelada da aba ativa e a mancha do header.
@@ -8,6 +8,9 @@ export const SECTIONS = [
   { id: 'moves', path: 'golpes', label: 'Golpes', shortLabel: 'Golpes', icon: Disc3, pigment: '#F2D27A' },
   { id: 'abilities', path: 'habilidades', label: 'Habilidades', shortLabel: 'Habilid.', icon: Fingerprint, pigment: '#E89A8A' },
   { id: 'items', path: 'itens', label: 'Itens', shortLabel: 'Itens', icon: Backpack, pigment: '#F0B37E' },
+  { id: 'teamBuilder', path: 'times', label: 'Times', shortLabel: 'Times', icon: Swords, pigment: '#BFA2F2' },
+  { id: 'damageCalculator', path: 'calculadora', label: 'Calculadora', shortLabel: 'Calc.', icon: Calculator, pigment: '#8FD6E8' },
+  { id: 'trainers', path: 'treinadores', label: 'Liga', shortLabel: 'Liga', icon: Medal, pigment: '#F28FB8' },
   {
     id: 'types',
     path: 'tipos',
@@ -30,9 +33,18 @@ export const SECTIONS = [
     // A página inicial da conta é validada no banco (user_settings_home_section): a roleta fica fora da lista.
     homeOption: false,
   },
-  { id: 'trainers', path: 'treinadores', label: 'Liga', shortLabel: 'Liga', icon: Medal, pigment: '#F28FB8' },
-  { id: 'teamBuilder', path: 'times', label: 'Times', shortLabel: 'Times', icon: Swords, pigment: '#BFA2F2' },
-  { id: 'damageCalculator', path: 'calculadora', label: 'Calculadora', shortLabel: 'Calc.', icon: Calculator, pigment: '#8FD6E8' },
+  {
+    id: 'favoritesBoard',
+    path: 'quadro',
+    label: 'Quadro de favoritos',
+    shortLabel: 'Quadro',
+    icon: LayoutGrid,
+    pigment: '#E8B4D8',
+    title: 'Quadro de favoritos',
+    description: 'Quadro de Pokémon favoritos por tipo e geração, com time e categorias, para baixar como imagem.',
+    // Mesmo motivo da roleta: o CHECK de user_settings_home_section não conhece esta aba.
+    homeOption: false,
+  },
 ];
 
 export const DEFAULT_SECTION = SECTIONS[0];
@@ -45,14 +57,14 @@ export const SEARCH_PARAM = 'busca';
 export const TOOLBAR_SECTIONS = new Set(['pokedex', 'moves', 'abilities', 'items', 'trainers']);
 
 /**
- * Abas de consulta agrupadas sob "Referência" no menu do header (do sm em diante), para os rótulos não se
+ * Abas agrupadas sob "Referência" no menu do header (do sm em diante), para os rótulos não se
  * espremerem; no celular, a grade de ícones mostra todas. A ordem do grupo é a de SECTIONS.
  */
 export const REFERENCE_GROUP = {
   id: 'reference',
   label: 'Referência',
   icon: Library,
-  sectionIds: ['moves', 'abilities', 'items', 'types', 'roulette'],
+  sectionIds: ['teamBuilder', 'damageCalculator', 'trainers', 'types', 'roulette', 'favoritesBoard'],
 };
 
 // Caminhos antigos que ainda chegam por links salvos: o endereço é trocado pelo novo (sem entrada no histórico).

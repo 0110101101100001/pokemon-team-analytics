@@ -1,19 +1,18 @@
 import { memo, useState } from 'react';
 import { Info, MoreHorizontal, Search } from 'lucide-react';
 import SheetMoreMenu from '../sheet/SheetMoreMenu';
-import { SECTIONS, sectionHref } from '../../navigation/sections';
+import { REFERENCE_GROUP, SECTIONS, sectionHref } from '../../navigation/sections';
 
-// Na barra: as quatro seções de uso; as de consulta (e o Sobre) ficam no "Mais".
-const BAR_IDS = ['pokedex', 'teamBuilder', 'damageCalculator', 'trainers'];
-const BAR = BAR_IDS.map((id) => SECTIONS.find((section) => section.id === id));
-const MORE = SECTIONS.filter((section) => !BAR_IDS.includes(section.id));
+// A mesma divisão do header: na barra, as abas soltas; no "Mais", as do menu Referência (e o Sobre).
+const BAR = SECTIONS.filter((section) => !REFERENCE_GROUP.sectionIds.includes(section.id));
+const MORE = SECTIONS.filter((section) => REFERENCE_GROUP.sectionIds.includes(section.id));
 
 const ITEM_CLASS =
   'relative flex h-14 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 font-reading text-xs leading-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent';
 
 /**
- * Navegação principal no celular (abaixo de sm): barra fixa embaixo com Pokédex, Times, Calculadora, Liga e "Mais",
- * que abre um bottom sheet com a busca do site, Golpes, Habilidades, Itens, Tipos, Roleta e Sobre. A seção ativa fica na cor de destaque.
+ * Navegação principal no celular (abaixo de sm): barra fixa embaixo com Pokédex, Golpes, Habilidades, Itens e "Mais",
+ * que abre um bottom sheet com a busca do site, as abas de Referência e o Sobre. A seção ativa fica na cor de destaque.
  * Some enquanto um campo de texto está em foco (index.css, .mobile-nav), para não cobrir o teclado.
  */
 function MobileNav({ activeId, onOpenAbout, onOpenSearch }) {

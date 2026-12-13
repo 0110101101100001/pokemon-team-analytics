@@ -1,6 +1,6 @@
 # Smearglepedia
 
-Pokédex com dados de uso da Smogon, ficha de cada Pokémon, montagem de times e calculadora de dano.
+Pokédex com dados de uso da Smogon, ficha de cada Pokémon, montagem de times e calculadora de dano. Um projeto de fã para fãs, gratuito e sem anúncios.
 
 Produção: [smearglepediaa.netlify.app](https://smearglepediaa.netlify.app). API: [pokemon-team-analytics.onrender.com](https://pokemon-team-analytics.onrender.com/docs).
 
@@ -24,33 +24,37 @@ O login, as preferências e os times salvos usam o Supabase direto, com a chave 
 
 ### Pokédex
 
-As 1025 espécies e 133 formas regionais e alternativas, em grade ou lista, com filtros por geração, tipo, habilidade, golpe, grupo de ovos, Gigantamax e outros, além de ordenação por atributo. O botão Megas e Primais, nos filtros avançados, mostra as Megas e Primais com pedra, habilidade, tipos e a diferença de cada atributo para a forma base. A busca aceita nome ou número, tolera erros de digitação e espera 150 ms sem digitação para filtrar. A grade é virtualizada: só as linhas perto da tela ficam montadas.
+As 1025 espécies e 133 formas regionais e alternativas, em grade ou lista, com filtros por geração, tipo (até dois), habilidade, golpe, grupo de ovos, Gigantamax e outros, além de ordenação por atributo. O filtro Megas e Primais mostra a pedra, a habilidade, os tipos e a diferença de cada atributo para a forma base. A busca aceita nome ou número e tolera erros de digitação. A grade é virtualizada: só as linhas perto da tela ficam montadas.
 
-Há também as Pokédex regionais de cada jogo, favoritos e histórico (com conta) e a comparação de até 4 Pokémon lado a lado.
+Também há as Pokédex regionais de cada jogo, favoritos e histórico (no navegador para quem não entrou, na conta para quem entrou) e a comparação de até 4 Pokémon lado a lado.
 
 ### Ficha do Pokémon
 
 A ficha tem quatro abas:
 
-- Resumo: atributos base, habilidades, criação, altura e peso com a escala ao lado de um humano, dados da espécie, fraquezas e resistências, evolução e onde encontrar.
-- Competitivo: uso na Smogon por tier (spreads, habilidades, itens e golpes mais usados) e a tabela de velocidade do tier.
-- Golpes: golpes por geração e por forma de aprender.
+- Resumo: atributos base, habilidades, criação, altura e peso, dados da espécie, fraquezas e resistências, evolução e onde encontrar.
+- Golpes: golpes por geração e por forma de aprender. Na lista de ovo, o botão Pais mostra quem pode passar cada golpe; as evoluções herdam os golpes de ovo das pré-evoluções.
 - Builds: as builds da Smogon, com cópia no formato do Showdown.
+- Competitivo: uso na Smogon por tier (spreads, habilidades, itens e golpes mais usados) e a tabela de velocidade do tier.
 
-A ficha também troca de forma, mostra a versão shiny, toca o cry e abre os sprites de cada jogo.
+A escala de altura põe o Pokémon ao lado de uma pessoa (Red ou Leaf, ou a altura cadastrada no perfil). Ela tem dois modos: Accurate, o padrão, com as medidas do [PokéSprites](https://pokesprites.com) (`public/data/accurate-heights.json`), e Pokédex, com a altura oficial.
+
+A ficha também troca de forma, mostra a versão shiny e a fêmea, toca o cry e abre os sprites de cada jogo.
 
 ### Referência
 
-Golpes, Habilidades, Itens e Tipos ficam no menu "Referência" do header.
+O header mostra Pokédex, Golpes, Habilidades e Itens; Times, Calculadora, Liga, Tipos, Roleta e Quadro de favoritos ficam no menu "Referência" (no celular, a barra de baixo tem as quatro primeiras e o resto fica em "Mais").
 
 - Golpes: todos os golpes, com Dynamax/G-Max, golpes Z e Concursos, e quem aprende cada um.
 - Habilidades: efeito de cada uma e quem pode ter.
 - Itens: itens em grade ou lista com o efeito, TMs por jogo com quem aprende e Berries.
 - Tipos (`#/tipos`): a matriz 18×18 da geração atual (linhas = atacante, colunas = defensor), o resumo de cada tipo com atalho para a Pokédex filtrada e uma calculadora de defesa para tipo duplo, com os tipos no endereço (`?t1=fire&t2=flying`).
+- Roleta (`#/roleta`): sorteia um Pokémon ou um tipo. Os Pokémon podem vir de uma dex regional, de uma rota ou de uma lista escolhida à mão, com a opção de não repetir o último sorteado.
+- Quadro de favoritos (`#/quadro`): um Pokémon favorito por tipo em cada geração, mais inicial, forma alternativa (só regional, Mega, Primal ou Gigantamax), lendário e o favorito da geração, escolhido entre os da linha. A última linha guarda o favorito de cada coluna, escolhido entre os da coluna, e o canto escolhe entre os dessa linha e os da coluna Geração. Embaixo ficam o time e categorias como ave, mamífero e inseto regional, pseudo-lendário (só o último estágio), lendário de capa, Ultracriatura, Paradoxo, Pikachu cosplay (com os de boné), Shiny favorito, Vivillon e Alcremie favoritos (entre as estampas e variações), tipo e Poké Bola. Qualquer espaço pode virar shiny pelo botão Shiny da janela de escolha. Cada espaço aceita só quem se encaixa: entram as espécies e as formas da Pokédex, sem as variantes que não são outro Pokémon (Eevee parceiro, Gimmighoul andarilho, tamanhos de Pumpkaboo). As formas contam na geração em que surgiram (Raichu de Alola e Zygarde Completo na VII). Megas e Gigantamax valem na geração do Pokémon base e na da estreia. Um quadro salvo antes das regras perde o que não cabe mais. No rodapé da aba fica o quadro do dev, feito nela.
 
 A tabela de tipos fica em `frontend/src/data/typeChart.js` e é a mesma usada pela ficha, pelo Team Builder e pela calculadora.
 
-Os textos de golpes e habilidades vêm da PokéAPI em pt-BR quando existem e caem para o inglês, com aviso, quando não há tradução.
+Os efeitos e descrições de golpes, habilidades e itens vêm da PokéAPI em inglês. A versão em pt-BR é uma tradução feita por IA, marcada como tal, e fica em `frontend/public/data/translations/`; cada texto tem um botão para trocar o idioma, e o padrão fica nas Preferências. Os nomes continuam em inglês.
 
 ### Liga
 
@@ -60,9 +64,10 @@ Dentro de cada região, os cards seguem a ordem do jogo: líderes, Elite 4, camp
 
 ### Times
 
-Time de até 6 Pokémon, com set completo (item, habilidade, natureza, EVs, IVs, Tera e golpes), importação e exportação no formato do Showdown, link para compartilhar (`#/times?time=...`, o time inteiro no endereço, sem banco) e times salvos na conta. A análise tem cinco abas:
+Time de até 6 Pokémon, com set completo (item, habilidade, natureza, EVs, IVs, Tera e golpes), importação e exportação no formato do Showdown, link para compartilhar (`#/times?time=...`, o time inteiro no endereço, sem banco) e times salvos na conta. Os sets novos já vêm com o item, a habilidade e os golpes mais usados na Smogon. A análise tem cinco abas:
 
-- Cobertura e Fraquezas: a cobertura dos golpes e a tabela de fraquezas do time.
+- Fraquezas: a tabela de fraquezas do time.
+- Cobertura: a cobertura dos golpes.
 - Sugestões: o melhor próximo Pokémon para a vaga seguinte, por cobertura de tipos, sinergia e o meta do tier.
 - Comparar: 2 ou 3 candidatos para uma vaga, cada um com o set mais usado do tier, comparados pelo teste do meta, pelas ameaças que resolvem ou pioram, pelas brechas de tipo e pelas funções.
 - Esboço: monta times inteiros para um plano (tier de singles, estilo como Balance, Chuva ou Trick Room, Pokémon proibidos e limite de tipos repetidos).
@@ -75,9 +80,13 @@ O esboço pode ser editado (fixar membros, trocar um vendo o efeito nas notas, c
 
 Dano em batalhas simples pela fórmula da Gen 5+, com simulação de turnos, trocas, clima, terreno, salas, hazards, telas, Tera, golpes Z e Dynamax. Os lados podem vir de um time salvo ou do time de uma batalha da Liga.
 
-### Conta
+### Conta e temas
 
-Com login, o site guarda favoritos, histórico, times, builds e preferências: formato e nível padrão, estilo do sprite da ficha, página inicial, mostrar ou não as formas alternativas na Pokédex, animações reduzidas e tamanho do texto. São 20 temas, cada um com a logo própria: 10 de cor e dez especiais (Verão, Dia dos Namorados, Pokémon Day, 1º de abril, Páscoa, Festa Junina, Primavera, Aniversário, Halloween e Natal) com decoração. O Pokémon Day, em 4 tons de Game Boy, é o único que muda fontes e formatos, deixa os tipos e as manchas em verde e usa só pixel art (2D nos cards; 2D ou 2D animado na ficha). Quem não está logado vê o tema de Verão em janeiro, o do Dia dos Namorados (Maushold) em 14 de fevereiro e 12 de junho, o do Pokémon Day em 27 de fevereiro, o do 1º de abril nesse dia, o de Páscoa no resto de abril, o de Festa Junina no resto de junho, o de Primavera em setembro, o de Aniversário (Heracross) em 9 de outubro, o de Halloween no resto de outubro, o de Natal em dezembro e o do Smeargle no resto do ano. No aniversário e nos Dias dos Namorados, quem escolheu outro tema recebe uma vez no dia o convite para experimentá-lo só naquele dia, sem mudar o tema salvo. O modo Pokédex adiciona aos cards um botão para registrar o Pokémon na sua dex e mostra o progresso por geração.
+Sem conta, favoritos e histórico ficam no navegador e sobem para a conta no primeiro login. Com conta, o site também guarda times, builds, o perfil (ícone, sexo e altura usados na escala) e as preferências: formato e nível padrão, estilo dos sprites da grade e da ficha, jogo da aba Golpes, página inicial, formas alternativas na Pokédex, animações reduzidas, economia de dados e tamanho do texto. O idioma dos nomes dos tipos, o dos textos da PokéAPI e o modo da escala de altura ficam só no navegador. A conta pode ser excluída em Meus dados.
+
+O modo Pokédex põe nos cards um botão para registrar o Pokémon na sua dex, e a aba Minha dex mostra o progresso por geração.
+
+São 20 temas, cada um com a sua logo: 10 de cor e 10 especiais, com decoração (Verão, Dia dos Namorados, Pokémon Day, 1º de abril, Páscoa, Festa Junina, Primavera, Aniversário, Halloween e Natal). O Pokémon Day usa 4 tons de Game Boy, fontes próprias e só pixel art. Quem não entrou vê o tema especial da data (o de Natal em dezembro, por exemplo) e o do Smeargle fora delas; o calendário fica em `frontend/src/theme/`. No aniversário do dev (9 de outubro) e nos Dias dos Namorados, quem usa outro tema recebe um convite para trocar só naquele dia.
 
 ### Busca do site
 
@@ -252,8 +261,8 @@ backend/
   tests/             pytest com Supabase falso em memória
 frontend/
   src/
-    sections/        uma tela por aba: Pokédex, Golpes, Habilidades, Itens, Tipos, Liga, Times, Calculadora, 404
-    components/      grade, ficha, modais; layout/ (header, abas, filtros), team/, calc/, items/, trainers/, account/
+    sections/        uma tela por aba: Pokédex, Golpes, Habilidades, Itens, Tipos, Roleta, Quadro de favoritos, Liga, Times, Calculadora, 404
+    components/      grade, ficha, modais; layout/ (header, abas, filtros), team/, calc/, items/, trainers/, account/, favorites/ (quadro e a imagem PNG)
     copy/            textos editáveis dos estados vazios, do rodapé e das placas de geração
     navigation/      lista das abas e endereços por hash (#/pokedex, #/treinadores/giovanni, ?pokemon=…)
     data/            jogos e dexes regionais, tabela de tipos, índice da Pokédex, golpes, itens, builds (gen9.json)
@@ -264,8 +273,11 @@ frontend/
     utils/           filtros, escala de altura, atributos (EVs/IVs/natureza), cálculo de dano, esboço
   public/data/       arquivos baixados sob demanda (builds por Pokémon e por tier, quem aprende cada golpe, efeitos de itens)
   scripts/
+    build-accurate-heights.mjs alturas do PokéSprites (public/data/accurate-heights.json)
     build-default-avatar.mjs   avatar padrão do visitante em 112 px (public/avatar-default.webp)
+    build-grid-sprites.mjs     miniaturas locais da arte oficial e do HOME para a grade
     build-logos.mjs            logos de cada tema em WebP
+    build-move-descriptions.mjs descrição de cada golpe nos jogos (public/data/move-descriptions.json)
     generate-blobs.mjs         formas das manchas atrás dos sprites (src/data/blobShapes.js, prévia em docs/blobs.png)
     sprite-dominant-colors.mjs cor de cada mancha a partir do sprite
     contrast-audit/            auditoria de contraste dos temas
@@ -278,6 +290,9 @@ scripts/
   build-abilities.mjs      gera frontend/src/data/abilities.json (habilidades, efeito curto e quem tem cada uma)
   build-items.mjs          gera frontend/src/data/items.json (itens com categoria e bolso)
   build-item-effects.mjs   gera frontend/public/data/item-effects.json (efeito de cada item)
+  build-egg-parents.mjs    gera frontend/public/data/egg-parents/ (quem passa cada golpe de ovo)
+  build-game-locations.mjs, build-megas.mjs, build-moves.mjs, build-move-names.mjs, build-contest-moves.mjs,
+  build-base-stats.mjs, build-item-data.mjs   os demais dados estáticos (src/data/ e public/data/)
   backup-supabase.mjs      cópia das tabelas em backups/ (usado pelo backup.yml); restore-supabase.mjs restaura
 supabase/migrations/ tabelas, políticas e índices
 .github/workflows/   CI, keep-alives, sincronização mensal, backup e commit de atividade
