@@ -65,6 +65,10 @@ const asNamedResources = (entries, resource) =>
 export const fetchTypeIndex = () =>
   loadPokedexIndex().then((index) => new Map(Object.entries(index.types).map(([id, types]) => [Number(id), types])));
 
+/** Todas as variedades do índice como { id, name, types }, inclusive as que a lista da Pokédex deixa de fora. */
+export const fetchVarieties = () =>
+  loadPokedexIndex().then((index) => index.pokemon.map(([id, name]) => ({ id, name, types: index.types[id] ?? [] })));
+
 /** Todas as variedades (Pokémon base e formas alternativas) como { name, url }. */
 export const fetchPokemonList = () =>
   loadPokedexIndex().then((index) => asNamedResources(index.pokemon, 'pokemon'));

@@ -83,10 +83,9 @@ function AboutModal({ onClose }) {
           className="space-y-5 overflow-y-auto overscroll-contain px-6 pb-6 pt-4 text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt"
         >
           <p className="leading-relaxed">
-            Pokédex com dados de competitivo. Cada ficha mostra evolução, locais de encontro, golpes por geração e uso
-            na Smogon. A Liga tem os times dos líderes e campeões de Kanto a Paldea, e o Team Builder e a Calculadora
-            usam os mesmos dados. O site é gratuito e funciona sem conta. Com uma conta, você guarda favoritos,
-            histórico e times.
+            Um site de um fã para fãs. Tem a Pokédex com a ficha de cada Pokémon e o uso dele na Smogon, os times da
+            Liga, a montagem de times e a calculadora de dano. É gratuito e não precisa de conta; com uma, seus
+            favoritos, histórico e times ficam salvos.
           </p>
 
           <div>
@@ -103,7 +102,7 @@ function AboutModal({ onClose }) {
           </p>
 
           <p className="border-t border-sepia/20 pt-3 text-xs leading-snug text-umber">
-            Projeto de fã, sem afiliação com Nintendo, Game Freak, The Pokémon Company, Smogon ou Pokémon Showdown.
+            Sem afiliação com Nintendo, Game Freak, The Pokémon Company, Smogon ou Pokémon Showdown.
           </p>
         </div>
       </div>
