@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ALL_ROW, BALLS, EMPTY_BOARD, applyPick, boardPool, boardProgress, boardSpriteScale, boardSpriteSources, categoryCandidates,
-  cellCandidates, isShinySlot, parseBoard, sanitizeBoard, serializeBoard, teamCandidates, toggleShiny,
+  cellCandidates, isShinySlot, parseBoard, reconcileBoards, sanitizeBoard, serializeBoard, teamCandidates, toggleShiny,
 } from './favoritesBoard';
 
 const list = [
@@ -26,7 +26,7 @@ const pool = boardPool(list, [
 const names = (entries) => entries.map((entry) => entry.name);
 
 describe('quadro de favoritos', () => {
-  it('pseudo-lendário só no último estágio; lendário de capa sem forma regional; Poké Bola só bola de verdade', () => {
+  it('pseudo-lendário só no último estágio; lendário de capa com as formas da capa; Poké Bola só bola de verdade', () => {
     const extra = boardPool([
       { name: 'dratini', id: 147, number: 147, types: ['dragon'], generation: 1, rarity: 'common' },
       { name: 'dragonite', id: 149, number: 149, types: ['dragon', 'flying'], generation: 1, rarity: 'common' },
@@ -35,9 +35,11 @@ describe('quadro de favoritos', () => {
       { name: 'eternatus', id: 890, number: 890, types: ['poison', 'dragon'], generation: 8, rarity: 'legendary' },
       { name: 'calyrex', id: 898, number: 898, types: ['psychic', 'grass'], generation: 8, rarity: 'legendary' },
       { name: 'goodra-hisui', id: 10242, number: 706, types: ['steel', 'dragon'], generation: 8, rarity: 'common', region: 'hisui', isForm: true },
+      { name: 'kyurem-black', id: 10022, number: 646, types: ['dragon', 'ice'], generation: 5, rarity: 'legendary', isForm: true },
+      { name: 'necrozma-ultra', id: 10157, number: 800, types: ['psychic', 'dragon'], generation: 7, rarity: 'legendary', isForm: true },
     ]);
     expect(names(categoryCandidates(extra, 'pseudo'))).toEqual(['dragonite', 'goodra-hisui']);
-    expect(names(categoryCandidates(extra, 'cover-legendary'))).toEqual(['lugia']);
+    expect(names(categoryCandidates(extra, 'cover-legendary'))).toEqual(['lugia', 'kyurem-black']);
     expect(BALLS).toContain('lure-ball');
     expect(BALLS).not.toContain('light-ball');
     expect(BALLS).not.toContain('iron-ball');
@@ -50,10 +52,45 @@ describe('quadro de favoritos', () => {
       'basculin-blue-striped', 'basculin-white-striped', 'meowstic-female', 'magearna-original', 'gimmighoul-roaming', 'pumpkaboo-large',
       'aegislash-blade', 'darmanitan-galar-zen', 'zygarde-complete',
     ].map((name, index) => ({ name, id: 10001 + index, number: 1, types: ['normal'], generation: 7, rarity: 'common', isForm: true })));
-    expect(names(variants)).toEqual([
+    expect(names(variants.filter((entry) => !entry.isMega))).toEqual([
       'basculin-blue-striped', 'basculin-white-striped', 'meowstic-female', 'magearna-original', 'darmanitan-galar-zen', 'zygarde-complete',
     ]);
     expect(all).toEqual(expect.arrayContaining(['raichu-alola', 'lycanroc-dusk', 'raichu-mega-x', 'butterfree-gmax']));
+  });
+
+  it('a Gigantamax de uma forma entra no quadro (as duas do Urshifu)', () => {
+    const urshifu = boardPool([
+      { name: 'urshifu-single-strike', id: 892, number: 892, types: ['fighting', 'dark'], generation: 8, rarity: 'legendary' },
+      { name: 'urshifu-rapid-strike', id: 10191, number: 892, types: ['fighting', 'water'], generation: 8, rarity: 'legendary', isForm: true },
+    ], [
+      { id: 10226, name: 'urshifu-single-strike-gmax', types: ['fighting', 'dark'] },
+      { id: 10227, name: 'urshifu-rapid-strike-gmax', types: ['fighting', 'water'] },
+    ]);
+    expect(names(categoryCandidates(urshifu, 'gigantamax'))).toEqual(['urshifu-single-strike-gmax', 'urshifu-rapid-strike-gmax']);
+    expect(names(cellCandidates(urshifu, 8, 'form'))).toEqual(['urshifu-single-strike-gmax', 'urshifu-rapid-strike-gmax']);
+  });
+
+  it('a Mega de uma forma do quadro entra, com o número e a geração da espécie (Meowstic fêmea)', () => {
+    const meowstic = boardPool([
+      { name: 'meowstic-male', id: 678, number: 678, types: ['psychic'], generation: 6, rarity: 'common' },
+      { name: 'meowstic-female', id: 10025, number: 678, types: ['psychic'], generation: 6, rarity: 'common', isForm: true },
+    ]);
+    const mega = meowstic.find((entry) => entry.name === 'meowstic-female-mega');
+    expect(mega).toMatchObject({ number: 678, generation: 6, introGeneration: 9, isMega: true });
+    expect(names(cellCandidates(meowstic, 6, 'form'))).toEqual(['meowstic-male-mega', 'meowstic-female-mega']);
+  });
+
+  it('o quadro da conta vence o do navegador, e o do navegador fica para o Desfazer', () => {
+    const local = { ...EMPTY_BOARD, team: ['pikachu'] };
+    const remote = { ...EMPTY_BOARD, team: ['eevee'], extra: 'ignorado' };
+    expect(reconcileBoards(local, null)).toEqual({ board: local, replaced: null });
+    const merged = reconcileBoards(local, remote);
+    expect(merged.board.team).toEqual(['eevee']);
+    expect(merged.board).not.toHaveProperty('extra');
+    expect(merged.replaced).toBe(local);
+    // Navegador vazio ou igual à conta: nada a desfazer.
+    expect(reconcileBoards(EMPTY_BOARD, remote).replaced).toBeNull();
+    expect(reconcileBoards(merged.board, remote).replaced).toBeNull();
   });
 
   it('formas alternativas contam na geração em que surgiram; Megas também na da estreia, e em Lendário', () => {

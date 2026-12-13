@@ -48,5 +48,5 @@ export function createLocalStore({ key, parse, serialize, fallback }) {
 
   const useValue = () => useSyncExternalStore(subscribe, get, () => fallback);
 
-  return { get, set, useValue };
+  return { get, set, subscribe, useValue };
 }

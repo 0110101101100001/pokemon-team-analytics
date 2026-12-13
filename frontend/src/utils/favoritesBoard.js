@@ -80,13 +80,15 @@ export function cellCandidates(pool, row, columnId, cells = {}) {
 
 const numbers = (...list) => new Set(list.flat());
 const BY_NUMBER = (set) => (entry) => isPlain(entry) && set.has(entry.number);
-// Só a espécie, sem a forma regional (os lendários de capa).
-const SPECIES_BY_NUMBER = (set) => (entry) => !entry.isForm && set.has(entry.number);
 
 // Só a última forma de cada linha (Goodra de Hisui entra: é a forma regional do último estágio).
 const PSEUDO_LEGENDARIES = numbers(149, 248, 373, 376, 445, 635, 706, 784, 887, 998);
 // Lendários da capa dos jogos principais (sem as DLCs e sem o Eternatus, que não está em capa).
 const COVER_LEGENDARIES = numbers(249, 250, 382, 383, 384, 483, 484, 487, 493, 643, 644, 646, 716, 717, 718, 791, 792, 800, 888, 889, 1007, 1008);
+// As formas que estão na capa: Platinum, Black 2 / White 2, Ultra Sun / Ultra Moon e Sword / Shield.
+const COVER_FORMS = new Set([
+  'giratina-origin', 'kyurem-black', 'kyurem-white', 'necrozma-dusk', 'necrozma-dawn', 'zacian-crowned', 'zamazenta-crowned',
+]);
 // Uma linha de ave, de roedor e de inseto do começo de cada região (Kanto tem dois insetos: Caterpie e Weedle).
 const REGIONAL_BIRDS = numbers(range(16, 18), 163, 164, 276, 277, range(396, 398), range(519, 521), range(661, 663), range(731, 733), range(821, 823), 940, 941);
 const REGIONAL_MAMMALS = numbers(19, 20, 161, 162, 263, 264, 862, 399, 400, 504, 505, 659, 660, 734, 735, 819, 820, 915, 916);
@@ -117,7 +119,7 @@ export const BOARD_CATEGORIES = [
   { id: 'pseudo', label: 'Pseudo-lendário', accepts: BY_NUMBER(PSEUDO_LEGENDARIES) },
   { id: 'fossil', label: 'Fóssil', accepts: (entry) => isPlain(entry) && entry.isFossil },
   { id: 'baby', label: 'Bebê', accepts: BY_NUMBER(BABIES) },
-  { id: 'cover-legendary', label: 'Lendário de capa', accepts: SPECIES_BY_NUMBER(COVER_LEGENDARIES) },
+  { id: 'cover-legendary', label: 'Lendário de capa', accepts: (entry) => (!entry.isForm && COVER_LEGENDARIES.has(entry.number)) || COVER_FORMS.has(entry.name) },
   { id: 'mythical', label: 'Mítico', accepts: (entry) => isPlain(entry) && entry.rarity === 'mythical' },
   { id: 'mega', label: 'Mega Evolução', accepts: (entry) => entry.isMega },
   { id: 'ultra-beast', label: 'Ultracriatura', accepts: BY_NUMBER(ULTRA_BEASTS) },
@@ -192,21 +194,27 @@ const GMAX_GENERATION = 8;
 
 /**
  * Todos os Pokémon que o quadro aceita: a lista da Pokédex (`pokemonList`, espécies e formas, sem as cosméticas), as
- * Megas e Primais de megas.json (só as da forma padrão: a Mega da Meowstic fêmea e da Magearna Original Color ficam
- * fora), as Gigantamax e os Pikachus cosplay e de boné (`varieties`: [{ id, name, types }] do índice).
+ * Megas e Primais de megas.json e as Gigantamax (`varieties`: [{ id, name, types }] do índice) cuja base está na lista,
+ * forma ou não (Meowstic fêmea, Urshifu Golpe Fluido; o Tatsugiri Droopy não está), e os Pikachus cosplay e de boné.
  */
 export function boardPool(pokemonList, varieties = []) {
   const byName = new Map(pokemonList.filter((entry) => !entry.isForm).map((entry) => [entry.name, entry]));
+  // A base de uma Mega ou Gigantamax pode ser uma forma (Meowstic fêmea, Urshifu Golpe Fluido, Toxtricity Grave).
+  const baseByName = new Map(pokemonList.filter(isAnotherPokemon).map((entry) => [entry.name, entry]));
   const megaEntries = megas
-    .filter((mega) => byName.has(mega.base))
-    .map((mega) => ({
-      name: mega.name, id: mega.id, number: mega.baseId, types: mega.types, isMega: true, isForm: true,
-      generation: generationOfNumber(mega.baseId), introGeneration: mega.generation, rarity: byName.get(mega.base).rarity ?? 'common',
-    }));
+    .filter((mega) => baseByName.has(mega.base))
+    .map((mega) => {
+      // baseId é o id da variedade (10025 na Meowstic fêmea); o número da espécie vem da base.
+      const base = baseByName.get(mega.base);
+      return {
+        name: mega.name, id: mega.id, number: base.number, types: mega.types, isMega: true, isForm: true,
+        generation: generationOfNumber(base.number), introGeneration: mega.generation, rarity: base.rarity ?? 'common',
+      };
+    });
   const gmax = varieties
-    .filter(({ name }) => name.endsWith('-gmax') && byName.has(name.replace(/-gmax$/, '')))
+    .filter(({ name }) => name.endsWith('-gmax') && baseByName.has(name.replace(/-gmax$/, '')))
     .map(({ id, name, types }) => {
-      const base = byName.get(name.replace(/-gmax$/, ''));
+      const base = baseByName.get(name.replace(/-gmax$/, ''));
       return { ...base, name, id, isForm: true, isGmax: true, introGeneration: GMAX_GENERATION, types: types?.length ? types : base.types };
     });
   const pikachu = byName.get('pikachu');
@@ -378,6 +386,20 @@ export const serializeBoard = (board) => {
     && !Object.keys(board.cells).length && !Object.keys(board.categories).length && !board.shiny.length;
   return empty ? null : JSON.stringify(board);
 };
+
+const isEmptyBoard = (board) => serializeBoard(board) === null;
+
+/**
+ * Junta o quadro do navegador (`local`) com o da conta (`remote`, o objeto salvo, ou null se a conta nunca salvou).
+ * A conta vence quando tem quadro; `replaced` é o do navegador que ela tirou da tela (para o "Desfazer"), ou null se
+ * ele estava vazio ou era igual. Sem quadro na conta, fica o do navegador, que sobe na primeira gravação.
+ */
+export function reconcileBoards(local, remote) {
+  if (!remote || typeof remote !== 'object') return { board: local, replaced: null };
+  const board = parseBoard(JSON.stringify(remote));
+  const same = JSON.stringify(board) === JSON.stringify(local);
+  return { board, replaced: same || isEmptyBoard(local) ? null : local };
+}
 
 /** Quantos espaços do quadro estão preenchidos e quantos existem (gerações + linha de baixo + time + categorias). */
 export function boardProgress(board) {

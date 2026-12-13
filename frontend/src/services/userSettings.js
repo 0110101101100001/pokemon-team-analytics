@@ -42,6 +42,18 @@ export async function saveUserPreferences(userId, patch) {
   if (error) throw error;
 }
 
+/** O quadro de favoritos salvo na conta (objeto), ou null se a conta nunca salvou um. */
+export async function fetchUserBoard(userId) {
+  const { data, error } = await supabase.from(SETTINGS).select('favorites_board').eq('user_id', userId).maybeSingle();
+  if (error) throw error;
+  return data?.favorites_board ?? null;
+}
+
+export async function saveUserBoard(userId, board) {
+  const { error } = await supabase.from(SETTINGS).upsert({ user_id: userId, favorites_board: board }, { onConflict: 'user_id' });
+  if (error) throw error;
+}
+
 /** Apaga a conta logada e tudo o que ela guarda (função delete_own_account; as tabelas saem em cascata). */
 export async function deleteOwnAccount() {
   const { error } = await supabase.rpc('delete_own_account');
@@ -52,7 +64,7 @@ export async function deleteOwnAccount() {
 export async function exportUserData(userId) {
   const tables = {
     perfil: supabase.from('user_profiles').select('pokemon_id, created_at, updated_at').eq('user_id', userId).maybeSingle(),
-    configuracoes: supabase.from(SETTINGS).select(`theme, ${PREFERENCE_COLUMNS.join(', ')}, created_at, updated_at`).eq('user_id', userId).maybeSingle(),
+    configuracoes: supabase.from(SETTINGS).select(`theme, ${PREFERENCE_COLUMNS.join(', ')}, favorites_board, created_at, updated_at`).eq('user_id', userId).maybeSingle(),
     times: supabase.from('teams').select('name, pokemons, created_at').eq('user_id', userId).order('created_at'),
     builds: supabase.from('user_builds').select('name, pokemon_name, build, created_at, updated_at').eq('user_id', userId).order('created_at'),
     favoritos: supabase.from('user_favorites').select('pokemon_name, created_at').eq('user_id', userId).order('created_at'),

@@ -453,7 +453,7 @@ export default function App() {
       case "roulette":
         return <RouletteSection pokemonList={pokemonList} onSelectPokemon={handleSelect} onShowPokemon={showPokemonOfType} />;
       case "favoritesBoard":
-        return <FavoritesBoardSection pokemonList={pokemonList} />;
+        return <FavoritesBoardSection pokemonList={pokemonList} userId={userId} />;
       case "teamBuilder":
         return (
           <TeamBuilderSection

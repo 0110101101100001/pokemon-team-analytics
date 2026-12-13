@@ -5,6 +5,7 @@ import BoardSprite from '../components/favorites/BoardSprite';
 import TypeIcon from '../components/types/TypeIcon';
 import DevFavoritesViewer from '../components/favorites/DevFavoritesViewer';
 import FavoritePickerDialog from '../components/favorites/FavoritePickerDialog';
+import { useAccountBoard } from '../components/favorites/useAccountBoard';
 import { renderBoardImage } from '../components/favorites/boardImage';
 import { useTypeNames } from '../i18n/typeLanguage';
 import { fetchVarieties, itemSpriteUrl } from '../services/api';
@@ -26,6 +27,9 @@ const store = createLocalStore({
 
 const ROWS = [...BOARD_GENERATIONS, ALL_ROW];
 const FOCUS = 'focus:outline-none focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt';
+
+// Por quanto tempo o "Desfazer" fica na tela.
+const UNDO_MS = 15000;
 
 const rowLabel = (row) => (row === ALL_ROW ? 'todas as gerações' : `geração ${ROMAN[row - 1]}`);
 
@@ -191,15 +195,18 @@ function pickerFor(target, board, pool, typeLabel) {
 /**
  * Quadro de favoritos: um Pokémon por tipo em cada geração, mais inicial, forma alternativa, lendário e o favorito da
  * geração (entre os da linha); a linha de baixo guarda o favorito de cada coluna (entre os da coluna). Embaixo, o time
- * e as categorias. Qualquer espaço pode sair shiny. Fica salvo no navegador e sai como imagem PNG para compartilhar.
+ * e as categorias. Qualquer espaço pode sair shiny. Fica salvo no navegador e, com a conta logada (`userId`), também
+ * na conta (useAccountBoard). Sai como imagem PNG para compartilhar.
  */
-export default function FavoritesBoardSection({ pokemonList }) {
+export default function FavoritesBoardSection({ pokemonList, userId = null }) {
   const board = store.useValue();
   const { typeLabel } = useTypeNames();
   const [varieties, setVarieties] = useState([]);
   const [target, setTarget] = useState(null);
   const [exporting, setExporting] = useState(false);
-  const [confirmClear, setConfirmClear] = useState(false);
+  // { message, board }: o quadro que o "Desfazer" devolve (o de antes do Limpar, ou o do navegador que a conta trocou).
+  const [undo, setUndo] = useState(null);
+  const account = useAccountBoard(store, userId);
   const [error, setError] = useState('');
   const [showDev, setShowDev] = useState(false);
 
@@ -243,13 +250,25 @@ export default function FavoritesBoardSection({ pokemonList }) {
     }
   };
 
+  // O quadro da conta tomou o lugar de um quadro diferente deste navegador: dá para voltar a ele.
+  useEffect(() => {
+    if (account.replaced) setUndo({ message: 'Abrimos o quadro salvo na sua conta.', action: 'Usar o deste navegador', board: account.replaced });
+  }, [account.replaced]);
+
+  useEffect(() => {
+    if (!undo) return undefined;
+    const timer = setTimeout(() => setUndo(null), UNDO_MS);
+    return () => clearTimeout(timer);
+  }, [undo]);
+
   const clear = () => {
-    if (!confirmClear) {
-      setConfirmClear(true);
-      return;
-    }
+    setUndo({ message: 'Quadro apagado.', action: 'Desfazer', board: store.get() });
     store.set(EMPTY_BOARD);
-    setConfirmClear(false);
+  };
+
+  const restore = () => {
+    store.set(undo.board);
+    setUndo(null);
   };
 
   const picker = target ? pickerFor(target, board, pool, typeLabel) : null;
@@ -266,14 +285,26 @@ export default function FavoritesBoardSection({ pokemonList }) {
               Baixar imagem
             </button>
             {done > 0 && (
-              <button type="button" onClick={clear} onBlur={() => setConfirmClear(false)} className="btn-outline">
-                {confirmClear ? 'Apagar tudo?' : 'Limpar'}
-              </button>
+              <button type="button" onClick={clear} className="btn-outline">Limpar</button>
             )}
           </div>
         )}
       />
       {error && <p role="alert" className="text-sm text-vermilion">{error}</p>}
+      {account.status === 'error' && (
+        <p role="alert" className="text-sm text-vermilion">Não deu para salvar o quadro na sua conta. Ele continua neste navegador.</p>
+      )}
+      {account.status === 'unavailable' && (
+        <p role="alert" className="text-sm text-vermilion">Não deu para abrir o quadro da sua conta. As mudanças ficam só neste navegador.</p>
+      )}
+      <p role="status" className="empty:hidden flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink">
+        {undo && (
+          <>
+            {undo.message}
+            <button type="button" onClick={restore} className="btn-outline">{undo.action}</button>
+          </>
+        )}
+      </p>
 
       <div className="flex flex-wrap items-end gap-4">
         <label className="block w-full max-w-sm">
