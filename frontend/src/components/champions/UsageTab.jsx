@@ -70,7 +70,9 @@ export function Delta({ row }) {
 export default function UsageTab({ board, entryOf, onOpen }) {
   const { typeLabel } = useTypeNames();
   const pikalytics = board.source === 'pikalytics';
-  const columns = COLUMNS.filter((column) => pikalytics || !column.pikalytics);
+  // Δ semana só com um snapshot anterior para comparar; antes disso a coluna ficaria vazia.
+  const weekly = pikalytics && board.rows.some((row) => row.delta !== undefined);
+  const columns = COLUMNS.filter((column) => (pikalytics || !column.pikalytics) && (weekly || column.key !== 'delta'));
   const [term, setTerm] = useState('');
   const [tier, setTier] = useState('');
   const [type, setType] = useState('');
@@ -194,7 +196,7 @@ export default function UsageTab({ board, entryOf, onOpen }) {
                         <>
                           <td className={`${NUM} hidden px-3 py-1.5 text-right text-ink-soft sm:table-cell`}>{pct(row.brought)}</td>
                           <td className={`${NUM} hidden px-3 py-1.5 text-right text-ink-soft sm:table-cell`}>{pct(row.lead)}</td>
-                          <td className="px-2 py-1.5 text-right sm:px-3"><Delta row={row} /></td>
+                          {weekly && <td className="px-2 py-1.5 text-right sm:px-3"><Delta row={row} /></td>}
                         </>
                       )}
                     </tr>

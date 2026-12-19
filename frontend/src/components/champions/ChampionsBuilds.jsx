@@ -20,7 +20,7 @@ const toText = (pokemon, set) => showdownBuildText(pokemon, { item: set.items[0]
 
 /** Seção Builds no modo Champions: as builds prontas mais usadas nos times de torneio, como as da Smogon. */
 export default function ChampionsBuilds({ variety, displayName, formatId, formatLabel, onOpenItem, onOpenAbility, onOpenMove }) {
-  const { data, form, setForm, megaForm, formOptions, stone } = useChampionsPokemon(variety, formatId);
+  const { data, form, setForm, megaForm, formOptions, stone } = useChampionsPokemon(variety, formatId, undefined, { preferBuilds: true });
 
   if (data.status === 'loading') return <BrushLoader label="Carregando as builds do Champions..." className="py-8" />;
   if (data.status === 'error') return <EmptyState>Não foi possível consultar os dados do Champions agora. Tente de novo em instantes.</EmptyState>;

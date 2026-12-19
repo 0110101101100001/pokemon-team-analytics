@@ -39,9 +39,11 @@ export default function ChampionsRankLine({ variety, formatId }) {
     { label: 'Brought', value: pct(row.brought_pct == null ? null : Number(row.brought_pct)) },
     { label: 'Lead', value: pct(row.lead_pct == null ? null : Number(row.lead_pct)) },
   ];
+  // Sem a semana anterior a célula de variação some, e a grade fica com 6 colunas em vez de 7.
+  const columns = row.delta === undefined ? 'sm:grid-cols-6' : 'sm:grid-cols-7';
   return (
     <div className="space-y-1">
-      <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-sm border border-line bg-line sm:grid-cols-7">
+      <dl className={`grid grid-cols-3 gap-px overflow-hidden rounded-sm border border-line bg-line ${columns}`}>
         {cells.map((cell) => (
           <div key={cell.label} className="bg-surface px-3 py-2">
             <dt className="font-reading text-xs text-ink-soft">{cell.label}</dt>

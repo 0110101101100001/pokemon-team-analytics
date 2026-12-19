@@ -69,7 +69,11 @@ export default function ChampionsCompetitive({
 
       {stats.status === 'loading' && <BrushLoader label="Carregando a distribuição..." className="py-6" />}
       {stats.status === 'done' && !value && (
-        <EmptyState>Sem uso registrado de {megaForm ? form : displayName} em {formatLabel} no mês mais recente.</EmptyState>
+        <EmptyState>
+          {data.usageNames.size
+            ? `Sem uso registrado de ${megaForm ? form : displayName} em ${formatLabel} no mês mais recente.`
+            : `O Smogon ainda não publicou o uso de ${formatLabel}. A distribuição, os parceiros e a velocidade mais comum aparecem quando sair o primeiro mês.`}
+        </EmptyState>
       )}
 
       {value && (

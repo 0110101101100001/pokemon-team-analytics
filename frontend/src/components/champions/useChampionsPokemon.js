@@ -19,24 +19,26 @@ function megasOf(species, usageNames, builds) {
     .sort();
 }
 
-async function loadPokemon(variety, formatId) {
+async function loadPokemon(variety, formatId, preferBuilds) {
   const [roster, usage] = await Promise.all([fetchChampionsRoster(formatId), fetchChampionsUsage(formatId)]);
   const usageNames = new Set(usage.rows.map((row) => row.name));
   const resolved = resolveSmogonName(variety, [...roster.map((row) => row.pokemon), ...usageNames, ...STONE_BY_MEGA.keys()]);
   const species = resolved && baseSpecies(resolved);
   if (!species || !roster.some((row) => row.pokemon === species)) return { status: 'illegal' };
   const builds = await fetchChampionsBuilds(`${formatId}|${species}`).catch(() => []);
-  return {
-    status: 'ready', species, usageNames, builds,
-    megas: megasOf(species, usageNames, builds), startForm: isMega(resolved) ? resolved : species,
-  };
+  const megas = megasOf(species, usageNames, builds);
+  // Nas Builds, a espécie aberta pela forma base vai direto para a Mega quando só ela tem builds (Charizard: só Mega Y).
+  const stones = new Set(megas.map((mega) => STONE_BY_MEGA.get(mega)));
+  const megaOnly = preferBuilds && !isMega(resolved) && builds.length > 0 && builds.every((build) => stones.has(build.item));
+  const startForm = isMega(resolved) ? resolved : megaOnly ? megas.find((mega) => STONE_BY_MEGA.get(mega) === builds[0].item) : species;
+  return { status: 'ready', species, usageNames, builds, megas, startForm };
 }
 
 /**
  * Dados do Pokémon em um formato do Champions, comuns às abas Builds e Competitivo: espécie no roster, Megas, builds do
  * Pikalytics e a forma escolhida (Base ou uma Mega). `withStats` busca também o uso do chaos da forma escolhida.
  */
-export function useChampionsPokemon(variety, formatId, baseSpeed, { withStats = false } = {}) {
+export function useChampionsPokemon(variety, formatId, baseSpeed, { withStats = false, preferBuilds = false } = {}) {
   const [data, setData] = useState({ status: 'loading' });
   const [form, setForm] = useState(null);
   const [stats, setStats] = useState({ status: 'idle', value: null });
@@ -45,11 +47,11 @@ export function useChampionsPokemon(variety, formatId, baseSpeed, { withStats = 
     let active = true;
     setData({ status: 'loading' });
     setForm(null);
-    loadPokemon(variety, formatId)
+    loadPokemon(variety, formatId, preferBuilds)
       .then((loaded) => { if (active) { setData(loaded); setForm(loaded.startForm ?? null); } })
       .catch(() => { if (active) setData({ status: 'error' }); });
     return () => { active = false; };
-  }, [variety, formatId]);
+  }, [variety, formatId, preferBuilds]);
 
   useEffect(() => {
     if (!withStats || data.status !== 'ready' || !form) return undefined;
