@@ -7,7 +7,7 @@ import {
 } from './layout/HeaderControls';
 import { GAMES } from '../data/games';
 import { TYPE_NAMES, fetchAbilityNames, fetchMoveNames } from '../services/api';
-import { FIXED_FILTERS, GENERATIONS, championsFilter, createFilter, eggGroupLabel, filterKey, filterLabel, formatSlug } from '../utils/filters';
+import { FIXED_FILTERS, GENERATIONS, createFilter, eggGroupLabel, filterKey, filterLabel, formatSlug } from '../utils/filters';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { SORTS } from '../utils/pokedexView';
 import ViewToggle from './layout/ViewToggle';
@@ -25,6 +25,7 @@ const SEARCH_DEBOUNCE_MS = 150;
 const SCOPES = [
   { value: 'national', label: 'Nacional' },
   { value: 'regional', label: 'Regional' },
+  { value: 'champions', label: 'Champions' },
 ];
 
 /**
@@ -104,24 +105,38 @@ const SuggestInput = memo(function SuggestInput({ id, label, placeholder, loadOp
 });
 
 /**
- * Geração (ou o jogo da Pokédex regional) e Tipo: os mesmos selects na barra do header (sm+) e no sheet de filtros do
+ * Geração (ou o jogo da Pokédex regional, ou o formato do Champions) e Tipo: os mesmos selects na barra do header (sm+) e no sheet de filtros do
  * celular. `itemClassName` vai em cada um.
  */
-function ScopeSelects({ regional, gameId, onGameChange, onAddFilter, typesFull, itemClassName }) {
+function ScopeSelects({ scope, gameId, onGameChange, championsFormatId, onChampionsFormatChange, onAddFilter, typesFull, itemClassName }) {
+  const { formats } = useChampionsFormats(scope === 'champions');
   const { typeLabel } = useTypeNames();
   const handleSelect = useCallback((type) => (e) => {
     if (e.target.value) onAddFilter(createFilter(type, e.target.value));
     e.target.value = '';
   }, [onAddFilter]);
   const handleGame = useCallback((e) => onGameChange(e.target.value), [onGameChange]);
+  const handleFormat = useCallback((e) => onChampionsFormatChange?.(e.target.value), [onChampionsFormatChange]);
 
   return (
     <>
-      {regional ? (
+      {scope === 'regional' && (
         <HeaderSelect label="Jogo da Pokédex regional" value={gameId} onChange={handleGame} className={itemClassName}>
           <GameOptions games={GAMES} />
         </HeaderSelect>
-      ) : (
+      )}
+      {/* No recorte Champions, o formato no lugar da geração; sem dados importados, o select some. */}
+      {scope === 'champions' && formats?.length > 0 && (
+        <HeaderSelect
+          label="Formato do Pokémon Champions"
+          value={championsFormatId ?? formats[0].id}
+          onChange={handleFormat}
+          className={itemClassName}
+        >
+          {formats.map((format) => <option key={format.id} value={format.id} className={OPTION_CLASS}>{format.label}</option>)}
+        </HeaderSelect>
+      )}
+      {scope === 'national' && (
         <HeaderSelect label="Filtrar por geração" placeholder="Geração" onChange={handleSelect('generation')} className={itemClassName}>
           {GENERATIONS.map((gen) => (
             <option key={gen.value} value={gen.value} className={OPTION_CLASS}>{gen.label}</option>
@@ -149,7 +164,7 @@ function ScopeSelects({ regional, gameId, onGameChange, onAddFilter, typesFull, 
  * Filtros do celular em bottom sheet, nas cores do header: Geração (ou jogo) e Tipo, os filtros avançados e os
  * filtros ativos, com Limpar e Aplicar. Os filtros valem na hora, como na barra; Aplicar só fecha o sheet.
  */
-function FiltersSheet({ onClose, regional, gameId, onGameChange, onAddFilter, typesFull, eggGroups, activeFilters, onRemoveFilter, onClearFilters, special, onToggleSpecial }) {
+function FiltersSheet({ onClose, scope, gameId, onGameChange, championsFormatId, onChampionsFormatChange, onAddFilter, typesFull, eggGroups, activeFilters, onRemoveFilter, onClearFilters, special, onToggleSpecial }) {
   const { typeLabel } = useTypeNames();
   const formsShown = usePreferences().values.show_forms;
   const firstRef = useRef(null);
@@ -158,7 +173,7 @@ function FiltersSheet({ onClose, regional, gameId, onGameChange, onAddFilter, ty
       <div className="px-4 pb-2">
         <h2 ref={firstRef} tabIndex={-1} className="mb-2 font-serif text-lg font-bold focus:outline-none">Filtros</h2>
         <div className="grid grid-cols-2 gap-2">
-          <ScopeSelects regional={regional} gameId={gameId} onGameChange={onGameChange} onAddFilter={onAddFilter} typesFull={typesFull} itemClassName="" />
+          <ScopeSelects scope={scope} gameId={gameId} onGameChange={onGameChange} championsFormatId={championsFormatId} onChampionsFormatChange={onChampionsFormatChange} onAddFilter={onAddFilter} typesFull={typesFull} itemClassName="" />
         </div>
         <AdvancedFiltersComponent eggGroups={eggGroups} onAddFilter={onAddFilter} activeFilters={activeFilters} onRemoveFilter={onRemoveFilter} special={special} onToggleSpecial={onToggleSpecial} />
 
@@ -240,6 +255,8 @@ function FiltersBar({
   onScopeChange,
   gameId,
   onGameChange,
+  championsFormatId = null,
+  onChampionsFormatChange,
   advancedOpen,
   advancedCount,
   onToggleAdvanced,
@@ -291,7 +308,7 @@ function FiltersBar({
             aria-keyshortcuts="/"
             className={`${TEXT_INPUT_CLASS} peer lg:pr-9`}
             placeholder={regional ? 'Nome ou número regional...' : 'Nome ou número...'}
-            aria-label={`Pesquisar Pokémon por nome ou número da Pokédex ${regional ? 'regional' : 'nacional'}`}
+            aria-label={`Pesquisar Pokémon por nome ou número da Pokédex ${regional ? 'regional' : scope === 'champions' ? 'do Champions' : 'nacional'}`}
             value={query}
             onChange={handleSearch}
           />
@@ -305,9 +322,11 @@ function FiltersBar({
         }`}
       >
       <ScopeSelects
-        regional={regional}
+        scope={scope}
         gameId={gameId}
         onGameChange={onGameChange}
+        championsFormatId={championsFormatId}
+        onChampionsFormatChange={onChampionsFormatChange}
         onAddFilter={onAddFilter}
         typesFull={typesFull}
         itemClassName={`max-sm:hidden ${NARROW}`}
@@ -378,9 +397,11 @@ function FiltersBar({
       {sheetOpen && (
         <FiltersSheet
           onClose={() => setSheetOpen(false)}
-          regional={regional}
+          scope={scope}
           gameId={gameId}
           onGameChange={onGameChange}
+          championsFormatId={championsFormatId}
+          onChampionsFormatChange={onChampionsFormatChange}
           onAddFilter={onAddFilter}
           typesFull={typesFull}
           eggGroups={eggGroups}
@@ -432,14 +453,6 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
   }, [onAddFilter]);
   const handleEggGroup = handleSelect('eggGroup');
   const buildsOn = activeFilters.some((filter) => filterKey(filter) === BUILDS_KEY);
-  // Estatísticas Smogon: Todos (sem filtro), Com ou Sem; o select mostra o filtro ativo.
-  const smogonFilter = activeFilters.find((filter) => filter.type === 'smogon');
-  const smogonValue = smogonFilter?.value ?? '';
-  const handleSmogon = useCallback((e) => {
-    const { value } = e.target;
-    if (value) onAddFilter(createFilter('smogon', value));
-    else if (smogonFilter) onRemoveFilter?.(filterKey(smogonFilter));
-  }, [onAddFilter, onRemoveFilter, smogonFilter]);
   const toggleBuilds = useCallback(
     () => (buildsOn ? onRemoveFilter?.(BUILDS_KEY) : onAddFilter(BUILDS_FILTER)),
     [buildsOn, onAddFilter, onRemoveFilter],
@@ -458,14 +471,6 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
   const toggleFossil = useCallback(
     () => (fossilOn ? onRemoveFilter?.(FOSSIL_KEY) : onAddFilter(FOSSIL_FILTER)),
     [fossilOn, onAddFilter, onRemoveFilter],
-  );
-
-  // Roster do formato ativo do Champions (o VGC); sem dados importados o botão não aparece.
-  const championsFormat = useChampionsFormats().formats?.[0] ?? null;
-  const championsActive = activeFilters.find((filter) => filter.type === 'champions');
-  const toggleChampions = useCallback(
-    () => (championsActive ? onRemoveFilter?.(filterKey(championsActive)) : onAddFilter(championsFilter(championsFormat))),
-    [championsActive, championsFormat, onAddFilter, onRemoveFilter],
   );
 
   const addAbility = useCallback((slug) => onAddFilter(createFilter('ability', slug)), [onAddFilter]);
@@ -495,13 +500,7 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
         </HeaderSelect>
       </div>
 
-      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:mt-2 sm:grid-cols-3 sm:gap-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto_auto_auto_auto]">
-        <HeaderSelect label="Estatísticas de uso na Smogon" value={smogonValue} onChange={handleSmogon} className="">
-          <option value="" className={OPTION_CLASS}>Smogon: Todos</option>
-          {FIXED_FILTERS.smogon.map(({ value, option }) => (
-            <option key={value} value={value} className={OPTION_CLASS}>Smogon: {option}</option>
-          ))}
-        </HeaderSelect>
+      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:mt-2 sm:grid-cols-3 sm:gap-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto_auto_auto]">
         {FIXED_SELECTS.map(({ type, label, placeholder, speciesLabel, speciesPlaceholder }) => (
           <HeaderSelect
             key={type}
@@ -527,11 +526,6 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
           { on: buildsOn, toggle: toggleBuilds, label: 'Com build da Smogon' },
           { on: genderOn, toggle: toggleGender, label: 'Diferença de gênero' },
           { on: fossilOn, toggle: toggleFossil, label: 'Fósseis' },
-          ...(championsFormat || championsActive ? [{
-            on: Boolean(championsActive),
-            toggle: toggleChampions,
-            label: championsActive?.label ?? championsFilter(championsFormat).label,
-          }] : []),
         ].map(({ on, toggle, label }) => (
           <button
             key={label}

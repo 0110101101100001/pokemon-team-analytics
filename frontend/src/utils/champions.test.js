@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { entriesBySmogonName, topCores, weightedShares } from './champions';
-import { championsFilter, createFiltersMatcher, filterKey, withFilter } from './filters';
 
 const ROWS = [
   { name: 'Sneasler', usage_percent: 40, items: { 'Focus Sash': 50, Nothing: 10 }, teammates: { Rillaboom: 50 } },
@@ -33,18 +32,5 @@ describe('entriesBySmogonName', () => {
     expect(entryOf('Charizard-Mega-Y').id).toBe(10035);
     expect(entryOf('Golisopod-Mega').id).toBe(768);
     expect(entryOf('Mewtwo')).toBeNull();
-  });
-});
-
-describe('filtro do Champions', () => {
-  const format = { id: 'gen9championsvgc2026regmc', regulation: 'M-C' };
-  it('etiqueta com a regulation, um formato por vez e casa pelo Set resolvido', () => {
-    const filter = championsFilter(format);
-    expect(filter.label).toBe('Legal no Champions (Reg M-C)');
-    const other = championsFilter({ id: 'gen9championsbssregmc', regulation: 'M-C' });
-    expect(withFilter([filter], other)).toEqual([other]);
-    const matches = createFiltersMatcher([filter], { [filterKey(filter)]: new Set([6]) });
-    expect(matches({ id: 6 })).toBe(true);
-    expect(matches({ id: 1 })).toBe(false);
   });
 });

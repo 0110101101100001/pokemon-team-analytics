@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchPokemonIdsLearningMove, fetchPokemonIdsWithAbility } from '../services/api';
 import { DEFAULT_GAME_ID, gameById } from '../data/games';
-import { CHAMPIONS_FILTER, FIXED_FILTERS, LOCATION_FILTER, createFiltersMatcher, filterKey, filterPokedex, withFilter } from '../utils/filters';
+import { FIXED_FILTERS, LOCATION_FILTER, createFiltersMatcher, filterKey, filterPokedex, withFilter } from '../utils/filters';
 import { fetchGameLocations, locationPokemonIds } from '../services/gameLocations';
 import { createSearch, createSearchIndex, loadFuzzySearch, suggestName } from '../utils/search';
 import { fetchPokemonIdsWithBuilds } from '../utils/smogonSets';
-import { fetchSmogonNames } from '../services/smogonMeta';
-import { fetchChampionsRoster } from '../services/championsMeta';
-import { buildSmogonBadgeMap } from '../utils/smogon';
 import { usePreferences } from '../preferences/usePreferences';
 
 // Filtros resolvidos sob demanda: cada um devolve o Set de ids de Pokémon que o cumprem.
@@ -21,19 +18,8 @@ const REMOTE_FILTERS = {
     const [gameId, slug] = value.split('|');
     return fetchGameLocations(gameId).then((locations) => locationPokemonIds(locations.find((l) => l.slug === slug), entries));
   },
-  // Roster legal de um formato do Champions, casado com a grade pelos mesmos nomes do Showdown da Smogon.
-  [CHAMPIONS_FILTER]: (formatId, entries) => fetchChampionsRoster(formatId).then((roster) => {
-    if (roster.length === 0) throw new Error('Roster do Champions ainda não importado.');
-    const legal = buildSmogonBadgeMap(entries, roster.map((row) => row.pokemon));
-    return new Set(entries.filter((entry) => legal[entry.name]).map((entry) => entry.id));
-  }),
-  // Com ou sem estatísticas de uso: a mesma lista de nomes da Smogon que marcava os cards.
-  smogon: (value, entries) => fetchSmogonNames().then((names) => {
-    const withStats = buildSmogonBadgeMap(entries, names);
-    return new Set(entries.filter((entry) => Boolean(withStats[entry.name]) === (value === 'with')).map((entry) => entry.id));
-  }),
 };
-const ADVANCED_TYPES = new Set(['ability', 'move', 'eggGroup', CHAMPIONS_FILTER, ...Object.keys(FIXED_FILTERS)]);
+const ADVANCED_TYPES = new Set(['ability', 'move', 'eggGroup', ...Object.keys(FIXED_FILTERS)]);
 
 /**
  * Estado dos filtros da Pokédex: busca, filtros ativos, coleção e o recorte nacional/regional.
@@ -48,8 +34,10 @@ export function usePokedexFilters(pokemonList) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
   // "all" | "favorites" | "history" | "megas" (esta última, ligada nos filtros avançados, mostra a grade das Megas)
   const [collection, setCollection] = useState('all');
-  // "national" | "regional"
+  // "national" | "regional" | "champions" (o roster legal de um formato do Pokémon Champions)
   const [scope, setScope] = useState('national');
+  // Formato do recorte Champions; null é o padrão, o primeiro da lista (o VGC ativo).
+  const [championsFormatId, setChampionsFormatId] = useState(null);
   const [gameId, setGameId] = useState(DEFAULT_GAME_ID);
   const [dexSlug, setDexSlug] = useState(null);
 
@@ -165,6 +153,8 @@ export function usePokedexFilters(pokemonList) {
       setCollection,
       scope,
       setScope,
+      championsFormatId,
+      selectChampionsFormat: setChampionsFormatId,
       game,
       selectGame,
       dex: game.dexes.find((dex) => dex.slug === dexSlug) ?? game.dexes[0],
@@ -172,6 +162,6 @@ export function usePokedexFilters(pokemonList) {
     };
   }, [
     searchTerm, activeFilters, addFilter, removeFilter, clearFilters, filterStatus, applyFilters, createMatcher, suggestFor,
-    advancedOpen, advancedCount, toggleAdvanced, collection, scope, gameId, dexSlug, selectGame,
+    advancedOpen, advancedCount, toggleAdvanced, collection, scope, championsFormatId, gameId, dexSlug, selectGame,
   ]);
 }

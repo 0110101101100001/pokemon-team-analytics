@@ -18,6 +18,8 @@ import { MAX_TYPE_FILTERS, typeFilterCount } from '../utils/filters';
 import { setRegistered, usePreferences } from '../preferences/usePreferences';
 import { resolveTrainerPokemon } from '../utils/trainers';
 import BrushLoader from '../components/BrushLoader';
+import { useChampionsFormats } from '../hooks/useChampionsFormats';
+import { useChampionsRoster } from '../hooks/useChampionsRoster';
 
 const MegaGrid = lazy(() => import('../components/MegaGrid'));
 const GmaxGrid = lazy(() => import('../components/GmaxGrid'));
@@ -61,9 +63,14 @@ const REGIONAL_NOTICES = {
   loading: { icon: Loader2, iconClass: 'animate-spin', text: 'Carregando a Pokédex regional...' },
   error: { icon: TriangleAlert, iconClass: 'text-vermilion-deep', text: 'Não foi possível carregar esta Pokédex regional agora. Tente de novo em instantes.' },
 };
+const CHAMPIONS_NOTICES = {
+  loading: { icon: Loader2, iconClass: 'animate-spin', text: 'Carregando o roster do Champions...' },
+  error: { icon: TriangleAlert, iconClass: 'text-vermilion-deep', text: 'Não foi possível carregar o roster do Champions agora. Tente de novo em instantes.' },
+  empty: { icon: TriangleAlert, iconClass: 'text-umber', text: 'O roster do Pokémon Champions ainda não foi importado.' },
+};
 
-function RegionalNotice({ status }) {
-  const { icon: Icon, iconClass, text } = REGIONAL_NOTICES[status];
+function RegionalNotice({ status, notices = REGIONAL_NOTICES }) {
+  const { icon: Icon, iconClass, text } = notices[status];
   return (
     <p className="flex items-center justify-center gap-2 py-16 text-center text-sm font-medium text-umber">
       <Icon className={`h-4 w-4 shrink-0 ${iconClass}`} aria-hidden="true" />
@@ -131,6 +138,12 @@ function PokedexSection({
   const toggleSpecial = useCallback((value) => setCollection(collection === value ? 'all' : value), [collection, setCollection]);
   const isRegional = scope === 'regional';
   const regional = useRegionalDex(isRegional ? dex.slug : null);
+  // Recorte Champions: o roster legal do formato escolhido (o primeiro da lista, o VGC ativo, por padrão).
+  const isChampions = scope === 'champions';
+  const { formats: championsFormats } = useChampionsFormats(isChampions);
+  const championsFormat = championsFormats?.find((format) => format.id === pokedex.championsFormatId) ?? championsFormats?.[0] ?? null;
+  const roster = useChampionsRoster(isChampions ? championsFormat?.id ?? null : null, pokemonList);
+  const championsStatus = championsFormats === null ? 'loading' : !championsFormat ? 'empty' : roster.status;
 
   const preferences = usePreferences();
   // Preferência da conta: sem formas, a grade (e as coleções sobre ela) fica só com as espécies.
@@ -144,9 +157,10 @@ function PokedexSection({
       // formas desligadas nas Preferências, no lugar da espécie (buildRegionalEntries já deixa só ela).
       return showForms ? list : list.filter((entry) => !entry.isForm || (game.region && entry.region === game.region));
     }
+    if (isChampions) return pokemonList.filter((entry) => roster.ids.has(entry.id) && (showForms || !entry.isForm));
     if (!showForms) return pokemonList.filter((entry) => !entry.isForm);
     return formsByGeneration ? regionalFormsByGeneration(pokemonList) : pokemonList;
-  }, [isRegional, pokemonList, regional.numbers, game.region, showForms, formsByGeneration]);
+  }, [isRegional, isChampions, roster.ids, pokemonList, regional.numbers, game.region, showForms, formsByGeneration]);
 
   // Favoritos e histórico são listas de nomes; na grade viram as mesmas entradas da Pokédex,
   // na ordem da coleção (mais recentes primeiro). A busca e os filtros valem sobre a coleção.
@@ -230,16 +244,17 @@ function PokedexSection({
   );
 
   const regionalPending = !showingSpecial && isRegional && regional.status !== 'ready';
+  const championsPending = !showingSpecial && isChampions && championsStatus !== 'ready';
   // Em uma coleção sem login, carregando, com falha ou vazia, um aviso ocupa o lugar da grade.
-  const collectionBlocked = !regionalPending && collection !== 'all' && !showingSpecial && (collections.status !== 'ready' || baseList.length === 0);
-  const count = showingMegas ? megas.length : showingGmax ? gmaxForms.length : regionalPending || collectionBlocked ? 0 : filteredList.length;
+  const collectionBlocked = !regionalPending && !championsPending && collection !== 'all' && !showingSpecial && (collections.status !== 'ready' || baseList.length === 0);
+  const count = showingMegas ? megas.length : showingGmax ? gmaxForms.length : regionalPending || championsPending || collectionBlocked ? 0 : filteredList.length;
   const countWords = showingMegas
     ? { singular: 'Mega encontrada', plural: 'Megas e Primais encontradas' }
     : showingGmax
       ? { singular: 'forma Gigantamax encontrada', plural: 'formas Gigantamax encontradas' }
       : { singular: 'Pokémon encontrado', plural: 'Pokémon encontrados' };
   // A barra de gerações só faz sentido na Pokédex nacional inteira, na ordem dos números.
-  const showGenerations = !isRegional && collection === 'all' && !searchTerm.trim()
+  const showGenerations = scope === 'national' && collection === 'all' && !searchTerm.trim()
     && pokedex.activeFilters.length === 0 && sort === 'number';
 
   return (
@@ -253,6 +268,8 @@ function PokedexSection({
             onAddFilter={pokedex.addFilter}
             scope={scope}
             onScopeChange={pokedex.setScope}
+            championsFormatId={championsFormat?.id ?? null}
+            onChampionsFormatChange={pokedex.selectChampionsFormat}
             gameId={game.id}
             onGameChange={pokedex.selectGame}
             advancedOpen={pokedex.advancedOpen}
@@ -306,7 +323,7 @@ function PokedexSection({
       <SectionHeading
         wideSubtitle
         asideBesideTitle
-        title={showingMegas ? 'Megas e Primais' : showingGmax ? 'Gigantamax' : isRegional ? 'Pokédex Regional' : 'Pokédex Nacional'}
+        title={showingMegas ? 'Megas e Primais' : showingGmax ? 'Gigantamax' : isRegional ? 'Pokédex Regional' : isChampions ? 'Pokédex Champions' : 'Pokédex Nacional'}
         subtitle={(
           <>
             {/* Só o total (e, na regional, que a numeração é a do jogo); o celular usa a forma curta. */}
@@ -316,6 +333,7 @@ function PokedexSection({
             <span className="max-sm:hidden">
               <ResultCount count={count} {...countWords} query={searchTerm} />
               {isRegional && !showingSpecial && <span className="text-brown"> · numeração regional</span>}
+              {isChampions && !showingSpecial && championsFormat && <span className="text-brown"> · {championsFormat.label}</span>}
             </span>
             {registered && (
               <span className="mt-1 block text-brown">
@@ -354,6 +372,8 @@ function PokedexSection({
         )
       ) : regionalPending ? (
         <RegionalNotice status={regional.status} />
+      ) : championsPending ? (
+        <RegionalNotice status={championsStatus} notices={CHAMPIONS_NOTICES} />
       ) : collectionBlocked ? (
         <CollectionNotice
           view={collection}

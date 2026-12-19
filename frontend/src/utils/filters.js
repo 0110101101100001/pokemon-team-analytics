@@ -146,11 +146,6 @@ export const FIXED_FILTERS = {
   builds: [{ value: 'with', label: 'Com build da Smogon', option: 'Com build da Smogon' }],
   gender: [{ value: 'with', label: 'Diferença de gênero', option: 'Diferença de gênero' }],
   fossil: [{ value: 'with', label: 'Fósseis', option: 'Fósseis' }],
-  // Estatísticas de uso na Smogon (o indicador saiu dos cards): Todos é não ter o filtro.
-  smogon: [
-    { value: 'with', label: 'Com estatísticas Smogon', option: 'Com' },
-    { value: 'without', label: 'Sem estatísticas Smogon', option: 'Sem' },
-  ],
 };
 
 // Filtro "Local" da Pokédex regional: valor "<jogo>|<local>", resolvido pelos dados do jogo (usePokedexFilters).
@@ -163,18 +158,8 @@ export const locationFilter = (gameId, location) => ({
   label: `Local: ${location.name}`,
 });
 
-// Filtro "Legal no Champions": valor = ID do formato do Champions; a regulation vai na etiqueta.
-export const CHAMPIONS_FILTER = 'champions';
-
-/** O filtro do roster legal de um formato do Champions (linha de champions_formats). */
-export const championsFilter = (format) => ({
-  type: CHAMPIONS_FILTER,
-  value: format.id,
-  label: `Legal no Champions (Reg ${format.regulation})`,
-});
-
 // Tipos em que só um valor faz sentido por vez: escolher "Sem Gigantamax" substitui "Com Gigantamax".
-export const SINGLE_VALUE_FILTERS = new Set(['gmax', 'builds', 'smogon', 'gender', 'fossil', CHAMPIONS_FILTER, LOCATION_FILTER]);
+export const SINGLE_VALUE_FILTERS = new Set(['gmax', 'builds', 'gender', 'fossil', LOCATION_FILTER]);
 // Um Pokémon tem no máximo dois tipos e o filtro exige todos: um terceiro tipo só esvaziaria a grade.
 export const MAX_TYPE_FILTERS = 2;
 
