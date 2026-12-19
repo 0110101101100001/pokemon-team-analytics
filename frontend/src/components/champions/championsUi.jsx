@@ -111,3 +111,25 @@ export function ShareBars({ shares, onSelect, render }) {
     </ol>
   );
 }
+
+/** Base | Mega X | Mega Y: a forma cujos dados aparecem. */
+export function FormToggle({ options, value, onChange }) {
+  if (!options.length) return null;
+  return (
+    <span role="group" aria-label="Forma" className="inline-flex divide-x divide-line overflow-hidden rounded-sm border border-line">
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={value === option.value}
+          onClick={() => onChange(option.value)}
+          className={`h-8 cursor-pointer px-3 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt ${
+            value === option.value ? 'bg-accent/10 font-semibold text-accent-text' : 'text-ink-soft hover:text-ink'
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </span>
+  );
+}

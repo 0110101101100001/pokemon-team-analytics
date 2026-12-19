@@ -56,27 +56,33 @@ function Field({ label, children }) {
   );
 }
 
-const BuildCard = memo(function BuildCard({ pokemonName, set, onOpenItem, onOpenAbility, onOpenMove }) {
+/** Uma build pronta. `toText` gera o texto do Showdown (o Champions acrescenta o nível 50); `subtitle` vai sob o nome. */
+export const BuildCard = memo(function BuildCard({
+  pokemonName, set, subtitle, toText = toShowdownText, onOpenItem, onOpenAbility, onOpenMove,
+}) {
   const [copyState, setCopyState] = useState('idle');
 
   const handleCopy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(toShowdownText(pokemonName, set));
+      await navigator.clipboard.writeText(toText(pokemonName, set));
       setCopyState('copied');
     } catch {
       setCopyState('failed');
     }
     setTimeout(() => setCopyState('idle'), COPY_FEEDBACK_MS);
-  }, [pokemonName, set]);
+  }, [pokemonName, set, toText]);
 
   const CopyIcon = copyState === 'copied' ? Check : copyState === 'failed' ? TriangleAlert : ClipboardCopy;
   // A build salva fica com a primeira opção de cada campo, a mesma que o botão Showdown copia.
-  const getBuild = useCallback(() => parseShowdown(toShowdownText(pokemonName, set))[0]?.build ?? null, [pokemonName, set]);
+  const getBuild = useCallback(() => parseShowdown(toText(pokemonName, set))[0]?.build ?? null, [pokemonName, set, toText]);
 
   return (
     <article className="flex flex-col gap-3 rounded-md border border-ink/10 bg-paper/80 p-3.5">
       <header className="flex items-start justify-between gap-2">
-        <h4 className="min-w-0 break-words font-serif text-base font-black leading-tight text-ink">{set.name}</h4>
+        <div className="min-w-0">
+          <h4 className="break-words font-serif text-base font-black leading-tight text-ink">{set.name}</h4>
+          {subtitle && <p className="mt-0.5 text-xs text-umber">{subtitle}</p>}
+        </div>
         <button
           type="button"
           onClick={handleCopy}

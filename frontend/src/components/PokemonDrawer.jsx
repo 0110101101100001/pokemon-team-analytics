@@ -14,13 +14,10 @@ import {
   fetchEvolutionChain, fetchMove, fetchPokemonDetail, moveShortEffect, fetchPokemonSpecies, movePowerOf, thumbnailSpriteUrl,
 } from '../services/api';
 import { fetchSmogonNames, fetchSmogonStats } from '../services/smogonMeta';
-import { CHAMPIONS_SOURCE, fetchChampionsRoster, fetchChampionsUsage, inRoster, rosterIds } from '../services/championsMeta';
 import { useChampionsFormats } from '../hooks/useChampionsFormats';
 import RulesetToggle from './champions/RulesetToggle';
 import ChampionsBuilds from './champions/ChampionsBuilds';
-import ChampionsRankLine from './champions/ChampionsRankLine';
-import ChampionsSpeed from './champions/ChampionsSpeed';
-import { formatPoints } from '../utils/championsStats';
+import ChampionsCompetitive from './champions/ChampionsCompetitive';
 import { useHashParamState } from '../hooks/useHashParam';
 import { useHashRoute } from '../hooks/useHashPath';
 import { SHEET_FORMAT_PARAM, SHEET_MODE_PARAM, SHEET_TABS_BY_PARAM, SHEET_TAB_PARAM } from '../navigation/sheetParams';
@@ -437,7 +434,7 @@ const UsageChip = memo(function UsageChip({ name, pct, onSelect }) {
 });
 
 // `pct` já vem em percentual (os valores de `smogon.spreads` somam 100).
-const SpreadCard = memo(function SpreadCard({ index, nature, evs, pct, points = false }) {
+const SpreadCard = memo(function SpreadCard({ index, nature, evs, pct }) {
   return (
     <div className="p-3 rounded-md border border-ink/12 bg-paper">
       <div className="flex items-center justify-between mb-1.5 text-xs font-bold text-ink">
@@ -448,7 +445,7 @@ const SpreadCard = memo(function SpreadCard({ index, nature, evs, pct, points = 
         <span className="font-reading text-xs font-semibold text-ink-soft">{nature}</span>
       </div>
       <p className="text-xs font-mono text-umber bg-page p-1.5 rounded-md">
-        {(points ? formatPoints : formatEvSpread)(Object.fromEntries(STAT_KEYS.map((key, i) => [key, evs[i]])))}
+        {formatEvSpread(Object.fromEntries(STAT_KEYS.map((key, i) => [key, evs[i]])))}
       </p>
     </div>
   );
@@ -620,9 +617,6 @@ export default function PokemonDrawer({
   const championsFormats = useChampionsFormats(champions);
   const [chosenFormat, setChosenFormat] = useHashParamState(SHEET_FORMAT_PARAM, null);
   const championsFormat = championsFormats.formats?.find((format) => format.id === chosenFormat) ?? championsFormats.formats?.[0] ?? null;
-  // true/false: a espécie está (ou não) no roster do formato; null enquanto não se sabe ou sem roster importado.
-  const [championsLegal, setChampionsLegal] = useState(null);
-  const statsTier = champions ? championsFormat?.id : selectedSmogonTier;
 
   const [moveset, setMoveset] = useState([]);
   const [movesetLoading, setMovesetLoading] = useState(false);
@@ -703,38 +697,24 @@ export default function PokemonDrawer({
     [currentFormName, speciesName, baseFormName],
   );
   useEffect(() => {
-    if (!currentFormName || !speciesName || !statsTier) return;
+    if (!currentFormName || !speciesName) return;
     const controller = new AbortController();
     setSmogonLoading(true);
     setSmogonError(false);
     setSmogonListed(null);
-    setChampionsLegal(null);
 
-    // No Champions, o nome do Smogon é procurado entre os Pokémon com uso no formato (as Megas contam à parte).
-    const names = champions
-      ? fetchChampionsUsage(statsTier).then((usage) => usage.rows.map((row) => row.name))
-      : fetchSmogonNames();
-    if (champions) {
-      fetchChampionsRoster(statsTier)
-        .then((roster) => {
-          if (!controller.signal.aborted && roster.length) setChampionsLegal(inRoster(rosterIds(roster), currentFormName));
-        })
-        .catch(() => {});
-    }
-
-    names
+    fetchSmogonNames()
       .then((names) => {
         const smogonName = resolveSmogonName(variety, names);
         if (!controller.signal.aborted) setSmogonListed(Boolean(smogonName));
         return smogonName && !controller.signal.aborted
-          ? fetchSmogonStats(smogonName, statsTier, { signal: controller.signal })
+          ? fetchSmogonStats(smogonName, selectedSmogonTier, { signal: controller.signal })
           : null;
       })
       .then((stats) => {
         if (controller.signal.aborted) return;
         setSmogon(stats);
-        // O selo "Smogon" da grade vale só para os tiers da Smogon.
-        if (stats && !champions) onSmogonDataFound?.(pokemonName);
+        if (stats) onSmogonDataFound?.(pokemonName);
       })
       .catch((err) => {
         if (err.name === 'AbortError' || controller.signal.aborted) return;
@@ -745,7 +725,7 @@ export default function PokemonDrawer({
       .finally(() => { if (!controller.signal.aborted) setSmogonLoading(false); });
 
     return () => controller.abort();
-  }, [variety, currentFormName, speciesName, statsTier, champions, pokemonName, onSmogonDataFound]);
+  }, [variety, currentFormName, speciesName, selectedSmogonTier, pokemonName, onSmogonDataFound]);
 
   // A lista de golpes da forma (e com ela os jogos do filtro) só é buscada quando a aba Golpes é aberta.
   useEffect(() => {
@@ -1244,32 +1224,43 @@ export default function PokemonDrawer({
             title={champions ? 'Uso no Champions' : 'Uso na Smogon'}
             action={rulesetControls(true)}
           >
-            {champions && championsFormat && <div className="mb-4"><ChampionsRankLine variety={variety} formatId={championsFormat.id} /></div>}
-            {champions && championsFormats.formats?.length === 0 ? (
-              <p className="p-4 text-center text-xs text-brown rounded-md border border-ink/12 bg-paper">
-                {championsFormats.error
-                  ? 'Não foi possível consultar os dados do Champions agora. Tente de novo em instantes.'
-                  : 'Os dados do Pokémon Champions ainda não foram importados.'}
-              </p>
-            ) : smogonLoading || (champions && !championsFormat) ? (
-              <BrushLoader label={champions ? 'Carregando o uso no Champions...' : 'Carregando o uso na Smogon...'} className="py-8" />
+            {champions ? (
+              championsFormats.formats?.length === 0 ? (
+                <p className="p-4 text-center text-xs text-brown rounded-md border border-ink/12 bg-paper">
+                  {championsFormats.error
+                    ? 'Não foi possível consultar os dados do Champions agora. Tente de novo em instantes.'
+                    : 'Os dados do Pokémon Champions ainda não foram importados.'}
+                </p>
+              ) : !championsFormat ? (
+                <BrushLoader label="Carregando os formatos do Champions..." className="py-8" />
+              ) : (
+                <ChampionsCompetitive
+                  variety={variety}
+                  displayName={displayName}
+                  formatId={championsFormat.id}
+                  formatLabel={championsFormat.label}
+                  baseSpeed={baseSpeed}
+                  entries={gridEntries}
+                  onOpenItem={openItem}
+                  onOpenAbility={openAbility}
+                  onOpenMove={openMove}
+                  onSelectPokemon={onSelectPokemon}
+                />
+              )
+            ) : smogonLoading ? (
+              <BrushLoader label="Carregando o uso na Smogon..." className="py-8" />
             ) : smogon ? (
               <div className="space-y-4">
                 <p className="font-reading text-sm text-ink-soft">
                   <strong className="font-mono tabular-nums text-ink">{formatPercent(smogon.usage_percent, 2)}</strong> dos times de{' '}
-                  {champions ? (
-                    <>{championsFormat.label} usam {smogon.name}. Fonte: {CHAMPIONS_SOURCE}, {smogon.date}, partidas do simulador, não do ranked do jogo.</>
-                  ) : (
-                    <><span className="uppercase">{smogon.tier || selectedSmogonTier}</span> usam {smogon.name}, nos dados de {smogon.date}.</>
-                  )}
+                  <span className="uppercase">{smogon.tier || selectedSmogonTier}</span> usam {smogon.name}, nos dados de {smogon.date}.
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    {/* No Champions os atributos usam pontos de 0 a 32 (total 66), não EVs. */}
-                    <h4 className={LABEL}>{champions ? 'Pontos de atributo' : 'Spreads de EV'}</h4>
+                    <h4 className={LABEL}>Spreads de EV</h4>
                     {spreads.length > 0 ? (
-                      spreads.map(({ key, ...spread }, index) => <SpreadCard key={key} index={index} points={champions} {...spread} />)
+                      spreads.map(({ key, ...spread }, index) => <SpreadCard key={key} index={index} {...spread} />)
                     ) : (
                       <p className="text-xs text-umber">Nenhuma spread registrada.</p>
                     )}
@@ -1318,13 +1309,7 @@ export default function PokemonDrawer({
               </div>
             ) : (
               <p className="p-4 text-center text-xs text-brown rounded-md border border-ink/12 bg-paper">
-                {champions
-                  ? smogonError
-                    ? 'Não foi possível consultar os dados do Champions agora. Tente de novo em instantes.'
-                    : championsLegal === false
-                      ? `${displayName} não está no roster de ${championsFormat.label}.`
-                      : `Sem uso registrado de ${displayName} em ${championsFormat.label} no mês mais recente.`
-                  : smogonError
+                {smogonError
                     ? 'Não foi possível consultar a Smogon agora. Tente de novo em instantes.'
                     : isAlternateForm
                       ? `Sem dados da Smogon para ${displayName} neste tier. As estatísticas da forma base não valem para esta forma.`
@@ -1332,11 +1317,7 @@ export default function PokemonDrawer({
               </p>
             )}
 
-            {champions && championsFormat && !smogonLoading && championsLegal !== false && (
-              <div className="mt-4"><ChampionsSpeed base={baseSpeed} spreads={smogon?.spreads} /></div>
-            )}
-            {/* Vale mesmo sem dados do Pokémon no tier: mostra onde ele se encaixaria. No Champions a conta de
-                velocidade (EVs, nível 100) não vale; lá vale a de cima, no nível 50 e com pontos. */}
+{/* Vale mesmo sem dados do Pokémon no tier: mostra onde ele se encaixaria. */}
             {!champions && gridEntries && baseSpeed != null && !smogonLoading && (
               <SpeedTierTable
                 tier={selectedSmogonTier}
@@ -1517,12 +1498,9 @@ export default function PokemonDrawer({
                 displayName={displayName}
                 formatId={championsFormat.id}
                 formatLabel={championsFormat.label}
-                baseSpeed={baseSpeed}
-                entries={gridEntries}
                 onOpenItem={openItem}
                 onOpenAbility={openAbility}
                 onOpenMove={openMove}
-                onSelectPokemon={onSelectPokemon}
               />
             )}
           </SectionCard>
