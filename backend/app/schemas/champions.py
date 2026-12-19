@@ -1,8 +1,6 @@
-from typing import List, Literal, Optional
+from typing import Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field
-
-from app.schemas.pokemon_stats import PokemonStatsResponse
 
 SOURCE = "Smogon/Showdown"
 
@@ -50,10 +48,53 @@ class ChampionsUsageResponse(BaseModel):
     abilities: List[Share] = Field(default_factory=list)
 
 
-class ChampionsPokemonResponse(PokemonStatsResponse):
-    source: str = SOURCE
+class ChampionsSet(BaseModel):
+    rank: int
+    share_pct: float = Field(..., description="% dos times de torneio do Pokémon com este set.")
+    teams: Optional[int] = None
+    item: Optional[str] = None
+    ability: Optional[str] = None
+    moves: List[str] = Field(default_factory=list)
+
+
+class PointsSpread(BaseModel):
+    nature: str
+    points: Dict[str, int] = Field(..., description="Pontos de atributo (0 a 32 cada, 66 no total), não EVs.")
+    percent: float
+
+
+class MetaSpeed(BaseModel):
+    speed: int
+    percent: float = Field(..., description="% dos spreads do chaos que dão esta velocidade.")
+
+
+class ChampionsSpeed(BaseModel):
+    base: int
+    neutral: int
+    positive: int
+    scarf: int
+    tailwind: int
+    trick_room: int = Field(..., description="Zero pontos e natureza negativa.")
+    meta: List[MetaSpeed] = Field(default_factory=list)
+
+
+class ChampionsPokemonResponse(BaseModel):
+    name: str
+    format: str
     base_species: str
     mega: bool
+    date: Optional[str] = Field(None, description="Mês do chaos (ex: '2026-11'); null sem uso registrado.")
+    usage_percent: Optional[float] = None
+    source: str = SOURCE
+    sets_source: str = "Pikalytics"
+    sets: List[ChampionsSet] = Field(default_factory=list, description="Até 3 builds do snapshot semanal mais recente.")
+    moves: List[Share] = Field(default_factory=list)
+    items: List[Share] = Field(default_factory=list)
+    abilities: List[Share] = Field(default_factory=list)
+    natures: List[Share] = Field(default_factory=list)
+    spreads: List[PointsSpread] = Field(default_factory=list)
+    teammates: List[Share] = Field(default_factory=list)
+    speed: Optional[ChampionsSpeed] = Field(None, description="Nível 50; null se os atributos base não carregarem.")
 
 
 class ChampionsRosterEntry(BaseModel):

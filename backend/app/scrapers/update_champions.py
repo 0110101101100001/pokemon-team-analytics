@@ -96,17 +96,18 @@ def stats_rows(format_id: str, month: str, moveset_txt: str, general_txt: str) -
 
 def format_rows(format_ids: List[str], month: str, known: Dict[str, dict]) -> List[dict]:
     """champions_formats do mês: em cada modo, a regulation mais recente é a ativa; as outras ficam com end_date no
-    último mês com dados. start_date é o primeiro mês em que o formato apareceu."""
+    último mês com dados. start_date é o primeiro mês em que o formato apareceu. `known` (linhas já gravadas) entra na
+    escolha da ativa: um formato novo cadastrado pelo Pikalytics antes de o Smogon publicar o mês dele segue ativo."""
     described = [describe_format(format_id) for format_id in format_ids]
     newest = {}
-    for row in described:
+    for row in [*described, *(row for row in known.values() if row.get("mode") and row.get("regulation"))]:
         current = newest.get(row["mode"])
         if current is None or row["regulation"] > current["regulation"]:
             newest[row["mode"]] = row
     first_day = datetime.date.fromisoformat(f"{month}-01")
     rows = []
     for row in described:
-        active = newest[row["mode"]] is row
+        active = newest[row["mode"]]["id"] == row["id"]
         start = known.get(row["id"], {}).get("start_date") or first_day.isoformat()
         rows.append({**row, "active": active, "start_date": min(start, first_day.isoformat()),
                      "end_date": None if active else first_day.isoformat()})
@@ -148,7 +149,7 @@ def run_sync(month: Optional[str] = None, session: Optional[requests.Session] = 
 
     if not written:
         raise SyncError("; ".join(errors))
-    existing = supabase.table("champions_formats").select("id, start_date").execute().data or []
+    existing = supabase.table("champions_formats").select("id, start_date, regulation, mode").execute().data or []
     known = {row["id"]: row for row in existing}
     supabase.table("champions_formats").upsert(format_rows(list(written), month, known), on_conflict="id").execute()
 

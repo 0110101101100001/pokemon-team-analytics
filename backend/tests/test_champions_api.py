@@ -1,9 +1,11 @@
+import copy
+
 import pytest
 from fastapi.testclient import TestClient
 
 from app import main
 from app.core import rate_limit
-from app.routers import pokemon_stats
+from app.routers import champions, pokemon_stats
 from app.services import champions_repository as repo
 from app.services import tier_model
 from tests.fake_supabase import FakeSupabase, stats_row
@@ -54,7 +56,7 @@ TABLES = {
 
 @pytest.fixture
 def db(monkeypatch):
-    fake = FakeSupabase(ROWS, tables=TABLES)
+    fake = FakeSupabase(ROWS, tables=copy.deepcopy(TABLES))
     monkeypatch.setattr(main, "supabase", fake)
     monkeypatch.setattr(pokemon_stats, "_supabase", fake)
     monkeypatch.setattr(tier_model, "_cache", {})
@@ -90,13 +92,40 @@ def test_usage_defaults_to_active_vgc_and_404_for_unknown_format(api):
     assert api.get("/api/champions/usage?format=gen9championsvgc2026regzz").status_code == 404
 
 
-def test_pokemon_sheet_and_clear_404_outside_usage(api):
+@pytest.fixture
+def base_speeds(monkeypatch):
+    async def pokemon_data(_client, name):
+        speed = {"charizard-mega-y": 100, "kingambit": 50}.get(name.lower())
+        return {"base_stats": {"speed": speed} if speed else {}}
+
+    monkeypatch.setattr(champions, "fetch_pokemon_data", pokemon_data)
+
+
+def test_pokemon_sheet_distribution_sets_and_speed(api, db, base_speeds):
+    db.tables["champions_builds"] = [
+        {"format_id": VGC, "snapshot_date": "2026-12-18", "pokemon": "Charizard", "rank": 1, "share_pct": 60.0,
+         "teams": 120, "item": "Charizardite Y", "ability": "Blaze", "moves": ["Heat Wave", "Solar Beam"]},
+        {"format_id": VGC, "snapshot_date": "2026-12-11", "pokemon": "Charizard", "rank": 1, "share_pct": 50.0,
+         "teams": 90, "item": "Choice Specs", "ability": "Blaze", "moves": ["Heat Wave"]},
+    ]
     body = api.get(f"/api/champions/pokemon/charizard-mega-y?format={VGC}").json()
     summary = (body["name"], body["base_species"], body["mega"], body["date"])
     assert summary == ("Charizard-Mega-Y", "Charizard", True, "2026-11")
+    assert [build["item"] for build in body["sets"]] == ["Charizardite Y"]
+    assert body["abilities"] == [{"name": "Drought", "percent": 100.0}]
+    assert body["natures"] == [] and body["spreads"] == []
+    assert body["speed"] == {"base": 100, "neutral": 152, "positive": 167, "scarf": 250, "tailwind": 334,
+                             "trick_room": 108, "meta": []}
+
+
+def test_pokemon_sheet_missing_fields_are_empty_and_404_outside_roster(api, base_speeds):
+    body = api.get(f"/api/champions/pokemon/Kingambit?format={VGC}").json()
+    assert body["sets"] == [] and body["items"][0]["name"] == "Black Glasses"
+    assert body["speed"]["positive"] == 112
     response = api.get(f"/api/champions/pokemon/Pikachu?format={VGC}")
     assert response.status_code == 404
-    assert "não tem uso registrado" in response.json()["detail"]
+    assert "não está liberado" in response.json()["detail"]
+    assert api.get(f"/api/champions/pokemon/Heatran?format={VGC}").status_code == 404
 
 
 def test_roster_and_teams(api):

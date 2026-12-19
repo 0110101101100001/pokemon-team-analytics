@@ -160,3 +160,12 @@ def test_format_rows_marks_newest_regulation_active_per_mode():
     old = by_id["gen9championsvgc2026regmc"]
     assert (old["active"], old["start_date"], old["end_date"]) == (False, "2026-10-01", "2026-12-01")
     assert by_id["gen9championsbssregmc"]["active"] is True
+
+
+def test_format_rows_keeps_a_newer_known_regulation_active():
+    rows = update_champions.format_rows(
+        ["gen9championsvgc2026regmc"],
+        "2026-11",
+        {"gen9championsvgc2026regmd": {"id": "gen9championsvgc2026regmd", "regulation": "M-D", "mode": "doubles"}},
+    )
+    assert rows[0]["active"] is False
