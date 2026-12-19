@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import { withPersistentCache } from './persistentCache';
+import { readCached, writeCached } from './persistentCache';
 import { fetchSmogonStats } from './smogonMeta';
 
 // Pokémon Champions: leituras públicas direto ao Supabase, como as da Smogon. Os números de uso vêm das partidas do
@@ -9,7 +9,18 @@ import { fetchSmogonStats } from './smogonMeta';
 export const CHAMPIONS_SOURCE = 'Smogon/Showdown';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const cached = (key, load) => withPersistentCache(`supabase:champions:v1:${key}`, DAY_MS, load);
+// Uma resposta vazia não é guardada: antes da importação mensal (ou entre a migration e ela) o banco ainda não tem
+// os dados, e guardar o vazio esconderia o Champions por um dia depois que eles chegassem. v2 descarta os vazios da v1.
+const isEmpty = (data) => (Array.isArray(data) ? data.length === 0 : Array.isArray(data?.rows) && data.rows.length === 0);
+
+async function cached(key, load) {
+  const storageKey = `supabase:champions:v2:${key}`;
+  const stored = await readCached(storageKey, DAY_MS);
+  if (stored !== undefined) return stored;
+  const data = await load();
+  if (!isEmpty(data)) writeCached(storageKey, data);
+  return data;
+}
 
 function memoize(load) {
   const cache = new Map();
