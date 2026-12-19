@@ -1,0 +1,8 @@
+/* Página Champions: fundo liso na área de conteúdo, sem a retícula, as aguadas e a neve (o tema fica no header). */
+html[data-section='champions'] body {
+  background-image: none;
+}
+
+html[data-section='champions'] .fx-snow-page {
+  display: none;
+}

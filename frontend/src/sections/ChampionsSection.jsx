@@ -1,208 +1,213 @@
-import { useEffect, useMemo, useState } from 'react';
-import SectionHeading from '../components/layout/SectionHeading';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import BrushLoader from '../components/BrushLoader';
-import { thumbnailSpriteUrl } from '../services/api';
+import './champions.css';
+import UsageTab from '../components/champions/UsageTab';
+import TeamsTab from '../components/champions/TeamsTab';
+import SpeedTab from '../components/champions/SpeedTab';
+import TrendsTab from '../components/champions/TrendsTab';
+import { EmptyState, FIELD, PageTabs, SourceLine, formatDate } from '../components/champions/championsUi';
 import {
-  CHAMPIONS_SOURCE, fetchChampionsTeams, fetchChampionsUsage, fetchChampionsWinRates, isMega,
+  CHAMPIONS_SOURCE, PIKALYTICS_SOURCE, fetchChampionsBuilds, fetchChampionsRoster, fetchChampionsSnapshots,
+  fetchChampionsTeams, fetchChampionsUsage, fetchChampionsWinRates,
 } from '../services/championsMeta';
+import { fetchStaticJson } from '../services/staticData';
 import { useChampionsFormats } from '../hooks/useChampionsFormats';
-import { entriesBySmogonName, topCores, weightedShares } from '../utils/champions';
+import { useHashParamState } from '../hooks/useHashParam';
+import { SHEET_FORMAT_PARAM } from '../navigation/sheetParams';
+import { MEGAS } from '../utils/megas';
+import {
+  entriesBySmogonName, megaByStone, speedRows, teamCores, topCores, trends, usageBoard,
+} from '../utils/champions';
 
-const FIELD = 'h-9 cursor-pointer rounded-sm border-[1.5px] border-ink bg-paper px-3 font-reading text-sm font-medium text-ink focus:border-paint-cobalt focus:outline-none focus:ring-2 focus:ring-paint-cobalt/40';
-const RANKING_STEP = 30;
-const percent = (value, digits = 1) => (value == null ? '—' : `${value.toFixed(digits)}%`);
+const TABS = [
+  { value: 'uso', label: 'Uso' },
+  { value: 'times', label: 'Times' },
+  { value: 'velocidade', label: 'Velocidade' },
+  { value: 'tendencias', label: 'Tendências' },
+];
+const TAB_VALUES = TABS.map((tab) => tab.value);
+const STONES = megaByStone(MEGAS);
+const TOP_SPEED_HIGHLIGHT = 20;
 
-function PokemonName({ name, entryOf, onSelectPokemon }) {
-  const entry = entryOf(name);
-  const content = (
-    <>
-      {entry && <img src={thumbnailSpriteUrl(entry.id)} alt="" loading="lazy" className="h-8 w-8 shrink-0 object-contain [image-rendering:pixelated]" />}
-      <span className="truncate">{name}</span>
-    </>
-  );
-  if (!entry) return <span className="flex min-w-0 items-center gap-2 font-reading text-sm text-ink">{content}</span>;
-  return (
-    <button
-      type="button"
-      onClick={() => onSelectPokemon(entry)}
-      className="flex min-w-0 cursor-pointer items-center gap-2 rounded-sm text-left font-reading text-sm text-ink hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
-    >
-      {content}
-    </button>
-  );
+// Os dados semanais do Pikalytics são um acréscimo: se falharem, a página segue com o uso do Smogon.
+async function loadFormat(formatId) {
+  const [snapshots, usage, teams, roster, builds] = await Promise.all([
+    fetchChampionsSnapshots(formatId).catch(() => ({ date: null, rows: [], previous: null })),
+    fetchChampionsUsage(formatId),
+    fetchChampionsTeams(formatId),
+    fetchChampionsRoster(formatId),
+    fetchChampionsBuilds(formatId).catch(() => []),
+  ]);
+  const winRates = usage.date ? await fetchChampionsWinRates(`${formatId}|${usage.date}`) : {};
+  return { snapshots, usage, teams, roster, builds, winRates };
 }
 
-function ShareList({ title, shares }) {
-  if (shares.length === 0) return null;
-  return (
-    <section className="space-y-2">
-      <h2 className="section-title !mb-0">{title}</h2>
-      <ol className="divide-y divide-line rounded-md border border-line bg-paper">
-        {shares.map(({ name, percent: value }) => (
-          <li key={name} className="flex items-center justify-between gap-3 px-3 py-2 font-reading text-sm">
-            <span className="text-ink">{name}</span>
-            <span className="font-mono tabular-nums text-ink-soft">{percent(value)}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
+function sourceSummary(board, data) {
+  if (board.source === 'pikalytics') {
+    const week = data.snapshots.week ? `${data.snapshots.week}, ` : '';
+    return `${PIKALYTICS_SOURCE}, ${week}atualizado em ${formatDate(data.snapshots.date)}`;
+  }
+  return data.usage.date ? `${CHAMPIONS_SOURCE}, ${formatDate(data.usage.date)}, partidas do simulador` : null;
 }
 
-/** Referência do Pokémon Champions: ranking, Megas, pares, itens, habilidades e times de torneio de um formato. */
+/** Referência do Pokémon Champions: uso, times de torneio, velocidade e tendências de um formato. */
 export default function ChampionsSection({ pokemonList, onSelectPokemon }) {
   const { formats, error: formatsError } = useChampionsFormats();
-  const [chosen, setChosen] = useState(null);
+  const [chosen, setChosen] = useHashParamState(SHEET_FORMAT_PARAM, null);
   const format = formats?.find((row) => row.id === chosen) ?? formats?.[0] ?? null;
+  const [tab, setTab] = useHashParamState('aba', 'uso', TAB_VALUES);
   const [data, setData] = useState({ status: 'idle' });
-  const [shown, setShown] = useState(RANKING_STEP);
+  const [baseStats, setBaseStats] = useState(null);
 
   useEffect(() => {
     if (!format) return undefined;
     let active = true;
     setData({ status: 'loading' });
-    setShown(RANKING_STEP);
-    fetchChampionsUsage(format.id)
-      .then(async (usage) => {
-        const [rates, teams] = await Promise.all([
-          usage.date ? fetchChampionsWinRates(`${format.id}|${usage.date}`) : {},
-          fetchChampionsTeams(format.id),
-        ]);
-        if (active) setData({ status: 'done', ...usage, rates, teams });
-      })
+    loadFormat(format.id)
+      .then((loaded) => { if (active) setData({ status: 'done', ...loaded }); })
       .catch(() => { if (active) setData({ status: 'error' }); });
     return () => { active = false; };
   }, [format]);
 
-  const rows = useMemo(() => (data.status === 'done' ? data.rows : []), [data]);
-  const entryOf = useMemo(
-    () => entriesBySmogonName(pokemonList, [...rows.map((row) => row.name), ...(data.teams ?? []).flatMap((team) => team.pokemon.map((member) => member.name))]),
-    [pokemonList, rows, data.teams],
-  );
-  const megas = useMemo(() => rows.filter((row) => isMega(row.name)).slice(0, 10), [rows]);
-  const cores = useMemo(() => topCores(rows, 10), [rows]);
-  const items = useMemo(() => weightedShares(rows, 'items', 10), [rows]);
-  const abilities = useMemo(() => weightedShares(rows, 'abilities', 10), [rows]);
+  useEffect(() => {
+    if (tab !== 'velocidade' || baseStats) return;
+    fetchStaticJson('base-stats.json').then(setBaseStats).catch(() => setBaseStats({}));
+  }, [tab, baseStats]);
 
-  const aside = formats?.length > 0 && (
-    <select value={format?.id ?? ''} onChange={(e) => setChosen(e.target.value)} aria-label="Formato do Champions" className={FIELD}>
-      {formats.map((row) => <option key={row.id} value={row.id}>{row.optionLabel}</option>)}
-    </select>
-  );
-  const subtitle = data.status === 'done' && data.date
-    ? `Uso: ${CHAMPIONS_SOURCE}, ${data.date}, partidas do simulador, não do ranked do jogo. Win rate e times: Pikalytics.`
-    : null;
+  const done = data.status === 'done';
+  const board = useMemo(() => (done
+    ? usageBoard({
+      snapshot: data.snapshots.rows,
+      previous: data.snapshots.previous?.rows ?? [],
+      smogonRows: data.usage.rows,
+      winRates: data.winRates,
+      builds: data.builds,
+      stones: STONES,
+    })
+    : { source: null, rows: [] }), [done, data]);
+
+  const entryOf = useMemo(() => {
+    if (!done) return () => null;
+    const names = [
+      ...data.usage.rows.map((row) => row.name),
+      ...board.rows.map((row) => row.name),
+      ...data.roster.map((row) => row.pokemon),
+      ...data.teams.flatMap((team) => team.pokemon.map((member) => member.name)),
+    ];
+    return entriesBySmogonName(pokemonList, names);
+  }, [done, data, board, pokemonList]);
+
+  const cores = useMemo(() => {
+    if (!done) return { list: [], legend: '' };
+    if (data.usage.rows.length) {
+      return {
+        list: topCores(data.usage.rows, 8),
+        legend: `Percentual estimado de times do formato com os dois Pokémon, pelos parceiros de time (${CHAMPIONS_SOURCE}, ${formatDate(data.usage.date)}).`,
+      };
+    }
+    return {
+      list: data.teams.length ? teamCores(data.teams, 8) : [],
+      legend: `Percentual dos ${data.teams.length} times de torneio listados abaixo que levam os dois Pokémon.`,
+    };
+  }, [done, data]);
+
+  const speed = useMemo(() => {
+    if (!done || !baseStats) return [];
+    const top = new Set(board.rows.slice(0, TOP_SPEED_HIGHLIGHT).map((row) => row.name));
+    return speedRows({ roster: data.roster, entryOf, baseStats, megas: MEGAS, top });
+  }, [done, data, baseStats, board, entryOf]);
+
+  const movement = useMemo(() => trends(board.rows), [board]);
+
+  const openSheet = useCallback((name, sheetTab) => {
+    const entry = entryOf(name);
+    if (entry) onSelectPokemon(entry.name, { sheet: { tab: sheetTab, mode: 'champions', format: format?.id } });
+  }, [entryOf, onSelectPokemon, format]);
+  const openCompetitive = useCallback((name) => openSheet(name, 'competitivo'), [openSheet]);
+  const openSets = useCallback((name) => openSheet(name, 'builds'), [openSheet]);
+
+  const summary = done ? sourceSummary(board, data) : null;
 
   let body;
   if (formats?.length === 0) {
     body = (
-      <p className="rounded-md border border-line bg-paper p-6 text-center font-reading text-sm text-brown">
+      <EmptyState>
         {formatsError ? 'Não foi possível consultar os dados do Champions agora. Tente de novo em instantes.' : 'Os dados do Pokémon Champions ainda não foram importados.'}
-      </p>
+      </EmptyState>
     );
   } else if (!formats || data.status === 'loading' || data.status === 'idle') {
-    body = <BrushLoader label="Carregando o uso no Champions..." className="py-12" />;
+    body = <BrushLoader label="Carregando o Champions..." className="py-12" />;
   } else if (data.status === 'error') {
-    body = <p className="rounded-md border border-line bg-paper p-6 text-center font-reading text-sm text-brown">Não foi possível carregar este formato agora.</p>;
-  } else if (rows.length === 0) {
-    body = <p className="rounded-md border border-line bg-paper p-6 text-center font-reading text-sm text-brown">Sem dados de uso para {format.label}.</p>;
+    body = <EmptyState>Não foi possível carregar este formato agora.</EmptyState>;
   } else {
     body = (
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section aria-labelledby="champions-ranking" className="space-y-2">
-          <h2 id="champions-ranking" className="section-title !mb-0">Ranking de uso</h2>
-          <table className="w-full table-fixed rounded-md border border-line bg-paper font-reading text-sm">
-            <thead>
-              <tr className="border-b border-line text-left text-xs text-ink-soft">
-                <th scope="col" className="w-10 px-3 py-2 font-semibold">#</th>
-                <th scope="col" className="px-3 py-2 font-semibold">Pokémon</th>
-                <th scope="col" className="w-20 px-3 py-2 text-right font-semibold">Uso</th>
-                <th scope="col" className="w-24 px-3 py-2 text-right font-semibold">Win rate</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {rows.slice(0, shown).map((row, index) => (
-                <tr key={row.name}>
-                  <td className="px-3 py-1.5 font-mono tabular-nums text-ink-soft">{index + 1}</td>
-                  <td className="px-3 py-1.5"><PokemonName name={row.name} entryOf={entryOf} onSelectPokemon={onSelectPokemon} /></td>
-                  <td className="px-3 py-1.5 text-right font-mono tabular-nums">{percent(row.usage_percent)}</td>
-                  <td className="px-3 py-1.5 text-right font-mono tabular-nums text-ink-soft">{percent(data.rates[row.name])}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {shown < rows.length && (
-            <button type="button" onClick={() => setShown((count) => count + RANKING_STEP)} className="btn-action">
-              Mostrar mais {Math.min(RANKING_STEP, rows.length - shown)}
-            </button>
-          )}
-        </section>
-
-        <div className="space-y-6">
-          {megas.length > 0 && (
-            <section aria-labelledby="champions-megas" className="space-y-2">
-              <h2 id="champions-megas" className="section-title !mb-0">Megas mais usadas</h2>
-              <ol className="divide-y divide-line rounded-md border border-line bg-paper">
-                {megas.map((row) => (
-                  <li key={row.name} className="flex items-center justify-between gap-3 px-3 py-1.5">
-                    <PokemonName name={row.name} entryOf={entryOf} onSelectPokemon={onSelectPokemon} />
-                    <span className="font-mono text-sm tabular-nums text-ink-soft">{percent(row.usage_percent)}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-
-          {cores.length > 0 && (
-            <section aria-labelledby="champions-cores" className="space-y-2">
-              <h2 id="champions-cores" className="section-title !mb-0">Pares mais frequentes</h2>
-              <ol className="divide-y divide-line rounded-md border border-line bg-paper">
-                {cores.map(({ pokemon: [first, second], percent: value }) => (
-                  <li key={`${first}|${second}`} className="flex items-center justify-between gap-3 px-3 py-2 font-reading text-sm">
-                    <span className="min-w-0 truncate text-ink">{first} + {second}</span>
-                    <span className="font-mono tabular-nums text-ink-soft">{percent(value)}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-
-          <ShareList title="Itens mais usados" shares={items} />
-          <ShareList title="Habilidades mais usadas" shares={abilities} />
-        </div>
-
-        {data.teams.length > 0 && (
-          <section aria-labelledby="champions-teams" className="space-y-2 lg:col-span-2">
-            <h2 id="champions-teams" className="section-title !mb-0">Times de torneio</h2>
-            <ul className="grid gap-3 md:grid-cols-2">
-              {data.teams.map((team) => (
-                <li key={`${team.event}|${team.player}`} className="rounded-md border border-line bg-paper p-3">
-                  <p className="font-reading text-sm text-ink">
-                    <strong className="font-semibold">{team.player ?? 'Sem nome'}</strong>
-                    <span className="font-mono tabular-nums text-ink-soft"> · {team.record}</span>
-                  </p>
-                  <p className="mb-2 truncate font-reading text-xs text-ink-soft">
-                    {team.source_url ? <a href={team.source_url} target="_blank" rel="noreferrer" className="hover:underline">{team.event}</a> : team.event}
-                  </p>
-                  <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3">
-                    {team.pokemon.map((member) => (
-                      <li key={member.name} className="min-w-0">
-                        <PokemonName name={member.name} entryOf={entryOf} onSelectPokemon={onSelectPokemon} />
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          </section>
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="space-y-3">
+        {tab === 'uso' && (
+          board.rows.length ? (
+            <>
+              <UsageTab board={board} entryOf={entryOf} onOpen={openCompetitive} />
+              <SourceLine>
+                Uso: % dos times que levam o Pokémon (as Megas somam na espécie). Win: % de vitórias nas partidas em que ele
+                foi levado.
+                {board.source === 'pikalytics' && ' Brought: % das partidas em que foi escolhido entre os levados. Lead: % das partidas em que abriu. Δ semana: posições no rank contra o snapshot anterior.'}
+                {' '}Fonte: {summary}.
+              </SourceLine>
+            </>
+          ) : <EmptyState>Sem dados de uso para {format.label}.</EmptyState>
+        )}
+        {tab === 'times' && (
+          <>
+            <TeamsTab teams={data.teams} cores={cores.list} coresLegend={cores.legend} entryOf={entryOf} onOpenSets={openSets} />
+            {data.teams.length > 0 && (
+              <SourceLine>Times: {PIKALYTICS_SOURCE}, listas de times de torneio, atualizado em {formatDate(data.teams[0].date)}.</SourceLine>
+            )}
+          </>
+        )}
+        {tab === 'velocidade' && (
+          baseStats ? (
+            <>
+              <SpeedTab rows={speed} onOpen={openCompetitive} />
+              <SourceLine>
+                Nível 50, IV 31. Neutra e positiva com 32 pontos em Velocidade; Scarf (×1,5) e Tailwind (×2) sobre a positiva;
+                Trick Room com 0 pontos e natureza negativa. Fundo tingido: os {TOP_SPEED_HIGHLIGHT} mais usados. Roster: Showdown.
+              </SourceLine>
+            </>
+          ) : <BrushLoader label="Carregando os atributos..." className="py-12" />
+        )}
+        {tab === 'tendencias' && (
+          board.source === 'pikalytics' && data.snapshots.previous ? (
+            <>
+              <TrendsTab rising={movement.rising} falling={movement.falling} entryOf={entryOf} onOpen={openCompetitive} />
+              <SourceLine>
+                Variação de rank entre os snapshots de {formatDate(data.snapshots.previous.date)} e {formatDate(data.snapshots.date)} ({PIKALYTICS_SOURCE}).
+              </SourceLine>
+            </>
+          ) : (
+            <EmptyState>
+              {board.source === 'pikalytics'
+                ? `As tendências aparecem a partir do segundo snapshot semanal. O primeiro é de ${formatDate(data.snapshots.date)}.`
+                : `As tendências vêm dos snapshots semanais do ${PIKALYTICS_SOURCE}, que ${format.label} ainda não tem.`}
+            </EmptyState>
+          )
         )}
       </div>
     );
   }
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <SectionHeading title="Pokémon Champions" subtitle={subtitle} aside={aside} />
+    <div className="min-w-0 space-y-4">
+      <header className="space-y-1 px-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h1 className="font-serif text-[clamp(1.4rem,6.5vw,1.75rem)] font-black leading-tight tracking-tight text-ink sm:text-4xl">Pokémon Champions</h1>
+          {formats?.length > 0 && (
+            <select value={format?.id ?? ''} onChange={(e) => setChosen(e.target.value)} aria-label="Formato do Champions" className={`${FIELD} cursor-pointer`}>
+              {formats.map((row) => <option key={row.id} value={row.id}>{row.optionLabel}</option>)}
+            </select>
+          )}
+        </div>
+        {summary && <p className="font-reading text-xs text-muted">{summary}</p>}
+      </header>
+      <PageTabs tabs={TABS} value={tab} onChange={setTab} label="Seções do Champions" />
       {body}
     </div>
   );

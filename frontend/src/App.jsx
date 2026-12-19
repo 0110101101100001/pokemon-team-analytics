@@ -22,6 +22,7 @@ import ErrorBoundary, { ModalErrorPanel } from "./components/ErrorBoundary";
 import { DEFAULT_SECTION, LEGACY_PATHS, SECTIONS, legacyRedirect, sectionFromPath, sectionHref } from "./navigation/sections";
 import { useHashOverlay, useHashRoute } from "./hooks/useHashPath";
 import { formatHash, navigateHash, parseHash } from "./navigation/hashRoute";
+import { SHEET_FORMAT_PARAM, SHEET_MODE_PARAM, SHEET_TAB_PARAM } from "./navigation/sheetParams";
 import { isAccountTab } from "./components/account/accountTabs";
 import { fromStoredTeam } from "./utils/savedTeams";
 import { AppActionsContext } from "./components/builds/appActions";
@@ -177,6 +178,7 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
     document.documentElement.style.setProperty("--section-wash", section.pigment);
+    document.documentElement.dataset.section = section.id;
   }, [section]);
 
   // A guia do navegador leva o nome da ficha aberta ou da aba; a aba com descrição própria troca a meta description.
@@ -198,12 +200,19 @@ export default function App() {
   const headerContext = useMemo(() => ({ slot: toolbarSlot, collapsed }), [toolbarSlot, collapsed]);
 
   // O hash sem o parâmetro da ficha; os outros segmentos (o treinador aberto, por exemplo) continuam.
-  const hashWithPokemon = useCallback((name, encounterGame = null) => {
+  // `sheet`: { tab, mode, format } para abrir a ficha em uma aba e em um modo (Smogon | Champions) definidos. O modo e
+  // o formato ficam no endereço enquanto a ficha está aberta; a aba de abertura vale só para a ficha pedida.
+  const hashWithPokemon = useCallback((name, encounterGame = null, sheet = null) => {
     const params = new URLSearchParams(route.params);
     if (name) params.set(POKEMON_PARAM, name);
     else params.delete(POKEMON_PARAM);
     if (name && encounterGame) params.set(ENCOUNTER_PARAM, encounterGame);
     else params.delete(ENCOUNTER_PARAM);
+    if (sheet?.tab) params.set(SHEET_TAB_PARAM, sheet.tab);
+    else params.delete(SHEET_TAB_PARAM);
+    if (!name) params.delete(SHEET_MODE_PARAM);
+    else if (sheet?.mode) params.set(SHEET_MODE_PARAM, sheet.mode);
+    if (name && sheet?.format) params.set(SHEET_FORMAT_PARAM, sheet.format);
     return formatHash(route.segments.length ? route.segments : [section.path], params);
   }, [route, section]);
 
@@ -228,7 +237,7 @@ export default function App() {
   // Trocar de Pokémon com a ficha já aberta (evolução, forma) não empilha histórico: voltar fecha a ficha.
   // `options.encounterGame`: abre a ficha no "Onde encontrar", com esse jogo aberto.
   const handleSelect = useCallback((name, options) => {
-    sheet.open(hashWithPokemon(name, options?.encounterGame), { replace: Boolean(selectedPokemon) });
+    sheet.open(hashWithPokemon(name, options?.encounterGame, options?.sheet), { replace: Boolean(selectedPokemon) });
     recordView(name);
   }, [sheet, hashWithPokemon, selectedPokemon, recordView]);
   const handleCloseModal = useCallback(() => sheet.close(hashWithPokemon(null)), [sheet, hashWithPokemon]);
