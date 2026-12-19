@@ -3,31 +3,27 @@ import BrushLoader from '../components/BrushLoader';
 import './champions.css';
 import UsageTab from '../components/champions/UsageTab';
 import TeamsTab from '../components/champions/TeamsTab';
-import SpeedTab from '../components/champions/SpeedTab';
 import TrendsTab from '../components/champions/TrendsTab';
 import { EmptyState, FIELD, PageTabs, SourceLine, formatDate } from '../components/champions/championsUi';
 import {
   CHAMPIONS_SOURCE, PIKALYTICS_SOURCE, fetchChampionsBuilds, fetchChampionsRoster, fetchChampionsSnapshots,
   fetchChampionsTeams, fetchChampionsUsage, fetchChampionsWinRates,
 } from '../services/championsMeta';
-import { fetchStaticJson } from '../services/staticData';
 import { useChampionsFormats } from '../hooks/useChampionsFormats';
 import { useHashParamState } from '../hooks/useHashParam';
 import { SHEET_FORMAT_PARAM } from '../navigation/sheetParams';
 import { MEGAS } from '../utils/megas';
 import {
-  entriesBySmogonName, megaByStone, speedRows, teamCores, topCores, trends, usageBoard,
+  entriesBySmogonName, megaByStone, teamCores, topCores, trends, usageBoard,
 } from '../utils/champions';
 
 const TABS = [
   { value: 'uso', label: 'Uso' },
   { value: 'times', label: 'Times' },
-  { value: 'velocidade', label: 'Velocidade' },
   { value: 'tendencias', label: 'Tendências' },
 ];
 const TAB_VALUES = TABS.map((tab) => tab.value);
 const STONES = megaByStone(MEGAS);
-const TOP_SPEED_HIGHLIGHT = 20;
 
 // Os dados semanais do Pikalytics são um acréscimo: se falharem, a página segue com o uso do Smogon.
 async function loadFormat(formatId) {
@@ -57,7 +53,6 @@ export default function ChampionsSection({ pokemonList, onSelectPokemon }) {
   const format = formats?.find((row) => row.id === chosen) ?? formats?.[0] ?? null;
   const [tab, setTab] = useHashParamState('aba', 'uso', TAB_VALUES);
   const [data, setData] = useState({ status: 'idle' });
-  const [baseStats, setBaseStats] = useState(null);
 
   useEffect(() => {
     if (!format) return undefined;
@@ -68,11 +63,6 @@ export default function ChampionsSection({ pokemonList, onSelectPokemon }) {
       .catch(() => { if (active) setData({ status: 'error' }); });
     return () => { active = false; };
   }, [format]);
-
-  useEffect(() => {
-    if (tab !== 'velocidade' || baseStats) return;
-    fetchStaticJson('base-stats.json').then(setBaseStats).catch(() => setBaseStats({}));
-  }, [tab, baseStats]);
 
   const done = data.status === 'done';
   const board = useMemo(() => (done
@@ -110,12 +100,6 @@ export default function ChampionsSection({ pokemonList, onSelectPokemon }) {
       legend: `Percentual dos ${data.teams.length} times de torneio listados abaixo que levam os dois Pokémon.`,
     };
   }, [done, data]);
-
-  const speed = useMemo(() => {
-    if (!done || !baseStats) return [];
-    const top = new Set(board.rows.slice(0, TOP_SPEED_HIGHLIGHT).map((row) => row.name));
-    return speedRows({ roster: data.roster, entryOf, baseStats, megas: MEGAS, top });
-  }, [done, data, baseStats, board, entryOf]);
 
   const movement = useMemo(() => trends(board.rows), [board]);
 
@@ -162,17 +146,6 @@ export default function ChampionsSection({ pokemonList, onSelectPokemon }) {
               <SourceLine>Times: {PIKALYTICS_SOURCE}, listas de times de torneio, atualizado em {formatDate(data.teams[0].date)}.</SourceLine>
             )}
           </>
-        )}
-        {tab === 'velocidade' && (
-          baseStats ? (
-            <>
-              <SpeedTab rows={speed} onOpen={openCompetitive} />
-              <SourceLine>
-                Nível 50, IV 31. Neutra e positiva com 32 pontos em Velocidade; Scarf (×1,5) e Tailwind (×2) sobre a positiva;
-                Trick Room com 0 pontos e natureza negativa. Fundo tingido: os {TOP_SPEED_HIGHLIGHT} mais usados. Roster: Showdown.
-              </SourceLine>
-            </>
-          ) : <BrushLoader label="Carregando os atributos..." className="py-12" />
         )}
         {tab === 'tendencias' && (
           board.source === 'pikalytics' && data.snapshots.previous ? (

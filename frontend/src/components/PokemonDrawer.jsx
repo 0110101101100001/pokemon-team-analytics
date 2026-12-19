@@ -1236,6 +1236,7 @@ export default function PokemonDrawer({
               ) : (
                 <ChampionsCompetitive
                   variety={variety}
+                  pokemonId={detail.id}
                   displayName={displayName}
                   formatId={championsFormat.id}
                   formatLabel={championsFormat.label}

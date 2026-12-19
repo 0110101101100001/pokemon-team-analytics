@@ -1,14 +1,17 @@
 import { useMemo } from 'react';
 import BrushLoader from '../BrushLoader';
 import ChampionsRankLine from './ChampionsRankLine';
-import ChampionsSpeed from './ChampionsSpeed';
+import ChampionsSpeedTable from './ChampionsSpeedTable';
 import { EmptyState, FormToggle, NUM, ShareBars, SourceLine, Sprite, formatDate, pct } from './championsUi';
 import { useChampionsPokemon } from './useChampionsPokemon';
 import { CHAMPIONS_SOURCE } from '../../services/championsMeta';
 import { entriesBySmogonName } from '../../utils/champions';
 import { formatPoints, natureShares, spreadShares, topShares } from '../../utils/championsStats';
+import { MEGAS } from '../../utils/megas';
 
 const TOP = 6;
+const MEGA_BY_SLUG = new Map(MEGAS.map((mega) => [mega.name, mega]));
+const toSlug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 function Mates({ mates, entryOf, holder, onSelectPokemon }) {
   return (
@@ -39,7 +42,7 @@ function Mates({ mates, entryOf, holder, onSelectPokemon }) {
 
 /** Aba Competitivo no modo Champions: posição no meta, uso, distribuição de golpes e atributos, parceiros e velocidade. */
 export default function ChampionsCompetitive({
-  variety, displayName, formatId, formatLabel, baseSpeed, entries, onOpenItem, onOpenAbility, onOpenMove, onSelectPokemon,
+  variety, pokemonId, displayName, formatId, formatLabel, baseSpeed, entries, onOpenItem, onOpenAbility, onOpenMove, onSelectPokemon,
 }) {
   const { data, form, setForm, stats, megaForm, formOptions, speed } = useChampionsPokemon(variety, formatId, baseSpeed, { withStats: true });
   const value = stats.value;
@@ -98,7 +101,16 @@ export default function ChampionsCompetitive({
 
       {mates.length > 0 && <Mates mates={mates} entryOf={entryOf} holder={holder} onSelectPokemon={onSelectPokemon} />}
 
-      <ChampionsSpeed base={speed} spreads={value?.spreads} />
+      <ChampionsSpeedTable
+        formatId={formatId}
+        formatLabel={formatLabel}
+        pokemonName={megaForm ? toSlug(form) : variety.name}
+        pokemonId={megaForm ? MEGA_BY_SLUG.get(toSlug(form))?.id ?? pokemonId : pokemonId}
+        base={speed}
+        spreads={value?.spreads}
+        entries={entries}
+        onSelectPokemon={onSelectPokemon}
+      />
 
       {value && (
         <SourceLine>

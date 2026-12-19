@@ -1,6 +1,5 @@
 import { buildSmogonNameIndex } from './smogon';
 import { baseSpecies, isMega } from '../services/championsMeta';
-import { speedTiers } from './championsStats';
 
 const PLACEHOLDER = /^(nothing|other)$/i;
 
@@ -146,21 +145,3 @@ export function teamCores(teams, limit = 8) {
     .map(([key, count]) => ({ pokemon: key.split('|'), percent: (count / teams.length) * 100 }));
 }
 
-/**
- * Tabela de velocidade do roster. O roster já lista as Megas legais com o próprio nome ("Charizard-Mega-Y"); a
- * velocidade delas vem de megas.json e a das outras entradas, dos atributos base da grade. `baseStats`: { id da grade:
- * [6 atributos] }. `top`: espécies mais usadas, para o destaque (a Mega herda o da espécie).
- */
-export function speedRows({ roster, entryOf, baseStats, megas = [], top = new Set() }) {
-  const megaByName = new Map(megas.map((mega) => [titleCase(mega.name), mega]));
-  const rows = [];
-  for (const { pokemon } of roster) {
-    const entry = entryOf(pokemon);
-    const mega = isMega(pokemon) ? megaByName.get(pokemon) : null;
-    const base = mega ? mega.stats[5] : !isMega(pokemon) && entry ? baseStats[entry.id]?.[5] : null;
-    if (base == null) continue;
-    const shown = mega && entry ? { ...entry, id: mega.id } : entry;
-    rows.push({ name: pokemon, entry: shown, base, top: top.has(baseSpecies(pokemon)), ...speedTiers(base) });
-  }
-  return rows.sort((a, b) => b.positive - a.positive || a.name.localeCompare(b.name));
-}

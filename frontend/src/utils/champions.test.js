@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { entriesBySmogonName, megaByStone, speedRows, teamCores, topCores, trends, usageBoard, weightedShares } from './champions';
+import { entriesBySmogonName, megaByStone, teamCores, topCores, trends, usageBoard, weightedShares } from './champions';
 
 const ROWS = [
   { name: 'Sneasler', usage_percent: 40, items: { 'Focus Sash': 50, Nothing: 10 }, teammates: { Rillaboom: 50 } },
@@ -78,23 +78,3 @@ describe('teamCores', () => {
   });
 });
 
-describe('speedRows', () => {
-  it('lista o roster e as Megas, da mais rápida para a mais lenta', () => {
-    const entries = { Charizard: { id: 6, isForm: false }, Snorlax: { id: 143, isForm: false } };
-    const rows = speedRows({
-      roster: [
-        { pokemon: 'Snorlax', mega_capable: false },
-        { pokemon: 'Charizard', mega_capable: true },
-        { pokemon: 'Charizard-Mega-Y', mega_capable: false },
-      ],
-      entryOf: (name) => entries[name] ?? null,
-      baseStats: { 6: [78, 84, 78, 109, 85, 100], 143: [160, 110, 65, 65, 110, 30] },
-      megas: [{ name: 'charizard-mega-y', id: 10035, baseId: 6, stats: [78, 104, 78, 159, 115, 100] }],
-      top: new Set(['Charizard']),
-    });
-    expect(rows.map((row) => [row.name, row.positive, row.top])).toEqual([
-      ['Charizard', 167, true], ['Charizard-Mega-Y', 167, true], ['Snorlax', 90, false],
-    ]);
-    expect(rows[2].trickRoom).toBe(45);
-  });
-});

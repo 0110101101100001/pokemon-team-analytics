@@ -108,22 +108,19 @@ const OwnRow = ({ name, id, speed }) => (
 );
 
 /**
- * Onde o Pokémon da ficha fica entre os 50 mais usados do tier. Os outros usam o spread mais popular de cada um,
- * sem Tailwind; a coluna Scarf aparece para quem leva Choice Scarf em pelo menos 5% dos sets.
- * O Pokémon da ficha pode mudar de investimento e ganhar Scarf e Tailwind.
+ * A tabela: o Pokémon da ficha entre os mais usados do meta (`tiers`, do mais rápido ao mais lento), com o
+ * investimento escolhido e Scarf e Tailwind. `ownSpeedOf(investimento)` dá a velocidade dele sem modificadores.
+ * Usada pela Smogon (abaixo) e pelo Champions (champions/ChampionsSpeedTable).
  */
-function SpeedTierTable({ tier, pokemonName, pokemonId, baseSpeed, ownSpreads, entries, onSelectPokemon }) {
-  const { status, tiers } = useSpeedTiers(tier, entries);
-  const ownSpread = topSpread(ownSpreads);
-  // Sem escolha do usuário, o spread mais usado dele (quando há dados no tier) ou a velocidade máxima.
+export function SpeedTierView({
+  status, tiers, pokemonName, pokemonId, investments, defaultInvestment, ownSpeedOf, description, onSelectPokemon,
+  emptyText = 'Sem dados de uso neste tier.', errorText = 'Não foi possível carregar o meta deste tier agora.',
+}) {
   const [choice, setChoice] = useState(null);
-  const fallback = ownSpread ? 'common' : 'max';
-  const investment = choice && (choice !== 'common' || ownSpread) ? choice : fallback;
+  const investment = investments.some((option) => option.value === choice) ? choice : defaultInvestment;
   const [scarf, setScarf] = useState(false);
   const [tailwind, setTailwind] = useState(false);
-
-  const spread = (investment === 'common' ? ownSpread : INVESTMENTS[investment].spread) ?? INVESTMENTS.max.spread;
-  const speed = boostedSpeed(speedStat(baseSpeed, spread, tierLevel(tier)), { scarf, tailwind });
+  const speed = boostedSpeed(ownSpeedOf(investment), { scarf, tailwind });
 
   // Ele mesmo sai da lista do meta: aparece uma vez só, na linha destacada.
   const others = useMemo(() => tiers.filter((candidate) => candidate.entryName !== pokemonName), [tiers, pokemonName]);
@@ -139,19 +136,14 @@ function SpeedTierTable({ tier, pokemonName, pokemonId, baseSpeed, ownSpreads, e
     <section className="space-y-3 rounded-md border border-ink/12 bg-paper p-4">
       <header className="space-y-1">
         <h4 className="font-reading text-sm font-bold text-ink">Velocidade no meta</h4>
-        <p className="font-reading text-[13px] text-ink-soft">
-          Os {SPEED_TIER_SIZE} mais usados do tier, cada um com o spread mais popular e sem Tailwind
-          {tierLevel(tier) !== 100 && `, no nível ${tierLevel(tier)}`}.
-        </p>
+        <p className="font-reading text-[13px] text-ink-soft">{description}</p>
       </header>
 
       <div className="flex flex-wrap items-end gap-2">
         <label className="block min-w-0 grow basis-56">
           <span className={`mb-1 block ${LABEL}`}>Investimento de {ownName}</span>
           <select value={investment} onChange={(e) => setChoice(e.target.value)} className={`${FIELD} w-full`}>
-            {Object.entries(INVESTMENTS)
-              .filter(([value]) => value !== 'common' || ownSpread)
-              .map(([value, option]) => <option key={value} value={value}>{option.label}</option>)}
+            {investments.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
         <div role="group" aria-label={`Modificadores de ${ownName}`} className="flex gap-2">
@@ -161,12 +153,8 @@ function SpeedTierTable({ tier, pokemonName, pokemonId, baseSpeed, ownSpreads, e
       </div>
 
       {status === 'loading' && <BrushLoader label="Carregando a tabela de velocidade..." className="py-6" />}
-      {status === 'error' && (
-        <p className="text-center font-reading text-sm text-vermilion-deep">Não foi possível carregar o meta deste tier agora.</p>
-      )}
-      {status === 'ready' && others.length === 0 && (
-        <p className="text-center font-reading text-sm text-ink-soft">Sem dados de uso neste tier.</p>
-      )}
+      {status === 'error' && <p className="text-center font-reading text-sm text-vermilion-deep">{errorText}</p>}
+      {status === 'ready' && others.length === 0 && <p className="text-center font-reading text-sm text-ink-soft">{emptyText}</p>}
       {status === 'ready' && others.length > 0 && (
         <>
           <Summary speed={speed} place={place} total={others.length} />
@@ -188,6 +176,36 @@ function SpeedTierTable({ tier, pokemonName, pokemonId, baseSpeed, ownSpreads, e
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * Onde o Pokémon da ficha fica entre os 50 mais usados do tier da Smogon. Os outros usam o spread mais popular de
+ * cada um, sem Tailwind; a coluna Scarf aparece para quem leva Choice Scarf em pelo menos 5% dos sets.
+ */
+function SpeedTierTable({ tier, pokemonName, pokemonId, baseSpeed, ownSpreads, entries, onSelectPokemon }) {
+  const { status, tiers } = useSpeedTiers(tier, entries);
+  const ownSpread = topSpread(ownSpreads);
+  const investments = Object.entries(INVESTMENTS)
+    .filter(([value]) => value !== 'common' || ownSpread)
+    .map(([value, option]) => ({ value, label: option.label }));
+  const ownSpeedOf = (investment) => {
+    const spread = (investment === 'common' ? ownSpread : INVESTMENTS[investment].spread) ?? INVESTMENTS.max.spread;
+    return speedStat(baseSpeed, spread, tierLevel(tier));
+  };
+  return (
+    <SpeedTierView
+      status={status}
+      tiers={tiers}
+      pokemonName={pokemonName}
+      pokemonId={pokemonId}
+      investments={investments}
+      defaultInvestment={ownSpread ? 'common' : 'max'}
+      ownSpeedOf={ownSpeedOf}
+      onSelectPokemon={onSelectPokemon}
+      description={`Os ${SPEED_TIER_SIZE} mais usados do tier, cada um com o spread mais popular e sem Tailwind${
+        tierLevel(tier) !== 100 ? `, no nível ${tierLevel(tier)}` : ''}.`}
+    />
   );
 }
 
