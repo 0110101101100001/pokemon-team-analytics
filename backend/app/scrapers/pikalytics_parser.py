@@ -1,14 +1,12 @@
 """Parser da página em Markdown de um formato no Pikalytics (/ai/pokedex/<formato>).
 
-Só o que o Smogon não tem: os times recentes de torneio e o win rate. Cada tabela tem o cabeçalho conferido antes de
-ler as linhas; uma página fora do esperado levanta PikalyticsFormatError e nada é gravado.
+Só o que o Smogon não tem: o win rate e o tier list semanal (times e builds vêm do Limitless). Cada tabela tem o
+cabeçalho conferido antes de ler as linhas; uma página fora do esperado levanta PikalyticsFormatError e nada é gravado.
 """
 
 import re
 from typing import Dict, List, Optional
 
-TEAMS_SECTION = "Recent Top Teams"
-TEAMS_HEADER = ["Rank", "Author", "Record", "Tournament", "Pokemon"]
 USAGE_SECTION = "Best 50 Pokemon by Usage"
 USAGE_HEADER = ["Rank", "Pokemon", "Usage %", "Win Rate", "Record", "Web Page", "AI Data"]
 
@@ -50,18 +48,6 @@ def parse_updated(markdown: str) -> str:
 def parse_format_code(markdown: str) -> Optional[str]:
     match = _FORMAT_CODE.search(markdown)
     return match[1] if match else None
-
-
-def parse_teams(markdown: str) -> List[Dict]:
-    """Times recentes: {player, record, event, pokemon: [{name}]}. A ordem da página não é a colocação no torneio."""
-    teams = []
-    for _rank, author, record, tournament, pokemon in _table(markdown, TEAMS_SECTION, TEAMS_HEADER):
-        names = [name.strip() for name in pokemon.split(",") if name.strip()]
-        if not 1 <= len(names) <= 6 or not tournament or not _RECORD.match(record):
-            raise PikalyticsFormatError(f"Time inválido: {author} / {tournament} / {pokemon}")
-        teams.append({"player": author or None, "record": record, "event": tournament,
-                      "pokemon": [{"name": name} for name in names]})
-    return teams
 
 
 def parse_win_rates(markdown: str) -> List[Dict]:
@@ -143,64 +129,3 @@ def merge_tier_list(tier_list: Dict, table: Dict[int, Dict]) -> List[Dict]:
             raise PikalyticsFormatError(f"Rank {row['rank']} não bate entre o Markdown e a tabela do tier list.")
         merged.append({**row, "pokemon": extra["pokemon"], "lead_pct": extra["lead_pct"]})
     return merged
-
-
-# Top times (/ai/topteams). O nome do torneio pode ter "|": as colunas fixas são lidas pelas pontas da linha.
-TOP_TEAMS_SECTION = "Top Teams Table"
-TOP_TEAMS_HEADER = ["Rank", "Author", "Record", "Tournament", "Archetypes", "Pokemon"]
-_TEAM_LINK = re.compile(r"^- \*\*Team (\d+)\*\*: \[[^\]]*\]\((https?://[^)\s]+)\)$", re.MULTILINE)
-
-
-def parse_top_teams(markdown: str) -> Dict:
-    """{updated, teams: [{rank, player, wins, losses, record, event, archetypes, pokemon: [{name}], event_url}]}."""
-    match = re.search(rf"^## {TOP_TEAMS_SECTION}\s*$(?P<body>.*?)(?=^## |\Z)", markdown, re.MULTILINE | re.DOTALL)
-    if not match:
-        raise PikalyticsFormatError(f"Seção '{TOP_TEAMS_SECTION}' não encontrada.")
-    lines = [line for line in match["body"].splitlines() if line.startswith("|")]
-    if len(lines) < 2 or _cells(lines[0]) != TOP_TEAMS_HEADER:
-        raise PikalyticsFormatError(f"Cabeçalho inesperado em '{TOP_TEAMS_SECTION}': {lines[:1]}")
-    updated = _UPDATED_ROW.search(markdown)
-    links = {int(number): url for number, url in _TEAM_LINK.findall(markdown)}
-    teams = []
-    for line in lines[2:]:
-        cells = _cells(line)
-        if len(cells) < len(TOP_TEAMS_HEADER):
-            raise PikalyticsFormatError(f"Time com colunas a menos: {line[:80]}")
-        rank, player, record = cells[:3]
-        event, archetypes, pokemon = " | ".join(cells[3:-2]), cells[-2], cells[-1]
-        names = [name.strip() for name in pokemon.split(",") if name.strip()]
-        record_match = _RECORD.match(record)
-        if not rank.isdigit() or not record_match or not event or not 1 <= len(names) <= 6:
-            raise PikalyticsFormatError(f"Time inválido: {player} / {record} / {event}")
-        teams.append({
-            "rank": int(rank), "player": player or None, "record": record, "event": event,
-            "wins": int(record_match[1]), "losses": int(record_match[2]),
-            "archetypes": [] if archetypes == "None" else [kind.strip() for kind in archetypes.split(",")],
-            "pokemon": [{"name": name} for name in names], "event_url": links.get(int(rank)),
-        })
-    if not teams:
-        raise PikalyticsFormatError("Nenhum time na tabela de top times.")
-    return {"updated": updated[1] if updated else None, "teams": teams}
-
-
-# Builds de um Pokémon (/ai/pokedex/<formato>/<Pokémon>), das listas de times de torneio.
-_BUILD = re.compile(
-    r"^### Build (\d+): (\d+) of \d+ teams \((\d+(?:\.\d+)?)%\)\s*$(?P<body>.*?)(?=^#{2,3} |\Z)",
-    re.MULTILINE | re.DOTALL,
-)
-_BUILD_FIELD = re.compile(r"^- \*\*(Item|Ability|Moves)\*\*: (.+)$", re.MULTILINE)
-
-
-def parse_builds(markdown: str, limit: int = 3) -> List[Dict]:
-    """Até `limit` builds: {rank, teams, share_pct, item, ability, moves}. Página sem builds devolve lista vazia."""
-    builds = []
-    for match in _BUILD.finditer(markdown):
-        fields = dict(_BUILD_FIELD.findall(match["body"]))
-        moves = [move.strip() for move in fields.get("Moves", "").split(",") if move.strip()]
-        if not moves or len(moves) > 4 or not 0 <= float(match[3]) <= 100:
-            raise PikalyticsFormatError(f"Build {match[1]} inválida.")
-        builds.append({"rank": int(match[1]), "teams": int(match[2]), "share_pct": float(match[3]),
-                       "item": fields.get("Item"), "ability": fields.get("Ability"), "moves": moves})
-        if len(builds) == limit:
-            break
-    return builds

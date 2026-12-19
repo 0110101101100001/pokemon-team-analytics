@@ -49,9 +49,8 @@ class ChampionsUsageResponse(BaseModel):
 
 
 class ChampionsSet(BaseModel):
-    rank: int
-    share_pct: float = Field(..., description="% dos times de torneio do Pokémon com este set.")
-    teams: Optional[int] = None
+    share_of_species: float = Field(..., description="% dos times de torneio da forma com este set.")
+    teams: int
     item: Optional[str] = None
     ability: Optional[str] = None
     moves: List[str] = Field(default_factory=list)
@@ -87,7 +86,7 @@ class ChampionsPokemonResponse(BaseModel):
     usage_percent: Optional[float] = None
     source: str = SOURCE
     sets_source: str = "Pikalytics"
-    sets: List[ChampionsSet] = Field(default_factory=list, description="Até 3 builds do snapshot semanal mais recente.")
+    sets: List[ChampionsSet] = Field(default_factory=list, description="Até 3 builds dos times do Limitless.")
     moves: List[Share] = Field(default_factory=list)
     items: List[Share] = Field(default_factory=list)
     abilities: List[Share] = Field(default_factory=list)
@@ -108,26 +107,111 @@ class ChampionsRosterResponse(BaseModel):
 
 
 class TeamMember(BaseModel):
-    name: str
+    species: str = Field(..., description="Espécie antes de megaevoluir, no nome do Showdown (ex: 'Raichu').")
+    form: str = Field(..., description="Forma de batalha (ex: 'Raichu-Mega-Y' com a Raichunite Y).")
     item: Optional[str] = None
     ability: Optional[str] = None
     moves: List[str] = Field(default_factory=list)
-    spread: Optional[str] = None
+    mega: bool = False
+    nature: Optional[str] = None
+
+
+class TournamentRef(BaseModel):
+    id: str
+    name: str
+    date: str
+    players: int
+    url: str
 
 
 class ChampionsTeam(BaseModel):
-    format_id: str
-    date: Optional[str] = None
-    placement: Optional[int] = None
-    record: Optional[str] = None
-    player: Optional[str] = None
-    event: str
+    tournament_id: str
+    player_id: str
+    player_name: Optional[str] = None
+    country: Optional[str] = None
+    placing: Optional[int] = None
+    wins: int
+    losses: int
+    ties: int
     pokemon: List[TeamMember]
-    source_url: Optional[str] = None
+    archetypes: List[str] = Field(default_factory=list)
+    score: Optional[float] = None
+    top_rank: Optional[int] = Field(None, description="Posição entre os 200 melhores da janela de 28 dias.")
+    source_url: str
+    tournament: Optional[TournamentRef] = None
 
 
 class ChampionsTeamsResponse(BaseModel):
     format: str
-    source: str = "Pikalytics"
+    source: str = "Limitless"
+    page: int
+    pages: int
+    total: int
     teams: List[ChampionsTeam]
 
+
+class Combo(BaseModel):
+    pokemon: List[str]
+    teams: int
+    percent: float = Field(..., description="% de todos os times de torneio do período.")
+
+
+class ArchetypeStat(BaseModel):
+    key: str
+    label: str
+    teams: int
+    percent: float = Field(..., description="% dos 200 melhores times; um time pode ter vários arquétipos.")
+    example: Optional[ChampionsTeam] = None
+
+
+class Highlight(BaseModel):
+    pokemon: str
+    percent: float
+
+
+class ChampionsTeamsSummary(BaseModel):
+    format: str
+    source: str = "Limitless"
+    computed_at: str
+    teams: int
+    tournaments: int
+    top_size: int
+    archetypes: List[ArchetypeStat]
+    pairs: List[Combo]
+    cores: List[Combo]
+    top_pokemon: Optional[Highlight] = None
+    top_mega: Optional[Highlight] = None
+
+
+class Partner(BaseModel):
+    pokemon: str
+    teams: int
+
+
+class ChampionsBuild(BaseModel):
+    species: str
+    form: str
+    mega: bool
+    item: Optional[str] = None
+    ability: Optional[str] = None
+    moves: List[str]
+    teams: int
+    share_of_species: float
+    win_rate: Optional[float] = None
+    win_delta: Optional[float] = Field(None, description="Pontos percentuais acima ou abaixo da média da forma.")
+    nature: Optional[str] = None
+    points: Optional[Dict[str, int]] = None
+    partners: List[Partner] = Field(default_factory=list)
+    super_effective: List[str] = Field(default_factory=list)
+    resisted: List[str] = Field(default_factory=list)
+    targets: int
+    tier: Optional[str] = None
+
+
+class ChampionsBuildsResponse(BaseModel):
+    format: str
+    source: str = "Limitless"
+    page: int
+    pages: int
+    total: int
+    builds: List[ChampionsBuild]

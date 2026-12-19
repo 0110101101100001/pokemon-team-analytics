@@ -1,4 +1,4 @@
-"""Times recentes de torneio e win rate do Pikalytics → champions_teams e champions_win_rates.
+"""Win rate do Pikalytics → champions_win_rates.
 
 Regras de uso: User-Agent do projeto, no máximo uma requisição por segundo, nova tentativa com espera crescente e
 validação da página antes de gravar. Um formato que o Pikalytics não cobre (404) é pulado; qualquer outra falha deixa
@@ -18,12 +18,10 @@ import requests
 from app.scrapers.pikalytics_parser import (
     PikalyticsFormatError,
     parse_format_code,
-    parse_teams,
-    parse_updated,
     parse_win_rates,
 )
 from app.scrapers.update_champions import MONTH, REQUEST_TIMEOUT_S, USER_AGENT, SyncError, previous_month, supabase
-from app.services.champions_repository import FORMATS_TABLE, TEAMS_TABLE, WIN_RATES_TABLE
+from app.services.champions_repository import FORMATS_TABLE, WIN_RATES_TABLE
 
 logger = logging.getLogger(__name__)
 
@@ -71,14 +69,10 @@ def format_rows(format_id: str, month: str, markdown: str) -> Dict[str, list]:
     code = parse_format_code(markdown)
     if code and code != format_id:
         raise PikalyticsFormatError(f"A página é de '{code}', não de '{format_id}'.")
-    updated = parse_updated(markdown)
-    web_page = PAGE_URL.format(format_id=format_id).replace("/ai/", "/")
-    teams = [{**team, "format_id": format_id, "date": updated, "placement": None, "source_url": web_page}
-             for team in parse_teams(markdown)]
     rates = [{**rate, "format_id": format_id, "date_month": f"{month}-01"} for rate in parse_win_rates(markdown)]
-    if not teams and not rates:
-        raise PikalyticsFormatError(f"{format_id}: página sem times e sem win rate.")
-    return {"teams": teams, "rates": rates}
+    if not rates:
+        raise PikalyticsFormatError(f"{format_id}: página sem win rate.")
+    return {"rates": rates}
 
 
 def run_sync(month: Optional[str] = None, client: Optional[Client] = None) -> Dict[str, dict]:
@@ -101,11 +95,9 @@ def run_sync(month: Optional[str] = None, client: Optional[Client] = None) -> Di
             logger.error("Pikalytics %s: %s", format_id, error)
             errors.append(f"{format_id}: {error}")
             continue
-        if rows["teams"]:
-            supabase.table(TEAMS_TABLE).upsert(rows["teams"], on_conflict="format_id,event,player").execute()
         if rows["rates"]:
             supabase.table(WIN_RATES_TABLE).upsert(rows["rates"], on_conflict="format_id,pokemon,date_month").execute()
-        summary[format_id] = {"teams": len(rows["teams"]), "win_rates": len(rows["rates"])}
+        summary[format_id] = {"win_rates": len(rows["rates"])}
         logger.info("Pikalytics %s: %s", format_id, summary[format_id])
 
     if errors:

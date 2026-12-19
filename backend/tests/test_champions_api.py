@@ -15,6 +15,20 @@ VGC = "gen9championsvgc2026regmc"
 BSS = "gen9championsbssregmc"
 
 
+def MEMBER(species, form=None, item=None):
+    return {"species": species, "form": form or species, "item": item, "ability": None, "moves": ["Protect"],
+            "mega": bool(form), "nature": "Jolly"}
+
+
+def build_row(form, teams, **extra):
+    return {"format_id": VGC, "computed_at": "2026-12-16T09:00:00+00:00", "species": form.split("-Mega")[0],
+            "form": form, "types": extra.pop("types", ["Fire"]), "mega": "-Mega" in form, "item": None,
+            "ability": None, "moves": ["Protect"], "teams": teams, "species_teams": teams, "share_of_species": 100.0,
+            "wins": 1, "losses": 1, "win_rate": 50.0, "win_delta": 0.0, "nature": None, "nature_share": None,
+            "points": None, "partners": [], "super_effective": [], "resisted": [], "targets": 30, "tier": None,
+            **extra}
+
+
 def champions_row(name, usage, teammates=None, items=None, abilities=None):
     return {
         **stats_row(name, VGC, "2026-11", usage, teammates),
@@ -47,9 +61,33 @@ TABLES = {
         {"format_id": VGC, "pokemon": "Charizard", "mega_capable": True},
     ],
     "champions_win_rates": [{"format_id": VGC, "pokemon": "Sneasler", "date_month": "2026-11-01", "win_rate": 50.3}],
+    "champions_tournaments": [
+        {"id": "t1", "format_id": VGC, "name": "Tour", "date": "2026-12-15T18:00:00Z", "players": 64,
+         "url": "https://play.limitlesstcg.com/tournament/t1"},
+    ],
     "champions_teams": [
-        {"format_id": VGC, "date": "2026-12-01", "placement": 1, "record": "11-1", "player": "Sela", "event": "Tour",
-         "pokemon": [{"name": "Sneasler"}, {"name": "Kingambit"}], "source_url": None},
+        {"tournament_id": "t1", "player_id": "sela", "format_id": VGC, "player_name": "Sela", "country": "BR",
+         "placing": 1, "wins": 7, "losses": 1, "ties": 0, "archetypes": ["sun", "tailwind"], "score": 5.25,
+         "top_rank": 1, "source_url": "https://play.limitlesstcg.com/tournament/t1/player/sela/teamlist",
+         "pokemon": [MEMBER("Charizard", "Charizard-Mega-Y", "Charizardite Y"), MEMBER("Sneasler")]},
+        {"tournament_id": "t1", "player_id": "ana", "format_id": VGC, "player_name": "Ana", "country": None,
+         "placing": 2, "wins": 6, "losses": 2, "ties": 0, "archetypes": ["trick_room"], "score": 4.0,
+         "top_rank": 2, "source_url": "https://play.limitlesstcg.com/tournament/t1/player/ana/teamlist",
+         "pokemon": [MEMBER("Kingambit"), MEMBER("Sneasler")]},
+        {"tournament_id": "t1", "player_id": "zeca", "format_id": VGC, "player_name": "Zeca", "country": None,
+         "placing": None, "wins": 0, "losses": 3, "ties": 0, "archetypes": [], "score": None, "top_rank": None,
+         "source_url": "https://play.limitlesstcg.com/tournament/t1/player/zeca/teamlist",
+         "pokemon": [MEMBER("Kingambit")]},
+    ],
+    "champions_team_summary": [
+        {"format_id": VGC, "computed_at": "2026-12-16T09:00:00+00:00", "payload": {
+            "computed_at": "2026-12-16T09:00:00+00:00", "teams": 3, "tournaments": 1, "top_size": 3,
+            "archetypes": [{"key": "sun", "label": "Sol", "teams": 1, "percent": 33.3,
+                            "example": {"tournament_id": "t1", "player_id": "sela"}}],
+            "pairs": [{"pokemon": ["Kingambit", "Sneasler"], "teams": 1, "percent": 33.3}],
+            "cores": [],
+            "highlights": {"top_pokemon": {"pokemon": "Sneasler", "percent": 66.7}, "top_mega": None},
+        }},
     ],
 }
 
@@ -103,10 +141,8 @@ def base_speeds(monkeypatch):
 
 def test_pokemon_sheet_distribution_sets_and_speed(api, db, base_speeds):
     db.tables["champions_builds"] = [
-        {"format_id": VGC, "snapshot_date": "2026-12-18", "pokemon": "Charizard", "rank": 1, "share_pct": 60.0,
-         "teams": 120, "item": "Charizardite Y", "ability": "Blaze", "moves": ["Heat Wave", "Solar Beam"]},
-        {"format_id": VGC, "snapshot_date": "2026-12-11", "pokemon": "Charizard", "rank": 1, "share_pct": 50.0,
-         "teams": 90, "item": "Choice Specs", "ability": "Blaze", "moves": ["Heat Wave"]},
+        build_row("Charizard-Mega-Y", 120, item="Charizardite Y"),
+        build_row("Charizard", 90, item="Choice Specs"),
     ]
     body = api.get(f"/api/champions/pokemon/charizard-mega-y?format={VGC}").json()
     summary = (body["name"], body["base_species"], body["mega"], body["date"])
@@ -128,12 +164,54 @@ def test_pokemon_sheet_missing_fields_are_empty_and_404_outside_roster(api, base
     assert api.get(f"/api/champions/pokemon/Heatran?format={VGC}").status_code == 404
 
 
-def test_roster_and_teams(api):
+def test_roster(api):
     roster = api.get(f"/api/champions/roster?format={VGC}").json()["roster"]
     assert [row["pokemon"] for row in roster] == ["Charizard", "Kingambit", "Sneasler"]
-    teams = api.get(f"/api/champions/teams?format={VGC}").json()
-    assert teams["teams"][0]["pokemon"][0] == {"name": "Sneasler", "item": None, "ability": None, "moves": [],
-                                               "spread": None}
+
+
+def test_teams_are_the_ranked_ones_with_filters_combined(api):
+    body = api.get(f"/api/champions/teams?format={VGC}").json()
+    assert (body["source"], body["total"], body["pages"]) == ("Limitless", 2, 1)
+    assert [team["player_id"] for team in body["teams"]] == ["sela", "ana"]
+    assert body["teams"][0]["tournament"]["players"] == 64
+    only_sneasler = api.get(f"/api/champions/teams?format={VGC}&pokemon=Sneasler").json()["teams"]
+    assert len(only_sneasler) == 2
+    both = api.get(f"/api/champions/teams?format={VGC}&pokemon=Sneasler&archetype=trick_room").json()["teams"]
+    assert [team["player_id"] for team in both] == ["ana"]
+    # A espécie base acha a Mega.
+    mega = api.get(f"/api/champions/teams?format={VGC}&pokemon=Charizard").json()["teams"]
+    assert [team["player_id"] for team in mega] == ["sela"]
+
+
+def test_single_team_and_404(api):
+    team = api.get("/api/champions/teams/t1/zeca").json()
+    assert team["player_name"] == "Zeca" and team["tournament"]["name"] == "Tour"
+    assert api.get("/api/champions/teams/t1/ninguem").status_code == 404
+
+
+def test_teams_summary_embeds_example_teams(api):
+    body = api.get(f"/api/champions/teams/summary?format={VGC}").json()
+    assert body["archetypes"][0]["example"]["player_id"] == "sela"
+    assert body["top_pokemon"] == {"pokemon": "Sneasler", "percent": 66.7} and body["top_mega"] is None
+    assert body["pairs"][0]["percent"] == 33.3
+    assert api.get(f"/api/champions/teams/summary?format={BSS}").status_code == 404
+
+
+def test_builds_filter_sort_and_page(api, db):
+    db.tables["champions_builds"] = [
+        build_row("Charizard-Mega-Y", 120, item="Charizardite Y", tier="S", win_rate=55.0),
+        build_row("Kingambit", 80, types=["Dark", "Steel"], tier="A", win_rate=60.0, moves=["Sucker Punch"]),
+        *[build_row(f"Sneasler{index}", 31, types=["Fighting", "Poison"]) for index in range(60)],
+    ]
+    body = api.get(f"/api/champions/builds?format={VGC}").json()
+    assert (body["total"], body["pages"], len(body["builds"])) == (62, 2, 50)
+    assert body["builds"][0]["form"] == "Charizard-Mega-Y"
+    assert api.get(f"/api/champions/builds?format={VGC}&sort=win_rate").json()["builds"][0]["form"] == "Kingambit"
+    assert [b["form"] for b in api.get(f"/api/champions/builds?format={VGC}&mega=true").json()["builds"]] == [
+        "Charizard-Mega-Y"]
+    assert api.get(f"/api/champions/builds?format={VGC}&type=steel").json()["total"] == 1
+    assert api.get(f"/api/champions/builds?format={VGC}&q=sucker").json()["builds"][0]["form"] == "Kingambit"
+    assert api.get(f"/api/champions/builds?format={VGC}&tier=S").json()["total"] == 1
 
 
 def test_in_roster_accepts_megas_of_legal_species():

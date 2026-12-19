@@ -14,6 +14,8 @@ TEAMS_TABLE = "champions_teams"
 WIN_RATES_TABLE = "champions_win_rates"
 SNAPSHOTS_TABLE = "champions_usage_snapshots"
 BUILDS_TABLE = "champions_builds"
+TOURNAMENTS_TABLE = "champions_tournaments"
+SUMMARY_TABLE = "champions_team_summary"
 
 
 def to_id(name: str) -> str:
@@ -100,17 +102,9 @@ def top_cores(rows: List[Dict[str, Any]], limit: int) -> List[Dict[str, Any]]:
     return [{"pokemon": list(key), "percent": round(value, 2)} for key, value in scored[:limit]]
 
 
-
-def latest_builds(sb: Client, format_id: str, pokemon: str, limit: int = 3) -> List[Dict[str, Any]]:
-    """Builds do snapshot semanal mais recente do formato para uma espécie (nome do Showdown)."""
-    latest = (
-        sb.table(BUILDS_TABLE).select("snapshot_date").eq("format_id", format_id)
-        .order("snapshot_date", desc=True).limit(1).execute().data
-    ) or []
-    if not latest:
-        return []
+def builds_of(sb: Client, format_id: str, form: str, limit: int = 3) -> List[Dict[str, Any]]:
+    """As builds mais usadas de uma forma (nome do Showdown) nos times de torneio do Limitless."""
     return (
-        sb.table(BUILDS_TABLE).select("rank, share_pct, teams, item, ability, moves")
-        .eq("format_id", format_id).eq("snapshot_date", latest[0]["snapshot_date"]).eq("pokemon", pokemon)
-        .order("rank").limit(limit).execute().data
+        sb.table(BUILDS_TABLE).select("share_of_species, teams, item, ability, moves")
+        .eq("format_id", format_id).eq("form", form).order("teams", desc=True).limit(limit).execute().data
     ) or []

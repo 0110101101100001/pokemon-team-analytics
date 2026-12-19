@@ -4,22 +4,17 @@ from types import SimpleNamespace
 import pytest
 
 from app.scrapers import pikalytics_weekly
-from app.scrapers.pikalytics import NotCovered
 from app.scrapers.pikalytics_parser import (
     PikalyticsFormatError,
     merge_tier_list,
-    parse_builds,
     parse_tier_list,
     parse_tier_table,
-    parse_top_teams,
 )
 from app.scrapers.update_champions import SyncError
 
 FIXTURES = Path(__file__).parent / "fixtures" / "champions"
 TIER_MD = (FIXTURES / "pikalytics-tier-list.md").read_text(encoding="utf-8")
 TIER_HTML = (FIXTURES / "pikalytics-tier-table.html").read_text(encoding="utf-8")
-TOP_TEAMS = (FIXTURES / "pikalytics-topteams.md").read_text(encoding="utf-8")
-RILLABOOM = (FIXTURES / "pikalytics-rillaboom.md").read_text(encoding="utf-8")
 DEFAULT = "- **Format Code**: `gen9championsvgc2026regmd`\n"
 MD = "gen9championsvgc2026regmd"
 
@@ -44,24 +39,6 @@ def test_tier_list_refuses_mismatched_sources():
         parse_tier_list(TIER_MD.replace("| Bring Rate |", "| Brought |"))
 
 
-def test_top_teams_keeps_pipes_in_event_names_and_links():
-    top = parse_top_teams(TOP_TEAMS)
-    first = top["teams"][0]
-    assert first["event"].startswith("Maddo's Cup #14 | ") and first["event"].endswith(" | Reg M-D")
-    assert (first["wins"], first["losses"], first["archetypes"]) == (13, 1, ["tailwind"])
-    assert first["event_url"].startswith("https://play.limitlesstcg.com/")
-    assert len(first["pokemon"]) == 6
-    assert top["teams"][2]["archetypes"] == []
-
-
-def test_builds_are_parsed_with_share_and_moves():
-    builds = parse_builds(RILLABOOM)
-    assert [build["share_pct"] for build in builds] == [58.6, 22.9, 3.7]
-    assert builds[0]["item"] == "Assault Vest"
-    assert builds[0]["moves"] == ["Grassy Glide", "Fake Out", "Wood Hammer", "High Horsepower"]
-    assert parse_builds("# página sem builds") == []
-
-
 class Pages:
     def __init__(self, tier_md=TIER_MD):
         self.tier_md, self.urls = tier_md, []
@@ -74,11 +51,7 @@ class Pages:
             return self.tier_md
         if url.endswith("/tier-list"):
             return TIER_HTML
-        if url.endswith("/ai/topteams"):
-            return TOP_TEAMS
-        if url.endswith("/Rillaboom"):
-            return RILLABOOM
-        raise NotCovered(url)
+        raise AssertionError(f"URL inesperada: {url}")
 
 
 class Store:
@@ -117,10 +90,10 @@ def test_weekly_sync_writes_snapshot_without_overwriting(monkeypatch):
     monkeypatch.setattr(pikalytics_weekly, "supabase", store)
     pages = Pages()
     summary = pikalytics_weekly.run_sync(client=pages)
-    assert summary == {"snapshot": 56, "builds": 3, "teams": 25}
+    assert summary == {"snapshot": 56}
     written = {name: (rows, ignore) for name, rows, _conflict, ignore in store.writes}
     assert written["champions_usage_snapshots"][1] is True
-    assert written["champions_builds"][1] is True
+    assert set(written) == {"champions_formats", "champions_usage_snapshots"}
     snapshot = written["champions_usage_snapshots"][0]
     assert {row["format_id"] for row in snapshot} == {MD}
     assert snapshot[0]["snapshot_date"] == "2026-12-18"
@@ -136,9 +109,3 @@ def test_weekly_sync_writes_nothing_when_a_page_breaks(monkeypatch):
         broken = TIER_MD.replace("| Format | Reg M-D |", "| Format | Reg M-C |")
         pikalytics_weekly.run_sync(client=Pages(tier_md=broken))
     assert store.writes == [] and store.updates == []
-
-
-def test_builds_cover_the_roster_beyond_the_tier_list():
-    rows = [{"pokemon": "Rillaboom"}, {"pokemon": "Incineroar"}]
-    roster = ["Snorlax", "Incineroar", "Charizard-Mega-Y", "Gengar-Mega", "Azumarill", None]
-    assert pikalytics_weekly.build_species(rows, roster) == ["Rillaboom", "Incineroar", "Azumarill", "Snorlax"]

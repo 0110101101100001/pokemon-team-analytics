@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.scrapers import pikalytics, showdown_roster
-from app.scrapers.pikalytics_parser import PikalyticsFormatError, parse_teams, parse_updated, parse_win_rates
+from app.scrapers.pikalytics_parser import PikalyticsFormatError, parse_updated, parse_win_rates
 from app.scrapers.update_champions import SyncError
 
 FIXTURES = Path(__file__).parent / "fixtures" / "champions"
@@ -130,13 +130,6 @@ def test_roster_too_small_fails():
 
 def test_parse_pikalytics_page():
     assert parse_updated(PAGE) == "2026-12-02"
-    teams = parse_teams(PAGE)
-    assert len(teams) == 4
-    assert teams[0] == {
-        "player": "Sela133VII", "record": "11-1", "event": "Alpensee Tour (Reg M-C) #85",
-        "pokemon": [{"name": name} for name in
-                    ["Charizard-Mega-Y", "Aerodactyl-Mega", "Garchomp", "Farigiraf", "Sylveon", "Kingambit"]],
-    }
     rates = parse_win_rates(PAGE)
     assert rates[0] == {"pokemon": "Sneasler", "win_rate": 50.287, "wins": 65462, "losses": 64714}
     assert len(rates) == 4
@@ -144,7 +137,7 @@ def test_parse_pikalytics_page():
 
 def test_parser_rejects_a_changed_page():
     with pytest.raises(PikalyticsFormatError, match="Cabeçalho"):
-        parse_teams(PAGE.replace("| Rank | Author |", "| Rank | Player |"))
+        parse_win_rates(PAGE.replace("| Rank | Pokemon | Usage % |", "| Rank | Name | Usage % |"))
     with pytest.raises(PikalyticsFormatError, match="não encontrada"):
         parse_win_rates(PAGE.replace("## Best 50 Pokemon by Usage", "## Top Pokemon"))
     with pytest.raises(PikalyticsFormatError, match="Win rate inválido"):
@@ -222,4 +215,4 @@ def test_sync_writes_valid_formats_and_fails_on_broken_page(monkeypatch):
 
     with pytest.raises(SyncError, match="gen9championsbssregmc"):
         pikalytics.run_sync("2026-11", client=Pages())
-    assert writes == [("champions_teams", 4), ("champions_win_rates", 4)]
+    assert writes == [("champions_win_rates", 4)]
