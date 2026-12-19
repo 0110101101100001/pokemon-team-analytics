@@ -1,6 +1,6 @@
 # Smearglepedia
 
-Pokédex com dados de uso da Smogon, ficha de cada Pokémon, montagem de times e calculadora de dano. Um projeto de fã para fãs, gratuito e sem anúncios.
+Pokédex com dados de uso da Smogon, ficha de cada Pokémon, montagem de times, calculadora de dano e o meta do Pokémon Champions. Um projeto de fã para fãs, gratuito e sem anúncios.
 
 Produção: [smearglepediaa.netlify.app](https://smearglepediaa.netlify.app). API: [pokemon-team-analytics.onrender.com](https://pokemon-team-analytics.onrender.com/docs).
 
@@ -15,6 +15,7 @@ Produção: [smearglepediaa.netlify.app](https://smearglepediaa.netlify.app). AP
 | Banco de dados e autenticação | Supabase (Postgres + Auth) | Supabase |
 | Dados de Pokémon | PokéAPI, consultada pelo navegador, e índices estáticos gerados a partir dela | — |
 | Dados competitivos | Estatísticas mensais da Smogon na tabela `smogon_stats` | — |
+| Dados do Pokémon Champions | Uso do Smogon/Showdown, tier list e win rate do Pikalytics e times de torneio do Limitless, nas tabelas `champions_*` | — |
 
 O navegador lê da PokéAPI os detalhes de espécies, golpes e habilidades e guarda as respostas por 24 horas no IndexedDB. A lista da Pokédex, os tipos e os grupos de ovos vêm de um índice estático (`frontend/src/data/pokedex-index.json`), e os dados maiores (builds, quem aprende cada golpe, efeitos de itens) ficam em `frontend/public/data/`, baixados por arquivo quando a tela precisa.
 
@@ -34,8 +35,8 @@ A ficha tem quatro abas:
 
 - Resumo: atributos base, habilidades, criação, altura e peso, dados da espécie, fraquezas e resistências, evolução e onde encontrar.
 - Golpes: golpes por geração e por forma de aprender. Na lista de ovo, o botão Pais mostra quem pode passar cada golpe; as evoluções herdam os golpes de ovo das pré-evoluções.
-- Builds: as builds da Smogon, com cópia no formato do Showdown.
-- Competitivo: uso na Smogon por tier (spreads, habilidades, itens e golpes mais usados) e a tabela de velocidade do tier.
+- Builds: as builds da Smogon, com cópia no formato do Showdown. No modo Champions, as 3 builds mais usadas nos times de torneio do Limitless, com os pontos de atributo do Smogon.
+- Competitivo: uso na Smogon por tier (spreads, habilidades, itens e golpes mais usados) e a tabela de velocidade do tier. No modo Champions, o tier e o rank do Pikalytics, o uso no formato e a velocidade no meta dele.
 
 A escala de altura põe o Pokémon ao lado de uma pessoa (Red ou Leaf, ou a altura cadastrada no perfil). Ela tem dois modos: Accurate, o padrão, com as medidas do [PokéSprites](https://pokesprites.com) (`public/data/accurate-heights.json`), e Pokédex, com a altura oficial.
 
@@ -55,6 +56,16 @@ O header mostra Pokédex, Golpes, Habilidades e Itens; Times, Calculadora, Liga,
 A tabela de tipos fica em `frontend/src/data/typeChart.js` e é a mesma usada pela ficha, pelo Team Builder e pela calculadora.
 
 Os efeitos e descrições de golpes, habilidades e itens vêm da PokéAPI em inglês. A versão em pt-BR é uma tradução feita por IA, marcada como tal, e fica em `frontend/public/data/translations/`; cada texto tem um botão para trocar o idioma, e o padrão fica nas Preferências. Os nomes continuam em inglês.
+
+### Pokémon Champions
+
+A página `#/champions` (no menu Referência) mostra o meta de cada formato do Pokémon Champions: VGC, em duplas, e Battle Stadium Singles, cada um na sua regulation. Ela tem três abas:
+
+- Uso: uma linha por build (forma, item, habilidade e os 4 golpes) com 30 times ou mais nos torneios dos últimos 28 dias, com o win rate, a diferença para a média da forma e a cobertura contra os 30 Pokémon mais presentes; ou uma linha por Pokémon, com o tier, o uso, o win rate, o brought e o lead.
+- Times: os 200 melhores times de torneio dos últimos 28 dias, com filtro por arquétipo (Tailwind, Trick Room, Sol, Chuva, Areia, Neve e Perish Trap) e por Pokémon, e os pares e núcleos mais comuns. Cada time mostra os 6 sets e pode ser copiado para o Showdown, aberto no Team Builder, salvo no perfil ou visto no Limitless.
+- Tendências: quem mais subiu e mais caiu no tier list de uma semana para a outra.
+
+Os dados vêm de três fontes: o uso das partidas do Showdown publicado pelo Smogon (mensal), o tier list e o win rate do [Pikalytics](https://www.pikalytics.com) (semanal) e as listas de times de torneio do [Limitless](https://play.limitlesstcg.com) (semanal). O Limitless só tem torneios de duplas, então o Battle Stadium Singles fica sem times e sem builds de torneio. O Team Builder monta times com as regras do formato: nível 50, até 32 pontos por atributo e 66 no total.
 
 ### Liga
 
@@ -134,6 +145,7 @@ Backend (`backend/.env`, ou Environment no Render):
 | `SUPABASE_JWT_SECRET` | sim | valida os tokens enviados pelo frontend |
 | `ALLOWED_ORIGINS` | não | origens CORS separadas por vírgula; por padrão `http://localhost:5173` |
 | `DEFAULT_TIER` | não | por padrão `gen9ou` |
+| `LIMITLESS_API_KEY` | não | chave da API do Limitless, usada pela importação dos times de torneio; sem ela, a importação respeita o limite de 50 requisições a cada 5 minutos |
 | `SMOGON_BADGE_TIERS` | não | tiers que entram em `/api/smogon/names` |
 
 Frontend (`frontend/.env`, ou Environment variables no Netlify):
@@ -194,6 +206,8 @@ ruff check . && pytest
 | `backup.yml` | segunda, 06:00 | cópia de `PokemonTrainers` e `smogon_stats` em `backups/` pela API REST, com commit só quando os dados mudam | `SUPABASE_URL`, `SUPABASE_KEY` |
 | `trainer-data-check.yml` | segunda, 12:00 | o mesmo teste de dados da `PokemonTrainers`, porque a tabela muda direto no Supabase, sem push | `SUPABASE_URL`, `SUPABASE_ANON_KEY` |
 | `keep-active.yml` | dia 1, 05:00 | commit vazio na `main`, para o GitHub não desativar os agendamentos | nenhum |
+| `champions-monthly.yml` | dia 2, 08:00 | uso do Champions no Smogon, roster legal pelo Showdown e win rate do Pikalytics do mês anterior | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` |
+| `champions-sync.yml` | terça, 09:00 | times de torneio do Limitless (com o top 200, os arquétipos e as builds) e o tier list semanal do Pikalytics, em dois jobs independentes | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `LIMITLESS_API_KEY` (opcional) |
 
 Os secrets ficam em Settings > Secrets and variables > Actions, e todos os workflows também podem ser disparados na aba Actions.
 
@@ -235,6 +249,20 @@ As builds ficam em `frontend/src/data/gen9.json`. Depois de trocá-lo, rode `nod
 
 As migrations ficam em `supabase/migrations/`. A `name_key` (nome em minúsculas, coluna gerada) e o índice `(tier, name_key, date_month)` atendem a busca de um Pokémon por nome.
 
+## Dados do Pokémon Champions
+
+Os importadores ficam em `backend/app/scrapers/` e gravam com a service role:
+
+| Comando | Fonte | Tabelas |
+|---|---|---|
+| `python -m app.scrapers.update_champions [AAAA-MM]` | uso do Champions nas partidas do Showdown, publicado pelo Smogon | `smogon_stats`, `champions_formats` |
+| `python -m app.scrapers.showdown_roster` | Pokémon legais em cada formato, pelos dados do Showdown | `champions_roster` |
+| `python -m app.scrapers.pikalytics [AAAA-MM]` | win rate mensal do Pikalytics | `champions_win_rates` |
+| `python -m app.scrapers.pikalytics_weekly` | tier list semanal do Pikalytics (rank, letra, uso, win rate, brought e lead) | `champions_usage_snapshots` |
+| `python -m app.scrapers.limitless [--dry-run saida.json]` | listas de times de torneio do Limitless | `champions_tournaments`, `champions_teams`, `champions_builds`, `champions_team_summary` |
+
+A API do Limitless não informa a regulation. O importador fica com os torneios de VGC do Champions desde o começo da regulation (no máximo 28 dias atrás) que têm 16 jogadores ou mais, listas públicas e 90% dos times dentro do roster; um torneio que cita outra regulation no nome fica de fora. Cada torneio é gravado assim que chega, e rodar de novo não duplica nada: um torneio importado até 2 dias depois de começar é baixado outra vez, porque podia estar em andamento. No fim, o importador recalcula o top 200 (taxa de vitória × log2(jogadores) × bônus de colocação), os arquétipos, os pares, os núcleos e as builds com 5 times ou mais. O Limitless não publica pontos de atributo: as builds levam os do spread mais usado no Smogon com a mesma natureza, do formato ou, enquanto ele não tem dados, da regulation anterior. Sem `LIMITLESS_API_KEY`, a primeira importação leva cerca de 30 minutos.
+
 ## API
 
 | Método | Caminho | Auth | |
@@ -244,6 +272,14 @@ As migrations ficam em `supabase/migrations/`. A `name_key` (nome em minúsculas
 | GET | `/api/pokemon/{name}/stats` | não | estatísticas de um Pokémon (`?tier=`, `?date=`) |
 | POST | `/api/recommend` | sim | recomendação para o time |
 | POST | `/api/admin/sync-smogon` | sim | sincronização com a Smogon |
+| GET | `/api/champions/formats` | não | formatos do Pokémon Champions |
+| GET | `/api/champions/usage` | não | uso de um formato (`?format=`) |
+| GET | `/api/champions/pokemon/{name}` | não | ficha competitiva de um Pokémon no formato |
+| GET | `/api/champions/roster` | não | Pokémon legais no formato |
+| GET | `/api/champions/teams` | não | melhores times de torneio (`?archetype=`, `?pokemon=`, `?page=`) |
+| GET | `/api/champions/teams/summary` | não | arquétipos, pares, núcleos e destaques |
+| GET | `/api/champions/teams/{tournament_id}/{player_id}` | não | um time de torneio |
+| GET | `/api/champions/builds` | não | builds dos times de torneio (`?tier=`, `?type=`, `?q=`, `?mega=`, `?sort=`, `?page=`) |
 
 As rotas autenticadas esperam `Authorization: Bearer <access token do Supabase>`.
 
@@ -254,10 +290,10 @@ backend/
   app/
     main.py          rotas /health, /api/recommend, /api/admin/sync-smogon
     core/            configuração e validação do JWT
-    routers/         estatísticas da Smogon
+    routers/         estatísticas da Smogon e do Pokémon Champions
     schemas/         modelos Pydantic
-    scrapers/        importação da Smogon
-    services/        recomendação, PokéAPI e consultas à smogon_stats
+    scrapers/        importação da Smogon, do Pikalytics e do Limitless
+    services/        recomendação, PokéAPI, consultas à smogon_stats e os cálculos dos times e builds do Champions
   tests/             pytest com Supabase falso em memória
 frontend/
   src/
@@ -295,7 +331,7 @@ scripts/
   build-base-stats.mjs, build-item-data.mjs   os demais dados estáticos (src/data/ e public/data/)
   backup-supabase.mjs      cópia das tabelas em backups/ (usado pelo backup.yml); restore-supabase.mjs restaura
 supabase/migrations/ tabelas, políticas e índices
-.github/workflows/   CI, keep-alives, sincronização mensal, backup e commit de atividade
+.github/workflows/   CI, keep-alives, sincronizações da Smogon e do Champions, backup e commit de atividade
 netlify.toml         build e headers do frontend
 docker-compose.yml   backend local
 ```

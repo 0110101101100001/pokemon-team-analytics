@@ -8,8 +8,10 @@ const REPOSITORY_LABEL = REPOSITORY_URL.replace('https://github.com/', '');
 
 const SOURCES = [
   { name: 'PokéAPI', role: 'Pokémon, golpes, itens, sprites e cries', url: 'https://pokeapi.co' },
-  { name: 'Smogon', role: 'builds e uso mensal na Gen 9', url: 'https://www.smogon.com/stats/' },
-  { name: 'Pokémon Showdown', role: 'sprites animados e de treinadores', url: 'https://pokemonshowdown.com' },
+  { name: 'Smogon', role: 'builds e uso mensal na Gen 9 e no Pokémon Champions', url: 'https://www.smogon.com/stats/' },
+  { name: 'Pokémon Showdown', role: 'sprites animados e de treinadores, e os Pokémon liberados no Champions', url: 'https://pokemonshowdown.com' },
+  { name: 'Pikalytics', role: 'tier list semanal e win rate do Pokémon Champions', url: 'https://www.pikalytics.com' },
+  { name: 'Limitless', role: 'times de torneio do Pokémon Champions', url: 'https://play.limitlesstcg.com' },
 ];
 
 const LINK = 'rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
@@ -84,8 +86,8 @@ function AboutModal({ onClose }) {
         >
           <p className="leading-relaxed">
             Um site de um fã para fãs. Tem a Pokédex com a ficha de cada Pokémon e o uso dele na Smogon, os times da
-            Liga, a montagem de times e a calculadora de dano. É gratuito e não precisa de conta; com uma, seus
-            favoritos, histórico e times ficam salvos.
+            Liga, a montagem de times, a calculadora de dano e o meta do Pokémon Champions. É gratuito e não precisa de
+            conta; com uma, seus favoritos, histórico e times ficam salvos.
           </p>
 
           <div>
@@ -102,7 +104,8 @@ function AboutModal({ onClose }) {
           </p>
 
           <p className="border-t border-sepia/20 pt-3 text-xs leading-snug text-umber">
-            Sem afiliação com Nintendo, Game Freak, The Pokémon Company, Smogon ou Pokémon Showdown.
+            Sem afiliação com Nintendo, Game Freak, The Pokémon Company, Smogon, Pokémon Showdown, Pikalytics ou
+            Limitless.
           </p>
         </div>
       </div>
