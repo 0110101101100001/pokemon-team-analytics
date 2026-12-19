@@ -1,7 +1,7 @@
 """Cliente Supabase em memória: cobre só a parte do query builder que o app usa."""
 
 from types import SimpleNamespace
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 
 class FakeQuery:
@@ -51,12 +51,14 @@ class FakeQuery:
 
 
 class FakeSupabase:
-    def __init__(self, rows: List[Dict[str, Any]]):
+    def __init__(self, rows: List[Dict[str, Any]], tables: Optional[Dict[str, List[Dict[str, Any]]]] = None):
         self.rows = [{**row, "name_key": row["name"].lower()} for row in rows]
+        # Outras tabelas além de smogon_stats (ex.: champions_formats), por nome.
+        self.tables = tables or {}
         self.executed = 0
 
-    def table(self, _name: str) -> FakeQuery:
-        return FakeQuery(self, self.rows)
+    def table(self, name: str) -> FakeQuery:
+        return FakeQuery(self, self.tables.get(name, self.rows))
 
 
 def stats_row(name: str, tier: str, date: str, usage: float, teammates=None) -> Dict[str, Any]:

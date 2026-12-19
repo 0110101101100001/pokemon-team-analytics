@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional, Dict, Any
+from typing import List, Literal, Optional, Dict, Any
 
 
 class RecommendRequest(BaseModel):
@@ -13,6 +13,14 @@ class RecommendRequest(BaseModel):
     tier: Optional[str] = Field(
         "gen9ou",
         description="Tier da Smogon para filtrar as estatísticas.",
+    )
+    ruleset: Literal["smogon", "champions"] = Field(
+        "smogon",
+        description="Regras do time: Smogon (usa `tier`) ou Pokémon Champions (usa `format` e o roster legal).",
+    )
+    format: Optional[str] = Field(
+        None,
+        description="Formato do Champions (ex: gen9championsvgc2026regmc); sem ele, o VGC ativo.",
     )
     limit: Optional[int] = Field(
         5,
