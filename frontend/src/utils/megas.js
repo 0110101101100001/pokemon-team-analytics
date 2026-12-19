@@ -34,8 +34,8 @@ export function filterMegas(megas, { term, types = [] }) {
 }
 
 // Filtros da Pokédex que descrevem a própria Mega (tipo e geração dela; raridade e grupo de ovos são da espécie).
-// Habilidade também é da Mega, mas vem de megas.json. Os demais (golpe, builds e estatísticas da Smogon,
-// Gigantamax, diferença de gênero) valem pela forma base, que é quem aprende golpes e joga na Smogon.
+// Habilidade também é da Mega, mas vem de megas.json. Os demais (golpe, Gigantamax,
+// diferença de gênero) valem pela forma base, que é quem aprende golpes e joga na Smogon.
 const MEGA_OWN_FILTERS = new Set(['type', 'generation', 'region', 'rarity', 'eggGroup']);
 
 /** Separa os filtros ativos da Pokédex em os da Mega (`own`), as habilidades e os da forma base (`base`). */

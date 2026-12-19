@@ -4,7 +4,6 @@ import { DEFAULT_GAME_ID, gameById } from '../data/games';
 import { FIXED_FILTERS, LOCATION_FILTER, createFiltersMatcher, filterKey, filterPokedex, withFilter } from '../utils/filters';
 import { fetchGameLocations, locationPokemonIds } from '../services/gameLocations';
 import { createSearch, createSearchIndex, loadFuzzySearch, suggestName } from '../utils/search';
-import { fetchPokemonIdsWithBuilds } from '../utils/smogonSets';
 import { usePreferences } from '../preferences/usePreferences';
 
 // Filtros resolvidos sob demanda: cada um devolve o Set de ids de Pokémon que o cumprem.
@@ -12,7 +11,6 @@ import { usePreferences } from '../preferences/usePreferences';
 const REMOTE_FILTERS = {
   ability: fetchPokemonIdsWithAbility,
   move: fetchPokemonIdsLearningMove,
-  builds: (_value, entries) => fetchPokemonIdsWithBuilds(entries),
   // Local da Pokédex regional ("<jogo>|<local>"): os Pokémon que aparecem selvagens nele.
   [LOCATION_FILTER]: (value, entries) => {
     const [gameId, slug] = value.split('|');

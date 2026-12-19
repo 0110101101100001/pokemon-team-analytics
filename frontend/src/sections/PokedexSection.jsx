@@ -157,7 +157,8 @@ function PokedexSection({
       // formas desligadas nas Preferências, no lugar da espécie (buildRegionalEntries já deixa só ela).
       return showForms ? list : list.filter((entry) => !entry.isForm || (game.region && entry.region === game.region));
     }
-    if (isChampions) return pokemonList.filter((entry) => roster.ids.has(entry.id) && (showForms || !entry.isForm));
+    // As formas regionais do roster aparecem mesmo com as formas desligadas: no Champions elas são Pokémon próprios.
+    if (isChampions) return pokemonList.filter((entry) => roster.ids.has(entry.id) && (showForms || !entry.isForm || entry.region));
     if (!showForms) return pokemonList.filter((entry) => !entry.isForm);
     return formsByGeneration ? regionalFormsByGeneration(pokemonList) : pokemonList;
   }, [isRegional, isChampions, roster.ids, pokemonList, regional.numbers, game.region, showForms, formsByGeneration]);

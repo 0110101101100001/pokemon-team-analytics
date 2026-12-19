@@ -1,4 +1,4 @@
-import { buildSmogonNameIndex, resolveSmogonName } from './smogon';
+import { resolveSmogonName } from './smogon';
 import { smogonSetFile } from './smogonSetFile';
 import { fetchStaticJson } from '../services/staticData';
 
@@ -111,12 +111,6 @@ export async function fetchSmogonSets(variety) {
       sets: Object.entries(sets).map(([name, raw]) => normalizeSet(name, raw)),
     }));
   return { smogonName, tiers };
-}
-
-/** Ids das entradas da grade que têm pelo menos uma build. */
-export async function fetchPokemonIdsWithBuilds(entries) {
-  const index = buildSmogonNameIndex(entries, await loadSmogonSetNames());
-  return new Set(entries.filter((entry) => index.has(entry.name)).map((entry) => entry.id));
 }
 
 /**

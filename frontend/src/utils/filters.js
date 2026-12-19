@@ -143,7 +143,6 @@ export const FIXED_FILTERS = {
     { value: 'mythical', label: 'Míticos', option: 'Míticos' },
     { value: 'common', label: 'Comuns', option: 'Comuns (nem lendário nem mítico)' },
   ],
-  builds: [{ value: 'with', label: 'Com build da Smogon', option: 'Com build da Smogon' }],
   gender: [{ value: 'with', label: 'Diferença de gênero', option: 'Diferença de gênero' }],
   fossil: [{ value: 'with', label: 'Fósseis', option: 'Fósseis' }],
 };
@@ -159,7 +158,7 @@ export const locationFilter = (gameId, location) => ({
 });
 
 // Tipos em que só um valor faz sentido por vez: escolher "Sem Gigantamax" substitui "Com Gigantamax".
-export const SINGLE_VALUE_FILTERS = new Set(['gmax', 'builds', 'gender', 'fossil', LOCATION_FILTER]);
+export const SINGLE_VALUE_FILTERS = new Set(['gmax', 'gender', 'fossil', LOCATION_FILTER]);
 // Um Pokémon tem no máximo dois tipos e o filtro exige todos: um terceiro tipo só esvaziaria a grade.
 export const MAX_TYPE_FILTERS = 2;
 

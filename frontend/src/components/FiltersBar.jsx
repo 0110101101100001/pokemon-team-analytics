@@ -429,9 +429,6 @@ const FIXED_SELECTS = [
   { type: 'rarity', label: 'Filtrar por raridade', placeholder: 'Raridade' },
 ];
 
-// O filtro de builds é um interruptor: o mesmo botão liga e desliga.
-const BUILDS_FILTER = createFilter('builds', 'with');
-const BUILDS_KEY = filterKey(BUILDS_FILTER);
 // Interruptor também: só os Pokémon com macho e fêmea diferentes.
 const GENDER_FILTER = createFilter('gender', 'with');
 const GENDER_KEY = filterKey(GENDER_FILTER);
@@ -452,11 +449,6 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
     e.target.value = '';
   }, [onAddFilter]);
   const handleEggGroup = handleSelect('eggGroup');
-  const buildsOn = activeFilters.some((filter) => filterKey(filter) === BUILDS_KEY);
-  const toggleBuilds = useCallback(
-    () => (buildsOn ? onRemoveFilter?.(BUILDS_KEY) : onAddFilter(BUILDS_FILTER)),
-    [buildsOn, onAddFilter, onRemoveFilter],
-  );
   const genderOn = activeFilters.some((filter) => filterKey(filter) === GENDER_KEY);
   const toggleGender = useCallback(
     () => (genderOn ? onRemoveFilter?.(GENDER_KEY) : onAddFilter(GENDER_FILTER)),
@@ -500,7 +492,7 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
         </HeaderSelect>
       </div>
 
-      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:mt-2 sm:grid-cols-3 sm:gap-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto_auto_auto]">
+      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:mt-2 sm:grid-cols-3 sm:gap-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto_auto]">
         {FIXED_SELECTS.map(({ type, label, placeholder, speciesLabel, speciesPlaceholder }) => (
           <HeaderSelect
             key={type}
@@ -523,7 +515,6 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
           </HeaderSelect>
         )}
         {[
-          { on: buildsOn, toggle: toggleBuilds, label: 'Com build da Smogon' },
           { on: genderOn, toggle: toggleGender, label: 'Diferença de gênero' },
           { on: fossilOn, toggle: toggleFossil, label: 'Fósseis' },
         ].map(({ on, toggle, label }) => (
