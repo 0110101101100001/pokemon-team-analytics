@@ -95,6 +95,10 @@ export function normalizeBattleSet(stored) {
     evs: Object.fromEntries(STAT_KEYS.map((key) => [key, clamp(stored.evs?.[key], 0, MAX_EV)])),
     ivs: Object.fromEntries(STAT_KEYS.map((key) => [key, clamp(stored.ivs?.[key] ?? MAX_IV, 0, MAX_IV)])),
     moves: base.moves.map((_, index) => (stored.moves?.[index]?.slug ? withMaxPower(stored.moves[index]) : null)),
+    // Pontos de atributo de um time do Champions (utils/teamRules): guardados para os EVs equivalentes não serem relidos.
+    ...(stored.statPoints && typeof stored.statPoints === 'object' && {
+      statPoints: Object.fromEntries(STAT_KEYS.map((key) => [key, clamp(stored.statPoints[key], 0, 32)])),
+    }),
   };
 }
 

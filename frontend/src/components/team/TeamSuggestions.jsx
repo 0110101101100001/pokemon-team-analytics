@@ -47,15 +47,18 @@ const SuggestionRow = memo(function SuggestionRow({ pokemon, score, detail, onAd
   );
 });
 
-/** Sugestões pontuadas para completar o time. Só é montado com a aba aberta: é aí que os dados da Smogon são buscados. */
-function TeamSuggestions({ team, pool, onAdd }) {
-  const suggestions = useTeamBuilderScore(team, pool, { limit: SUGGESTION_LIMIT });
+/**
+ * Sugestões pontuadas para completar o time. Só é montado com a aba aberta: é aí que os dados de uso são buscados.
+ * `tier`: o tier da Smogon ou o ID do formato do Champions (mesma tabela de uso); `metaLabel` o nomeia no texto.
+ */
+function TeamSuggestions({ team, pool, onAdd, tier = 'gen9ou', metaLabel = 'do OU', sketchHint = true }) {
+  const suggestions = useTeamBuilderScore(team, pool, { limit: SUGGESTION_LIMIT, tier });
 
   return (
     <div className="space-y-3">
       <p className="font-reading text-xs text-smeargle-textDim/90">
-        Qual é o próximo Pokémon? As melhores escolhas para a vaga seguinte, pelo time como ele está agora e pelo meta do OU.
-        Para montar o time inteiro de uma vez, com estilo e teste contra o meta, use a aba esboço.
+        Qual é o próximo Pokémon? As melhores escolhas para a vaga seguinte, pelo time como ele está agora e pelo meta {metaLabel}.
+        {sketchHint && ' Para montar o time inteiro de uma vez, com estilo e teste contra o meta, use a aba esboço.'}
       </p>
       <ul className="space-y-1.5">
         {suggestions.map(({ pokemon, score, reasons }) => (

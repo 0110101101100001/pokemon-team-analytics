@@ -44,7 +44,9 @@ import { preloadImages, withTimeout } from "./utils/bootPreload";
 import { buildPokedexEntries } from "./utils/pokedex";
 import { COMPARE_LIMIT, toggleCompared } from "./utils/compare";
 import { createFilter, filterKey, formatSlug } from "./utils/filters";
-import { applyDefaultSpread, newMemberSet } from "./utils/defaultSpread";
+import { applyChampionsSet, applyDefaultSpread, newMemberSet } from "./utils/defaultSpread";
+import { SMOGON_RULES, isChampions, rulesOfSaved, toChampionsSet } from "./utils/teamRules";
+import { useChampionsLegality } from "./hooks/useChampionsLegality";
 import { TEAM_SIZE, speciesOf, teamSlotFor } from "./utils/teamSlots";
 import { isBirthdayTheme, obtainedMessage, scienceMessage, teamFullMessage } from "./theme/birthday";
 
@@ -107,6 +109,8 @@ export default function App() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [team, setTeam] = useState([]);
+  // Smogon ou um formato do Champions: escolhido com o time vazio e fixo enquanto ele tiver alguém.
+  const [teamRules, setTeamRules] = useState(SMOGON_RULES);
   const [compared, setCompared] = useState([]);
   const [compareOpen, setCompareOpen] = useState(false);
   // Modo de seleção para comparar nas telas de toque (sem hover, a balança do card fica escondida).
@@ -190,6 +194,7 @@ export default function App() {
   }, [section]);
 
   const entryByName = useMemo(() => new Map(pokemonList.map((p) => [p.name, p])), [pokemonList]);
+  const legalIds = useChampionsLegality(teamRules, pokemonList);
   const headerContext = useMemo(() => ({ slot: toolbarSlot, collapsed }), [toolbarSlot, collapsed]);
 
   // O hash sem o parâmetro da ficha; os outros segmentos (o treinador aberto, por exemplo) continuam.
@@ -215,6 +220,7 @@ export default function App() {
   // Abrir um time salvo leva ao Team Builder no lugar da entrada das configurações: voltar não reabre o modal.
   const openSavedTeam = useCallback((saved) => {
     setTeam(fromStoredTeam(saved.pokemons, pokemonList));
+    setTeamRules(rulesOfSaved(saved));
     navigateHash("#/times", { replace: true });
   }, [pokemonList]);
   const createTeam = useCallback(() => navigateHash("#/times", { replace: true }), []);
@@ -349,6 +355,11 @@ export default function App() {
   const handleToggleTeam = useCallback((entry) => {
     const name = formatSlug(entry.name);
     const slot = teamSlotFor(team, entry);
+    const champions = isChampions(teamRules);
+    if (slot === "ok" && legalIds && !legalIds.has(entry.id)) {
+      notify(`${name} não está no roster do formato do Champions do seu time.`, { tone: "info" });
+      return;
+    }
     if (slot === "taken") notify(`${name} saiu do time.`, { tone: "info" });
     else if (slot === "ok") {
       // No aniversário, o baú da Zelda: "Você obteve <nome>!".
@@ -362,10 +373,13 @@ export default function App() {
     setTeam((current) => {
       const slot = teamSlotFor(current, entry);
       if (slot === 'taken') return current.filter((member) => speciesOf(member) !== speciesOf(entry));
-      return slot === 'ok' ? [...current, { ...entry, set: newMemberSet() }] : current;
+      if (slot !== 'ok') return current;
+      return [...current, { ...entry, set: champions ? toChampionsSet(newMemberSet()) : newMemberSet() }];
     });
-    if (slot === "ok") applyDefaultSpread(setTeam, entry);
-  }, [team, notify]);
+    if (slot !== "ok") return;
+    if (champions) applyChampionsSet(setTeam, entry, teamRules.formatId);
+    else applyDefaultSpread(setTeam, entry);
+  }, [team, teamRules, legalIds, notify]);
 
   const openCompare = useCallback(() => setCompareOpen(true), []);
   // Pelo aviso, a comparação abre no lugar da ficha, que ficaria por cima dela.
@@ -463,6 +477,9 @@ export default function App() {
           <TeamBuilderSection
             team={team}
             onTeamChange={setTeam}
+            rules={teamRules}
+            onRulesChange={setTeamRules}
+            legalIds={legalIds}
             pool={pokemonList}
             session={session}
             collections={collections}

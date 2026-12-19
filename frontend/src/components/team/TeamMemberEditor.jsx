@@ -4,6 +4,8 @@ import PokemonTypeBadge from '../PokemonTypeBadge';
 import CategoryLabel from '../moves/CategoryLabel';
 import SuggestField from '../SuggestField';
 import StatSpreadEditor from '../battle/StatSpreadEditor';
+import StatPointsEditor from '../champions/StatPointsEditor';
+import { CHAMPIONS_LEVEL, toChampionsSet } from '../../utils/teamRules';
 import { fetchItemNames, fetchMoveSummary, gridSpriteUrl, officialSpriteUrl } from '../../services/api';
 import { formatSlug } from '../../utils/filters';
 import { TERA_TYPES, clampLevel, createBattleSet } from '../../utils/stats';
@@ -57,7 +59,8 @@ function MoveField({ index, move, learnset, onPick }) {
 }
 
 /** Editor do set de um membro do time: item, habilidade, Tera, nível, natureza, EVs/IVs e os quatro golpes. */
-function TeamMemberEditor({ member, onChange }) {
+// `champions`: time do Champions, com nível 50 fixo, pontos de atributo no lugar de EVs e IVs, e sem Tera.
+function TeamMemberEditor({ member, onChange, champions = false }) {
   const { typeLabel } = useTypeNames();
   const { id, name, types, set } = member;
   const battle = usePokemonBattleData(name);
@@ -77,7 +80,10 @@ function TeamMemberEditor({ member, onChange }) {
   }, [id, onChange]);
 
   // Volta ao set vazio (sem item, golpes, EVs; natureza neutra), mantendo o nível.
-  const clearSet = useCallback(() => patch({ ...createBattleSet(), level: set.level }), [patch, set.level]);
+  const clearSet = useCallback(
+    () => patch(champions ? toChampionsSet(createBattleSet()) : { ...createBattleSet(), level: set.level }),
+    [patch, set.level, champions],
+  );
 
   // Sem habilidade escolhida vale a primeira da espécie, a mesma que o campo mostra.
   const getBuild = useCallback(
@@ -94,6 +100,12 @@ function TeamMemberEditor({ member, onChange }) {
           <h3 className="truncate font-serif text-xl font-black tracking-tight text-ink">{formatSlug(name)}</h3>
           <div className="mt-1 flex gap-1">{types.map((type) => <PokemonTypeBadge key={type} type={type} />)}</div>
         </div>
+        {champions ? (
+          <p className="w-16 shrink-0 text-center">
+            <span className="paper-label">Nível</span>
+            <span className="block font-mono text-base tabular-nums text-ink">{CHAMPIONS_LEVEL}</span>
+          </p>
+        ) : (
         <label className="w-16 shrink-0">
           <span className="paper-label">Nível</span>
           <input
@@ -106,6 +118,7 @@ function TeamMemberEditor({ member, onChange }) {
             className="paper-field px-1.5 text-center font-mono tabular-nums"
           />
         </label>
+        )}
       </header>
 
       {battle.status === 'error' && (
@@ -128,8 +141,8 @@ function TeamMemberEditor({ member, onChange }) {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <label>
+          <div className={champions ? "" : "grid grid-cols-2 gap-3"}>
+            <label className="block">
               <span className="paper-label">Habilidade</span>
               {/* Sem habilidade no set vale a primeira da espécie, e é ela que o campo mostra. */}
               <select
@@ -146,6 +159,7 @@ function TeamMemberEditor({ member, onChange }) {
                 ))}
               </select>
             </label>
+            {!champions && (
             <label>
               <span className="paper-label">Tera</span>
               <span className="flex items-center gap-1.5">
@@ -161,6 +175,7 @@ function TeamMemberEditor({ member, onChange }) {
                 </select>
               </span>
             </label>
+            )}
           </div>
 
           <div>
@@ -177,14 +192,17 @@ function TeamMemberEditor({ member, onChange }) {
           </div>
         </div>
 
-        <StatSpreadEditor baseStats={battle.baseStats} set={set} onChange={patch} />
+        {champions
+          ? <StatPointsEditor baseStats={battle.baseStats} set={set} onChange={patch} />
+          : <StatSpreadEditor baseStats={battle.baseStats} set={set} onChange={patch} />}
       </div>
       <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-sepia/25 pt-3">
         <button type="button" onClick={clearSet} className="btn-outline cursor-pointer font-serif">
           <Eraser className="h-4 w-4" aria-hidden="true" />
           Limpar set
         </button>
-        <SaveBuildButton getBuild={getBuild} />
+        {/* As builds salvas são da Smogon (EVs); um set do Champions não vira build. */}
+        {!champions && <SaveBuildButton getBuild={getBuild} />}
       </div>
     </section>
   );

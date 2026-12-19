@@ -31,7 +31,7 @@ const SavedTeamRow = memo(function SavedTeamRow({ team, onLoad, onDelete }) {
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-base font-bold text-umber">{team.name}</p>
           <p className="font-serif text-xs text-smeargle-textDim/70">
-            {DATE_FORMAT.format(new Date(team.created_at))}
+            {team.ruleset === 'champions' && 'Champions · '}{DATE_FORMAT.format(new Date(team.created_at))}
           </p>
         </div>
         <TeamSprites pokemons={team.pokemons} />
@@ -85,7 +85,7 @@ const SavedTeamRow = memo(function SavedTeamRow({ team, onLoad, onDelete }) {
   );
 });
 
-export default function TeamManagerModal({ open, onClose, session, team = [], onLoadTeam, onSaved }) {
+export default function TeamManagerModal({ open, onClose, session, team = [], rules, onLoadTeam, onSaved }) {
   const [teams, setTeams] = useState([]);
   const [status, setStatus] = useState('idle');
   const [saving, setSaving] = useState(false);
@@ -135,7 +135,7 @@ export default function TeamManagerModal({ open, onClose, session, team = [], on
     setError(null);
     let data;
     try {
-      data = await insertSavedTeam(userId, trimmed, toStoredTeam(team));
+      data = await insertSavedTeam(userId, trimmed, toStoredTeam(team), rules);
     } catch (saveError) {
       setError(describeError(saveError));
       return;
@@ -145,7 +145,7 @@ export default function TeamManagerModal({ open, onClose, session, team = [], on
     setTeams((current) => [data, ...current]);
     setName('');
     onSaved?.(trimmed);
-  }, [name, team, userId, onSaved]);
+  }, [name, team, rules, userId, onSaved]);
 
   const handleDelete = useCallback(async (id) => {
     setError(null);

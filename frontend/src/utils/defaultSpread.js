@@ -5,6 +5,8 @@ import { baseStatsOf, loadBattleData } from './battleData';
 import { resolveSmogonName } from './smogon';
 import { MAX_EV, NATURES, STAT_KEYS, createBattleSet, evTotal, withSpread } from './stats';
 import { setFromUsage } from './sketchSets';
+import { pointsFromSet, toChampionsSet } from './teamRules';
+import { fetchChampionsUsage } from '../services/championsMeta';
 
 /** Set vazio de quem entra no time escolhido à mão, já no nível da preferência "Nível dos Pokémon novos". */
 export function newMemberSet() {
@@ -107,6 +109,40 @@ export function applySmogonChoices(setTeam, member) {
       setTeam((current) => current.map((existing) => (
         existing.id === member.id && emptyChoices(existing.set) ? { ...existing, set: { ...existing.set, ...choices } } : existing
       )));
+    })
+    .catch(() => {});
+}
+
+/**
+ * Set mais usado do Pokémon no formato do Champions: natureza e pontos do spread (no Champions os spreads já vêm em
+ * pontos, "Adamant:2/32/0/0/0/32"), item, habilidade e golpes. Null quando ele não aparece nos dados do formato.
+ */
+export async function fetchChampionsSet(entry, formatId) {
+  const { rows } = await fetchChampionsUsage(formatId);
+  const name = resolveSmogonName(entry, rows.map((row) => row.name));
+  const stat = name && await fetchSmogonStats(name, formatId);
+  if (!stat) return null;
+  const spread = topSmogonSpread(stat.spreads);
+  const choices = Object.keys(stat.moves ?? {}).length ? setFromUsage(stat, await loadBattleData()) : {};
+  return {
+    ...(choices.item && { item: choices.item, ability: choices.ability, moves: choices.moves }),
+    ...(spread && { nature: spread.nature, statPoints: spread.evs }),
+  };
+}
+
+/**
+ * Quem entra em um time do Champions já vem com o set mais usado no formato, se a pessoa ainda não mexeu no set.
+ * Os pontos passam por toChampionsSet, que também acerta os EVs equivalentes.
+ */
+export function applyChampionsSet(setTeam, member, formatId) {
+  fetchChampionsSet(member, formatId)
+    .then((found) => {
+      if (!found) return;
+      setTeam((current) => current.map((existing) => {
+        if (existing.id !== member.id || !untouchedSet(existing.set) || !emptyChoices(existing.set)) return existing;
+        const { statPoints, ...rest } = found;
+        return { ...existing, set: toChampionsSet({ ...existing.set, ...rest }, statPoints && pointsFromSet({ statPoints })) };
+      }));
     })
     .catch(() => {});
 }

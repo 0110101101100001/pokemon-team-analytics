@@ -28,7 +28,7 @@ const SavedTeam = memo(function SavedTeam({ team, onOpen, onDelete }) {
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-base font-bold text-ink">{team.name}</p>
           <p className="text-xs text-umber">
-            {team.pokemons.length} Pokémon · <time dateTime={team.created_at}>{DATE_FORMAT.format(new Date(team.created_at))}</time>
+            {team.pokemons.length} Pokémon · {team.ruleset === 'champions' && 'Champions · '}<time dateTime={team.created_at}>{DATE_FORMAT.format(new Date(team.created_at))}</time>
           </p>
         </div>
         <TeamSprites pokemons={team.pokemons.slice(0, 6)} />

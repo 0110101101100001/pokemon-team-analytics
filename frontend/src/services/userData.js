@@ -9,7 +9,7 @@ export const HISTORY_LIMIT = 60;
 
 // As políticas das duas tabelas exigem auth.uid() = user_id, por isso todo insert leva o id do usuário logado.
 
-export const SAVED_TEAM_COLUMNS = 'id, name, pokemons, created_at';
+export const SAVED_TEAM_COLUMNS = 'id, name, pokemons, ruleset, format_id, created_at';
 
 /** Times salvos no Team Builder, do mais recente para o mais antigo. */
 export async function fetchSavedTeams(userId) {
@@ -24,12 +24,14 @@ export async function fetchSavedTeams(userId) {
 
 /**
  * Salva um time (até 6 Pokémon já no formato da coluna `pokemons`, ver toStoredPokemon) e devolve a linha criada.
- * O banco limita o nome a 60 caracteres e a conta a 100 times.
+ * O banco limita o nome a 60 caracteres e a conta a 100 times. `rules` (utils/teamRules): Smogon quando omitido; o
+ * banco não deixa as regras de um time mudarem depois de criado.
  */
-export async function insertSavedTeam(userId, name, pokemons) {
+export async function insertSavedTeam(userId, name, pokemons, rules = null) {
+  const champions = rules?.ruleset === 'champions';
   const { data, error } = await supabase
     .from(TEAMS)
-    .insert({ user_id: userId, name, pokemons })
+    .insert({ user_id: userId, name, pokemons, ...(champions && { ruleset: 'champions', format_id: rules.formatId }) })
     .select(SAVED_TEAM_COLUMNS)
     .single();
   if (error) throw error;

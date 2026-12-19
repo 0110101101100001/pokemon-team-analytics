@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, FileInput, Save } from 'lucide-react';
 import PokemonPicker from '../components/battle/PokemonPicker';
 import CandidateCompare from '../components/team/CandidateCompare';
@@ -18,8 +18,12 @@ import { normalizeBattleSet } from '../utils/stats';
 import { entryForBuild, setFromBuild } from '../utils/builds';
 import { fetchMoveSummary } from '../services/api';
 import { useAppActions } from '../components/builds/appActions';
-import { applyDefaultSpread, applySmogonChoices, newMemberSet } from '../utils/defaultSpread';
+import { applyChampionsSet, applyDefaultSpread, applySmogonChoices, newMemberSet } from '../utils/defaultSpread';
+import RulesetToggle from '../components/champions/RulesetToggle';
+import { useChampionsFormats } from '../hooks/useChampionsFormats';
+import { SMOGON_RULES, championsRules, isChampions, rulesOfSaved, showdownMember, toChampionsSet } from '../utils/teamRules';
 import { fromStoredTeam } from '../utils/savedTeams';
+import { formatSlug } from '../utils/filters';
 import { TEAM_SIZE, speciesOf, teamSlotFor } from '../utils/teamScore';
 import { SHARE_PARAM, decodeTeam, membersFromBuilds } from '../utils/teamShare';
 import { useConsumeHashParam } from '../hooks/useHashParam';
@@ -36,8 +40,28 @@ const PANELS = [
   { key: 'compare', label: 'Comparar' },
   { key: 'sketch', label: 'Esboço' },
 ];
+// Comparar e Esboço testam contra o meta de singles da Smogon: em um time do Champions ficam de fora.
+const CHAMPIONS_PANELS = PANELS.filter(({ key }) => key !== 'compare' && key !== 'sketch');
+const FORMAT_FIELD = 'h-9 cursor-pointer rounded-sm border-[1.5px] border-line-strong bg-paper px-3 font-reading text-sm text-ink focus:border-paint-cobalt focus:outline-none focus:ring-2 focus:ring-paint-cobalt/40';
 
-export default function TeamBuilderSection({ team, onTeamChange, pool, session, collections, entryByName }) {
+export default function TeamBuilderSection({
+  team, onTeamChange, rules = SMOGON_RULES, onRulesChange, legalIds = null, pool, session, collections, entryByName,
+}) {
+  const champions = isChampions(rules);
+  const { formats } = useChampionsFormats(champions);
+  const format = champions ? formats?.find((row) => row.id === rules.formatId) ?? null : null;
+  // No Champions, a busca, as sugestões e quem entra pela coleção ficam no roster do formato.
+  const legalPool = useMemo(() => (legalIds ? pool.filter((entry) => legalIds.has(entry.id)) : pool), [pool, legalIds]);
+  const isLegal = useCallback((entry) => !legalIds || legalIds.has(entry.id), [legalIds]);
+
+  // Escolher Champions com o time vazio já fixa o formato ativo (o primeiro da lista), que a pessoa pode trocar.
+  useEffect(() => {
+    if (champions && !rules.formatId && formats?.length) onRulesChange?.(championsRules(formats[0].id));
+  }, [champions, rules.formatId, formats, onRulesChange]);
+  const changeRuleset = useCallback((ruleset) => {
+    onRulesChange?.(ruleset === 'champions' ? championsRules(formats?.[0]?.id ?? null) : SMOGON_RULES);
+  }, [formats, onRulesChange]);
+
   const [selectedId, setSelectedId] = useState(null);
   const [panel, setPanel] = useState('defense');
   const [managerOpen, setManagerOpen] = useState(false);
@@ -51,15 +75,22 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
   const takenSpecies = useMemo(() => new Set(team.map(speciesOf)), [team]);
 
   // Escolhido à mão: entra no nível da preferência da conta e recebe os EVs e a natureza dela.
+  // No Champions, entra com o set mais usado no formato, em pontos de atributo.
   const addPokemon = useCallback((pokemon) => {
+    if (!isLegal(pokemon)) {
+      notify(`${format?.label ?? 'O formato do time'} não permite ${formatSlug(pokemon.name)}.`, { tone: 'info' });
+      return;
+    }
     const joins = teamSlotFor(team, pokemon) === 'ok';
-    onTeamChange((current) => (teamSlotFor(current, pokemon) === 'ok' ? [...current, { ...pokemon, set: newMemberSet() }] : current));
-    if (joins) {
+    const set = champions ? toChampionsSet(newMemberSet()) : newMemberSet();
+    onTeamChange((current) => (teamSlotFor(current, pokemon) === 'ok' ? [...current, { ...pokemon, set }] : current));
+    if (joins && champions) applyChampionsSet(onTeamChange, pokemon, rules.formatId);
+    else if (joins) {
       applyDefaultSpread(onTeamChange, pokemon);
       applySmogonChoices(onTeamChange, pokemon);
     }
     setSelectedId(pokemon.id);
-  }, [team, onTeamChange]);
+  }, [team, onTeamChange, isLegal, champions, rules.formatId, format, notify]);
 
   // Build salva: entra com o set dela (item, habilidade, natureza, EVs, IVs, Tera e golpes), sem a distribuição padrão.
   // Os golpes vêm da PokéAPI, como na Calculadora.
@@ -74,13 +105,18 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
       notify(team.length >= TEAM_SIZE ? 'O time já tem seis Pokémon.' : `${build.species} já está no time.`, { tone: 'info' });
       return;
     }
+    if (!isLegal(entry)) {
+      notify(`${format?.label ?? 'O formato do time'} não permite ${build.species}.`, { tone: 'info' });
+      return;
+    }
     const moves = await Promise.all(moveSlugs.map((slug) => fetchMoveSummary(slug).catch(() => null)));
-    const member = { ...entry, set: normalizeBattleSet({ ...set, moves }) };
+    const normalized = normalizeBattleSet({ ...set, moves });
+    const member = { ...entry, set: champions ? toChampionsSet(normalized) : normalized };
     onTeamChange((current) => (teamSlotFor(current, member) === 'ok' ? [...current, member] : current));
     setSelectedId(member.id);
     const missing = moveSlugs.length - moves.filter(Boolean).length;
     if (missing) notify(missing === 1 ? 'Build adicionada; 1 golpe não foi reconhecido.' : `Build adicionada; ${missing} golpes não foram reconhecidos.`, { tone: 'info' });
-  }, [pool, team, onTeamChange, notify]);
+  }, [pool, team, onTeamChange, notify, isLegal, champions, format]);
 
   // Candidato escolhido na comparação: entra na vaga nova ou no lugar de quem sai, com o set que foi testado.
   const placeCandidate = useCallback((pokemon, replaceIndex) => {
@@ -107,10 +143,12 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
     }));
   }, [onTeamChange]);
 
-  const loadTeam = useCallback((stored) => {
+  // Um time salvo (`saved`, a linha de teams) traz as próprias regras; o esboço segue nas do time em montagem.
+  const loadTeam = useCallback((stored, saved) => {
     onTeamChange(fromStoredTeam(stored, pool));
+    if (saved) onRulesChange?.(rulesOfSaved(saved));
     setSelectedId(null);
-  }, [pool, onTeamChange]);
+  }, [pool, onTeamChange, onRulesChange]);
 
   // Com o esboço aplicado o time fica completo: a análise volta para a primeira aba, as fraquezas.
   const loadSketch = useCallback((members) => {
@@ -120,7 +158,11 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
 
   // Builds (do texto do Showdown ou de um link) no lugar do time em montagem.
   const replaceWithBuilds = useCallback(async (builds) => {
-    const { members, skipped, missingMoves } = await membersFromBuilds(builds, pool, fetchMoveSummary);
+    const found = await membersFromBuilds(builds, pool, fetchMoveSummary);
+    const { missingMoves } = found;
+    // No Champions, quem está fora do roster fica de fora, e os EVs do texto viram pontos de atributo.
+    const members = found.members.filter(isLegal).map((member) => (champions ? { ...member, set: toChampionsSet(member.set) } : member));
+    const skipped = [...found.skipped, ...found.members.filter((member) => !isLegal(member)).map((member) => formatSlug(member.name))];
     if (!members.length) {
       notify('Nenhum Pokémon do time foi reconhecido.', { tone: 'info' });
       return false;
@@ -134,7 +176,7 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
     ].filter(Boolean);
     notify(notes.length ? `Time carregado. ${notes.join(' ')}` : `Time carregado com ${members.length} Pokémon.`, { tone: notes.length ? 'info' : 'success' });
     return true;
-  }, [pool, onTeamChange, notify]);
+  }, [pool, onTeamChange, notify, isLegal, champions]);
 
   const importBuilds = useCallback(async (builds) => {
     if (await replaceWithBuilds(builds)) setImporting(false);
@@ -156,7 +198,8 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
     setSharedBuilds(null);
   };
 
-  const getTeam = useCallback(() => team, [team]);
+  // O Showdown do Champions lê os pontos de atributo no campo de EVs.
+  const getTeam = useCallback(() => (champions ? team.map(showdownMember) : team), [team, champions]);
   // O "+" de uma vaga livre leva o foco à busca de Pokémon.
   const pickerRef = useRef(null);
   const focusPicker = useCallback(() => {
@@ -181,7 +224,8 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
     return null;
   };
   const isPanelDisabled = (key) => disabledReason(key) != null;
-  const activePanel = isPanelDisabled(panel) ? 'defense' : panel;
+  const panels = champions ? CHAMPIONS_PANELS : PANELS;
+  const activePanel = isPanelDisabled(panel) || !panels.some(({ key }) => key === panel) ? 'defense' : panel;
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -191,6 +235,7 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
           // Fora da pincelada do título, em 14px: quantos Pokémon o time já tem.
           <span className="font-reading text-sm text-ink-soft">
             <span className="font-bold tabular-nums text-ink">{team.length}/{TEAM_SIZE}</span> Pokémon no time
+            {team.length > 0 && <> · {champions ? `Champions, ${format?.label ?? rules.formatId}` : 'Smogon'}</>}
           </span>
         )}
         aside={(
@@ -203,7 +248,8 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
             {team.length > 0 && (
               <>
                 <CopyShowdownButton getTeam={getTeam} className={OUTLINE_BUTTON} />
-                <ShareTeamButton team={team} className={OUTLINE_BUTTON} />
+                {/* O link do time não leva as regras: quem abrisse um time do Champions o receberia como da Smogon. */}
+                {!champions && <ShareTeamButton team={team} className={OUTLINE_BUTTON} />}
                 <button type="button" onClick={openManager} className={OUTLINE_BUTTON}>
                   <Save className="h-4 w-4" aria-hidden="true" />
                   Salvar
@@ -230,13 +276,33 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
 
       {importing && <ImportTeamForm replacing={team.length > 0} onImport={importBuilds} onClose={() => setImporting(false)} />}
 
+      {/* As regras só se escolhem com o time vazio: depois de alguém entrar, ficam fixas (o subtítulo as mostra). */}
+      {team.length === 0 && (
+        <div className="flex flex-wrap items-center gap-3">
+          <RulesetToggle value={rules.ruleset} onChange={changeRuleset} label="Regras do time" />
+          {champions && formats?.length > 0 && (
+            <select
+              value={rules.formatId ?? ''}
+              onChange={(e) => onRulesChange?.(championsRules(e.target.value))}
+              aria-label="Formato do Champions"
+              className={FORMAT_FIELD}
+            >
+              {formats.map((row) => <option key={row.id} value={row.id}>{row.optionLabel}</option>)}
+            </select>
+          )}
+          {champions && formats?.length === 0 && (
+            <p className="font-reading text-sm text-brown">Os dados do Pokémon Champions ainda não foram importados.</p>
+          )}
+        </div>
+      )}
+
       <TeamSlots team={team} selectedId={selected?.id} onSelect={setSelectedId} onRemove={removePokemon} onAdd={focusPicker} />
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="space-y-4">
           <div ref={pickerRef}>
           <PokemonPicker
-            pool={pool}
+            pool={legalPool}
             onPick={addPokemon}
             excludedSpecies={takenSpecies}
             disabled={isFull}
@@ -253,12 +319,12 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
             userId={session?.user?.id ?? null}
             onPickBuild={addBuild}
           />
-          {selected && <TeamMemberEditor key={selected.id} member={selected} onChange={updateSet} />}
+          {selected && <TeamMemberEditor key={selected.id} member={selected} onChange={updateSet} champions={champions} />}
         </div>
 
         <section className="paper-card p-4 pt-5 sm:p-5 sm:pt-6" aria-label="Análise do time">
           <div role="tablist" aria-label="Painéis de análise do time" className="isolate mb-4 flex flex-wrap gap-x-1 gap-y-2">
-            {PANELS.map(({ key, label }) => (
+            {panels.map(({ key, label }) => (
               <button
                 key={key}
                 type="button"
@@ -291,7 +357,12 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
           ) : activePanel === 'defense' ? (
             <TeamTypeTable team={team} />
           ) : activePanel === 'suggestions' ? (
-            <TeamSuggestions team={team} pool={pool} onAdd={addPokemon} />
+            <TeamSuggestions
+              team={team}
+              pool={legalPool}
+              onAdd={addPokemon}
+              {...(champions && { tier: rules.formatId, metaLabel: `do ${format?.label ?? 'formato'}`, sketchHint: false })}
+            />
           ) : activePanel === 'compare' ? (
             <CandidateCompare team={team} pool={pool} onPlace={placeCandidate} />
           ) : (
@@ -300,7 +371,7 @@ export default function TeamBuilderSection({ team, onTeamChange, pool, session, 
         </section>
       </div>
 
-      <TeamManagerModal open={managerOpen} onClose={closeManager} session={session} team={team} onLoadTeam={loadTeam} onSaved={benchRest} />
+      <TeamManagerModal open={managerOpen} onClose={closeManager} session={session} team={team} rules={rules} onLoadTeam={loadTeam} onSaved={benchRest} />
     </div>
   );
 }
