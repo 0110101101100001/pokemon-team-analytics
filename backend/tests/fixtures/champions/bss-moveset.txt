@@ -1,0 +1,153 @@
++----------------------------------------+
+| Primarina                              |
++----------------------------------------+
+| Raw count: 24423                       |
+| Avg. weight: 0.7317444046755045        |
+| Viability Ceiling: 81                  |
++----------------------------------------+
+| Abilities                              |
+| Torrent 87.733%                        |
+| Liquid Voice 12.267%                   |
++----------------------------------------+
+| Items                                  |
+| Sitrus Berry 51.138%                   |
+| Leftovers 22.301%                      |
+| Chesto Berry 8.428%                    |
+| Mystic Water 3.102%                    |
+| Lum Berry 3.093%                       |
+| Focus Sash 2.536%                      |
+| Air Balloon 2.504%                     |
+| Wise Glasses 2.009%                    |
+| Other 4.888%                           |
++----------------------------------------+
+| Spreads                                |
+| Modest:32/0/0/32/2/0 8.499%            |
+| Quiet:32/2/0/32/0/0 4.924%             |
+| Modest:32/0/20/14/0/0 3.402%           |
+| Modest:32/0/6/4/0/24 2.976%            |
+| Modest:28/0/28/0/0/10 2.899%           |
+| Modest:32/0/0/4/23/7 2.627%            |
+| Other 74.674%                          |
++----------------------------------------+
+| Moves                                  |
+| Moonblast 97.422%                      |
+| Sparkling Aria 72.788%                 |
+| Aqua Jet 63.014%                       |
+| Encore 50.041%                         |
+| Calm Mind 32.698%                      |
+| Flip Turn 14.591%                      |
+| Surf 12.124%                           |
+| Rest 8.282%                            |
+| Energy Ball 6.643%                     |
+| Psychic Noise 6.525%                   |
+| Hyper Voice 6.144%                     |
+| Hydro Pump 5.083%                      |
+| Substitute 4.403%                      |
+| Perish Song 4.090%                     |
+| Other 16.151%                          |
++----------------------------------------+
+| Teammates                              |
+| Garchomp 27.052%                       |
+| Hippowdon 24.183%                      |
+| Golisopod-Mega 23.092%                 |
+| Metagross-Mega 20.050%                 |
+| Mimikyu 19.544%                        |
+| Salamence-Mega 18.738%                 |
+| Gholdengo 18.310%                      |
+| Meowscarada 18.143%                    |
+| Charizard-Mega-Y 17.371%               |
+| Garchomp-Mega-Z 15.332%                |
++----------------------------------------+
+| Checks and Counters                    |
+| Venusaur-Mega 83.484 (92.06±2.14)      |
+|	(22.6% KOed / 69.4% switched out)
+| Raichu-Mega-Y 72.860 (86.66±3.45)      |
+|	(47.1% KOed / 39.6% switched out)
+| Metagross-Mega 71.652 (82.21±2.64)     |
+|	(44.3% KOed / 37.9% switched out)
+| Sneasler 68.771 (81.85±3.27)           |
+|	(48.3% KOed / 33.5% switched out)
+| Venusaur 68.552 (86.96±4.60)           |
+|	(41.1% KOed / 45.8% switched out)
+| Glimmora-Mega 65.979 (86.50±5.13)      |
+|	(61.4% KOed / 25.1% switched out)
+| Rillaboom 64.426 (76.43±3.00)          |
+|	(22.9% KOed / 53.6% switched out)
+| Gyarados 61.328 (79.40±4.52)           |
+|	(40.5% KOed / 38.9% switched out)
+| Gengar-Mega 61.127 (80.95±4.96)        |
+|	(47.0% KOed / 34.0% switched out)
+| Meganium-Mega 60.305 (82.35±5.51)      |
+|	(42.0% KOed / 40.4% switched out)
+| Victreebel-Mega 59.673 (85.95±6.57)    |
+|	(15.2% KOed / 70.7% switched out)
++----------------------------------------+
++----------------------------------------+
+| Golisopod-Mega                         |
++----------------------------------------+
+| Raw count: 14256                       |
+| Avg. weight: 0.7440512923628964        |
+| Viability Ceiling: 78                  |
++----------------------------------------+
+| Abilities                              |
+| Tough Claws 100.000%                   |
++----------------------------------------+
+| Items                                  |
+| Golisopite 100.000%                    |
++----------------------------------------+
+| Spreads                                |
+| Adamant:32/32/0/0/2/0 26.383%          |
+| Adamant:31/32/0/0/3/0 9.717%           |
+| Adamant:29/32/5/0/0/0 4.727%           |
+| Adamant:31/32/0/0/0/3 4.387%           |
+| Adamant:2/32/0/0/0/32 4.102%           |
+| Adamant:32/32/2/0/0/0 3.583%           |
+| Other 47.100%                          |
++----------------------------------------+
+| Moves                                  |
+| Sucker Punch 66.415%                   |
+| Leech Life 62.417%                     |
+| Swords Dance 55.247%                   |
+| Iron Head 53.598%                      |
+| Close Combat 39.205%                   |
+| First Impression 37.615%               |
+| Drill Run 28.227%                      |
+| U-turn 25.685%                         |
+| Aqua Jet 9.294%                        |
+| Taunt 6.394%                           |
+| Other 15.903%                          |
++----------------------------------------+
+| Teammates                              |
+| Primarina 38.911%                      |
+| Garchomp 22.974%                       |
+| Hippowdon 18.129%                      |
+| Gholdengo 15.659%                      |
+| Salamence-Mega 14.125%                 |
+| Archaludon 12.485%                     |
+| Basculegion 11.982%                    |
+| Glimmora 11.724%                       |
+| Greninja 11.489%                       |
+| Torkoal 9.379%                         |
++----------------------------------------+
+| Checks and Counters                    |
+| Skeledirge 68.417 (85.97±4.39)         |
+|	(23.4% KOed / 62.6% switched out)
+| Dragonite-Mega 66.645 (78.68±3.01)     |
+|	(34.9% KOed / 43.8% switched out)
+| Charizard-Mega-Y 62.869 (76.73±3.47)   |
+|	(36.9% KOed / 39.9% switched out)
+| Staraptor-Mega 59.722 (86.75±6.76)     |
+|	(33.1% KOed / 53.6% switched out)
+| Volcarona 57.599 (79.47±5.47)          |
+|	(30.0% KOed / 49.5% switched out)
+| Salamence-Mega 54.344 (66.77±3.11)     |
+|	(29.6% KOed / 37.2% switched out)
+| Blaziken-Mega 53.730 (72.36±4.66)      |
+|	(37.5% KOed / 34.9% switched out)
+| Garchomp-Mega-Z 52.146 (65.60±3.36)    |
+|	(33.7% KOed / 31.9% switched out)
+| Armarouge 50.967 (80.53±7.39)          |
+|	(33.5% KOed / 47.0% switched out)
+| Corviknight 50.174 (62.87±3.17)        |
+|	(15.8% KOed / 47.1% switched out)
++----------------------------------------+
