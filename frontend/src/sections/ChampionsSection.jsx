@@ -157,7 +157,7 @@ export default function ChampionsSection({ pokemonList, onSelectPokemon }) {
         )}
         {tab === 'times' && (
           <>
-            <TeamsTab teams={data.teams} cores={cores.list} coresLegend={cores.legend} entryOf={entryOf} onOpenSets={openSets} />
+            <TeamsTab singles={format.mode === 'singles'} teams={data.teams} cores={cores.list} coresLegend={cores.legend} entryOf={entryOf} onOpenSets={openSets} />
             {data.teams.length > 0 && (
               <SourceLine>Times: {PIKALYTICS_SOURCE}, listas de times de torneio, atualizado em {formatDate(data.teams[0].date)}.</SourceLine>
             )}

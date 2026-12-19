@@ -58,7 +58,8 @@ function Field({ label, children }) {
 
 /** Uma build pronta. `toText` gera o texto do Showdown (o Champions acrescenta o nível 50); `subtitle` vai sob o nome. */
 export const BuildCard = memo(function BuildCard({
-  pokemonName, set, subtitle, toText = toShowdownText, onOpenItem, onOpenAbility, onOpenMove,
+  pokemonName, set, subtitle, toText = toShowdownText, spreadLabel = 'EVs', renderSpread = formatEvSpread,
+  onOpenItem, onOpenAbility, onOpenMove,
 }) {
   const [copyState, setCopyState] = useState('idle');
 
@@ -108,7 +109,7 @@ export const BuildCard = memo(function BuildCard({
         )}
         {set.natures.length > 0 && <Field label="Natureza"><Options values={set.natures} /></Field>}
         {set.evs.length > 0 && (
-          <Field label="EVs"><Options values={set.evs} render={formatEvSpread} /></Field>
+          <Field label={spreadLabel}><Options values={set.evs} render={renderSpread} /></Field>
         )}
         {set.ivs.length > 0 && (
           <Field label="IVs"><Options values={set.ivs} render={formatStatLine} /></Field>

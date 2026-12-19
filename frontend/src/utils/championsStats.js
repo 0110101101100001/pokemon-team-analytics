@@ -78,14 +78,36 @@ export const spreadShares = (spreads, count) =>
     .filter((spread) => spread.points)
     .slice(0, count);
 
+const SHOWDOWN_STATS = { hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe' };
+
 /**
- * Texto de importação do Showdown para uma build do Pikalytics. A build não tem pontos nem natureza (o Pikalytics
- * não publica os das listas de times), então vão só item, habilidade, nível e golpes, como no export do próprio site.
+ * Build mais usada pelo uso do chaos, para quem não tem build do Pikalytics (singles, ou formatos fora dele): o item,
+ * a habilidade, os 4 golpes e o spread mais usados. Cada escolha é a mais comum sozinha, não um set visto inteiro.
+ */
+export function usageBuild(stats) {
+  const moves = topShares(stats?.moves, 4).map((move) => move.name);
+  if (!moves.length) return null;
+  const [spread] = spreadShares(stats.spreads, 1);
+  return {
+    item: topShares(stats.items, 1)[0]?.name ?? null,
+    ability: topShares(stats.abilities, 1)[0]?.name ?? null,
+    moves,
+    ...(spread && { nature: spread.nature, points: spread.points }),
+  };
+}
+
+/**
+ * Texto de importação do Showdown para uma build. As do Pikalytics não têm pontos nem natureza (ele não publica os das
+ * listas de times): vão item, habilidade, nível e golpes. As montadas pelo uso levam também os pontos, no campo de EVs
+ * como o Showdown do Champions espera, e a natureza.
  */
 export function showdownBuildText(pokemon, build) {
   const lines = [build.item ? `${pokemon} @ ${build.item}` : pokemon];
   if (build.ability) lines.push(`Ability: ${build.ability}`);
   lines.push(`Level: ${CHAMPIONS_LEVEL}`);
+  const points = STAT_KEYS.filter((key) => build.points?.[key] > 0).map((key) => `${build.points[key]} ${SHOWDOWN_STATS[key]}`);
+  if (points.length) lines.push(`EVs: ${points.join(' / ')}`);
+  if (build.nature) lines.push(`${build.nature} Nature`);
   for (const move of build.moves) lines.push(`- ${move}`);
   return lines.join('\n');
 }

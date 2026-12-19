@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  formatPoints, metaSpeeds, natureShares, parseSpread, showdownBuildText, speedStat, speedTiers, spreadShares,
+  formatPoints, metaSpeeds, natureShares, parseSpread, showdownBuildText, speedStat, speedTiers, spreadShares, usageBuild,
 } from './championsStats';
 
 describe('velocidade no Champions', () => {
@@ -50,5 +50,32 @@ describe('texto para o Showdown', () => {
       'Rillaboom @ Assault Vest', 'Ability: Grassy Surge', 'Level: 50',
       '- Grassy Glide', '- Fake Out', '- Wood Hammer', '- High Horsepower',
     ].join('\n'));
+  });
+});
+
+describe('build pelo uso', () => {
+  const stats = {
+    items: { 'Choice Scarf': 40, Other: 50, 'Life Orb': 10 },
+    abilities: { Levitate: 100 },
+    moves: { 'Shadow Ball': 90, 'Sludge Bomb': 80, Nothing: 70, 'Focus Blast': 50, Protect: 40, Thunderbolt: 30 },
+    spreads: { 'Timid:2/0/0/32/0/32': 60, 'Modest:2/0/0/32/0/32': 40 },
+  };
+
+  it('junta o item, a habilidade, os 4 golpes e o spread mais usados, sem "Other" e "Nothing"', () => {
+    expect(usageBuild(stats)).toEqual({
+      item: 'Choice Scarf',
+      ability: 'Levitate',
+      moves: ['Shadow Ball', 'Sludge Bomb', 'Focus Blast', 'Protect'],
+      nature: 'Timid',
+      points: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 },
+    });
+    expect(usageBuild({ moves: {} })).toBeNull();
+    expect(usageBuild(null)).toBeNull();
+  });
+
+  it('o texto do Showdown leva os pontos no campo de EVs e a natureza', () => {
+    expect(showdownBuildText('Gengar', usageBuild(stats))).toBe(
+      'Gengar @ Choice Scarf\nAbility: Levitate\nLevel: 50\nEVs: 2 HP / 32 SpA / 32 Spe\nTimid Nature\n- Shadow Ball\n- Sludge Bomb\n- Focus Blast\n- Protect',
+    );
   });
 });
