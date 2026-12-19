@@ -136,3 +136,9 @@ def test_weekly_sync_writes_nothing_when_a_page_breaks(monkeypatch):
         broken = TIER_MD.replace("| Format | Reg M-D |", "| Format | Reg M-C |")
         pikalytics_weekly.run_sync(client=Pages(tier_md=broken))
     assert store.writes == [] and store.updates == []
+
+
+def test_builds_cover_the_roster_beyond_the_tier_list():
+    rows = [{"pokemon": "Rillaboom"}, {"pokemon": "Incineroar"}]
+    roster = ["Snorlax", "Incineroar", "Charizard-Mega-Y", "Gengar-Mega", "Azumarill", None]
+    assert pikalytics_weekly.build_species(rows, roster) == ["Rillaboom", "Incineroar", "Azumarill", "Snorlax"]
