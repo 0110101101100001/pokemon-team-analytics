@@ -1,8 +1,8 @@
 import BrushLoader from '../BrushLoader';
 import { BuildCard } from '../PokemonBuilds';
-import { EmptyState, FormToggle, SourceLine, formatDate, pct } from './championsUi';
-import { STONE_BY_MEGA, useChampionsPokemon } from './useChampionsPokemon';
-import { CHAMPIONS_SOURCE, PIKALYTICS_SOURCE } from '../../services/championsMeta';
+import { EmptyState, FormToggle, SourceLine, formatDate, pct, usePointsOrigin } from './championsUi';
+import { useChampionsPokemon } from './useChampionsPokemon';
+import { CHAMPIONS_SOURCE, LIMITLESS_SOURCE } from '../../services/championsMeta';
 import { formatPoints, showdownBuildText, usageBuild } from '../../utils/championsStats';
 
 /** Uma build no formato das builds da Smogon: uma opção por campo; os pontos de atributo vão no lugar dos EVs. */
@@ -38,25 +38,24 @@ function Card({ species, set, subtitle, onOpenItem, onOpenAbility, onOpenMove })
 }
 
 /**
- * Seção Builds no modo Champions: as builds prontas mais usadas nos times de torneio (Pikalytics), como as da Smogon.
- * Sem build do Pikalytics (singles, ou Pokémon fora das listas de times), a build mais usada montada pelo uso do Smogon.
+ * Seção Builds no modo Champions: as builds prontas mais usadas nos times de torneio (Limitless), como as da Smogon.
+ * Sem build de torneio (singles, ou menos de 5 times com a mesma build), a build mais usada montada pelo uso do Smogon.
  */
 export default function ChampionsBuilds({ variety, displayName, formatId, formatLabel, onOpenItem, onOpenAbility, onOpenMove }) {
   const { data, form, setForm, stats, megaForm, formOptions, stone } = useChampionsPokemon(
     variety, formatId, undefined, { withStats: true, preferBuilds: true },
   );
+  const pointsOrigin = usePointsOrigin(formatId);
 
   if (data.status === 'loading') return <BrushLoader label="Carregando as builds do Champions..." className="py-8" />;
   if (data.status === 'error') return <EmptyState>Não foi possível consultar os dados do Champions agora. Tente de novo em instantes.</EmptyState>;
   if (data.status === 'illegal') return <EmptyState>Não está liberado em {formatLabel}.</EmptyState>;
 
-  const megaStones = new Set(data.megas.map((mega) => STONE_BY_MEGA.get(mega)));
-  const builds = data.builds
-    .filter((build) => (megaForm ? build.item === stone : !megaStones.has(build.item)))
-    .slice(0, 3);
+  const builds = data.builds.filter((build) => (megaForm ? build.form === form : !build.mega)).slice(0, 3);
   const fallback = builds.length ? null : usageBuild(stats.value);
   const holder = megaForm ? form : displayName;
   const cardProps = { species: data.species, onOpenItem, onOpenAbility, onOpenMove };
+  const origin = builds.map(pointsOrigin).find(Boolean);
 
   return (
     <div className="space-y-3">
@@ -66,9 +65,9 @@ export default function ChampionsBuilds({ variety, displayName, formatId, format
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3">
           {builds.map((build, index) => (
             <Card
-              key={build.rank}
+              key={[build.item, build.ability, ...build.moves].join('|')}
               set={asSet(build, `Build ${index + 1}`)}
-              subtitle={`Em ${build.teams} times (${pct(build.share_pct)} dos times com ${data.species})`}
+              subtitle={`Em ${build.teams} times (${pct(build.share_of_species)} dos times com ${holder})`}
               {...cardProps}
             />
           ))}
@@ -88,8 +87,10 @@ export default function ChampionsBuilds({ variety, displayName, formatId, format
       {builds.length > 0 && (
         <SourceLine>
           {megaForm && `${stone} é obrigatória nas builds da forma Mega. `}
-          {PIKALYTICS_SOURCE}, listas de times de torneio, snapshot de {formatDate(builds[0].snapshot_date)}. O Pikalytics não
-          publica natureza e pontos por build: os mais usados estão na aba Competitivo. O botão Showdown copia no nível 50.
+          {LIMITLESS_SOURCE}, listas de times de torneio dos últimos 28 dias, calculado em {formatDate(builds[0].computed_at.slice(0, 10))}.
+          A natureza é a mais comum na build; os pontos são os do spread mais usado no {CHAMPIONS_SOURCE} com essa natureza
+          {origin ? ` em ${origin}, porque ${formatLabel} ainda não tem dados do Smogon` : ''} (o Limitless não publica
+          pontos). O botão Showdown copia no nível 50.
         </SourceLine>
       )}
       {fallback && (

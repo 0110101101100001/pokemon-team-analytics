@@ -17,7 +17,7 @@ export const CHAMPIONS_LEVEL = 50;
 export const MAX_POINTS = 32;
 export const MAX_POINTS_TOTAL = 66;
 
-const EMPTY_POINTS = Object.fromEntries(STAT_KEYS.map((key) => [key, 0]));
+export const EMPTY_POINTS = Object.fromEntries(STAT_KEYS.map((key) => [key, 0]));
 const PERFECT_IVS = Object.fromEntries(STAT_KEYS.map((key) => [key, MAX_IV]));
 
 export const pointsTotal = (points) => STAT_KEYS.reduce((sum, key) => sum + (points?.[key] ?? 0), 0);

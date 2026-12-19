@@ -6,16 +6,13 @@ import TeamsTab from '../components/champions/TeamsTab';
 import TrendsTab from '../components/champions/TrendsTab';
 import { EmptyState, FIELD, PageTabs, SourceLine, formatDate } from '../components/champions/championsUi';
 import {
-  CHAMPIONS_SOURCE, PIKALYTICS_SOURCE, fetchChampionsBuilds, fetchChampionsRoster, fetchChampionsSnapshots,
-  fetchChampionsTeams, fetchChampionsUsage, fetchChampionsWinRates,
+  CHAMPIONS_SOURCE, LIMITLESS_SOURCE, PIKALYTICS_SOURCE, fetchChampionsBuilds, fetchChampionsRoster,
+  fetchChampionsSnapshots, fetchChampionsTeams, fetchChampionsUsage, fetchChampionsWinRates,
 } from '../services/championsMeta';
 import { useChampionsFormats } from '../hooks/useChampionsFormats';
 import { useHashParamState } from '../hooks/useHashParam';
 import { SHEET_FORMAT_PARAM } from '../navigation/sheetParams';
-import { MEGAS } from '../utils/megas';
-import {
-  entriesBySmogonName, megaByStone, teamCores, topCores, trends, usageBoard,
-} from '../utils/champions';
+import { entriesBySmogonName, trends, usageBoard } from '../utils/champions';
 
 const TABS = [
   { value: 'uso', label: 'Uso' },
@@ -23,14 +20,16 @@ const TABS = [
   { value: 'tendencias', label: 'Tendências' },
 ];
 const TAB_VALUES = TABS.map((tab) => tab.value);
-const STONES = megaByStone(MEGAS);
 
-// Os dados semanais do Pikalytics são um acréscimo: se falharem, a página segue com o uso do Smogon.
+const NO_TEAMS = { summary: null, teams: [] };
+const LIMITLESS_URL = 'https://play.limitlesstcg.com';
+
+// O tier list do Pikalytics e os times do Limitless são um acréscimo: se falharem, a página segue com o uso do Smogon.
 async function loadFormat(formatId) {
   const [snapshots, usage, teams, roster, builds] = await Promise.all([
     fetchChampionsSnapshots(formatId).catch(() => ({ date: null, rows: [], previous: null })),
     fetchChampionsUsage(formatId),
-    fetchChampionsTeams(formatId),
+    fetchChampionsTeams(formatId).catch(() => NO_TEAMS),
     fetchChampionsRoster(formatId),
     fetchChampionsBuilds(formatId).catch(() => []),
   ]);
@@ -38,16 +37,14 @@ async function loadFormat(formatId) {
   return { snapshots, usage, teams, roster, builds, winRates };
 }
 
-function sourceSummary(board, data) {
-  if (board.source === 'pikalytics') {
-    const week = data.snapshots.week ? `${data.snapshots.week}, ` : '';
-    return `${PIKALYTICS_SOURCE}, ${week}atualizado em ${formatDate(data.snapshots.date)}`;
-  }
-  return data.usage.date ? `${CHAMPIONS_SOURCE}, ${formatDate(data.usage.date)}, partidas do simulador` : null;
+/** Fonte da tabela Por Pokémon: o tier list semanal do Pikalytics ou, sem ele, o uso mensal do Smogon. */
+function speciesSource(board, data) {
+  if (board.source === 'pikalytics') return `${PIKALYTICS_SOURCE}, tier list de ${formatDate(data.snapshots.date)}`;
+  return data.usage.date ? `${CHAMPIONS_SOURCE}, partidas do simulador em ${formatDate(data.usage.date)}` : null;
 }
 
-/** Referência do Pokémon Champions: uso, times de torneio, velocidade e tendências de um formato. */
-export default function ChampionsSection({ pokemonList, onSelectPokemon }) {
+/** Referência do Pokémon Champions: uso, times de torneio e tendências de um formato. */
+export default function ChampionsSection({ pokemonList, onSelectPokemon, onOpenTeam }) {
   const { formats, error: formatsError } = useChampionsFormats();
   const [chosen, setChosen] = useHashParamState(SHEET_FORMAT_PARAM, null);
   const format = formats?.find((row) => row.id === chosen) ?? formats?.[0] ?? null;
@@ -72,7 +69,6 @@ export default function ChampionsSection({ pokemonList, onSelectPokemon }) {
       smogonRows: data.usage.rows,
       winRates: data.winRates,
       builds: data.builds,
-      stones: STONES,
     })
     : { source: null, rows: [] }), [done, data]);
 
@@ -82,24 +78,11 @@ export default function ChampionsSection({ pokemonList, onSelectPokemon }) {
       ...data.usage.rows.map((row) => row.name),
       ...board.rows.map((row) => row.name),
       ...data.roster.map((row) => row.pokemon),
-      ...data.teams.flatMap((team) => team.pokemon.map((member) => member.name)),
+      ...data.teams.teams.flatMap((team) => team.pokemon.flatMap((member) => [member.form, member.species])),
+      ...data.builds.flatMap((build) => [build.form, ...build.super_effective, ...build.resisted, ...build.partners.map((partner) => partner.pokemon)]),
     ];
     return entriesBySmogonName(pokemonList, names);
   }, [done, data, board, pokemonList]);
-
-  const cores = useMemo(() => {
-    if (!done) return { list: [], legend: '' };
-    if (data.usage.rows.length) {
-      return {
-        list: topCores(data.usage.rows, 8),
-        legend: `Percentual estimado de times do formato com os dois Pokémon, pelos parceiros de time (${CHAMPIONS_SOURCE}, ${formatDate(data.usage.date)}).`,
-      };
-    }
-    return {
-      list: data.teams.length ? teamCores(data.teams, 8) : [],
-      legend: `Percentual dos ${data.teams.length} times de torneio listados abaixo que levam os dois Pokémon.`,
-    };
-  }, [done, data]);
 
   const movement = useMemo(() => trends(board.rows), [board]);
 
@@ -108,9 +91,7 @@ export default function ChampionsSection({ pokemonList, onSelectPokemon }) {
     if (entry) onSelectPokemon(entry.name, { sheet: { tab: sheetTab, mode: 'champions', format: format?.id } });
   }, [entryOf, onSelectPokemon, format]);
   const openCompetitive = useCallback((name) => openSheet(name, 'competitivo'), [openSheet]);
-  const openSets = useCallback((name) => openSheet(name, 'builds'), [openSheet]);
 
-  const summary = done ? sourceSummary(board, data) : null;
 
   let body;
   if (formats?.length === 0) {
@@ -128,22 +109,27 @@ export default function ChampionsSection({ pokemonList, onSelectPokemon }) {
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="space-y-3">
         {tab === 'uso' && (
           board.rows.length ? (
-            <>
-              <UsageTab board={board} entryOf={entryOf} onOpen={openCompetitive} />
-              <SourceLine>
-                Uso: % dos times que levam o Pokémon (as Megas somam na espécie). Win: % de vitórias nas partidas em que ele
-                foi levado.
-                {board.source === 'pikalytics' && ' Brought: % das partidas em que foi escolhido entre os levados. Lead: % das partidas em que abriu. Δ semana: posições no rank contra o snapshot anterior.'}
-                {' '}Fonte: {summary}.
-              </SourceLine>
-            </>
+            <UsageTab
+              board={board}
+              builds={data.builds}
+              source={speciesSource(board, data)}
+              entryOf={entryOf}
+              onOpen={openCompetitive}
+              formatId={format.id}
+              onOpenTeam={onOpenTeam}
+            />
           ) : <EmptyState>Sem dados de uso para {format.label}.</EmptyState>
         )}
         {tab === 'times' && (
           <>
-            <TeamsTab singles={format.mode === 'singles'} teams={data.teams} cores={cores.list} coresLegend={cores.legend} entryOf={entryOf} onOpenSets={openSets} />
-            {data.teams.length > 0 && (
-              <SourceLine>Times: {PIKALYTICS_SOURCE}, listas de times de torneio, atualizado em {formatDate(data.teams[0].date)}.</SourceLine>
+            <TeamsTab singles={format.mode === 'singles'} data={data.teams} entryOf={entryOf} formatId={format.id} onOpenTeam={onOpenTeam} />
+            {data.teams.teams.length > 0 && (
+              <SourceLine>
+                Listas públicas de times dos torneios com 16 jogadores ou mais nos últimos 28 dias, do{' '}
+                <a href={LIMITLESS_URL} target="_blank" rel="noreferrer" className="text-accent-text underline-offset-2 hover:underline">{LIMITLESS_SOURCE}</a>,
+                atualizadas em {formatDate(data.teams.summary.computed_at.slice(0, 10))}. Ordem dos melhores times: taxa de
+                vitória × log2(jogadores) × bônus de colocação (campeão 1; top 4 0,9; top 8 0,8; os outros 0,6).
+              </SourceLine>
             )}
           </>
         )}
@@ -169,7 +155,7 @@ export default function ChampionsSection({ pokemonList, onSelectPokemon }) {
 
   return (
     <div className="min-w-0 space-y-4">
-      <header className="space-y-1 px-1">
+      <header className="px-1">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <h1 className="font-serif text-[clamp(1.4rem,6.5vw,1.75rem)] font-black leading-tight tracking-tight text-ink sm:text-4xl">Pokémon Champions</h1>
           {formats?.length > 0 && (
@@ -178,7 +164,6 @@ export default function ChampionsSection({ pokemonList, onSelectPokemon }) {
             </select>
           )}
         </div>
-        {summary && <p className="font-reading text-xs text-muted">{summary}</p>}
       </header>
       <PageTabs tabs={TABS} value={tab} onChange={setTab} label="Seções do Champions" />
       {body}

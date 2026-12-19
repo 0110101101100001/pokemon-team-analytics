@@ -4,17 +4,19 @@ import { fetchSmogonStats } from './smogonMeta';
 
 // Pokémon Champions: leituras públicas direto ao Supabase, como as da Smogon. Os números de uso vêm das partidas do
 // Showdown publicadas pelo Smogon (smogon_stats com game = 'champions'; o tier é o ID do formato), não do ranked do
-// jogo. O roster legal vem do Showdown e os times de torneio e o win rate, do Pikalytics.
+// jogo. O roster legal vem do Showdown; os times de torneio e as builds, do Limitless; o tier list semanal e o win
+// rate, do Pikalytics.
 
 export const CHAMPIONS_SOURCE = 'Smogon/Showdown';
 export const PIKALYTICS_SOURCE = 'Pikalytics';
+export const LIMITLESS_SOURCE = 'Limitless';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-// Uma resposta vazia não é guardada: antes da importação mensal (ou entre a migration e ela) o banco ainda não tem
-// os dados, e guardar o vazio esconderia o Champions por um dia depois que eles chegassem. v2 descarta os vazios da v1.
-const isEmpty = (data) => (Array.isArray(data) ? data.length === 0 : Array.isArray(data?.rows) && data.rows.length === 0);
+// Uma resposta vazia não é guardada: antes da importação (ou entre a migration e ela) o banco ainda não tem os dados,
+// e guardar o vazio esconderia o Champions por um dia depois que eles chegassem. v2 descarta os vazios da v1.
+const isEmptyList = (data) => (Array.isArray(data) ? data.length === 0 : Array.isArray(data?.rows) && data.rows.length === 0);
 
-async function cached(key, load) {
+async function cached(key, load, isEmpty = isEmptyList) {
   const storageKey = `supabase:champions:v2:${key}`;
   const stored = await readCached(storageKey, DAY_MS);
   if (stored !== undefined) return stored;
@@ -80,10 +82,22 @@ export const fetchChampionsWinRates = memoize((key) => cached(`winrates:${key}`,
   return Object.fromEntries(data.map((row) => [row.pokemon, Number(row.win_rate)]));
 }));
 
-/** Times de torneio mais recentes do formato. */
-export const fetchChampionsTeams = memoize((formatId) => cached(`teams:${formatId}`, () =>
-  rows(supabase.from('champions_teams').select('*').eq('format_id', formatId)
-    .order('date', { ascending: false, nullsFirst: false }).limit(40))));
+/**
+ * Times de torneio do Limitless no formato: o resumo semanal (arquétipos, pares, núcleos, destaques) e os 200 melhores
+ * times da janela de 28 dias, na ordem do score, cada um com o torneio. Sem importação, { summary: null, teams: [] }.
+ * A chave teams:v2 descarta os times do Pikalytics guardados antes da troca pelo Limitless.
+ */
+export const fetchChampionsTeams = memoize((formatId) => cached(`teams:v2:${formatId}`, async () => {
+  const [summary] = await rows(supabase.from('champions_team_summary').select('payload').eq('format_id', formatId));
+  if (!summary) return { summary: null, teams: [] };
+  const [teams, tournaments] = await Promise.all([
+    rows(supabase.from('champions_teams').select('*').eq('format_id', formatId).not('top_rank', 'is', null)
+      .order('top_rank')),
+    rows(supabase.from('champions_tournaments').select('id, name, date, players, url').eq('format_id', formatId)),
+  ]);
+  const byId = new Map(tournaments.map((row) => [row.id, row]));
+  return { summary: summary.payload, teams: teams.map((team) => ({ ...team, tournament: byId.get(team.tournament_id) ?? null })) };
+}, (data) => !data.summary));
 
 /**
  * Os dois snapshots semanais mais recentes do Pikalytics no formato: { date, week, rows, previous: { date, rows } }.
@@ -105,16 +119,20 @@ export const fetchChampionsSnapshots = memoize((formatId) => cached(`snapshots:$
   };
 }));
 
-/** Builds do snapshot mais recente: todas do formato (para a marca de Mega) ou as de um Pokémon (key "formato|nome"). */
-export const fetchChampionsBuilds = memoize((key) => cached(`builds:${key}`, async () => {
-  const [formatId, pokemon] = key.split('|');
-  const [latest] = await rows(supabase.from('champions_builds').select('snapshot_date').eq('format_id', formatId)
-    .order('snapshot_date', { ascending: false }).limit(1));
-  if (!latest) return [];
-  let query = supabase.from('champions_builds').select('pokemon, rank, share_pct, teams, item, ability, moves, snapshot_date')
-    .eq('format_id', formatId).eq('snapshot_date', latest.snapshot_date);
-  if (pokemon) query = query.eq('pokemon', pokemon);
-  return rows(query.order('pokemon').order('rank'));
+// O banco guarda as builds com 5+ times da janela de 28 dias, para a ficha ter builds de quase todo Pokémon usado; a
+// aba Uso mostra só as com 30+, onde win rate e cobertura já dizem alguma coisa.
+export const USAGE_MIN_TEAMS = 30;
+
+/** Builds da aba Uso: as com 30+ times nos torneios do Limitless, das mais usadas para as menos. */
+export const fetchChampionsBuilds = memoize((formatId) => cached(`builds:v3:${formatId}`, () =>
+  rows(supabase.from('champions_builds').select('*').eq('format_id', formatId).gte('teams', USAGE_MIN_TEAMS)
+    .order('teams', { ascending: false }))));
+
+/** Builds de uma espécie antes de megaevoluir (key "formato|espécie"), as Megas dela inclusive, das mais usadas. */
+export const fetchSpeciesBuilds = memoize((key) => cached(`species-builds:${key}`, () => {
+  const [formatId, species] = key.split('|');
+  return rows(supabase.from('champions_builds').select('*').eq('format_id', formatId).eq('species', species)
+    .order('teams', { ascending: false }));
 }));
 
 /** Estatísticas de um Pokémon (nome do Smogon) no formato, no mês mais recente. */

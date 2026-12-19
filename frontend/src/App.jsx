@@ -46,7 +46,7 @@ import { buildPokedexEntries } from "./utils/pokedex";
 import { COMPARE_LIMIT, toggleCompared } from "./utils/compare";
 import { createFilter, filterKey, formatSlug } from "./utils/filters";
 import { applyChampionsSet, applyDefaultSpread, newMemberSet } from "./utils/defaultSpread";
-import { SMOGON_RULES, isChampions, rulesOfSaved, toChampionsSet } from "./utils/teamRules";
+import { SMOGON_RULES, championsRules, isChampions, rulesOfSaved, toChampionsSet } from "./utils/teamRules";
 import { useChampionsLegality } from "./hooks/useChampionsLegality";
 import { TEAM_SIZE, speciesOf, teamSlotFor } from "./utils/teamSlots";
 import { isBirthdayTheme, obtainedMessage, scienceMessage, teamFullMessage } from "./theme/birthday";
@@ -233,6 +233,19 @@ export default function App() {
     navigateHash("#/times", { replace: true });
   }, [pokemonList]);
   const createTeam = useCallback(() => navigateHash("#/times", { replace: true }), []);
+  // Time ou build de torneio do Champions → Team Builder com as regras do formato. Uma build (`append`) entra no time
+  // aberto quando ele já é desse formato e tem vaga; um time inteiro começa um time novo.
+  const openChampionsTeam = useCallback((members, formatId, { append = false } = {}) => {
+    const sameFormat = isChampions(teamRules) && teamRules.formatId === formatId;
+    setTeam((current) => {
+      if (!append || !sameFormat) return members;
+      const next = [...current];
+      for (const member of members) if (teamSlotFor(next, member) === "ok") next.push(member);
+      return next;
+    });
+    setTeamRules(championsRules(formatId));
+    navigateHash("#/times");
+  }, [teamRules]);
 
   // Trocar de Pokémon com a ficha já aberta (evolução, forma) não empilha histórico: voltar fecha a ficha.
   // `options.encounterGame`: abre a ficha no "Onde encontrar", com esse jogo aberto.
@@ -478,7 +491,7 @@ export default function App() {
       case "roulette":
         return <RouletteSection pokemonList={pokemonList} onSelectPokemon={handleSelect} onShowPokemon={showPokemonOfType} />;
       case "champions":
-        return <ChampionsSection pokemonList={pokemonList} onSelectPokemon={handleSelect} />;
+        return <ChampionsSection pokemonList={pokemonList} onSelectPokemon={handleSelect} onOpenTeam={openChampionsTeam} />;
       case "favoritesBoard":
         return <FavoritesBoardSection pokemonList={pokemonList} userId={userId} />;
       case "teamBuilder":

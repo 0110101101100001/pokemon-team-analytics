@@ -81,8 +81,9 @@ export const spreadShares = (spreads, count) =>
 const SHOWDOWN_STATS = { hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe' };
 
 /**
- * Build mais usada pelo uso do chaos, para quem não tem build do Pikalytics (singles, ou formatos fora dele): o item,
- * a habilidade, os 4 golpes e o spread mais usados. Cada escolha é a mais comum sozinha, não um set visto inteiro.
+ * Build mais usada pelo uso do chaos, para quem não tem build de torneio (singles, ou menos de 5 times com a mesma
+ * build): o item, a habilidade, os 4 golpes e o spread mais usados. Cada escolha é a mais comum sozinha, não um set
+ * visto inteiro.
  */
 export function usageBuild(stats) {
   const moves = topShares(stats?.moves, 4).map((move) => move.name);
@@ -97,9 +98,9 @@ export function usageBuild(stats) {
 }
 
 /**
- * Texto de importação do Showdown para uma build. As do Pikalytics não têm pontos nem natureza (ele não publica os das
- * listas de times): vão item, habilidade, nível e golpes. As montadas pelo uso levam também os pontos, no campo de EVs
- * como o Showdown do Champions espera, e a natureza.
+ * Texto de importação do Showdown para uma build: item, habilidade, nível 50, pontos (no campo de EVs, como o Showdown
+ * do Champions espera), natureza e golpes. As de torneio só levam pontos quando o Smogon tem um spread com a natureza
+ * delas: o Limitless não publica pontos.
  */
 export function showdownBuildText(pokemon, build) {
   const lines = [build.item ? `${pokemon} @ ${build.item}` : pokemon];

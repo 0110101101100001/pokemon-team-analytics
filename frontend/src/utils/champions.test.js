@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { entriesBySmogonName, megaByStone, teamCores, topCores, trends, usageBoard, weightedShares } from './champions';
+import { entriesBySmogonName, trends, usageBoard, weightedShares } from './champions';
 
 const ROWS = [
   { name: 'Sneasler', usage_percent: 40, items: { 'Focus Sash': 50, Nothing: 10 }, teammates: { Rillaboom: 50 } },
@@ -12,12 +12,6 @@ describe('weightedShares', () => {
       { name: 'Focus Sash', percent: 25 },
       { name: 'Assault Vest', percent: 15 },
     ]);
-  });
-});
-
-describe('topCores', () => {
-  it('faz a média das duas visões do par e ignora quem não está no formato', () => {
-    expect(topCores(ROWS)).toEqual([{ pokemon: ['Rillaboom', 'Sneasler'], percent: 20 }]);
   });
 });
 
@@ -36,8 +30,6 @@ describe('entriesBySmogonName', () => {
 });
 
 describe('usageBoard', () => {
-  const stones = megaByStone([{ name: 'charizard-mega-y', stone: 'charizardite-y' }]);
-
   it('com snapshot, usa o Pikalytics e calcula a variação de rank', () => {
     const snapshot = [
       { pokemon: 'Rillaboom', rank: 1, tier_letter: 'S', usage_pct: '52.5', win_rate_pct: '50', brought_pct: '65.6', lead_pct: '40.6' },
@@ -45,8 +37,8 @@ describe('usageBoard', () => {
       { pokemon: 'Volcarona', rank: 3, tier_letter: 'C', usage_pct: '10', win_rate_pct: null, brought_pct: null, lead_pct: null },
     ];
     const previous = [{ pokemon: 'Rillaboom', rank: 2, tier_letter: 'A' }, { pokemon: 'Charizard', rank: 1, tier_letter: 'S' }];
-    const builds = [{ pokemon: 'Charizard', item: 'Charizardite Y' }];
-    const { source, rows } = usageBoard({ snapshot, previous, builds, stones });
+    const builds = [{ species: 'Charizard', form: 'Charizard-Mega-Y', mega: true }];
+    const { source, rows } = usageBoard({ snapshot, previous, builds });
     expect(source).toBe('pikalytics');
     expect(rows[0]).toMatchObject({ name: 'Rillaboom', usage: 52.5, delta: 1, previousTier: 'A', mega: false });
     expect(rows[1]).toMatchObject({ name: 'Charizard', delta: -1, mega: true });
@@ -67,14 +59,3 @@ describe('usageBoard', () => {
     expect(trends(rows)).toEqual({ rising: [], falling: [] });
   });
 });
-
-describe('teamCores', () => {
-  it('conta a % de times com o par, com a Mega pela espécie', () => {
-    const teams = [
-      { pokemon: [{ name: 'Rillaboom' }, { name: 'Charizard-Mega-Y' }] },
-      { pokemon: [{ name: 'Charizard' }, { name: 'Rillaboom' }, { name: 'Sneasler' }] },
-    ];
-    expect(teamCores(teams, 1)).toEqual([{ pokemon: ['Charizard', 'Rillaboom'], percent: 100 }]);
-  });
-});
-

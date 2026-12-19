@@ -19,27 +19,6 @@ export function weightedShares(rows, field, limit = 10) {
   return [...totals].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([name, percent]) => ({ name, percent }));
 }
 
-/**
- * Pares mais frequentes (% de times com os dois): média das duas visões, uso de A × % dos times de A com B. Os
- * parceiros do Smogon só cobrem Pokémon do próprio formato.
- */
-export function topCores(rows, limit = 10) {
-  const names = new Set(rows.map((row) => row.name));
-  const pairs = new Map();
-  for (const row of rows) {
-    for (const [mate, percent] of Object.entries(row.teammates ?? {})) {
-      if (!names.has(mate) || mate === row.name) continue;
-      const key = [row.name, mate].sort().join('|');
-      const values = pairs.get(key) ?? [];
-      values.push(((row.usage_percent ?? 0) * percent) / 100);
-      pairs.set(key, values);
-    }
-  }
-  return [...pairs]
-    .map(([key, values]) => ({ pokemon: key.split('|'), percent: values.reduce((a, b) => a + b, 0) / values.length }))
-    .sort((a, b) => b.percent - a.percent)
-    .slice(0, limit);
-}
 
 /**
  * Nome do Smogon → entrada da grade. Megas novas do Champions (sem forma na PokéAPI) caem na espécie base, para a
@@ -66,16 +45,16 @@ export const megaByStone = (megas) =>
  * lead e a variação contra o snapshot anterior); sem snapshot, vale o uso do Smogon com o win rate mensal do
  * Pikalytics. As Megas, que o Smogon conta à parte, entram na linha da espécie: o uso da espécie é a soma (a cláusula
  * de espécie impede as duas no mesmo time) e cada Mega com uso próprio vira uma sublinha. Sem linhas do Smogon, a
- * marca de Mega vem das builds do Pikalytics que levam a Mega Stone.
+ * marca de Mega vem das builds de torneio (Limitless) que levam a Mega Stone.
  */
-export function usageBoard({ snapshot = [], previous = [], smogonRows = [], winRates = {}, builds = [], stones = new Map() }) {
+export function usageBoard({ snapshot = [], previous = [], smogonRows = [], winRates = {}, builds = [] }) {
   const megasOf = new Map();
   for (const row of smogonRows) {
     if (!isMega(row.name)) continue;
     const base = baseSpecies(row.name);
     megasOf.set(base, [...(megasOf.get(base) ?? []), { name: row.name, usage: row.usage_percent ?? 0 }]);
   }
-  const stoneHolders = new Set(builds.filter((build) => stones.has(build.item)).map((build) => build.pokemon));
+  const stoneHolders = new Set(builds.filter((build) => build.mega).map((build) => build.species));
 
   if (snapshot.length) {
     const before = new Map(previous.map((row) => [row.pokemon, row]));
@@ -126,22 +105,3 @@ export function trends(rows, count = 8) {
     falling: moved.filter((row) => row.delta < 0).sort((a, b) => a.delta - b.delta || a.rank - b.rank).slice(0, count),
   };
 }
-
-/** Pares mais frequentes nos times de torneio: % dos times listados com os dois. As Megas contam pela espécie. */
-export function teamCores(teams, limit = 8) {
-  const counts = new Map();
-  for (const team of teams) {
-    const names = [...new Set(team.pokemon.map((member) => baseSpecies(member.name)))].sort();
-    for (let i = 0; i < names.length; i++) {
-      for (let j = i + 1; j < names.length; j++) {
-        const key = `${names[i]}|${names[j]}`;
-        counts.set(key, (counts.get(key) ?? 0) + 1);
-      }
-    }
-  }
-  return [...counts]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, limit)
-    .map(([key, count]) => ({ pokemon: key.split('|'), percent: (count / teams.length) * 100 }));
-}
-
