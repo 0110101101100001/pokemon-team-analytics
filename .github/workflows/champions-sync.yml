@@ -1,0 +1,57 @@
+name: Sincronização mensal do Pokémon Champions
+
+on:
+  schedule:
+    # Dia 2 às 08:00 UTC, depois da sincronização da Smogon (06:00): o Smogon publica o mês anterior nesse período.
+    - cron: '0 8 2 * *'
+  workflow_dispatch:
+    inputs:
+      month:
+        description: 'Mês (AAAA-MM). Vazio: o mês anterior.'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: champions-sync
+  cancel-in-progress: false
+
+# Roda direto no runner, sem chamar o Render: o plano gratuito dorme e corta requisições longas.
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      MONTH: ${{ inputs.month }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version-file: backend/.python-version
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+
+      - name: Conferir os secrets
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::error::Defina os secrets SUPABASE_URL e SUPABASE_SERVICE_KEY no repositório."
+            exit 1
+          fi
+
+      # Uso do Smogon/Showdown e roster legal do Showdown. Uma falha aqui deixa a execução vermelha.
+      - name: Uso do Smogon
+        run: python -m app.scrapers.update_champions ${MONTH:+"$MONTH"}
+      - name: Roster legal (Showdown)
+        run: python -m app.scrapers.showdown_roster
+
+      # Etapa separada: se só o Pikalytics falhar, o que o Smogon gravou continua valendo (e a execução fica vermelha).
+      - name: Times de torneio e win rate (Pikalytics)
+        if: ${{ !cancelled() }}
+        run: python -m app.scrapers.pikalytics ${MONTH:+"$MONTH"}
