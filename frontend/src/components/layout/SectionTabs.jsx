@@ -26,7 +26,7 @@ function SectionLink({ section, active, compact }) {
 }
 
 /**
- * "Referência": as abas de REFERENCE_GROUP (Times, Calculadora, Liga, Tipos, Roleta e Quadro) em um menu suspenso (padrão de divulgação: botão com
+ * "Referência": as abas de REFERENCE_GROUP (Times, Calculadora, Liga, Champions, Tipos, Roleta e Quadro) em um menu suspenso (padrão de divulgação: botão com
  * aria-expanded e uma lista de links). Esc fecha e devolve o foco ao botão, clique fora fecha, ↑↓ andam pelos links.
  * Com uma das abas do grupo aberta, o botão fica marcado com a tinta dela.
  */

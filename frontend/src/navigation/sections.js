@@ -1,4 +1,4 @@
-import { Backpack, BookOpen, Calculator, Dices, Disc3, Grid3x3, LayoutGrid, Library, Fingerprint, Medal, Swords } from 'lucide-react';
+import { Backpack, BookOpen, Calculator, Dices, Disc3, Grid3x3, LayoutGrid, Library, Fingerprint, Medal, Swords, Trophy } from 'lucide-react';
 import { formatHash, parseHash } from './hashRoute';
 
 // `pigment` é a tinta da seção: pinta a pincelada da aba ativa e a mancha do header.
@@ -11,6 +11,18 @@ export const SECTIONS = [
   { id: 'teamBuilder', path: 'times', label: 'Times', shortLabel: 'Times', icon: Swords, pigment: '#BFA2F2' },
   { id: 'damageCalculator', path: 'calculadora', label: 'Calculadora', shortLabel: 'Calc.', icon: Calculator, pigment: '#8FD6E8' },
   { id: 'trainers', path: 'treinadores', label: 'Liga', shortLabel: 'Liga', icon: Medal, pigment: '#F28FB8' },
+  {
+    id: 'champions',
+    path: 'champions',
+    label: 'Champions',
+    shortLabel: 'Champions',
+    icon: Trophy,
+    pigment: '#E8C46A',
+    title: 'Pokémon Champions',
+    description: 'Meta do Pokémon Champions: ranking de uso, Megas, pares, itens, habilidades e times de torneio por formato.',
+    // A página inicial da conta é validada no banco (user_settings_home_section): o Champions fica fora da lista.
+    homeOption: false,
+  },
   {
     id: 'types',
     path: 'tipos',
@@ -64,7 +76,7 @@ export const REFERENCE_GROUP = {
   id: 'reference',
   label: 'Referência',
   icon: Library,
-  sectionIds: ['teamBuilder', 'damageCalculator', 'trainers', 'types', 'roulette', 'favoritesBoard'],
+  sectionIds: ['teamBuilder', 'damageCalculator', 'trainers', 'champions', 'types', 'roulette', 'favoritesBoard'],
 };
 
 // Caminhos antigos que ainda chegam por links salvos: o endereço é trocado pelo novo (sem entrada no histórico).

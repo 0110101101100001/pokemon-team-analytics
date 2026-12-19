@@ -7,13 +7,14 @@ import {
 } from './layout/HeaderControls';
 import { GAMES } from '../data/games';
 import { TYPE_NAMES, fetchAbilityNames, fetchMoveNames } from '../services/api';
-import { FIXED_FILTERS, GENERATIONS, createFilter, eggGroupLabel, filterKey, filterLabel, formatSlug } from '../utils/filters';
+import { FIXED_FILTERS, GENERATIONS, championsFilter, createFilter, eggGroupLabel, filterKey, filterLabel, formatSlug } from '../utils/filters';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { SORTS } from '../utils/pokedexView';
 import ViewToggle from './layout/ViewToggle';
 import BottomSheet from './layout/BottomSheet';
 import { useTypeNames } from '../i18n/typeLanguage';
 import { usePreferences } from '../preferences/usePreferences';
+import { useChampionsFormats } from '../hooks/useChampionsFormats';
 
 // No celular os selects de filtro dividem a linha em três (6 colunas, 2 cada); do sm em diante, uma coluna cada.
 // Em uma linha só (xl), todos os selects com a mesma largura: os sublinhados ficam do mesmo tamanho.
@@ -459,6 +460,14 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
     [fossilOn, onAddFilter, onRemoveFilter],
   );
 
+  // Roster do formato ativo do Champions (o VGC); sem dados importados o botão não aparece.
+  const championsFormat = useChampionsFormats().formats?.[0] ?? null;
+  const championsActive = activeFilters.find((filter) => filter.type === 'champions');
+  const toggleChampions = useCallback(
+    () => (championsActive ? onRemoveFilter?.(filterKey(championsActive)) : onAddFilter(championsFilter(championsFormat))),
+    [championsActive, championsFormat, onAddFilter, onRemoveFilter],
+  );
+
   const addAbility = useCallback((slug) => onAddFilter(createFilter('ability', slug)), [onAddFilter]);
   const addMove = useCallback((slug) => onAddFilter(createFilter('move', slug)), [onAddFilter]);
 
@@ -486,7 +495,7 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
         </HeaderSelect>
       </div>
 
-      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:mt-2 sm:grid-cols-3 sm:gap-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto_auto_auto]">
+      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:mt-2 sm:grid-cols-3 sm:gap-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto_auto_auto_auto]">
         <HeaderSelect label="Estatísticas de uso na Smogon" value={smogonValue} onChange={handleSmogon} className="">
           <option value="" className={OPTION_CLASS}>Smogon: Todos</option>
           {FIXED_FILTERS.smogon.map(({ value, option }) => (
@@ -518,6 +527,11 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
           { on: buildsOn, toggle: toggleBuilds, label: 'Com build da Smogon' },
           { on: genderOn, toggle: toggleGender, label: 'Diferença de gênero' },
           { on: fossilOn, toggle: toggleFossil, label: 'Fósseis' },
+          ...(championsFormat || championsActive ? [{
+            on: Boolean(championsActive),
+            toggle: toggleChampions,
+            label: championsActive?.label ?? championsFilter(championsFormat).label,
+          }] : []),
         ].map(({ on, toggle, label }) => (
           <button
             key={label}

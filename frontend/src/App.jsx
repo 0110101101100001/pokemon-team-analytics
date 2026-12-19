@@ -59,6 +59,7 @@ const SECTION_LOADERS = {
   damageCalculator: () => import("./sections/DamageCalculatorSection"),
   types: () => import("./sections/TypesSection"),
   roulette: () => import("./sections/RouletteSection"),
+  champions: () => import("./sections/ChampionsSection"),
   favoritesBoard: () => import("./sections/FavoritesBoardSection"),
 };
 const MovesSection = lazy(SECTION_LOADERS.moves);
@@ -69,6 +70,7 @@ const TeamBuilderSection = lazy(SECTION_LOADERS.teamBuilder);
 const DamageCalculatorSection = lazy(SECTION_LOADERS.damageCalculator);
 const TypesSection = lazy(SECTION_LOADERS.types);
 const RouletteSection = lazy(SECTION_LOADERS.roulette);
+const ChampionsSection = lazy(SECTION_LOADERS.champions);
 const FavoritesBoardSection = lazy(SECTION_LOADERS.favoritesBoard);
 const NotFoundSection = lazy(() => import("./sections/NotFoundSection"));
 // O "Sobre" e a ficha (em PokemonSheet) só abrem por ação do usuário: ficam fora do pacote inicial.
@@ -452,6 +454,8 @@ export default function App() {
         return <TypesSection onShowPokemon={showPokemonOfType} />;
       case "roulette":
         return <RouletteSection pokemonList={pokemonList} onSelectPokemon={handleSelect} onShowPokemon={showPokemonOfType} />;
+      case "champions":
+        return <ChampionsSection pokemonList={pokemonList} onSelectPokemon={handleSelect} />;
       case "favoritesBoard":
         return <FavoritesBoardSection pokemonList={pokemonList} userId={userId} />;
       case "teamBuilder":
