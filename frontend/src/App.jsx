@@ -59,7 +59,8 @@ const SECTION_LOADERS = {
   items: () => import("./sections/ItemsSection"),
   trainers: () => import("./sections/TrainersSection"),
   teamBuilder: () => import("./sections/TeamBuilderSection"),
-  damageCalculator: () => import("./sections/DamageCalculatorSection"),
+  // A calculadora só abre com o motor de dano (@smogon/calc, em um pacote à parte) já carregado.
+  damageCalculator: () => import("./sections/DamageCalculatorSection").then((module) => module.loadCalcEngine().then(() => module)),
   types: () => import("./sections/TypesSection"),
   roulette: () => import("./sections/RouletteSection"),
   champions: () => import("./sections/ChampionsSection"),

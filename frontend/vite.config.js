@@ -42,9 +42,21 @@ export default defineConfig({
     // ~4 KB entrariam no limite padrão e, usados em mask e -webkit-mask, apareceriam duas vezes no CSS inicial.
     // Como arquivos, ficam no cache imutável de /assets e o CSS não precisa ser baixado de novo quando só eles mudam.
     assetsInlineLimit: (file) => (file.replace(/\\/g, '/').includes('/src/assets/header/') ? false : undefined),
+    // O motor de dano (@smogon/calc) já fica em um pacote à parte, baixado só pela calculadora; aqui ele só ganha um
+    // nome reconhecível. manualChunks juntaria nele código compartilhado e o faria entrar no carregamento inicial.
+    rollupOptions: {
+      output: {
+        chunkFileNames: (chunk) => (chunk.moduleIds.some((id) => id.includes('/node_modules/@smogon/calc/'))
+          ? 'assets/smogon-calc-[hash].js'
+          : 'assets/[name]-[hash].js'),
+      },
+    },
   },
   define: {
     __DATA_VERSION__: JSON.stringify(hashDirectory(path.resolve(__dirname, 'public/data'))),
+  },
+  test: {
+    setupFiles: ['./src/test/setupCalcEngine.js'],
   },
   server: {
     port: 5173,

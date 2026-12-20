@@ -26,7 +26,11 @@ import { entryForBuild, setFromBuild } from '../utils/builds';
 import { normalizeBattleSet } from '../utils/stats';
 import { preferencesStore } from '../preferences/usePreferences';
 import { PRIMAL_WEATHERS, TERRAIN_ABILITIES, WEATHER_ABILITIES, WEATHER_SUPPRESSORS } from '../data/battleModifiers';
-import { activeItem, airborneBy, battleTypeOf, calcSpeed, calculateDamage, describeKnockout, isCalculable, withWeatherType } from '../utils/damage';
+import { activeItem, airborneBy, battleTypeOf, calcSpeed, describeKnockout, isCalculable, withWeatherType } from '../utils/damage';
+import { calculateDamage } from '../utils/calcEngine';
+
+// App.jsx espera o motor carregar antes de mostrar a calculadora.
+export { loadCalcEngine } from '../utils/calcEngine';
 import { fieldAtTurn, withTimers } from '../utils/durations';
 import { hpRatio } from '../utils/dynamax';
 import { calcStats, withSpread } from '../utils/stats';

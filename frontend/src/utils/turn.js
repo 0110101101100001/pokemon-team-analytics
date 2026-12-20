@@ -1,6 +1,7 @@
 import {
-  activeItem, calcSpeed, calculateDamage, confusionDamage, isDynamaxed, poweredType, residualEffects, sturdyHolds,
+  activeItem, calcSpeed, confusionDamage, isDynamaxed, poweredType, residualEffects, sturdyHolds,
 } from './damage';
+import { calculateDamage } from './calcEngine';
 import { FIELD_TIMED, SIDE_TIMED, countDown, withTimers } from './durations';
 import { baseMaxHp, dynamaxed, hpRatio, withoutDynamax } from './dynamax';
 import { MOLD_BREAKERS } from '../data/battleModifiers';
@@ -175,7 +176,7 @@ export function simulateTurn({
     const to = 1 - from;
     let move = convertNow(chosen[from], state(from), activeField(battle));
     // Pursuit pega quem está saindo com o dobro do poder.
-    if (calledBack) move = { ...move, power: move.power * 2 };
+    if (calledBack) move = { ...move, power: move.power * 2, powerChanged: true };
     if (!move || battle.hp[from] <= 0) return;
     acted[from] = true;
     const moveName = move.name ?? officialMoveName(move.slug);

@@ -148,7 +148,11 @@ function toMove(gen, move, moveType, { crit, power, spread }) {
     overrides,
   };
   const name = moveName(gen, original.slug, moveType);
-  if (name) return new Move(gen, name, options);
+  if (name) {
+    // Poder mudado pela simulação (Pursuit em quem troca) entra por cima do poder dos dados da biblioteca.
+    if (move.powerChanged && power == null) overrides.basePower = move.power;
+    return new Move(gen, name, options);
+  }
   // Golpe que a geração não tem: um golpe genérico com o tipo, a categoria e o poder da calculadora.
   return new Move(gen, 'Tackle', {
     ...options,
