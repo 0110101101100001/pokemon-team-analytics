@@ -7,6 +7,7 @@ from app.services.champions_teams import (
     archetypes_of,
     combos,
     highlights,
+    mega_stats,
     normalize_member,
     rank_top,
     summarize,
@@ -141,6 +142,19 @@ def test_highlights_count_megas_by_form_and_species_by_base():
     result = highlights(top)
     assert result["top_pokemon"] == {"pokemon": "Charizard", "percent": 100.0}
     assert result["top_mega"] == {"pokemon": "Charizard-Mega-Y", "percent": 66.7}
+
+
+def test_mega_share_counts_every_team_with_the_species():
+    teams = [
+        {"pokemon": [member("Charizard", [], item="Charizardite Y")], "wins": 6, "losses": 2},
+        {"pokemon": [member("Charizard", [], item="Charizardite Y")], "wins": 3, "losses": 3},
+        {"pokemon": [member("Charizard", [], item="Charizardite X")], "wins": 1, "losses": 4},
+        {"pokemon": [member("Charizard", [])], "wins": 5, "losses": 1},
+        {"pokemon": [member("Heatran", [])], "wins": 4, "losses": 2},
+    ]
+    y, x = mega_stats(teams)
+    assert (y["form"], y["teams"], y["percent"], y["share"], y["win_rate"]) == ("Charizard-Mega-Y", 2, 40.0, 50.0, 64.3)
+    assert (x["form"], x["share"]) == ("Charizard-Mega-X", 25.0)
 
 
 def test_summary_archetypes_can_sum_past_100_percent():

@@ -5,9 +5,15 @@ API: play.limitlesstcg.com/api (GET /tournaments, /tournaments/{id}/details e /s
 requisições a cada 5 minutos: o cliente segue o header RateLimit, espera quando a cota acaba e nunca passa de uma
 requisição por segundo. Com o secret LIMITLESS_API_KEY, a chave vai no header X-Access-Key.
 
-O Limitless não tem a regulation vigente como formato (os torneios da Reg M-D vêm como CUSTOM ou M-C). Um torneio
-entra no formato ativo quando é de VGC do Champions (M-A/B/C, CUSTOM ou sem formato), é do período da regulation, tem
-16+ jogadores e listas públicas, não cita outra regulation no nome e quase todos os times usam só Pokémon do roster.
+As tabelas usam o ID do Smogon (champions_formats.id) como chave; champions_formats.limitless_format_id diz qual formato
+do Limitless (GET /games) corresponde a ele, e o job preenche a coluna quando o Limitless passa a listar a regulation.
+Enquanto ele não tem a regulation (a Reg M-D ainda não tem), os torneios dela vêm como CUSTOM ou com o formato de uma
+regulation anterior. Um torneio entra em um formato de duplas quando o formato dele no Limitless serve (o mapeado; sem
+mapeamento, qualquer regulation do Champions; CUSTOM e sem formato sempre), é do período da regulation, tem 16+
+jogadores e listas públicas, não cita outra regulation no nome e quase todos os times usam só Pokémon do roster.
+
+Entram o formato de duplas ativo e, até a primeira execução feita depois do fim dele, o último encerrado: a janela de
+28 dias de um formato encerrado termina no fim da regulation.
 
 Cada torneio é gravado assim que chega, do mais antigo ao mais novo: se a execução parar, a próxima continua dali.
 Depois da importação, recalcula o top 200, os arquétipos, os pares, os núcleos e as builds da janela de 28 dias.
@@ -56,8 +62,10 @@ SITE = "https://play.limitlesstcg.com"
 MIN_INTERVAL_S = 1.0
 PAGE_SIZE = 100
 RETRIES = 3
-# Formatos do Limitless que podem ser do Champions. SVx e os outros são do Scarlet & Violet.
-CHAMPIONS_FORMATS = {"M-A", "M-B", "M-C", "CUSTOM", ""}
+# Formatos de VGC do Limitless que são regulations do Champions ("M-C"); SVx e os outros são do Scarlet & Violet.
+_CHAMPIONS_FORMAT = re.compile(r"^M-[A-Z]$")
+# Torneios sem formato próprio: podem ser de qualquer regulation e passam pelo roster e pelo nome.
+GENERIC_FORMATS = {"CUSTOM", ""}
 # Parte mínima dos times de um torneio que só usa Pokémon do roster para ele contar no formato.
 ROSTER_SHARE = 0.9
 # Volta alguns dias antes do último torneio importado: torneios longos terminam depois de começar.
@@ -129,29 +137,80 @@ def other_regulation(name: str, regulation: str) -> bool:
     return bool(_SV_REG.search(name)) and not cited
 
 
-def candidate(tournament: dict, since: datetime, regulation: str) -> bool:
+def candidate(tournament: dict, plan: dict) -> bool:
+    """O torneio pode ser do formato do plano; o roster é conferido depois, com os times."""
+    when = _date(tournament["date"])
     return (
         tournament.get("game") == "VGC"
-        and (tournament.get("format") or "") in CHAMPIONS_FORMATS
+        and (tournament.get("format") or "") in plan["accepted"]
         and (tournament.get("players") or 0) >= MIN_PLAYERS
-        and _date(tournament["date"]) >= since
-        and not other_regulation(tournament.get("name") or "", regulation)
+        and when >= plan["since"]
+        and (plan["until"] is None or when < plan["until"])
+        and not other_regulation(tournament.get("name") or "", plan["format"]["regulation"])
     )
 
 
 def _date(value: str) -> datetime:
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    when = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return when if when.tzinfo else when.replace(tzinfo=timezone.utc)
 
 
-def list_tournaments(client: LimitlessClient, since: datetime, regulation: str) -> List[dict]:
-    """Torneios candidatos desde `since`, do mais novo ao mais antigo (a lista do Limitless vem nessa ordem)."""
+def _day(value: str) -> datetime:
+    return _date(f"{value}T00:00:00+00:00")
+
+
+def list_tournaments(client: LimitlessClient, since: datetime) -> List[dict]:
+    """Torneios de VGC desde `since`, do mais novo ao mais antigo (a lista do Limitless vem nessa ordem)."""
     found, page = [], 1
     while True:
         batch = client.get("/tournaments", {"game": "VGC", "limit": PAGE_SIZE, "page": page})
-        found += [tournament for tournament in batch if candidate(tournament, since, regulation)]
+        found += [tournament for tournament in batch if _date(tournament["date"]) >= since]
         if len(batch) < PAGE_SIZE or _date(batch[-1]["date"]) < since:
             return found
         page += 1
+
+
+def limitless_formats(client: LimitlessClient) -> set:
+    """Regulations do Champions que o Limitless tem como formato de VGC (GET /games): {"M-A", "M-B", "M-C"}."""
+    games = client.get("/games") or []
+    vgc = next((game for game in games if game.get("id") == "VGC"), None) or {}
+    return {key for key in vgc.get("formats") or {} if _CHAMPIONS_FORMAT.match(key)}
+
+
+def map_formats(formats: List[dict], on_limitless: set) -> List[dict]:
+    """Preenche limitless_format_id dos formatos cuja regulation o Limitless já lista (lá o ID é o nome da regulation,
+    "M-C"). Nunca apaga nem troca um mapeamento. Devolve os formatos que mudaram."""
+    changed = []
+    for fmt in formats:
+        if not fmt.get("limitless_format_id") and fmt["regulation"] in on_limitless:
+            fmt["limitless_format_id"] = fmt["regulation"]
+            changed.append(fmt)
+    return changed
+
+
+def accepted_formats(fmt: dict, on_limitless: set) -> set:
+    """Formatos do Limitless que podem trazer torneios do formato: o mapeado; sem mapeamento (o Limitless ainda não tem
+    a regulation), as regulations do Champions que ele tem, porque os organizadores escolhem a mais próxima."""
+    own = {fmt["limitless_format_id"]} if fmt.get("limitless_format_id") else on_limitless
+    return own | GENERIC_FORMATS
+
+
+def format_plan(fmt: dict, stored: List[dict], summary_at: Optional[str], now: datetime,
+                on_limitless: set) -> Optional[dict]:
+    """O que importar de um formato de duplas, ou None quando não há o que fazer. Um formato encerrado entra até a
+    primeira execução feita REFRESH_DAYS depois do fim, quando todos os torneios dele já acabaram."""
+    end = None
+    if not fmt["active"]:
+        if not fmt.get("end_date"):
+            return None
+        end = _day(fmt["end_date"])
+        if summary_at and _date(summary_at) >= end + timedelta(days=REFRESH_DAYS):
+            return None
+    reference = min(now, end) if end else now
+    start = _day(fmt["start_date"]) if fmt.get("start_date") else reference
+    since, known = listing_plan(stored, start, reference)
+    return {"format": fmt, "since": since, "until": end, "known": known, "reference": reference,
+            "accepted": accepted_formats(fmt, on_limitless)}
 
 
 def legal_share(teams: List[List[dict]], roster_ids: set) -> float:
@@ -233,23 +292,24 @@ def listing_plan(stored: List[dict], start: datetime, now: datetime) -> Tuple[da
     return since, {row["id"] for row in final}
 
 
-def import_tournaments(client: LimitlessClient, fmt: dict, since: datetime, known: set, data: ShowdownData,
-                       roster_ids: set, save: Callable[[dict, List[dict]], None],
+def import_tournaments(client: LimitlessClient, plan: dict, listed: List[dict], data: ShowdownData, roster_ids: set,
+                       save: Callable[[dict, List[dict]], None],
                        clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc)) -> Dict[str, int]:
-    """Baixa os torneios do mais antigo ao mais novo e entrega cada um a `save` assim que chega: se a execução parar no
-    meio, o que já foi baixado fica guardado e a próxima continua de onde parou."""
+    """Baixa os torneios do formato do mais antigo ao mais novo e entrega cada um a `save` assim que chega: se a
+    execução parar no meio, o que já foi baixado fica guardado e a próxima continua de onde parou."""
+    fmt = plan["format"]
     counts = {"tournaments": 0, "teams": 0, "skipped": 0}
-    for listed in sorted(list_tournaments(client, since, fmt["regulation"]), key=lambda row: row["date"]):
-        if listed["id"] in known:
+    for row in sorted((row for row in listed if candidate(row, plan)), key=lambda row: row["date"]):
+        if row["id"] in plan["known"]:
             continue
-        details = client.get(f"/tournaments/{listed['id']}/details")
+        details = client.get(f"/tournaments/{row['id']}/details")
         rows = None
         if details.get("decklists"):
-            standings = client.get(f"/tournaments/{listed['id']}/standings")
+            standings = client.get(f"/tournaments/{row['id']}/standings")
             rows = tournament_rows(details, standings, fmt["id"], data, roster_ids, clock().isoformat())
         if not rows:
             counts["skipped"] += 1
-            logger.info("Pulado (sem listas públicas ou fora do roster): %s", listed.get("name"))
+            logger.info("Pulado (sem listas públicas ou fora do roster): %s", row.get("name"))
             continue
         save(*rows)
         counts["tournaments"] += 1
@@ -317,12 +377,13 @@ def _db():
     return supabase
 
 
-def active_format(sb) -> dict:
-    rows = sb.table(FORMATS_TABLE).select("id, regulation, mode, start_date, active").execute().data or []
-    doubles = [row for row in rows if row["mode"] == "doubles" and row["active"]]
-    if not doubles:
+def doubles_formats(sb) -> List[dict]:
+    """Formatos de duplas (o Limitless só tem torneios de VGC), o ativo primeiro e depois a regulation mais nova."""
+    rows = sb.table(FORMATS_TABLE).select("*").execute().data or []
+    doubles = sorted((row for row in rows if row["mode"] == "doubles"), key=lambda row: row["regulation"], reverse=True)
+    if not any(row["active"] for row in doubles):
         raise SyncError("Nenhum formato de duplas ativo em champions_formats.")
-    return max(doubles, key=lambda row: row["regulation"])
+    return sorted(doubles, key=lambda row: not row["active"])
 
 
 def _all(query_factory, page: int = 1000) -> List[dict]:
@@ -358,22 +419,15 @@ def points_source(sb, fmt: dict) -> Tuple[Optional[dict], List[dict]]:
     return None, []
 
 
-def run_sync(client: Optional[LimitlessClient] = None, data: Optional[ShowdownData] = None,
-             dry_run: Optional[str] = None, now: Optional[datetime] = None) -> Dict[str, int]:
-    sb = _db()
-    now = now or datetime.now(timezone.utc)
-    client = client or LimitlessClient()
-    data = data or load_showdown_data()
-    fmt = active_format(sb)
+def sync_format(sb, client: LimitlessClient, data: ShowdownData, plan: dict, stored: List[dict], listed: List[dict],
+                now: datetime, dry_run: bool) -> Tuple[Dict[str, int], dict]:
+    """Importa os torneios novos de um formato e recalcula o resumo, o top e as builds dele. Devolve as contagens e o
+    resultado (o que o ensaio escreve no arquivo)."""
+    fmt = plan["format"]
     roster_ids = {to_id(row["pokemon"]) for row in sb.table(ROSTER_TABLE).select("pokemon").eq("format_id", fmt["id"])
                   .execute().data or []}
     if not roster_ids:
         raise SyncError(f"Sem roster de {fmt['id']}: rode showdown_roster antes.")
-
-    # O ensaio não lê as tabelas dos times: serve também antes de a migration ser aplicada.
-    stored = [] if dry_run else _all(lambda: sb.table(TOURNAMENTS_TABLE).select("*").eq("format_id", fmt["id"]))
-    start = datetime.fromisoformat(f"{fmt['start_date']}T00:00:00+00:00") if fmt.get("start_date") else now
-    since, known = listing_plan(stored, start, now)
     tournaments = {row["id"]: row for row in stored}
     fetched: List[dict] = []
 
@@ -386,7 +440,7 @@ def run_sync(client: Optional[LimitlessClient] = None, data: Optional[ShowdownDa
         for batch in _batches(teams):
             sb.table(TEAMS_TABLE).upsert(batch, on_conflict="tournament_id,player_id").execute()
 
-    counts = import_tournaments(client, fmt, since, known, data, roster_ids, save, clock=lambda: now)
+    counts = import_tournaments(client, plan, listed, data, roster_ids, save, clock=lambda: now)
 
     teams = fetched if dry_run else _all(lambda: sb.table(TEAMS_TABLE).select("*").eq("format_id", fmt["id"]))
     changed = refresh_archetypes(teams)
@@ -394,14 +448,16 @@ def run_sync(client: Optional[LimitlessClient] = None, data: Optional[ShowdownDa
         .order("snapshot_date", desc=True).limit(400).execute().data or []
     latest = snapshot[0]["snapshot_date"] if snapshot else None
     source, stats = points_source(sb, fmt)
+    reference = plan["reference"]
     result = recompute(
-        teams, tournaments, data, now,
+        teams, tournaments, data, reference,
         tier_of=tier_lookup((row for row in snapshot if row["snapshot_date"] == latest), data),
         points_of=points_lookup(stats),
     )
     computed_at = now.isoformat()
     summary = {**result["summary"], "computed_at": computed_at,
-               "window_start": (now - timedelta(days=WINDOW_DAYS)).isoformat()}
+               "window_start": (reference - timedelta(days=WINDOW_DAYS)).isoformat(),
+               "window_end": reference.isoformat()}
     no_source = {"points_format": None, "points_month": None}
     builds = [
         {**build, **(source if build["points"] and source else no_source), "format_id": fmt["id"],
@@ -409,11 +465,7 @@ def run_sync(client: Optional[LimitlessClient] = None, data: Optional[ShowdownDa
         for build in result["builds"]
     ]
 
-    if dry_run:
-        with open(dry_run, "w", encoding="utf-8") as out:
-            json.dump({"tournaments": list(tournaments.values()), "teams": teams, "summary": summary,
-                       "builds": builds}, out, ensure_ascii=False, indent=1, default=str)
-    else:
+    if not dry_run:
         for batch in _batches(changed):
             sb.table(TEAMS_TABLE).upsert(batch, on_conflict="tournament_id,player_id").execute()
         ranked = []
@@ -432,7 +484,49 @@ def run_sync(client: Optional[LimitlessClient] = None, data: Optional[ShowdownDa
 
     counts = {**counts, "archetypes_changed": len(changed), "builds": len(builds), "top": len(result["rank"])}
     logger.info("Limitless %s: %s", fmt["id"], counts)
-    return counts
+    output = {"tournaments": list(tournaments.values()), "teams": teams, "summary": summary, "builds": builds}
+    return counts, output
+
+
+def run_sync(client: Optional[LimitlessClient] = None, data: Optional[ShowdownData] = None,
+             dry_run: Optional[str] = None, now: Optional[datetime] = None) -> Dict[str, Dict[str, int]]:
+    """Importa o formato de duplas ativo e o último encerrado (até fechar a janela dele). Devolve as contagens por
+    formato, pelo ID do Smogon."""
+    sb = _db()
+    now = now or datetime.now(timezone.utc)
+    client = client or LimitlessClient()
+    data = data or load_showdown_data()
+    formats = doubles_formats(sb)
+    on_limitless = limitless_formats(client)
+    for fmt in map_formats(formats, on_limitless):
+        logger.info("%s corresponde ao formato %s do Limitless", fmt["id"], fmt["limitless_format_id"])
+        if not dry_run:
+            sb.table(FORMATS_TABLE).update({"limitless_format_id": fmt["limitless_format_id"]}).eq("id", fmt["id"]) \
+                .execute()
+
+    # O ensaio não lê as tabelas dos times: serve também antes de a migration ser aplicada.
+    summaries = {} if dry_run else {
+        row["format_id"]: row["computed_at"]
+        for row in sb.table(SUMMARY_TABLE).select("format_id, computed_at").execute().data or []
+    }
+    plans = []
+    for fmt in formats:
+        stored = [] if dry_run else _all(
+            lambda fmt=fmt: sb.table(TOURNAMENTS_TABLE).select("*").eq("format_id", fmt["id"]))
+        plan = format_plan(fmt, stored, summaries.get(fmt["id"]), now, on_limitless)
+        if plan:
+            plans.append((plan, stored))
+    # Uma listagem só, desde o começo mais antigo: cada formato fica com os torneios do período dele.
+    listed = list_tournaments(client, min(plan["since"] for plan, _ in plans)) if plans else []
+
+    results, output = {}, {}
+    for plan, stored in plans:
+        format_id = plan["format"]["id"]
+        results[format_id], output[format_id] = sync_format(sb, client, data, plan, stored, listed, now, bool(dry_run))
+    if dry_run:
+        with open(dry_run, "w", encoding="utf-8") as out:
+            json.dump(output, out, ensure_ascii=False, indent=1, default=str)
+    return results
 
 
 if __name__ == "__main__":

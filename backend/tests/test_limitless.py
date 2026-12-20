@@ -12,6 +12,9 @@ FORMAT = {"id": "gen9championsvgc2026regmd", "regulation": "M-D", "mode": "doubl
           "active": True}
 OLD_FORMAT = {"id": "gen9championsvgc2026regmc", "regulation": "M-C", "mode": "doubles", "start_date": "2026-11-01",
               "active": False}
+ENDED_FORMAT = {**OLD_FORMAT, "end_date": "2026-12-01"}
+SINGLES_FORMAT = {"id": "gen9championsbssregmc", "regulation": "M-C", "mode": "singles", "start_date": "2026-11-01",
+                  "active": True}
 ROSTER = ["Charizard", "Incineroar", "Rillaboom", "Whimsicott", "Farigiraf", "Heatran", "Torkoal", "Indeedee-F"]
 
 
@@ -112,10 +115,10 @@ class MemoryDB:
         return Query(self, name)
 
 
-def make_db(smogon_rows=()):
+def make_db(smogon_rows=(), formats=(FORMAT, OLD_FORMAT)):
     return MemoryDB({
-        "champions_formats": [dict(FORMAT), dict(OLD_FORMAT)],
-        "champions_roster": [{"format_id": FORMAT["id"], "pokemon": name} for name in ROSTER],
+        "champions_formats": [dict(fmt) for fmt in formats],
+        "champions_roster": [{"format_id": fmt["id"], "pokemon": name} for fmt in formats for name in ROSTER],
         "champions_usage_snapshots": [
             {"format_id": FORMAT["id"], "pokemon": "Rillaboom", "tier_letter": "S", "snapshot_date": "2026-12-18"},
         ],
@@ -142,12 +145,16 @@ def standings(count, team):
 
 
 class FakeLimitless:
-    def __init__(self, tournaments):
+    def __init__(self, tournaments, regulations=("M-A", "M-B", "M-C")):
         self.tournaments = tournaments  # id → (linha da lista, details, standings)
+        self.regulations = regulations  # formatos do Champions que o /games lista
         self.calls = []
 
     def get(self, path, params=None):
         self.calls.append(path)
+        if path == "/games":
+            formats = {**{key: f"Regulation Set {key}" for key in self.regulations}, "SVI": "Regulation I"}
+            return [{"id": "PTCG", "formats": {"STANDARD": "Standard"}}, {"id": "VGC", "formats": formats}]
         if path == "/tournaments":
             rows = sorted((entry[0] for entry in self.tournaments.values()), key=lambda row: row["date"], reverse=True)
             return rows if params["page"] == 1 else []
@@ -177,13 +184,13 @@ def run(monkeypatch):
 def test_running_twice_creates_no_duplicates_and_refreshes_recent_tournaments(run):
     db = make_db()
     client = FakeLimitless(dict([tournament("old", 10, TEAM_A), tournament("recent", 1, TEAM_B)]))
-    first = run(db, client)
+    first = run(db, client)[FORMAT["id"]]
     assert (first["tournaments"], first["teams"]) == (2, 40)
     teams = len(db.tables["champions_teams"])
     builds = len(db.tables["champions_builds"])
 
     client.calls.clear()
-    second = run(db, client)
+    second = run(db, client)[FORMAT["id"]]
     # O torneio de 10 dias atrás já estava encerrado; o de ontem é baixado de novo, sem duplicar nada.
     assert second["tournaments"] == 1
     assert "/tournaments/old/standings" not in client.calls
@@ -205,6 +212,8 @@ def test_import_ranks_the_top_and_writes_summary_and_builds(run):
     assert ranked[0]["archetypes"] == ["tailwind", "sun"]
     summary = db.tables["champions_team_summary"][0]["payload"]
     assert (summary["teams"], summary["tournaments"]) == (20, 1)
+    assert summary["megas"] == [{"form": "Charizard-Mega-Y", "species": "Charizard", "teams": 20, "percent": 100.0,
+                                 "share": 100.0, "win_rate": 55.7}]  # 78 V e 62 D nos 20 times
     rilla = next(row for row in db.tables["champions_builds"] if row["form"] == "Rillaboom")
     assert rilla["tier"] == "S" and rilla["teams"] == 20
 
@@ -231,7 +240,7 @@ def test_tournaments_without_lists_or_out_of_roster_are_skipped(run):
         tournament("sv", 5, TEAM_A, fmt="SVI"),
         tournament("regc", 5, TEAM_A, name="Copa | Reg M-C"),
     ]))
-    counts = run(db, client)
+    counts = run(db, client)[FORMAT["id"]]
     assert (counts["tournaments"], counts["skipped"]) == (0, 2)
     assert "/tournaments/closed/standings" not in client.calls
     assert not any("small" in call or "/sv/" in call or "regc" in call for call in client.calls)
@@ -242,6 +251,67 @@ def test_missing_roster_stops_the_run(run):
     db.tables["champions_roster"] = []
     with pytest.raises(SyncError, match="Sem roster"):
         run(db, FakeLimitless({}))
+
+
+def test_mapping_comes_from_the_limitless_games_list(run):
+    db = make_db(formats=(FORMAT, OLD_FORMAT, SINGLES_FORMAT))
+    run(db, FakeLimitless({}))
+    mapping = {row["id"]: row.get("limitless_format_id") for row in db.tables["champions_formats"]}
+    # O Limitless tem a M-C, mas ainda não tem a M-D; os formatos de simples não existem lá.
+    assert mapping == {FORMAT["id"]: None, OLD_FORMAT["id"]: "M-C", SINGLES_FORMAT["id"]: None}
+
+
+def test_a_format_on_limitless_only_takes_its_own_and_generic_tournaments(run):
+    db = make_db(formats=({**FORMAT, "limitless_format_id": "M-D"}, OLD_FORMAT))
+    client = FakeLimitless(dict([
+        tournament("md", 5, TEAM_A, fmt="M-D"),
+        tournament("custom", 5, TEAM_A),
+        tournament("mc", 5, TEAM_A, fmt="M-C"),
+    ]), regulations=("M-C", "M-D"))
+    counts = run(db, client)
+    assert counts[FORMAT["id"]]["tournaments"] == 2
+    assert {row["id"] for row in db.tables["champions_tournaments"]} == {"md", "custom"}
+
+
+def test_without_its_own_format_the_regulation_takes_the_previous_ones(run):
+    db = make_db()
+    run(db, FakeLimitless(dict([tournament("mc-tag", 5, TEAM_A, fmt="M-C")])))
+    assert [row["id"] for row in db.tables["champions_tournaments"]] == ["mc-tag"]
+    assert db.tables["champions_tournaments"][0]["format_id"] == FORMAT["id"]
+
+
+def test_the_ended_format_is_imported_once_within_its_own_period(run):
+    db = make_db(formats=(FORMAT, ENDED_FORMAT))
+    client = FakeLimitless(dict([
+        tournament("november", 29, TEAM_A, fmt="M-C"),
+        tournament("december", 9, TEAM_B, fmt="M-C"),
+        tournament("october", 55, TEAM_A, fmt="M-C"),
+    ]))
+    first = run(db, client)
+    assert set(first) == {FORMAT["id"], ENDED_FORMAT["id"]}
+    by_id = {row["id"]: row["format_id"] for row in db.tables["champions_tournaments"]}
+    assert by_id == {"november": ENDED_FORMAT["id"], "december": FORMAT["id"]}
+    summary = next(row for row in db.tables["champions_team_summary"] if row["format_id"] == ENDED_FORMAT["id"])
+    # A janela de um formato encerrado termina no fim da regulation, não hoje.
+    assert summary["payload"]["window_end"] == "2026-12-01T00:00:00+00:00"
+    assert summary["payload"]["teams"] == 20
+
+    client.calls.clear()
+    second = run(db, client)
+    # Encerrado e já importado depois do fim: o formato não entra mais.
+    assert set(second) == {FORMAT["id"]}
+    assert "/tournaments/november/details" not in client.calls
+
+
+def test_plan_of_an_ended_format():
+    ended = {**ENDED_FORMAT, "limitless_format_id": "M-C"}
+    plan = limitless.format_plan(ended, [], None, NOW, {"M-C"})
+    assert plan["since"] == datetime(2026, 11, 3, tzinfo=timezone.utc)
+    assert plan["until"] == plan["reference"] == datetime(2026, 12, 1, tzinfo=timezone.utc)
+    assert plan["accepted"] == {"M-C", "CUSTOM", ""}
+    assert limitless.format_plan(ended, [], "2026-12-02T00:00:00+00:00", NOW, {"M-C"}) is not None
+    assert limitless.format_plan(ended, [], "2026-12-05T00:00:00+00:00", NOW, {"M-C"}) is None
+    assert limitless.format_plan(OLD_FORMAT, [], None, NOW, {"M-C"}) is None  # encerrado sem data de fim
 
 
 @pytest.mark.parametrize("name, cited", [

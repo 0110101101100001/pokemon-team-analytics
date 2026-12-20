@@ -163,6 +163,37 @@ def highlights(top: List[dict]) -> dict:
     return {"top_pokemon": pick(species), "top_mega": pick(megas)}
 
 
+def mega_stats(teams: List[dict]) -> List[dict]:
+    """Cada Mega nos times do período, da mais usada para a menos: times com ela, % de todos os times, % dos times que
+    levam o Pokémon em qualquer forma (`share`) e o win rate (V ÷ (V + D)) desses times. `species` é o Pokémon antes
+    de megaevoluir, como nos membros ("Floette-Eternal")."""
+    total = len(teams) or 1
+    counts: Counter = Counter()
+    wins: Counter = Counter()
+    games: Counter = Counter()
+    with_species: Counter = Counter()
+    species: Dict[str, str] = {}
+    for team in teams:
+        with_species.update({m["species"] for m in team["pokemon"]})
+        for member in {m["form"]: m for m in team["pokemon"] if m["mega"]}.values():
+            form = member["form"]
+            counts[form] += 1
+            wins[form] += team["wins"] or 0
+            games[form] += (team["wins"] or 0) + (team["losses"] or 0)
+            species.setdefault(form, member["species"])
+    return [
+        {
+            "form": form,
+            "species": species[form],
+            "teams": count,
+            "percent": round(count / total * 100, 1),
+            "share": round(count / with_species[species[form]] * 100, 1),
+            "win_rate": round(wins[form] / games[form] * 100, 1) if games[form] else None,
+        }
+        for form, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+    ]
+
+
 def archetype_stats(top: List[dict], rules: Dict[str, dict] = ARCHETYPES) -> List[dict]:
     """Por arquétipo: % dos top times, número de times e o time de exemplo (o de melhor score). A soma passa de 100%."""
     total = len(top) or 1
@@ -183,7 +214,7 @@ def archetype_stats(top: List[dict], rules: Dict[str, dict] = ARCHETYPES) -> Lis
 
 
 def summarize(teams: List[dict], tournaments: Dict[str, dict], now: datetime) -> dict:
-    """Resumo da aba Times: top times (ordem e score), arquétipos, pares, núcleos e destaques."""
+    """Resumo da aba Times: top times (ordem e score), arquétipos, pares, núcleos, destaques e o uso de cada Mega."""
     period = window_teams(teams, tournaments, now)
     top = rank_top(period)
     return {
@@ -195,6 +226,7 @@ def summarize(teams: List[dict], tournaments: Dict[str, dict], now: datetime) ->
         "pairs": combos(period, 2, PAIRS),
         "cores": combos(period, 3, CORES),
         "highlights": highlights(top),
+        "megas": mega_stats(period),
         "teams": len(period),
         "top_size": len(top),
         "tournaments": len({team["tournament_id"] for team in period}),
