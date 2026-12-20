@@ -12,7 +12,7 @@ import { readSketchState, restoreCards, writeSketchState } from '../../utils/ske
 import { toStoredTeam } from '../../utils/savedTeams';
 import { nextTask } from './sketch/shared';
 import { browserStorage, readStored } from '../../utils/browserStorage';
-import { planSketch, sketchContext } from '../../utils/sketchPlan';
+import { sketchContext, sketchVariations, warmSketch } from '../../utils/sketchPlan';
 import { DEFAULT_TIER, isSinglesTier, tierLabelOf } from '../../utils/tiers';
 
 const TIER_STORAGE_KEY = 'smearglepedia:sketch-tier';
@@ -90,6 +90,8 @@ function SketchPanel({ team, pool, session, onLoadTeam }) {
       const ctx = sketchContext(planInputOf(saved.result.plan, sources));
       setCards(restoreCards(saved.cards, ctx));
       setResult({ status: 'done', ctx, ms: saved.result.ms, plan: saved.result.plan, teamKey: saved.result.teamKey });
+      // Trocar, corrigir e regenerar medem a pool inteira: os duelos dela saem em segundo plano, em lotes.
+      warmSketch(ctx, nextTask);
     } catch (error) {
       console.warn('Esboço guardado inválido:', error);
     }
@@ -107,12 +109,13 @@ function SketchPanel({ team, pool, session, onLoadTeam }) {
     setReseedNotice(null);
     pendingRestore.current = null;
     setResult({ status: 'running' });
-    // Um quadro para o loader aparecer antes do cálculo, que roda na thread principal (~100–200 ms).
-    requestAnimationFrame(() => setTimeout(() => {
+    // Um quadro para o loader aparecer. Os duelos da pool saem em lotes, sem travar a página (a primeira vez em cada
+    // tier e clima); a busca, que só lê o cache, roda depois na thread principal.
+    requestAnimationFrame(() => setTimeout(async () => {
       const started = performance.now();
-      const planInput = planInputOf(plan, sources);
-      const variations = planSketch({ seed: team, ...planInput });
-      const ctx = sketchContext(planInput);
+      const ctx = sketchContext(planInputOf(plan, sources));
+      await warmSketch(ctx, nextTask);
+      const variations = sketchVariations(ctx, team);
       setCards(variations.map((variation) => createCardState(variation, ctx)));
       setResult({ status: 'done', ctx, ms: Math.round(performance.now() - started), plan, teamKey: teamKey(team) });
     }, 0));

@@ -1,8 +1,7 @@
 import { archetypeFit } from './archetypes';
 import { gauntletMember, runGauntlet } from './gauntlet';
-import {
-  MAX_SHARED, describeTeam, diversitySpecies, excludedByStyle, fitsTypeRule, sketchTeams, teamObjective,
-} from './sketch';
+import { describeTeam, diversitySpecies, excludedByStyle, fitsTypeRule } from './sketch';
+import { teamObjective } from './sketchObjective';
 import { coveredRoles } from './teamRoles';
 import { TEAM_SIZE, rankCandidates, speciesOf } from './teamScore';
 import { formatSlug } from './filters';
@@ -94,23 +93,29 @@ export function swapError(members, slotIndex, entry, ctx) {
 }
 
 /**
- * As melhores trocas para um slot, avaliadas com o teste do meta e o encaixe: os `pool` primeiros de rankCandidates
- * para o time sem o slot, dentro das regras do plano, ordenados pelo ganho no objetivo. Slot travado → [].
- * `before` (opcional) evita reavaliar o time atual; `include` (nomes de entrada) entra na avaliação mesmo fora
- * dos `pool` primeiros, se respeitar as regras.
+ * As melhores trocas para um slot, dentro das regras do plano, ordenadas pelo ganho no objetivo. Toda a pool do tier
+ * é medida pelo objetivo dos perfis (ver createObjective); só as `pool` melhores ganham a avaliação completa que o
+ * painel mostra. Slot travado → []. `before` (opcional) evita reavaliar o time atual; `include` (nomes de entrada)
+ * entra na avaliação completa mesmo fora das `pool` melhores, se respeitar as regras.
  */
 export function swapOptions(members, slotIndex, ctx, { limit = 5, pool = 15, before = evaluateTeam(members, ctx), include = [] } = {}) {
   if (members[slotIndex]?.locked) return [];
-  const rest = teamOf(members.filter((_, index) => index !== slotIndex));
+  const rest = members.filter((_, index) => index !== slotIndex);
   const allowed = ctx.tierPool.filter((candidate) => !swapError(members, slotIndex, candidate, ctx)
     && speciesOf(candidate) !== speciesOf(members[slotIndex].pokemon)
     && !excludedByStyle(candidate, ctx.archetype, ctx.meta));
 
-  const ranked = rankCandidates(rest, allowed, { limit: allowed.length, meta: ctx.meta });
+  const { objective } = ctx;
+  const restProfiles = rest.map((member) => objective.profileOf({ ...member.pokemon, set: member.set }));
   const wanted = new Set(include);
-  return ranked
-    .filter((candidate, index) => index < pool || wanted.has(candidate.pokemon.name))
-    .map((candidate) => optionFor(members, slotIndex, candidate.pokemon, candidate.reasons, before, ctx))
+  return allowed
+    .map((candidate) => ({ candidate, score: objective.score([...restProfiles, objective.profileOf(candidate)]) }))
+    .sort((a, b) => b.score - a.score)
+    .filter(({ candidate }, index) => index < pool || wanted.has(candidate.name))
+    .map(({ candidate }) => {
+      const [ranked] = rankCandidates(teamOf(rest), [candidate], { limit: 1, meta: ctx.meta });
+      return optionFor(members, slotIndex, candidate, ranked?.reasons, before, ctx);
+    })
     .sort((a, b) => b.delta.objective - a.delta.objective)
     .slice(0, limit);
 }
@@ -135,8 +140,8 @@ const targetAfter = (option, target) => option.evaluation.gauntlet.threats.find(
 const resolves = (option, target) => STATUS_RANK[targetAfter(option, target)?.status] >= STATUS_RANK.ok;
 
 /**
- * Quem a Smogon lista como check do alvo e está na pool do tier: entram na busca da correção mesmo fora dos
- * primeiros do ranking (o ranking olha a sinergia com o time, não quem segura uma ameaça específica).
+ * Quem a Smogon lista como check do alvo e está na pool do tier: entram na busca da correção mesmo fora das melhores
+ * trocas pelo objetivo (o objetivo olha o time inteiro, não quem segura uma ameaça específica).
  */
 export function checksOf(target, ctx) {
   const checkedBy = ctx.meta.stats.get(target.name)?.checkedBy ?? new Map();
@@ -190,7 +195,7 @@ export function pickFix(target, candidates, members) {
 
 /**
  * Procura a troca que resolve a ameaça de maior uso sem resposta (ou fraca), sem baixar a nota do teste do meta.
- * Em cada slot livre avalia os `pool` primeiros do ranking e os checks do alvo listados pela Smogon.
+ * Em cada slot livre avalia as `pool` melhores trocas pelo objetivo e os checks do alvo listados pela Smogon.
  * Devolve { target, option, slotIndex } ou { target, reason }. Membros travados nunca saem.
  */
 export function fixWorstThreat(members, ctx, { pool = 25 } = {}) {
@@ -206,35 +211,25 @@ export function fixWorstThreat(members, ctx, { pool = 25 } = {}) {
 const compositionKey = (team) => team.map(speciesOf).sort().join('|');
 
 /**
- * Nova composição para o card mantendo os travados no lugar: 1 variação diferente da atual que divide no máximo
- * 2 Pokémon com cada um dos outros cards (fora dos fixos deste card e do setter de clima). null se não houver.
+ * Nova composição para o card mantendo os travados no lugar: o melhor time que divide no máximo 2 Pokémon com o card
+ * atual e com cada um dos outros cards (fora dos fixos deste card e do setter de clima), como as variações entre si.
+ * Em um tier estreito demais para isso, o melhor time diferente do atual que respeita os outros cards. null se não
+ * houver.
  */
 export function regenerateCard(members, otherCards, ctx) {
   const locked = members.filter((member) => member.locked);
-  // Sem nenhum fixo a busca recomeça do zero (pelos mais usados do tier).
+  // Sem nenhum fixo a busca recomeça do zero.
   if (locked.length >= TEAM_SIZE) return null;
 
   const seed = locked.map((member) => ({ ...member.pokemon, set: member.set }));
-  const current = compositionKey(teamOf(members));
   const fixedSpecies = new Set(locked.map((member) => speciesOf(member.pokemon)));
-  const others = otherCards.map((card) =>
-    diversitySpecies(card.members.map((member) => member.pokemon), ctx.archetype, ctx.meta).filter((species) => !fixedSpecies.has(species)));
+  const picksOf = (cardMembers) => diversitySpecies(cardMembers.map((member) => member.pokemon), ctx.archetype, ctx.meta)
+    .filter((species) => !fixedSpecies.has(species));
+  const others = otherCards.map((card) => picksOf(card.members));
+  const exclude = [compositionKey(teamOf(members))];
 
-  const variations = sketchTeams(seed, ctx.pool, ctx.meta, {
-    archetype: ctx.archetype,
-    banned: [...ctx.constraints.banned],
-    maxPerType: ctx.constraints.maxPerType,
-    minUsage: ctx.constraints.minUsage,
-    rate: ctx.rate,
-    variants: 12,
-  });
-
-  const choice = variations.find((variation) => {
-    const team = variation.members.map((member) => member.pokemon);
-    if (compositionKey(team) === current) return false;
-    const picks = diversitySpecies(variation.members.filter((member) => !member.fromSeed).map((member) => member.pokemon), ctx.archetype, ctx.meta);
-    return others.every((other) => picks.filter((species) => other.includes(species)).length <= MAX_SHARED);
-  });
+  const search = (avoid) => ctx.sketch(seed, { variants: 1, avoid, exclude })[0];
+  const choice = search([picksOf(members), ...others]) ?? search(others);
   if (!choice) return null;
 
   // Os travados ficam nos mesmos slots; os novos ocupam os outros, na ordem da busca.
@@ -266,14 +261,7 @@ export function reseedMembers(members, seed, ctx) {
   const partial = [...seedMembers, ...kept];
   if (partial.length === TEAM_SIZE) return partial;
 
-  const [choice] = sketchTeams(partial.map((member) => ({ ...member.pokemon, set: member.set })), ctx.pool, ctx.meta, {
-    archetype: ctx.archetype,
-    banned: [...ctx.constraints.banned],
-    maxPerType: ctx.constraints.maxPerType,
-    minUsage: ctx.constraints.minUsage,
-    rate: ctx.rate,
-    variants: 1,
-  });
+  const [choice] = ctx.sketch(partial.map((member) => ({ ...member.pokemon, set: member.set })), { variants: 1 });
   if (!choice) return null;
   const team = choice.members.map((member) => member.pokemon);
   const added = choice.members.filter((member) => !member.fromSeed).map(({ pokemon, reasons }) => (

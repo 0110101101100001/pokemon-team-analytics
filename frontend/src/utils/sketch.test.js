@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { archetypeByKey } from './archetypes';
+import allSets from '../data/gen9.json';
+import { OU_POOL, OU_ROWS } from './__fixtures__/ouMeta';
+import { archetypeByKey, archetypeFit } from './archetypes';
 import { buildMeta } from './metaScore';
-import { MAX_SHARED, diversitySpecies, sketchTeams } from './sketch';
-import { META, POOL, battleData, byName } from './sketchFixtures';
+import { MAX_SHARED, diversitySpecies, excludedByStyle, sketchTeams } from './sketch';
+import { META, POOL, ROWS, battleData, byName } from './sketchFixtures';
+import { teamObjective } from './sketchObjective';
+import { sketchContext } from './sketchPlan';
 import { attachRoles } from './teamRoles';
 import { TEAM_SIZE, speciesOf } from './teamScore';
 
@@ -96,24 +100,24 @@ describe('sketchTeams', () => {
     expect(slowest).toBeLessThan(fastest);
   });
 
-  it('ordena pela nota de `rate` quando há teste do meta', () => {
+  it('a nota de cada time vem de `rate` e a ordem é a do objetivo', () => {
     const rate = (team) => ({ score: team.some((member) => member.name === 'corviknight') ? 90 : 40, threats: [] });
     const result = sketchTeams(SEED, POOL, META, { rate });
-    const scores = result.map((variation) => variation.gauntlet.score);
-    expect(scores).toEqual([...scores].sort((a, b) => b - a));
+    expect(result.length).toBeGreaterThan(1);
+    for (const variation of result) {
+      expect(variation.gauntlet.score).toBe(namesOf(variation).includes('corviknight') ? 90 : 40);
+    }
+    const objectives = result.map((variation) => teamObjective(variation.gauntlet, variation.fit));
+    expect(objectives).toEqual([...objectives].sort((a, b) => b - a));
   });
 
-  it('com o rascunho vazio, começa do zero por um dos 12 mais usados do tier', () => {
+  it('com o rascunho vazio, monta times inteiros do zero', () => {
     const result = sketchTeams([], POOL, META);
     expect(result.length).toBeGreaterThan(0);
-    const usageOf = (entry) => META.stats.get(META.names.get(entry.name))?.usage ?? 0;
-    const openers = new Set([...POOL].filter((entry) => usageOf(entry) >= 1)
-      .sort((a, b) => usageOf(b) - usageOf(a)).slice(0, 12).map((entry) => entry.name));
     for (const variation of result) {
       expect(variation.members).toHaveLength(TEAM_SIZE);
       expect(variation.members.every((member) => !member.fromSeed)).toBe(true);
       expect(new Set(variation.members.map((member) => speciesOf(member.pokemon))).size).toBe(TEAM_SIZE);
-      expect(openers.has(variation.members[0].pokemon.name)).toBe(true);
     }
   });
 
@@ -123,5 +127,73 @@ describe('sketchTeams', () => {
     expect(sketchTeams(SEED, POOL, attachRoles(buildMeta([], POOL), POOL, battleData))).toEqual([]);
     // Stall pede Cleric, e ninguém neste meta tem Heal Bell, Aromatherapy ou Wish.
     expect(sketchTeams(SEED, POOL, META, { archetype: archetypeByKey('stall') })).toEqual([]);
+  });
+});
+
+// Maior ganho de objetivo entre todas as trocas de um Pokémon que a busca poderia fazer (fora do rascunho, dentro do
+// tier e das regras do estilo, sem perder função obrigatória). ≤ 0 quer dizer que nenhuma troca melhora o time.
+function bestSwapGain(ctx, team, seedSize) {
+  const objectiveOf = (members) => teamObjective(ctx.rate(members), archetypeFit(members, ctx.archetype, ctx.meta));
+  const current = objectiveOf(team);
+  let best = -Infinity;
+  for (let slot = seedSize; slot < team.length; slot += 1) {
+    const rest = team.filter((_, index) => index !== slot);
+    for (const candidate of ctx.tierPool) {
+      if (rest.some((pokemon) => speciesOf(pokemon) === speciesOf(candidate)) || speciesOf(candidate) === speciesOf(team[slot])) continue;
+      if (excludedByStyle(candidate, ctx.archetype, ctx.meta)) continue;
+      const next = team.map((pokemon, index) => (index === slot ? candidate : pokemon));
+      if (archetypeFit(next, ctx.archetype, ctx.meta).missing.some((role) => ctx.archetype.required.includes(role))) continue;
+      best = Math.max(best, objectiveOf(next) - current);
+    }
+  }
+  return best;
+}
+
+const teamOf = (variation) => variation.members.map((member) => member.pokemon);
+const keyOf = (team) => team.map(speciesOf).sort().join('|');
+
+describe('sketchTeams com o teste do meta', () => {
+  const ctx = sketchContext({ pool: POOL, meta: buildMeta(ROWS, POOL), battleData, allSets, tier: 'gen9ou', archetypeKey: 'balance' });
+  const picksOf = (variation) => diversitySpecies(variation.members.filter((member) => !member.fromSeed), ctx.archetype, ctx.meta);
+
+  it('as variações saem do maior objetivo para o menor, com o teste do meta completo de cada time', () => {
+    const variations = ctx.sketch(SEED);
+    expect(variations.length).toBeGreaterThan(1);
+    const objectives = variations.map((variation) => teamObjective(variation.gauntlet, variation.fit));
+    expect(objectives).toEqual([...objectives].sort((a, b) => b - a));
+    for (const variation of variations) {
+      expect(variation.gauntlet).toEqual(ctx.rate(teamOf(variation)));
+      expect(variation.gauntlet.threats).toHaveLength(ctx.gauntlet.threats.length);
+    }
+  });
+
+  it('`exclude` tira uma composição e `avoid` limita os Pokémon em comum', () => {
+    const [best] = ctx.sketch(SEED, { variants: 1 });
+    const [other] = ctx.sketch(SEED, { variants: 1, exclude: [keyOf(teamOf(best))] });
+    expect(keyOf(teamOf(other))).not.toBe(keyOf(teamOf(best)));
+    const [apart] = ctx.sketch(SEED, { variants: 1, avoid: [picksOf(best)] });
+    expect(picksOf(apart).filter((species) => picksOf(best).includes(species)).length).toBeLessThanOrEqual(MAX_SHARED);
+  });
+});
+
+// Com os 34 mais usados do OU real, uma busca gulosa (um time por vez, sem trocas) entrega times que melhoram
+// com uma troca; a busca do esboço não.
+describe('sketchTeams no meta real do OU', () => {
+  const meta = buildMeta(OU_ROWS, OU_POOL);
+  const contextFor = (archetypeKey) => sketchContext({ pool: OU_POOL, meta, battleData, allSets, tier: 'gen9ou', archetypeKey });
+
+  it.each(['free', 'hyperOffense', 'balance', 'stall', 'sun'])('em %s, o melhor time do zero não melhora com nenhuma troca de um Pokémon', (key) => {
+    const ctx = contextFor(key);
+    const [best] = ctx.sketch([], { variants: 1 });
+    expect(best).toBeDefined();
+    expect(bestSwapGain(ctx, teamOf(best), 0)).toBeLessThanOrEqual(1e-9);
+  });
+
+  it('com rascunho, o rascunho fica e o resto também não melhora com uma troca', () => {
+    const ctx = contextFor('free');
+    const seed = [OU_POOL.find((pokemon) => pokemon.name === 'kingambit')];
+    const [best] = ctx.sketch(seed, { variants: 1 });
+    expect(best.members[0]).toMatchObject({ pokemon: seed[0], fromSeed: true });
+    expect(bestSwapGain(ctx, teamOf(best), seed.length)).toBeLessThanOrEqual(1e-9);
   });
 });

@@ -64,3 +64,20 @@ export const ROWS = [
 
 export const META = attachRoles(buildMeta(ROWS, POOL), POOL, battleData);
 export { battleData };
+
+/** `count` times de 1 a 6 membros sem repetição, sorteados da mesma forma a cada execução (a semente fixa a sequência). */
+export function sampleTeams(entries, count, seed = 1) {
+  let state = seed;
+  const random = () => {
+    state = (state * 1103515245 + 12345) % 2147483648;
+    return state / 2147483648;
+  };
+  return Array.from({ length: count }, (_, index) => {
+    const shuffled = [...entries];
+    for (let i = shuffled.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled.slice(0, 1 + (index % 6));
+  });
+}

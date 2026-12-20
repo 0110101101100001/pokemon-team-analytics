@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import allSets from '../data/gen9.json';
 import battleData from '../data/battle-data.json';
-import pokedexIndex from '../data/pokedex-index.json';
-import ouFixture from './__fixtures__/gen9ou-2026-10.json';
+import { OU_POOL, OU_ROWS } from './__fixtures__/ouMeta';
 import { baseStatsOf, moveSummaryOf } from './battleData';
 import {
-  classifyMatchup, combatantOf, gauntletMember, prepareGauntlet, redundancyValue, runGauntlet, statusOf, stealthRockChip,
+  answerProfile, classifyMatchup, combatantOf, gauntletMember, prepareGauntlet, redundancyValue, runGauntlet,
+  scoreProfiles, statusOf, stealthRockChip,
 } from './gauntlet';
 import { buildMeta } from './metaScore';
-import { buildPokedexEntries } from './pokedex';
+import { sampleTeams } from './sketchFixtures';
 import { probableSet } from './sketchSets';
 import { createBattleSet } from './stats';
 import { attachRoles } from './teamRoles';
@@ -156,14 +156,8 @@ describe('runGauntlet', () => {
 });
 
 describe('sanidade com o meta real do OU', () => {
-  const resources = (entries, resource) => entries.map(([id, name]) => ({ name, url: `https://pokeapi.co/api/v2/${resource}/${id}/` }));
-  const typeIndex = new Map(Object.entries(pokedexIndex.types).map(([id, types]) => [Number(id), types]));
-  const pool = buildPokedexEntries({
-    pokemon: resources(pokedexIndex.pokemon, 'pokemon'),
-    species: resources(pokedexIndex.species, 'pokemon-species'),
-    typeIndex,
-  });
-  const meta = attachRoles(buildMeta(ouFixture.rows, pool), pool, battleData);
+  const pool = OU_POOL;
+  const meta = attachRoles(buildMeta(OU_ROWS, pool), pool, battleData);
   const byName = (name) => pool.find((pokemon) => pokemon.name === name);
   const teamOf = (names) => names.map((name) => {
     const pokemon = byName(name);
@@ -175,6 +169,18 @@ describe('sanidade com o meta real do OU', () => {
     const gauntlet = prepareGauntlet({ meta, pool, allSets, battleData, tierKey: 'ou' });
     const result = runGauntlet(gauntlet, teamOf(['magikarp', 'caterpie', 'weedle', 'wurmple', 'kricketot', 'feebas']));
     expect(result.score).toBeLessThan(15);
+  });
+
+  it('scoreProfiles dá a mesma nota de runGauntlet em qualquer time, com e sem clima', () => {
+    const inTier = pool.filter((pokemon) => meta.names.has(pokemon.name)).map((pokemon) => pokemon.name);
+    for (const weather of ['', 'sun']) {
+      const gauntlet = prepareGauntlet({ meta, pool, allSets, battleData, tierKey: 'ou', weather });
+      for (const names of sampleTeams(inTier, 36, 3)) {
+        const members = teamOf(names);
+        const profiles = members.map((teamMember) => answerProfile(gauntlet, teamMember));
+        expect(scoreProfiles(gauntlet, profiles)).toBe(runGauntlet(gauntlet, members).score);
+      }
+    }
   });
 
   it('o time do problema (sol) fica abaixo de 90', () => {

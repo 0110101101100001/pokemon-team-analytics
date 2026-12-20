@@ -141,10 +141,24 @@ describe('regenerateCard', () => {
     expect([...names(next)].sort()).not.toEqual([...names(members)].sort());
     const fixed = new Set(members.slice(0, 2).map((member) => speciesOf(member.pokemon)));
     const picks = diversitySpecies(next.filter((member) => !member.locked).map((member) => member.pokemon), ctx.archetype, ctx.meta);
-    for (const other of cards.slice(1)) {
+    for (const other of [{ members }, ...cards.slice(1)]) {
       const theirs = diversitySpecies(other.members.map((member) => member.pokemon), ctx.archetype, ctx.meta).filter((s) => !fixed.has(s));
       expect(picks.filter((species) => theirs.includes(species)).length).toBeLessThanOrEqual(2);
     }
+  });
+
+  it('em um tier estreito demais para uma variação de verdade, devolve a melhor composição diferente', () => {
+    const { members } = cards[0];
+    const current = new Set(names(members));
+    const outside = ctx.tierPool.map((pokemon) => pokemon.name).filter((name) => !current.has(name)).slice(0, 2);
+    const narrow = sketchContext(plan({
+      banned: ctx.tierPool.map((pokemon) => pokemon.name).filter((name) => !current.has(name) && !outside.includes(name)),
+    }));
+    const next = regenerateCard(members, [], narrow);
+    expect(next).not.toBeNull();
+    expect(next[0]).toEqual(members[0]);
+    expect([...names(next)].sort()).not.toEqual([...names(members)].sort());
+    expect(names(next).every((name) => current.has(name) || outside.includes(name))).toBe(true);
   });
 
   it('devolve null quando é impossível', () => {
@@ -155,12 +169,12 @@ describe('regenerateCard', () => {
 });
 
 describe('regenerateCard sem fixos', () => {
-  it('recomeça do zero e devolve 6 membros diferentes da composição atual', () => {
+  it('recomeça do zero e devolve 6 membros, no máximo 2 em comum com a composição atual', () => {
     const { members } = unlocked(cards[0]);
     const next = regenerateCard(members, [], ctx);
     expect(next).toHaveLength(6);
     expect(new Set(next.map((member) => speciesOf(member.pokemon))).size).toBe(6);
-    expect([...names(next)].sort()).not.toEqual([...names(members)].sort());
+    expect(names(next).filter((name) => names(members).includes(name)).length).toBeLessThanOrEqual(2);
   });
 });
 

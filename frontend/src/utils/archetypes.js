@@ -257,3 +257,93 @@ export function archetypeFit(team, archetype, meta) {
     abusers: abusers.map((member) => member.name),
   };
 }
+
+const countMatching = (members, mask) => members.reduce((count, member) => count + (member.mask & mask ? 1 : 0), 0);
+const missingCount = (members, mask) => {
+  let uncovered = mask;
+  for (const member of members) uncovered &= ~member.mask;
+  let count = 0;
+  for (; uncovered; uncovered &= uncovered - 1) count += 1;
+  return count;
+};
+
+/**
+ * O encaixe de archetypeFit para a busca do esboço, sem notas nem rótulos: `traitsOf(member)` resume um Pokémon
+ * uma vez ({ mask, speed, abuser, hindered, penalized, tooFast }, com as funções do estilo em bits) e
+ * `score(members)` dá a mesma nota de archetypeFit para qualquer lista de objetos com esses campos.
+ * `missingRequired(members)` conta as funções obrigatórias que faltam.
+ */
+export function createFitScorer(archetype, meta) {
+  const checklist = checklistOf(archetype);
+  const watched = [...new Set([
+    ...checklist, ...(archetype.desired ?? []).flatMap((rule) => rule.roles), ...Object.keys(archetype.excess ?? {}),
+  ])];
+  const bits = new Map(watched.map((role, index) => [role, 1 << index]));
+  const maskOf = (roles) => [...roles].reduce((mask, role) => mask | (bits.get(role) ?? 0), 0);
+  const checklistMask = maskOf(checklist);
+  const requiredMask = maskOf(archetype.required);
+  const desired = (archetype.desired ?? []).map(({ roles, min }) => ({ mask: maskOf(roles), min }));
+  const excess = Object.entries(archetype.excess ?? {}).map(([role, max]) => ({ mask: maskOf([role]), max }));
+  const { weather, speed: speedRange } = archetype;
+  const setter = weather && `weather:${weather}`;
+
+  function traitsOf(member) {
+    const roles = meta.roles?.get(member.name) ?? new Set();
+    const speed = meta.baseStats?.get(member.name)?.spe ?? null;
+    return {
+      mask: maskOf(roles),
+      speed,
+      abuser: Boolean(weather) && !roles.has(setter) && isWeatherAbuser(member, weather, meta),
+      hindered: Boolean(weather) && isWeatherHindered(member, weather, meta),
+      penalized: Boolean(archetype.penalize?.some((role) => roles.has(role))),
+      tooFast: archetype.fastAbove != null && speed > archetype.fastAbove,
+    };
+  }
+
+  // Mesmas partes, pesos e ordem das somas de archetypeFit.
+  function score(members) {
+    let weighted = WEIGHTS.checklist * (checklist.length ? 1 - missingCount(members, checklistMask) / checklist.length : 1);
+    let weights = WEIGHTS.checklist;
+    if (desired.length) {
+      let total = 0;
+      for (const { mask, min } of desired) total += desiredCurve(countMatching(members, mask), min);
+      weighted += WEIGHTS.desired * (total / desired.length);
+      weights += WEIGHTS.desired;
+    }
+    if (speedRange) {
+      let total = 0;
+      let known = 0;
+      for (const member of members) {
+        if (member.speed != null) { total += member.speed; known += 1; }
+      }
+      if (known) {
+        const average = total / known;
+        const { min = -Infinity, max = Infinity } = speedRange;
+        const distance = average < min ? min - average : average > max ? average - max : 0;
+        weighted += WEIGHTS.speed * clamp01(1 - distance / SPEED_TOLERANCE);
+        weights += WEIGHTS.speed;
+      }
+    }
+    let penalty = 0;
+    if (weather) {
+      let abusers = 0;
+      for (const member of members) {
+        if (member.abuser) abusers += 1;
+        if (member.hindered) penalty += PENALTY;
+      }
+      weighted += WEIGHTS.weather * Math.min(abusers / FULL_WEATHER_ABUSERS, 1);
+      weights += WEIGHTS.weather;
+    }
+    for (const member of members) {
+      if (member.penalized) penalty += PENALTY;
+      if (member.tooFast) penalty += PENALTY;
+    }
+    for (const { mask, max } of excess) {
+      const extra = countMatching(members, mask) - max;
+      if (extra > 0) penalty += EXCESS_PENALTY * extra;
+    }
+    return clamp01(weighted / weights - penalty);
+  }
+
+  return { traitsOf, score, missingRequired: (members) => missingCount(members, requiredMask) };
+}

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { archetypeByKey, archetypeFit, desiredCurve, isWeatherAbuser, isWeatherHindered } from './archetypes';
-import { META, byName } from './sketchFixtures';
+import {
+  ARCHETYPES, archetypeByKey, archetypeFit, createFitScorer, desiredCurve, isWeatherAbuser, isWeatherHindered,
+} from './archetypes';
+import { META, POOL, byName, sampleTeams } from './sketchFixtures';
 
 const team = (...names) => names.map(byName);
 
@@ -83,5 +85,18 @@ describe('archetypeFit', () => {
     const fit = archetypeFit(team('great-tusk', 'rillaboom'), archetypeByKey('free'), META);
     expect(fit.missing).toEqual(['speedControl']);
     expect(fit.parts).toMatchObject({ desired: null, speed: null, weather: null });
+  });
+});
+
+describe('createFitScorer', () => {
+  it.each(ARCHETYPES.map((archetype) => archetype.key))('em %s, dá a mesma nota e as mesmas faltas de archetypeFit', (key) => {
+    const archetype = archetypeByKey(key);
+    const scorer = createFitScorer(archetype, META);
+    for (const members of sampleTeams(POOL, 60, 7)) {
+      const fit = archetypeFit(members, archetype, META);
+      const traits = members.map((member) => scorer.traitsOf(member));
+      expect(scorer.score(traits)).toBeCloseTo(fit.score, 12);
+      expect(scorer.missingRequired(traits)).toBe(fit.missing.filter((role) => archetype.required.includes(role)).length);
+    }
   });
 });

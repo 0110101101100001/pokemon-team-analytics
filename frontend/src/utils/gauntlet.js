@@ -298,17 +298,32 @@ export function redundancyValue(checks, revenges, trades) {
   return 0;
 }
 
-/** Uma resposta frágil vale metade de uma sólida: metade do ganho que ela traria se fosse sólida. */
+// Uma resposta frágil vale metade de uma sólida: metade do ganho que ela traria se fosse sólida.
+// `useful` conta todas as respostas que não perdem (checks e revenges também valem como troca).
+function countsValue(checks, fragileChecks, revenges, fragileRevenges, useful) {
+  const solidValue = redundancyValue(checks, revenges, useful);
+  const withFragile = redundancyValue(checks + fragileChecks, revenges + fragileRevenges, useful);
+  return solidValue + 0.5 * (withFragile - solidValue);
+}
+
+/** Valor de uma ameaça pelas respostas do time (tabela de redundância, com as frágeis valendo metade). */
 export function threatValue(answers) {
   const count = (kind, solid) => answers.filter((answer) => answer.kind === kind && answer.solid === solid).length;
-  const trades = answers.filter((answer) => answer.kind !== 'lose').length;
-  const solidValue = redundancyValue(count('check', true), count('revenge', true), trades);
-  const withFragile = redundancyValue(
-    count('check', true) + count('check', false),
-    count('revenge', true) + count('revenge', false),
-    trades,
+  return countsValue(
+    count('check', true), count('check', false), count('revenge', true), count('revenge', false),
+    answers.filter((answer) => answer.kind !== 'lose').length,
   );
-  return solidValue + 0.5 * (withFragile - solidValue);
+}
+
+const overloadPenalty = (threatCount) => OVERLOAD_PENALTY * (threatCount - OVERLOAD_LIMIT);
+const finalScore = (raw, penalties) => Math.max(0, Math.min(100, Math.round(raw - penalties)));
+
+// Stealth Rock de um membro: { member, multiplier, penalty, protectedBy }; Boots ou Magic Guard zeram a penalidade.
+function hazardOf(member) {
+  const multiplier = effectiveness('rock', member.combatant.types);
+  const protectedBy = member.combatant.item === 'heavy-duty-boots' ? 'heavy-duty-boots'
+    : IGNORES_HAZARDS.has(member.combatant.ability) ? member.combatant.ability : null;
+  return { member: formatSlug(member.entry.name), multiplier, penalty: protectedBy ? 0 : HAZARD_PENALTY[multiplier] ?? 0, protectedBy };
 }
 
 export const statusOf = (value) => (value >= 0.85 ? 'solid' : value >= 0.5 ? 'ok' : value > 0 ? 'weak' : 'none');
@@ -367,24 +382,74 @@ export function runGauntlet(gauntlet, members) {
 
   const overloaded = [...onlySolid]
     .filter(([, names]) => names.length > OVERLOAD_LIMIT)
-    .map(([member, names]) => ({ member, threats: names, penalty: OVERLOAD_PENALTY * (names.length - OVERLOAD_LIMIT) }));
+    .map(([member, names]) => ({ member, threats: names, penalty: overloadPenalty(names.length) }));
 
   // Todo membro 2x ou 4x fraco a Rock aparece; quem tem Boots ou Magic Guard fica sem penalidade.
-  const hazards = valid
-    .map((member) => {
-      const multiplier = effectiveness('rock', member.combatant.types);
-      const protectedBy = member.combatant.item === 'heavy-duty-boots' ? 'heavy-duty-boots'
-        : IGNORES_HAZARDS.has(member.combatant.ability) ? member.combatant.ability : null;
-      return { member: formatSlug(member.entry.name), multiplier, penalty: protectedBy ? 0 : HAZARD_PENALTY[multiplier] ?? 0, protectedBy };
-    })
-    .filter((hazard) => HAZARD_PENALTY[hazard.multiplier]);
+  const hazards = valid.map(hazardOf).filter((hazard) => HAZARD_PENALTY[hazard.multiplier]);
 
   const raw = possible ? (total / possible) * 100 : 0;
   const penalties = sum(overloaded.map((o) => o.penalty)) + sum(hazards.map((h) => h.penalty));
   return {
-    score: Math.max(0, Math.min(100, Math.round(raw - penalties))),
+    score: finalScore(raw, penalties),
     raw: Math.round(raw),
     threats,
     breakdown: { overloaded, hazards, penalties },
   };
+}
+
+/* --------------------------------------------------------------- perfis para a busca do esboço */
+
+// Resposta a uma ameaça em um número: 0 perde, 1 troca, 2 revenge frágil, 3 revenge sólido, 4 check frágil, 5 check sólido.
+const ANSWER_CODE = { lose: 0, trade: 1, revenge: 2, check: 4 };
+
+/**
+ * Perfil de um membro para a busca do esboço: `codes[i]` é a resposta à ameaça i (ver ANSWER_CODE) e `hazard`,
+ * a penalidade de Stealth Rock. Usa o mesmo cache de duelos de runGauntlet. Membro null → perfil sem respostas.
+ */
+export function answerProfile(gauntlet, member) {
+  const codes = new Uint8Array(gauntlet.threats.length);
+  if (!member) return { codes, hazard: 0 };
+  gauntlet.threats.forEach((threat, index) => {
+    const answer = answerOf(gauntlet, member, threat);
+    codes[index] = ANSWER_CODE[answer.kind] + (answer.solid ? 1 : 0);
+  });
+  return { codes, hazard: hazardOf(member).penalty };
+}
+
+/**
+ * A nota de runGauntlet a partir dos perfis de answerProfile, sem montar respostas nem textos: a busca do esboço
+ * avalia dezenas de milhares de times por plano.
+ */
+export function scoreProfiles(gauntlet, profiles) {
+  const { threats } = gauntlet;
+  const onlySolid = new Array(profiles.length).fill(0);
+  let total = 0;
+  let possible = 0;
+  for (let index = 0; index < threats.length; index += 1) {
+    let checks = 0;
+    let fragileChecks = 0;
+    let revenges = 0;
+    let fragileRevenges = 0;
+    let useful = 0;
+    let solid = 0;
+    let lastSolid = -1;
+    for (let slot = 0; slot < profiles.length; slot += 1) {
+      const code = profiles[slot].codes[index];
+      if (code === 0) continue;
+      useful += 1;
+      if (code === 5) { checks += 1; solid += 1; lastSolid = slot; }
+      else if (code === 4) fragileChecks += 1;
+      else if (code === 3) { revenges += 1; solid += 1; lastSolid = slot; }
+      else if (code === 2) fragileRevenges += 1;
+    }
+    total += threats[index].usage * countsValue(checks, fragileChecks, revenges, fragileRevenges, useful);
+    possible += threats[index].usage;
+    if (solid === 1) onlySolid[lastSolid] += 1;
+  }
+  let penalties = 0;
+  profiles.forEach((profile, slot) => {
+    if (onlySolid[slot] > OVERLOAD_LIMIT) penalties += overloadPenalty(onlySolid[slot]);
+    penalties += profile.hazard;
+  });
+  return finalScore(possible ? (total / possible) * 100 : 0, penalties);
 }

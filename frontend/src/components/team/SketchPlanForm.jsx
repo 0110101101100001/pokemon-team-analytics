@@ -45,7 +45,7 @@ function SketchPlanForm({ plan, onChange, seed, pool, onRun, running, disabled }
         <span className="paper-label">Fixos</span>
         {seed.length === 0 && (
           <p className="font-reading text-xs text-smeargle-textDim/90">
-            Nenhum: o esboço começa do zero, pelos Pokémon mais usados do tier.
+            Nenhum: o esboço monta o time inteiro do zero.
           </p>
         )}
         <ul className="flex flex-wrap items-center gap-1.5" aria-label="Pokémon fixos do rascunho">
