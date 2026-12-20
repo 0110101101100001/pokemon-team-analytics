@@ -1,5 +1,5 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, Scale, Search, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Loader2, Search, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
 import GameOptions from './GameOptions';
 import { BrushUnderline } from './InkDecor';
 import {
@@ -22,6 +22,23 @@ import { FormatOptions } from './champions/championsUi';
 const NARROW = 'col-span-2 sm:col-span-1 xl:w-40 xl:shrink-0';
 
 const SEARCH_DEBOUNCE_MS = 150;
+
+// Celular (abaixo de sm): o recorte vira select e a busca ganha um placeholder curto.
+const PHONE_QUERY = '(max-width: 639px)';
+const subscribePhone = (onChange) => {
+  const media = window.matchMedia(PHONE_QUERY);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+};
+const readPhone = () => window.matchMedia(PHONE_QUERY).matches;
+// Celular estreito (abaixo de 340px): Filtros, Ordenar e Grade/Lista não cabem com "Ordenar: Nº", que vira "Nº".
+const NARROW_QUERY = '(max-width: 339px)';
+const subscribeNarrow = (onChange) => {
+  const media = window.matchMedia(NARROW_QUERY);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+};
+const readNarrow = () => window.matchMedia(NARROW_QUERY).matches;
 
 const SCOPES = [
   { value: 'national', label: 'Nacional' },
@@ -271,8 +288,6 @@ function FiltersBar({
   onRemoveFilter,
   onClearFilters,
   eggGroups = [],
-  compareSelecting = false,
-  onToggleCompareSelecting,
   special = null,
   onToggleSpecial,
 }) {
@@ -287,11 +302,14 @@ function FiltersBar({
   const handleSearch = useCallback((e) => setQuery(e.target.value), []);
 
   const handleSort = useCallback((e) => onSortChange(e.target.value), [onSortChange]);
+  const handleScope = useCallback((e) => onScopeChange(e.target.value), [onScopeChange]);
+  const phone = useSyncExternalStore(subscribePhone, readPhone, () => false);
+  const narrow = useSyncExternalStore(subscribeNarrow, readNarrow, () => false);
   const searchRef = useRef(null);
   useSlashFocus(searchRef);
 
-  // Celular: recorte e busca em uma linha e, na de baixo, Filtros (o sheet com Geração, Tipo e os avançados), Ordenar
-  // e Grade/Lista. De sm a xl: recorte e busca em uma linha e, na de baixo, Geração, Tipo, Avançados, Ordenar e Grade/Lista, para a busca
+  // Celular: recorte (em um select) e busca em uma linha e, na de baixo, Filtros (o sheet com Geração, Tipo e os
+  // avançados), Ordenar e Grade/Lista, dividindo a largura. De sm a xl: recorte e busca em uma linha e, na de baixo, Geração, Tipo, Avançados, Ordenar e Grade/Lista, para a busca
   // nunca ficar espremida. No celular essa segunda linha se recolhe ao rolar (`compact`), a não ser que os filtros
   // avançados estejam abertos. xl+ (1280px): tudo em uma linha só; abaixo disso a busca ficaria espremida (os wrappers viram `contents` e somem do layout).
   const filtersHidden = compact && !advancedOpen;
@@ -300,15 +318,23 @@ function FiltersBar({
   return (
     <div className="flex w-full flex-col xl:flex-row xl:items-center xl:gap-4">
       <div className="flex items-center gap-1.5 sm:gap-2 xl:contents">
-        <HeaderSegmented label="Recorte da Pokédex" options={SCOPES} value={scope} onChange={onScopeChange} className="shrink-0" />
-        <label data-toolbar-search className="relative w-full min-w-0 xl:max-w-[520px] xl:flex-[1_1_360px]">
+        <HeaderSegmented label="Recorte da Pokédex" options={SCOPES} value={scope} onChange={onScopeChange} className="shrink-0 max-sm:hidden" />
+        {/* No celular, o recorte em um select do tamanho da opção escolhida: a busca fica com o resto da linha. */}
+        <HeaderSelect label="Recorte da Pokédex" value={scope} onChange={handleScope} className="!w-auto shrink-0 sm:hidden">
+          {SCOPES.map((option) => (
+            <option key={option.value} value={option.value} className={OPTION_CLASS}>{option.label}</option>
+          ))}
+        </HeaderSelect>
+        <label data-toolbar-search className="relative w-full min-w-0 flex-1 xl:max-w-[520px] xl:flex-[1_1_360px]">
           <Search className="absolute left-1 top-1/2 -translate-y-1/2 w-4 h-4 text-header-ink/85" aria-hidden="true" />
           <input
             ref={searchRef}
             type="search"
             aria-keyshortcuts="/"
             className={`${TEXT_INPUT_CLASS} peer lg:pr-9`}
-            placeholder={regional ? 'Nome ou número regional...' : 'Nome ou número...'}
+            placeholder={phone
+              ? (regional ? 'Buscar nº regional' : 'Buscar nome ou nº')
+              : (regional ? 'Nome ou número regional...' : 'Nome ou número...')}
             aria-label={`Pesquisar Pokémon por nome ou número da Pokédex ${regional ? 'regional' : scope === 'champions' ? 'do Champions' : 'nacional'}`}
             value={query}
             onChange={handleSearch}
@@ -318,7 +344,7 @@ function FiltersBar({
       </div>
 
       <div
-        className={`flex items-center gap-1.5 transition-[max-height,opacity,margin] sm:grid duration-200 motion-reduce:transition-none max-sm:overflow-hidden sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_minmax(0,1fr)_auto_auto] sm:gap-2 sm:max-xl:mt-2 xl:ml-auto xl:flex xl:gap-3 ${
+        className={`grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-1.5 transition-[max-height,opacity,margin] duration-200 motion-reduce:transition-none max-sm:overflow-hidden sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_minmax(0,1fr)_auto_auto] sm:gap-2 sm:max-xl:mt-2 xl:ml-auto xl:flex xl:gap-3 ${
           filtersHidden ? 'max-sm:invisible max-sm:mt-0 max-sm:max-h-0 max-sm:opacity-0' : 'max-sm:mt-0.5 max-sm:max-h-[5.25rem]'
         }`}
       >
@@ -342,7 +368,7 @@ function FiltersBar({
         aria-haspopup="dialog"
         aria-expanded={sheetOpen}
         aria-label={activeFilters.length ? `Filtros (${activeFilters.length} ativos)` : 'Filtros'}
-        className={`${HEADER_BUTTON_CLASS} shrink-0 px-3 sm:hidden`}
+        className={`${HEADER_BUTTON_CLASS} min-w-0 px-3 sm:hidden`}
       >
         <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
         Filtros
@@ -375,24 +401,11 @@ function FiltersBar({
       <HeaderSelect label="Ordenar Pokémon" value={sort} onChange={handleSort} className="min-w-0 flex-1 sm:col-span-1 xl:w-40 xl:flex-none">
         {SORTS.map((option) => (
           <option key={option.value} value={option.value} className={OPTION_CLASS}>
-            {option.value === 'number' ? 'Ordenar: Nº' : option.label}
+            {option.value === 'number' ? (narrow ? 'Nº' : 'Ordenar: Nº') : option.label}
           </option>
         ))}
       </HeaderSelect>
       <ViewToggle value={view} onChange={onViewChange} className="max-sm:w-[5.5rem] sm:col-span-1" />
-      {/* Só em telas de toque (.touch-only): liga o modo de seleção para comparar; com mouse, a balança do card basta. */}
-      {onToggleCompareSelecting && (
-        <button
-          type="button"
-          onClick={onToggleCompareSelecting}
-          aria-pressed={compareSelecting}
-          aria-label="Comparar"
-          title="Comparar: marcar Pokémon"
-          className={`touch-only ${HEADER_BUTTON_CLASS} w-11 shrink-0 px-0 ${compareSelecting ? 'border-paint-pistachio' : ''}`}
-        >
-          <Scale className="h-4 w-4" aria-hidden="true" />
-        </button>
-      )}
       </div>
 
       {sheetOpen && (

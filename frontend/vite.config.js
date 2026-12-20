@@ -57,6 +57,9 @@ export default defineConfig({
   },
   test: {
     setupFiles: ['./src/test/setupCalcEngine.js'],
+    // Os testes do Esboço, do gauntlet e da comparação de candidatos fazem milhares de contas na @smogon/calc: levam
+    // de 1 a 2 s sozinhos, mas passam dos 5 s padrão com a máquina ocupada.
+    testTimeout: 30000,
   },
   server: {
     port: 5173,

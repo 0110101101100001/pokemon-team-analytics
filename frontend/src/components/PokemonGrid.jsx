@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { measureElement } from '@tanstack/react-virtual';
 import PokemonCard from './PokemonCard';
 import PokemonListRow, { LIST_ROW_HEIGHT, PokemonListHeader } from './PokemonListRow';
-import GenerationNav, { GENERATION_SECTIONS, jumpBarHeight } from './GenerationNav';
+import GenerationNav, { GENERATION_SECTIONS, jumpBarHeight, listenForInterrupt } from './GenerationNav';
 import GenerationPlate from './GenerationPlate';
 import { COMPARE_LIMIT } from '../utils/compare';
 import { formatSlug } from '../utils/filters';
@@ -149,7 +149,6 @@ function PokemonGrid({
   onToggleCompare,
   suggestion = null,
   onClearSearch,
-  selecting = false,
   view = 'grid',
   sort,
   onSortChange,
@@ -190,6 +189,14 @@ function PokemonGrid({
   const [currentGeneration, setCurrentGeneration] = useState(1);
   const barHeightRef = useRef(barHeight);
   barHeightRef.current = barHeight;
+  // Geração tocada na barra durante o salto: enquanto houver uma, a rolagem não muda o destaque (o salto passa pelas
+  // regiões do meio, e a barra piscaria nelas).
+  const lockedGenerationRef = useRef(null);
+  const generationAt = useCallback((instance) => {
+    const offset = (instance.scrollOffset ?? 0) + getHeaderHeight() + barHeightRef.current + JUMP_GAP + 2;
+    const row = instance.getVirtualItemForOffset(offset)?.index ?? 0;
+    return rowsRef.current[row]?.generation ?? 1;
+  }, []);
 
   // Opções estáveis: a lib refaz as medidas de todas as linhas quando getItemKey muda de referência.
   const getItemKey = useCallback((index) => {
@@ -223,10 +230,8 @@ function PokemonGrid({
     onChange: (instance) => {
       const currentRows = rowsRef.current;
       if (instance.range) anchorRef.current = currentRows[instance.range.startIndex]?.first ?? 0;
-      if (!barHeightRef.current) return;
-      const offset = (instance.scrollOffset ?? 0) + getHeaderHeight() + barHeightRef.current + JUMP_GAP + 2;
-      const row = instance.getVirtualItemForOffset(offset)?.index ?? 0;
-      setCurrentGeneration(currentRows[row]?.generation ?? 1);
+      if (!barHeightRef.current || lockedGenerationRef.current != null) return;
+      setCurrentGeneration(generationAt(instance));
     },
   });
 
@@ -290,7 +295,8 @@ function PokemonGrid({
   // medidas no caminho podem ter outra altura) e põe o foco no card. Longe do alvo (no celular, a Pokédex tem
   // centenas de milhares de pixels), pula direto para perto dele e só as últimas telas rolam suave.
   // O salto para o primeiro Pokémon de uma geração para no título da região, logo acima dele.
-  const jumpTo = useCallback((index) => {
+  // `onFinish` (opcional) é chamado quando a posição está acertada de vez, depois do reajuste do header.
+  const jumpTo = useCallback((index, onFinish) => {
     let row = rowOf[index] ?? 0;
     if (rows[row - 1]?.kind === 'heading' && rows[row].first === index) row -= 1;
     const [top] = virtualizer.getOffsetForIndex(row, 'start') ?? [0];
@@ -302,6 +308,7 @@ function PokemonGrid({
       const headerHeight = getHeaderHeight();
       setTimeout(() => {
         if (getHeaderHeight() !== headerHeight) virtualizer.scrollToIndex(row, { align: 'start' });
+        if (onFinish) requestAnimationFrame(onFinish);
       }, HEADER_SETTLE_MS);
       // A linha do card só é montada depois que a grade reage à rolagem: tenta por alguns quadros.
       let frames = 0;
@@ -331,7 +338,21 @@ function PokemonGrid({
     window.scrollTo({ top, behavior: 'smooth' });
   }, [rows, rowOf, virtualizer]);
 
-  const selectGeneration = useCallback((generation) => jumpTo(startOf.get(generation)), [jumpTo, startOf]);
+  // A barra mostra a geração tocada na hora e fica nela até o salto terminar; um gesto do usuário no meio do caminho
+  // (roda, toque, tecla) devolve a barra à rolagem.
+  const selectGeneration = useCallback((generation) => {
+    lockedGenerationRef.current = generation;
+    setCurrentGeneration(generation);
+    let stopListening = () => {};
+    const unlock = () => {
+      if (lockedGenerationRef.current == null) return;
+      lockedGenerationRef.current = null;
+      stopListening();
+      setCurrentGeneration(generationAt(virtualizer));
+    };
+    stopListening = listenForInterrupt(unlock);
+    jumpTo(startOf.get(generation), unlock);
+  }, [jumpTo, startOf, generationAt, virtualizer]);
 
   const gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
 
@@ -415,7 +436,6 @@ function PokemonGrid({
                     isCompared={comparedSet?.has(name) ?? false}
                     compareFull={compareFull}
                     onToggleCompare={onToggleCompare}
-                    selecting={selecting}
                     pole={sort === 'speed' && first + offset === 0}
                   />
                 ) : (
@@ -437,7 +457,6 @@ function PokemonGrid({
                     isCompared={comparedSet?.has(name) ?? false}
                     compareFull={compareFull}
                     onToggleCompare={onToggleCompare}
-                    selecting={selecting}
                     pole={sort === 'speed' && first + offset === 0}
                   />
                 )))}

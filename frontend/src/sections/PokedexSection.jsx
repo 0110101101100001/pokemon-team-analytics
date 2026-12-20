@@ -1,6 +1,6 @@
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, TriangleAlert } from 'lucide-react';
-import CollectionTabs, { CollectionNotice } from '../components/CollectionTabs';
+import CollectionTabs, { ClearHistoryLink, CollectionNotice } from '../components/CollectionTabs';
 import { BrushUnderline } from '../components/InkDecor';
 import FiltersBar, { ActiveFilters, AdvancedFilters } from '../components/FiltersBar';
 import PokemonGrid from '../components/PokemonGrid';
@@ -117,8 +117,6 @@ function PokedexSection({
   onToggleFavorite,
   comparedSet,
   onToggleCompare,
-  compareSelecting = false,
-  onToggleCompareSelecting,
   onLogin,
 }) {
   const collapsed = useHeaderCollapsed();
@@ -286,8 +284,6 @@ function PokedexSection({
             onRemoveFilter={pokedex.removeFilter}
             onClearFilters={pokedex.clearFilters}
             eggGroups={eggGroupNames}
-            compareSelecting={compareSelecting}
-            onToggleCompareSelecting={onToggleCompareSelecting}
             special={specialView}
             onToggleSpecial={toggleSpecial}
           />
@@ -327,9 +323,15 @@ function PokedexSection({
         title={showingMegas ? 'Megas e Primais' : showingGmax ? 'Gigantamax' : isRegional ? 'Pokédex Regional' : isChampions ? 'Pokédex Champions' : 'Pokédex Nacional'}
         subtitle={(
           <>
-            {/* Só o total (e, na regional, que a numeração é a do jogo); o celular usa a forma curta. */}
-            <span className="sm:hidden">
-              <span className="font-semibold tabular-nums text-ink">{count}</span> {showingMegas ? 'Megas' : showingGmax ? 'formas' : 'Pokémon'}
+            {/*
+              Só o total (e, na regional, que a numeração é a do jogo); o celular usa a forma curta e, no Histórico,
+              o "Limpar histórico" à direita da contagem (do sm em diante ele fica junto às abas).
+            */}
+            <span className="flex items-center justify-between gap-2 sm:hidden">
+              <span>
+                <span className="font-semibold tabular-nums text-ink">{count}</span> {showingMegas ? 'Megas' : showingGmax ? 'formas' : 'Pokémon'}
+              </span>
+              <ClearHistoryLink view={collection} count={collectionCounts.history} onClearHistory={collections.clearHistory} />
             </span>
             <span className="max-sm:hidden">
               <ResultCount count={count} {...countWords} query={searchTerm} />
@@ -401,7 +403,6 @@ function PokedexSection({
           onToggleFavorite={onToggleFavorite}
           comparedSet={comparedSet}
           onToggleCompare={onToggleCompare}
-          selecting={compareSelecting}
           suggestion={suggestion}
           onClearSearch={clearSearch}
           registered={registered}

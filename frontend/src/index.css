@@ -1475,19 +1475,6 @@
   }
 }
 
-/* Controles só para telas de toque (sem hover), como o modo de seleção para comparar. */
-@layer components {
-  .touch-only {
-    display: none !important;
-  }
-
-  @media (hover: none) {
-    .touch-only {
-      display: inline-flex !important;
-    }
-  }
-}
-
 /*
   Carregamentos (BrushLoader, SmeargleSway). A pincelada tem pathLength 100: o traço entra pela esquerda, completa e
   sai pela direita. Com movimento reduzido (sistema ou conta) os dois ficam parados: a pincelada inteira, o Smeargle reto.

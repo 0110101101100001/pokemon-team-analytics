@@ -6,7 +6,6 @@ import BackToTopButton from "./components/BackToTopButton";
 import Colophon from "./components/layout/Colophon";
 import MobileNav from "./components/layout/MobileNav";
 import CompareTray from "./components/compare/CompareTray";
-import CompareSelectionBar from "./components/compare/CompareSelectionBar";
 import Toast from "./components/Toast";
 import PartyNotice from "./components/PartyNotice";
 import BlobDefs from "./components/BlobDefs";
@@ -116,7 +115,6 @@ export default function App() {
   const [compared, setCompared] = useState([]);
   const [compareOpen, setCompareOpen] = useState(false);
   // Modo de seleção para comparar nas telas de toque (sem hover, a balança do card fica escondida).
-  const [compareSelecting, setCompareSelecting] = useState(false);
   const [toast, setToast] = useState(null);
   // Build escolhida em "Minhas builds" que a calculadora ainda vai montar ({ id, build }).
   const [pendingBuild, setPendingBuild] = useState(null);
@@ -439,15 +437,6 @@ export default function App() {
     setCompareOpen(false);
   }, []);
   const closeCompare = useCallback(() => setCompareOpen(false), []);
-  const toggleCompareSelecting = useCallback(() => setCompareSelecting((on) => !on), []);
-  const confirmCompareSelection = useCallback(() => {
-    setCompareSelecting(false);
-    setCompareOpen(true);
-  }, []);
-  const cancelCompareSelection = useCallback(() => {
-    setCompareSelecting(false);
-    setCompared([]);
-  }, []);
 
   const openSearch = useCallback(() => setSearchOpen(true), []);
   const closeSearch = useCallback(() => setSearchOpen(false), []);
@@ -534,8 +523,6 @@ export default function App() {
             onToggleFavorite={handleToggleFavorite}
             comparedSet={comparedSet}
             onToggleCompare={toggleCompare}
-            compareSelecting={compareSelecting}
-            onToggleCompareSelecting={toggleCompareSelecting}
             onLogin={openAuth}
           />
         );
@@ -607,10 +594,7 @@ export default function App() {
         <MobileNav activeId={section.id} onOpenAbout={openAbout} onOpenSearch={openSearch} />
         <BackToTopButton />
         <Toast toast={toast} onDismiss={dismissToast} />
-        {compareSelecting && section.id === "pokedex" && !compareOpen && (
-          <CompareSelectionBar count={compared.length} onCompare={confirmCompareSelection} onCancel={cancelCompareSelection} />
-        )}
-        {!compareOpen && !(compareSelecting && section.id === "pokedex") && (
+        {!compareOpen && (
           <CompareTray names={compared} entryByName={entryByName} onRemove={removeCompared} onOpen={openCompare} />
         )}
         {compareOpen && (

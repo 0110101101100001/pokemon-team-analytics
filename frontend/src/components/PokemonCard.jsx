@@ -1,5 +1,4 @@
 import { memo, useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Check } from 'lucide-react';
 import { TypeStamp } from './PokemonTypeBadge';
 import FavoriteButton from './FavoriteButton';
 import CompareCardButton from './CompareCardButton';
@@ -138,7 +137,6 @@ function PokemonCard({
   isSelected,
   registered = null,
   desktop = false,
-  selecting = false,
   isFavorite = false,
   isCompared = false,
   compareFull = false,
@@ -157,7 +155,6 @@ function PokemonCard({
   // Desligado na Aparência, o card fica como nos outros cards do tema.
   const refs = useCardReferences();
   const cardRef = refs ? CARD_REFS[id] : undefined;
-  const compareDisabled = compareFull && !isCompared;
 
   return (
     <article
@@ -185,36 +182,18 @@ function PokemonCard({
         className="absolute inset-0 z-10 cursor-pointer rounded-md focus:outline-none"
       />
 
-      {/*
-        Seleção para comparar no toque (modo ligado pela toolbar): uma caixa de 44px no canto, por cima do card.
-        No resto do tempo o card só tem Nº, ♡, sprite, nome e tipos; a balança aparece no hover e no foco (.card-compare).
-      */}
-      {selecting && onToggleCompare && (
-        <button
-          type="button"
-          role="checkbox"
-          aria-checked={isCompared}
-          aria-label={`Comparar ${name}`}
-          disabled={compareDisabled}
-          onClick={() => onToggleCompare(pokemon)}
-          className="absolute left-0 top-0 z-30 flex h-11 w-11 cursor-pointer items-center justify-center rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus)] disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <span className={`flex h-6 w-6 items-center justify-center rounded-sm border-2 border-ink ${isCompared ? 'bg-accent-fill text-accent-on' : 'bg-surface'}`}>
-            {isCompared && <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" />}
-          </span>
-        </button>
-      )}
+      {/* O card só tem Nº, ♡, sprite, nome e tipos; a balança de comparar aparece no hover e no foco (.card-compare). */}
 
       {/* Linha de cima com 40px: as áreas de toque dos botões (40 × 40) entram sem mudar a altura do card. */}
       <div className="-mx-1 -mt-1 flex h-11 items-center justify-between gap-1 pl-1.5 sm:-mx-1.5 sm:-mt-1.5 sm:h-10 lg:h-9">
         <span
           data-alt-number={cardRef?.number}
           data-alt-tone={cardRef?.tone}
-          className={`card-number race-number-host whitespace-nowrap font-reading text-xs font-semibold text-ink-soft tabular-nums ${selecting ? 'invisible' : ''}`}>
+          className={`card-number race-number-host whitespace-nowrap font-reading text-xs font-semibold text-ink-soft tabular-nums`}>
           Nº {String(number).padStart(4, '0')}
         </span>
         <div className="flex items-center">
-          {onToggleCompare && !selecting && (
+          {onToggleCompare && (
             <CompareCardButton className="card-compare relative z-20 max-sm:hidden" name={pokemon} label={name} active={isCompared} full={compareFull} onToggle={onToggleCompare} />
           )}
           {onToggleFavorite && (

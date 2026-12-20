@@ -139,6 +139,12 @@ const PILL_ON = 'border-vermilion font-semibold text-vermilion';
 const PILL_OFF = 'border-ink/40 font-medium text-ink hover:border-ink';
 const ROUND_BUTTON = 'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-sm border-[1.5px] font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
 const ROUND_IDLE = 'border-ink/60 text-ink hover:border-ink hover:bg-paper-2';
+// Formas no celular, com até 3 opções: um controle segmentado.
+const SEGMENT = 'h-8 min-w-0 flex-1 cursor-pointer truncate rounded-sm border-[1.5px] px-2 font-reading text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
+const SEGMENT_ON = 'border-ink bg-ink font-semibold text-paper';
+const SEGMENT_OFF = 'border-line text-ink hover:border-ink/60';
+// Formas que cabem em botões no celular (Base + 2); acima disso, um select.
+const MAX_FORM_SEGMENTS = 3;
 // Habilidades e golpes que abrem o modal de detalhes.
 const CLICKABLE = 'transition-colors enabled:cursor-pointer enabled:hover:border-olive enabled:hover:bg-page focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
 
@@ -476,6 +482,77 @@ function useStickyHeaderHeight(rootRef) {
     [...header.children].forEach((child) => observer.observe(child));
     cleanup.current = () => observer.disconnect();
   }, [rootRef]);
+}
+
+/**
+ * Se o título da ficha já saiu de vista, escondido sob a barra de topo do celular (`data-sheet-bar`) ou acima dela.
+ * Devolve o ref para o <h2> e o estado. Na barra, o nome só aparece com o título fora de vista. No desktop a barra
+ * não existe (altura 0) e o título fica no cabeçalho fixo, então o estado fica false.
+ */
+function useTitleHidden() {
+  const [hidden, setHidden] = useState(false);
+  const cleanup = useRef(null);
+  const ref = useCallback((title) => {
+    cleanup.current?.();
+    cleanup.current = null;
+    if (!title || typeof IntersectionObserver === 'undefined') {
+      setHidden(false);
+      return;
+    }
+    const root = title.closest('[data-sheet-scroll]');
+    const barHeight = root?.querySelector('[data-sheet-bar]')?.offsetHeight ?? 0;
+    const observer = new IntersectionObserver(([entry]) => setHidden(!entry.isIntersecting), {
+      root,
+      rootMargin: `-${barHeight}px 0px 0px 0px`,
+    });
+    observer.observe(title);
+    cleanup.current = () => observer.disconnect();
+  }, []);
+  return [ref, hidden];
+}
+
+/**
+ * Formas no celular, em uma linha abaixo dos tipos. Até 3 (Base + 2): botões com o nome curto (sem o da espécie:
+ * "Mega X", "Gmax"). Mais que isso: um select na largura da coluna, com "Forma:" na primeira opção.
+ */
+function MobileFormPicker({ baseFormName, forms, current, onChange }) {
+  const options = [baseFormName, ...forms];
+  const fullName = (form, index) => (index === 0 ? 'Base' : formatFormName(form));
+  if (options.length > MAX_FORM_SEGMENTS) {
+    return (
+      <select value={current} onChange={(event) => onChange(event.target.value)} aria-label="Forma" className={`${FIELD} h-9 w-full px-2 text-sm`}>
+        {options.map((form, index) => (
+          <option key={form} value={form}>{index === 0 ? 'Forma: Base' : fullName(form, index)}</option>
+        ))}
+      </select>
+    );
+  }
+  const baseLabel = formatFormName(baseFormName);
+  const shortName = (form, index) => {
+    const name = fullName(form, index);
+    if (index === 0 || !name.startsWith(`${baseLabel} `)) return name;
+    // formatFormName deixa "mega" e "alola" em minúsculas; no botão, cada palavra começa maiúscula ("Mega X").
+    return name.slice(baseLabel.length + 1).split(' ').map(capitalize).join(' ');
+  };
+  return (
+    <div role="group" aria-label="Forma" className="flex gap-1.5">
+      {options.map((form, index) => {
+        const active = form === current;
+        return (
+          <button
+            key={form}
+            type="button"
+            aria-pressed={active}
+            onClick={() => !active && onChange(form)}
+            title={fullName(form, index)}
+            className={`${SEGMENT} ${active ? SEGMENT_ON : SEGMENT_OFF}`}
+          >
+            {shortName(form, index)}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 // Efeito da linha aberta: o texto da PokéAPI ou, com a tradução ligada, a tradução feita por IA.
@@ -888,6 +965,7 @@ export default function PokemonDrawer({
     </div>
   );
   const scrollRef = useStickyHeaderHeight(scrollRootRef);
+  const [titleRef, titleHidden] = useTitleHidden();
 
   /* ------------------------------------------------------------ estados vazios */
 
@@ -956,32 +1034,42 @@ export default function PokemonDrawer({
   });
 
   return (
-    <div ref={scrollRef} className="relative flex h-full flex-col overflow-y-auto bg-page" style={PAPER_BG}>
+    <div ref={scrollRef} data-sheet-scroll className="relative flex h-full flex-col overflow-y-auto bg-page" style={PAPER_BG}>
       {/*
         Cabeçalho fixo. No desktop gruda inteiro no topo. No celular (abaixo de sm) ele some do layout (`contents`):
         a barra de topo e as abas grudam sozinhas no scroll da ficha, e o bloco do título rola junto com o conteúdo.
       */}
       <header className="sticky top-0 z-20 border-b-[1.5px] border-ink bg-paper max-sm:contents" style={PAPER_BG}>
-        <div className="sticky top-0 z-30 flex min-h-14 shrink-0 items-center gap-0.5 border-b border-line bg-surface px-1 pt-[env(safe-area-inset-top)] sm:hidden">
-          <p className="min-w-0 flex-1 truncate px-3 font-reading text-sm text-ink">
-            <span className="font-semibold">{displayName}</span>
+        {/*
+          Celular: ‹ › à esquerda; Favorito, Shiny, Cry, "…" (Time, Comparar, Sprites) e fechar à direita. O nome só
+          aparece no meio quando o título sai de vista (useTitleHidden).
+        */}
+        <div data-sheet-bar className="sticky top-0 z-30 flex min-h-14 shrink-0 items-center gap-0.5 border-b border-line bg-surface px-1 pt-[env(safe-area-inset-top)] sm:hidden">
+          <div className="flex shrink-0 items-center">
+            <RecordNav compact {...navProps} />
+          </div>
+          <p
+            aria-hidden={!titleHidden}
+            className={`min-w-0 flex-1 truncate px-2 text-center font-reading text-sm font-semibold text-ink transition-opacity duration-150 motion-reduce:transition-none ${titleHidden ? 'opacity-100' : 'opacity-0'}`}
+          >
+            {displayName}
           </p>
-          {/* Celular: Favorito, Shiny, Cry, ‹ › e "…" (Time, Comparar, Sprites); o nome trunca antes. */}
-          {onToggleFavorite && (
-            <FavoriteButton
-              name={favoriteName}
-              label={formatFormName(favoriteName)}
-              active={favorites?.has(favoriteName) ?? false}
-              onToggle={onToggleFavorite}
-              variant="bar"
-            />
-          )}
-          {shinyButton(MOBILE_ICON_BUTTON)}
-          <PokemonCry iconOnly criesUrl={detail.cries?.latest} pokemonId={detail.id} label="Ouvir cry" className="max-sm:h-11 max-sm:w-11 max-sm:border-0 max-sm:bg-transparent" />
-          <RecordNav compact {...navProps} />
-          <ActionsMenu items={menuItems} buttonClassName={MOBILE_ICON_BUTTON} />
-          {/* O fechar fica no mesmo canto em todas as fichas: em cima, à direita. */}
-          <RecordCloseButton onClose={onClose} label="Fechar a ficha" />
+          <div className="flex shrink-0 items-center gap-0.5">
+            {onToggleFavorite && (
+              <FavoriteButton
+                name={favoriteName}
+                label={formatFormName(favoriteName)}
+                active={favorites?.has(favoriteName) ?? false}
+                onToggle={onToggleFavorite}
+                variant="bar"
+              />
+            )}
+            {shinyButton(MOBILE_ICON_BUTTON)}
+            <PokemonCry iconOnly criesUrl={detail.cries?.latest} pokemonId={detail.id} label="Ouvir cry" className="max-sm:h-11 max-sm:w-11 max-sm:border-0 max-sm:bg-transparent" />
+            <ActionsMenu items={menuItems} buttonClassName={MOBILE_ICON_BUTTON} />
+            {/* O fechar fica no mesmo canto em todas as fichas: em cima, à direita. */}
+            <RecordCloseButton onClose={onClose} label="Fechar a ficha" />
+          </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-x-4 gap-y-2 px-4 py-4 sm:gap-4 sm:px-5 sm:pb-3 sm:pt-4">
@@ -1029,6 +1117,7 @@ export default function PokemonDrawer({
             {/* Nome à esquerda e as ações à direita na mesma linha, centradas na altura do nome. */}
             <div className="flex items-center gap-3">
               <h2
+                ref={titleRef}
                 title={displayName}
                 // Trunca com reticências em vez de quebrar; o pb dá lugar à pincelada abaixo da linha de base.
                 className="min-w-0 flex-1 truncate pb-[0.3em] font-serif text-[clamp(1.3rem,6.2vw,1.65rem)] font-black leading-tight tracking-tight text-ink sm:text-3xl"
@@ -1061,9 +1150,9 @@ export default function PokemonDrawer({
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               {currentTypes.map((type) => <PokemonTypeBadge key={type} type={type} />)}
-              {/* Formas em um seletor junto aos tipos: em botões, um Pikachu ocupava três linhas da ficha. */}
+              {/* Desktop: as formas em um seletor junto aos tipos (em botões, um Pikachu ocupava três linhas da ficha). */}
               {forms.length > 0 && (
-                <label className="ml-1 flex items-center gap-1.5">
+                <label className="ml-1 hidden items-center gap-1.5 sm:flex">
                   <span className={LABEL}>Forma</span>
                   <select
                     value={currentFormName}
@@ -1077,6 +1166,12 @@ export default function PokemonDrawer({
                 </label>
               )}
             </div>
+            {/* Celular: as formas em uma linha própria, abaixo dos tipos. */}
+            {forms.length > 0 && (
+              <div className="mt-2 sm:hidden">
+                <MobileFormPicker baseFormName={baseFormName} forms={forms} current={currentFormName} onChange={handleFormChange} />
+              </div>
+            )}
             {/* O indicador saiu dos cards da Pokédex: aqui fica a nota, só quando não há estatísticas. */}
             {smogonListed === false && <p className="mt-1.5 font-reading text-xs text-umber">Sem estatísticas de uso na Smogon</p>}
             {sheetQuote && <SheetQuote quote={sheetQuote} />}

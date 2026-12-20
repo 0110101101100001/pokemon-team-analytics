@@ -22,7 +22,8 @@ const NOTICES = {
  * Seletor entre a Pokédex completa, os favoritos e o histórico do usuário: botões compactos, na linha do contador.
  * Mesma troca de coleção de antes (o estado vive em usePokedexFilters); só o desenho mudou.
  * No celular, ao lado do título, cada botão vira só o ícone (44 × 44); o nome e a contagem ficam para leitores de
- * tela e no title. Do sm em diante, só o nome, sem ícone.
+ * tela e no title. Do sm em diante, só o nome, sem ícone. O "Limpar histórico" fica aqui do sm em diante; no celular
+ * ele vai para a linha do subtítulo (ClearHistoryLink), e a linha das abas cabe ao lado do título.
  */
 function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error }) {
   return (
@@ -61,10 +62,10 @@ function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error
           onClick={onClearHistory}
           aria-label="Limpar histórico"
           title="Limpar histórico"
-          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-sm font-reading text-sm font-medium text-vermilion-deep sm:h-8 sm:w-auto sm:px-2.5 transition-colors hover:bg-vermilion-deep/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 font-reading text-sm font-medium text-vermilion-deep transition-colors hover:bg-vermilion-deep/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt max-sm:hidden"
         >
-          <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
-          <span className="max-sm:sr-only">Limpar histórico</span>
+          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Limpar histórico</span>
         </button>
       )}
 
@@ -75,6 +76,24 @@ function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error
         </p>
       )}
     </div>
+  );
+}
+
+/**
+ * "Limpar histórico" do celular: link de texto na linha da contagem, só com a aba Histórico aberta e com algo nela.
+ * Chama o mesmo `onClearHistory` do botão do sm em diante.
+ */
+export function ClearHistoryLink({ view, count, onClearHistory }) {
+  if (view !== 'history' || !(count > 0)) return null;
+  return (
+    <button
+      type="button"
+      onClick={onClearHistory}
+      className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap font-reading text-sm font-medium text-vermilion-deep underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt sm:hidden"
+    >
+      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+      Limpar histórico
+    </button>
   );
 }
 

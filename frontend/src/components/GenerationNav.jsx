@@ -14,9 +14,40 @@ export function jumpBarHeight() {
   return window.matchMedia('(max-width: 639px)').matches ? 44 : 40;
 }
 
-/** Rola até o elemento com o mesmo cuidado em todas as listas: suave, a não ser com movimento reduzido. */
-export function scrollToElement(element) {
+// Gestos que interrompem um salto pela barra: com qualquer um deles, a barra volta a seguir a rolagem na hora.
+export const INTERRUPT_EVENTS = ['wheel', 'touchstart', 'keydown'];
+
+/**
+ * Durante um salto pela barra, o destaque fica preso na geração tocada (a rolagem passa pelas do meio). Esta função
+ * liga `unlock` aos gestos que interrompem o salto e devolve a que desliga esses ouvintes.
+ */
+export function listenForInterrupt(unlock) {
+  INTERRUPT_EVENTS.forEach((type) => window.addEventListener(type, unlock, { once: true, passive: true }));
+  return () => INTERRUPT_EVENTS.forEach((type) => window.removeEventListener(type, unlock));
+}
+
+// Teto para o fim de uma rolagem suave: sem rolagem (já no alvo) o navegador não avisa o scrollend.
+const SCROLL_END_FALLBACK_MS = 1200;
+
+/**
+ * Rola até o elemento com o mesmo cuidado em todas as listas: suave, a não ser com movimento reduzido.
+ * `onFinish` (opcional) é chamado quando a rolagem termina.
+ */
+export function scrollToElement(element, onFinish) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (onFinish) {
+    if (reduceMotion) requestAnimationFrame(onFinish);
+    else {
+      let fallback = 0;
+      const done = () => {
+        clearTimeout(fallback);
+        window.removeEventListener('scrollend', done);
+        onFinish();
+      };
+      fallback = setTimeout(done, SCROLL_END_FALLBACK_MS);
+      window.addEventListener('scrollend', done, { once: true });
+    }
+  }
   element?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   element?.querySelector('button')?.focus({ preventScroll: true });
 }
@@ -45,10 +76,11 @@ function useStuck() {
 /**
  * Barra de gerações, a mesma na Pokédex e em Rumo à Liga: fixa logo abaixo do header, 9 segmentos, cada um rola até
  * a primeira parte da lista daquela geração. A geração no topo da tela fica destacada (--accent), as já passadas ficam
- * preenchidas (--border-strong) e as próximas, neutras (--border). À esquerda, abaixo do md, "4/9 · Sinnoh"; do md em
- * diante os segmentos já têm o nome da região e o rótulo fica só para leitores de tela.
+ * preenchidas (--border-strong) e as próximas, neutras (--border). Abaixo do md, os 9 segmentos ocupam a barra
+ * inteira: o atual se alarga e mostra "4 · Sinnoh" (só "Sinnoh" abaixo de 360px), os outros só o número. Do md em
+ * diante cada segmento tem o nome da região. Em qualquer largura, "Geração 4 de 9 · Sinnoh" fica para leitores de tela.
  * Gerações sem nada na lista ficam desabilitadas (aria-disabled), no lugar, para os 9 segmentos baterem entre as telas.
- * Abaixo do md os segmentos mostram só o número. Do lg em diante o fundo vai de ponta a ponta da tela
+ * Do lg em diante o fundo vai de ponta a ponta da tela
  * (.generation-bar, index.css). A rolagem suave (e o respeito ao prefers-reduced-motion) fica com quem trata `onSelect`.
  * `available`: Set das gerações presentes; `current`: a geração no topo; `currentName`: o nome no rótulo (padrão: a
  * região da geração; a Liga passa a região do topo, como Hisui na 8ª); `onSelect(generation)`.
@@ -65,20 +97,27 @@ function GenerationNav({ available, current, currentName, onSelect }) {
       className="generation-bar sticky z-30 -mx-4 mb-2 flex h-11 items-center gap-3 border-b border-line bg-[color:var(--bar-bg)] px-4 sm:-mx-6 sm:mb-3 sm:h-10 sm:px-6 lg:mx-0 lg:border-b-0 lg:bg-transparent lg:px-0"
       style={{ top: 'var(--app-header-h, 160px)' }}
     >
-      <p aria-live="polite" className="w-[6.25rem] shrink-0 truncate text-[13px] text-ink-soft sm:w-44 sm:text-sm md:sr-only">
-        <span className="sr-only sm:not-sr-only">Geração </span>
-        <span className="font-mono font-semibold tabular-nums text-ink">{active.generation}</span>
-        <span className="sm:hidden">/{GENERATION_SECTIONS.length}</span>
-        <span className="hidden sm:inline"> de {GENERATION_SECTIONS.length}</span>
-        <span className="font-semibold text-ink"> · {currentName ?? active.name}</span>
+      {/* Só para leitores de tela, em qualquer largura: abaixo do md o segmento atual já mostra o número e o nome. */}
+      <p aria-live="polite" className="sr-only">
+        Geração {active.generation} de {GENERATION_SECTIONS.length} · {currentName ?? active.name}
       </p>
-      <ol className="flex min-w-0 flex-1 items-stretch gap-1">
+      {/*
+        Abaixo do md, o segmento atual cresce (flex 3.2) com o número e o nome; os outros ficam com o número e no
+        mínimo 28px. Sem espaço entre os itens: o px-0.5 de cada botão já separa os traços. Do md em diante, todos iguais.
+      */}
+      <ol className="flex min-w-0 flex-1 items-stretch md:gap-1">
         {GENERATION_SECTIONS.map(({ generation, short, name }) => {
           const state = generation === current ? 'current' : generation < current ? 'past' : 'next';
           const disabled = !available.has(generation);
           const label = `${short} · ${name}${disabled ? ' (sem itens nesta lista)' : ''}`;
+          const phoneName = state === 'current' ? currentName ?? name : null;
           return (
-            <li key={generation} className="min-w-0 flex-1">
+            <li
+              key={generation}
+              className={`min-w-7 transition-[flex-grow] duration-200 ease-out motion-reduce:transition-none md:min-w-0 md:flex-1 ${
+                state === 'current' ? 'flex-[3.2]' : 'flex-1'
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => !disabled && onSelect(generation)}
@@ -90,8 +129,15 @@ function GenerationNav({ available, current, currentName, onSelect }) {
                   state === 'current' ? 'text-ink' : 'text-ink-soft hover:text-ink'
                 }`}
               >
-                <span className={`w-full truncate text-center font-reading text-[13px] leading-none ${state === 'current' ? 'font-bold' : ''}`}>
-                  <span className="md:hidden">{generation}</span>
+                <span
+                  className={`w-full text-center font-reading text-[13px] leading-none tabular-nums md:truncate ${
+                    state === 'current' ? 'whitespace-nowrap font-bold' : 'truncate'
+                  }`}
+                >
+                  {/* Abaixo de 360px só o nome no atual: "8 · Kitakami" não cabe em 320px. */}
+                  <span className="md:hidden">
+                    {phoneName ? <><span className="max-[359px]:hidden">{generation} · </span>{phoneName}</> : generation}
+                  </span>
                   <span className="hidden md:inline">{name}</span>
                 </span>
                 {/* Desabilitada: traço tracejado, não só mais clara (a cor nunca é o único sinal). */}

@@ -5,8 +5,10 @@ import { sectionFromPath } from '../../navigation/sections';
 /**
  * Cabeçalho de página: o título da aba sobre uma pincelada na tinta da aba, o subtítulo logo abaixo (contagem de
  * resultados ou a descrição da aba) e um bloco opcional à direita.
- * `asideBesideTitle`: no celular o bloco da direita fica na linha do título (rolando na horizontal, se não couber) e o
- * subtítulo desce para a linha de baixo; poupa uma faixa inteira antes do conteúdo (a Pokédex usa).
+ * `asideBesideTitle`: no celular título e bloco da direita dividem uma linha que quebra (flex-wrap). O título mantém
+ * a largura dele; o bloco vai para a direita (ml-auto) e, se não couber ao lado do título, desce inteiro para a
+ * linha de baixo, ainda à direita, sem nunca passar por cima do título. O subtítulo fica sempre na própria linha,
+ * abaixo dos dois (basis-full, por último). Poupa uma faixa inteira antes do conteúdo (a Pokédex usa).
  */
 export default function SectionHeading({ title, subtitle, aside, wideSubtitle = false, asideBesideTitle = false }) {
   const pigment = sectionFromPath(useHashPath()).pigment;
@@ -14,22 +16,31 @@ export default function SectionHeading({ title, subtitle, aside, wideSubtitle = 
   return (
     <div
       className={`flex flex-col justify-between gap-2.5 px-1 sm:flex-row sm:items-end sm:gap-4 ${
-        beside ? 'max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:items-center max-sm:gap-x-2 max-sm:gap-y-0.5' : ''
+        beside ? 'max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-2 max-sm:gap-y-1' : ''
       }`}
     >
       <div className={beside ? 'max-sm:contents' : ''}>
-        <h1 className="relative isolate inline-block font-serif text-[clamp(1.4rem,6.5vw,1.75rem)] font-black leading-tight tracking-tight text-ink max-sm:justify-self-start sm:text-4xl">
+        <h1
+          className={`relative isolate inline-block font-serif text-[clamp(1.4rem,6.5vw,1.75rem)] font-black leading-tight tracking-tight text-ink sm:text-4xl ${
+            beside ? 'max-sm:min-w-0 max-sm:shrink-0' : ''
+          }`}
+        >
           <BrushHighlight color={pigment} />
           {title}
         </h1>
         {subtitle && (
-          <p className={`mt-1.5 text-sm text-brown ${wideSubtitle ? '' : 'max-w-prose'} ${beside ? 'max-sm:col-span-2 max-sm:row-start-2 max-sm:mt-0 max-sm:min-w-0' : ''}`}>
+          <p className={`mt-1.5 text-sm text-brown ${wideSubtitle ? '' : 'max-w-prose'} ${beside ? 'max-sm:order-last max-sm:mt-0 max-sm:min-w-0 max-sm:basis-full' : ''}`}>
             {subtitle}
           </p>
         )}
       </div>
       {aside && (
-        <div className={`min-w-0 self-stretch sm:self-auto ${beside ? 'max-sm:col-start-2 max-sm:row-start-1 max-sm:self-center' : ''}`}>{aside}</div>
+        <div
+          data-heading-aside
+          className={`min-w-0 self-stretch sm:self-auto ${beside ? 'max-sm:ml-auto max-sm:shrink-0 max-sm:self-center' : ''}`}
+        >
+          {aside}
+        </div>
       )}
     </div>
   );

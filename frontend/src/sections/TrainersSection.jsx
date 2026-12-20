@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import LoadError from '../components/LoadError';
 import { ActiveFilters } from '../components/FiltersBar';
-import GenerationNav, { jumpBarHeight, scrollToElement } from '../components/GenerationNav';
+import GenerationNav, { jumpBarHeight, listenForInterrupt, scrollToElement } from '../components/GenerationNav';
 import TrainerCard, { TrainerCardSkeleton } from '../components/trainers/TrainerCard';
 import GenerationPlate from '../components/GenerationPlate';
 import TrainerModal from '../components/trainers/TrainerModal';
@@ -46,17 +46,37 @@ const filterSelects = (games, roles, typeLabel) => [
 const HEADING_TITLE = 'Liga';
 // Folga entre a barra de gerações e o começo da região, no salto e na conta da região "atual".
 const JUMP_GAP = 12;
+// Duração da transição do header ao recolher (AppHeader), mais uma folga.
+const HEADER_SETTLE_MS = 260;
+
+/**
+ * Acerta a região sob o header no fim de um salto: no caminho o header recolhe e os cards de cima terminam de
+ * carregar, e a rolagem suave para fora do lugar. Acerta na hora e de novo depois do header; então chama `onFinish`.
+ */
+function settleRegion(element, onFinish) {
+  const align = () => element?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  align();
+  setTimeout(() => {
+    align();
+    requestAnimationFrame(onFinish);
+  }, HEADER_SETTLE_MS);
+}
 
 /**
  * Posição, em `keys`, da última região cujo começo já passou sob o header e a barra de gerações. São poucas seções
  * (uma por região): medir na rolagem, uma vez por quadro, sai barato.
+ * Devolve [posição, travar]: `travar(posição)` prende o destaque nela durante um salto pela barra (a rolagem passa
+ * pelas regiões do meio) e devolve a função que destrava e volta a seguir a rolagem.
  */
 function useCurrentRegion(keys, refs) {
   const [current, setCurrent] = useState(0);
+  const lockedRef = useRef(null);
+  const updateRef = useRef(() => {});
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
+      if (lockedRef.current != null) return;
       const line = getHeaderHeight() + jumpBarHeight() + JUMP_GAP + 2;
       let position = 0;
       keys.forEach((key, index) => {
@@ -66,6 +86,7 @@ function useCurrentRegion(keys, refs) {
       setCurrent(position);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    updateRef.current = update;
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
@@ -73,7 +94,16 @@ function useCurrentRegion(keys, refs) {
       cancelAnimationFrame(frame);
     };
   }, [keys, refs]);
-  return Math.min(current, Math.max(0, keys.length - 1));
+  const lock = useCallback((position) => {
+    lockedRef.current = position;
+    setCurrent(position);
+    return () => {
+      if (lockedRef.current == null) return;
+      lockedRef.current = null;
+      updateRef.current();
+    };
+  }, []);
+  return [Math.min(current, Math.max(0, keys.length - 1)), lock];
 }
 
 function useTrainers() {
@@ -137,11 +167,24 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
   const availableGenerations = useMemo(() => new Set(regionGenerations), [regionGenerations]);
   const regionKeys = useMemo(() => byRegion.map(({ region }) => region), [byRegion]);
   const regionRefs = useRef(new Map());
+  const [currentRegion, lockRegion] = useCurrentRegion(regionKeys, regionRefs);
+  // Como na Pokédex: a barra mostra a região tocada na hora e fica nela até a rolagem terminar; um gesto do usuário
+  // no meio do caminho devolve a barra à rolagem.
   const jumpToGeneration = useCallback((generation) => {
-    const region = regionKeys[regionGenerations.indexOf(generation)];
-    scrollToElement(regionRefs.current.get(region));
-  }, [regionKeys, regionGenerations]);
-  const currentRegion = useCurrentRegion(regionKeys, regionRefs);
+    const position = regionGenerations.indexOf(generation);
+    let stopListening = () => {};
+    let released = false;
+    const release = lockRegion(position);
+    const unlock = () => {
+      released = true;
+      stopListening();
+      release();
+    };
+    stopListening = listenForInterrupt(unlock);
+    const element = regionRefs.current.get(regionKeys[position]);
+    // Um gesto no meio do caminho já destravou: o acerto final não puxa a tela de volta.
+    scrollToElement(element, () => { if (!released) settleRegion(element, unlock); });
+  }, [regionKeys, regionGenerations, lockRegion]);
   // Como na Pokédex: com busca ou filtro, a lista sai da ordem natural e a barra some.
   const showGenerations = !debouncedQuery.trim() && FILTER_GROUPS.every((group) => filters[group].length === 0)
     && byRegion.length > 1;
@@ -308,7 +351,8 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
           key={region}
           aria-label={region}
           ref={(node) => { if (node) regionRefs.current.set(region, node); else regionRefs.current.delete(region); }}
-          style={{ scrollMarginTop: `calc(var(--app-header-h, 160px) + ${jumpBarHeight() + JUMP_GAP}px)` }}
+          // O header já vem do scroll-padding-top do html: aqui só a barra de gerações e a folga.
+          style={{ scrollMarginTop: `${jumpBarHeight() + JUMP_GAP}px` }}
         >
           <GenerationPlate
             as="div"
