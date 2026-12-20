@@ -760,3 +760,9 @@ export function calcSpeed(side, sideConditions, field) {
   if (side.status === 'paralysis' && side.ability !== 'quick-feet') speed = Math.floor(speed / 2);
   return speed;
 }
+
+// Usados pelo adaptador da @smogon/calc (utils/calcEngine), que mantém as mesmas regras de tipo, imunidade e STAB.
+export {
+  ALWAYS_CRIT, FIRST_STRIKE_MOVES, FULL_THROUGH_PROTECT, IGNORES_ABILITY, effectiveTypeMultiplier, failed, immunityReason,
+  resolveMoveType, stabOf, strikesFirst,
+};
