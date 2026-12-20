@@ -17,6 +17,7 @@ Produção: [smearglepediaa.netlify.app](https://smearglepediaa.netlify.app). AP
 | Dados competitivos | Estatísticas mensais da Smogon na tabela `smogon_stats` | — |
 | Dados do Pokémon Champions | Uso do Smogon/Showdown, tier list e win rate do Pikalytics e times de torneio do Limitless, nas tabelas `champions_*` | — |
 | Cálculo de dano | @smogon/calc (MIT), no navegador | — |
+| App instalável | vite-plugin-pwa (Workbox): instala no celular e abre sem internet | — |
 
 O navegador lê da PokéAPI os detalhes de espécies, golpes e habilidades e guarda as respostas por 24 horas no IndexedDB. A lista da Pokédex, os tipos e os grupos de ovos vêm de um índice estático (`frontend/src/data/pokedex-index.json`), e os dados maiores (builds, quem aprende cada golpe, efeitos de itens) ficam em `frontend/public/data/`, baixados por arquivo quando a tela precisa.
 
