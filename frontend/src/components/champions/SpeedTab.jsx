@@ -6,7 +6,8 @@ import { MEGAS } from '../../utils/megas';
 import { createTextMatcher } from '../../utils/textMatch';
 import { EmptyState, NUM, SEARCH, SourceLine, Sprite } from './championsUi';
 
-// Larguras fixas nas colunas de número: no celular as seis cabem em 390px com o nome cortado, sem rolar para o lado.
+// Larguras fixas nas colunas de número: no celular as seis cabem em 390px, sem rolar para o lado; o nome quebra no hífen
+// (cortado, "Garchomp-Mega" e "Garchomp-Mega-Z" ficariam iguais).
 const COLUMNS = [
   { key: 'base', label: 'Base', className: 'hidden w-16 sm:table-cell' },
   { key: 'neutral', label: 'Neutra', className: 'w-11 sm:w-20' },
@@ -99,7 +100,7 @@ export default function SpeedTab({ roster, entryOf, top, onOpen }) {
                   <span className="flex min-w-0 items-center gap-1.5 sm:gap-2">
                     <Sprite entry={row.entry} size="h-7 w-7 sm:h-8 sm:w-8" />
                     <span className="min-w-0">
-                      <span className="block truncate text-xs text-ink sm:text-sm">{row.name}</span>
+                      <span className="block break-words text-xs leading-tight text-ink sm:text-sm">{row.name}</span>
                       <span className={`${NUM} block text-xs text-muted sm:hidden`}>base {row.base}</span>
                     </span>
                   </span>
