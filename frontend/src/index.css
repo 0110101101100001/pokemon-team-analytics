@@ -170,6 +170,17 @@
     color: var(--ink);
   }
 
+  /*
+    iPhone e iPad: o Safari dá zoom na página ao focar um campo com fonte abaixo de 16px, e não volta sozinho. Só lá
+    (-webkit-touch-callout existe apenas no iOS) os campos de texto, número e select sobem para 16px; o !important
+    passa por cima das classes de tamanho do Tailwind. Nos outros navegadores nada muda.
+  */
+  @supports (-webkit-touch-callout: none) {
+    :is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) {
+      font-size: max(16px, 1em) !important;
+    }
+  }
+
   /* Números: sem as setas brancas do navegador; teclado e roda continuam valendo. */
   input[type='number'] {
     -moz-appearance: textfield;

@@ -8,6 +8,7 @@ import StateChips from './StateChips';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import PokemonPicker from '../battle/PokemonPicker';
 import StatSpreadEditor from '../battle/StatSpreadEditor';
+import StatPointsEditor from '../champions/StatPointsEditor';
 import { TYPE_NAMES, animatedSpriteUrl, thumbnailSpriteUrl } from '../../services/api';
 import { ABILITY_EFFECTS, KNOWN_ITEMS, STATUSES, itemGroups } from '../../data/battleModifiers';
 import { BOOST_STAGES } from '../../utils/battleRules';
@@ -15,6 +16,8 @@ import { hpRatio, toggleDynamax } from '../../utils/dynamax';
 import { formatSlug } from '../../utils/filters';
 import { itemName } from '../../utils/itemNames';
 import { MAX_EV_TOTAL, STAT_LABELS, calcStats, clampLevel, evTotal } from '../../utils/stats';
+import { MAX_POINTS_TOTAL, pointsTotal } from '../../utils/teamRules';
+import { statPointErrors } from '../../utils/champions/statPoints';
 import SaveBuildButton from '../builds/SaveBuildButton';
 import SavedBuildPicker from './SavedBuildPicker';
 import { buildFromSet, speciesName } from '../../utils/builds';
@@ -152,6 +155,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
     moves: side.moves.map((slot) => slot.move),
   }), [pokemon, set, side.item, side.teraType, side.tera, side.moves, ability]);
   const stats = useMemo(() => (battle.baseStats ? calcStats(battle.baseStats, set) : null), [battle.baseStats, set]);
+  const pointErrors = useMemo(() => (set.statPoints ? statPointErrors(set.statPoints) : []), [set.statPoints]);
 
   const boosted = BOOST_KEYS.some((key) => boosts[key] !== 0);
   const stagesId = useId();
@@ -389,15 +393,27 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
 
             <details className="group">
               <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
-                <span className="shrink-0 font-hand text-lg leading-none text-sepia">Natureza, EVs e IVs</span>
+                <span className="shrink-0 font-hand text-lg leading-none text-sepia">
+                  {set.statPoints ? 'Natureza e pontos' : 'Natureza, EVs e IVs'}
+                </span>
                 <span className="ml-auto min-w-0 truncate font-mono text-xs tabular-nums text-umber">
-                  {formatSlug(set.nature)} · {evTotal(set.evs)}/{MAX_EV_TOTAL} EVs
+                  {formatSlug(set.nature)} · {set.statPoints
+                    ? `${pointsTotal(set.statPoints)}/${MAX_POINTS_TOTAL} pontos`
+                    : `${evTotal(set.evs)}/${MAX_EV_TOTAL} EVs`}
                   {stats && ` · ${stats.hp} HP`}
                 </span>
                 <ChevronDown className="h-4 w-4 shrink-0 text-umber transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
               </summary>
               <div className="pb-3 pt-1">
-                <StatSpreadEditor baseStats={battle.baseStats} set={set} onChange={patchSet} />
+                {pointErrors.length > 0 && (
+                  <p role="alert" className="mb-2 flex items-start gap-1.5 font-reading text-xs font-semibold text-danger">
+                    <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Pontos fora das regras do Champions: {pointErrors.join(' ')} Ajuste abaixo; a conta usa os atributos mostrados.</span>
+                  </p>
+                )}
+                {set.statPoints
+                  ? <StatPointsEditor baseStats={battle.baseStats} set={set} onChange={patchSet} />
+                  : <StatSpreadEditor baseStats={battle.baseStats} set={set} onChange={patchSet} />}
               </div>
             </details>
           </div>
