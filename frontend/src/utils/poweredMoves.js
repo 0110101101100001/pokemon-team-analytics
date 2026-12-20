@@ -2,7 +2,7 @@ import { EXCLUSIVE_Z_MOVES, GENERIC_Z_MOVES } from '../data/zMoves';
 import { MAX_MOVES } from '../data/maxMoves';
 
 // Golpes Z e Max na calculadora: o golpe de dano vira o Z ou o Max do tipo que tem na batalha (poweredType, em
-// utils/damage), com o poder do golpe original pela tabela oficial,
+// utils/battleRules), com o poder do golpe original pela tabela oficial,
 // um acerto só, sem os efeitos e os bônus do golpe original (recuo, quedas de atributo, Iron Fist…).
 
 export const POWERED_MODES = { z: 'Z', max: 'Max' };

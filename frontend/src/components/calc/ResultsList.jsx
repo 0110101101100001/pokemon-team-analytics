@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { thumbnailSpriteUrl } from '../../services/api';
-import { damagePercent } from '../../utils/damage';
+import { damagePercent } from '../../utils/knockout';
 import { formatSlug } from '../../utils/filters';
 import { usePreferences } from '../../preferences/usePreferences';
 import { moveName } from '../../utils/moveNames';

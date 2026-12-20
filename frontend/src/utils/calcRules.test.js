@@ -4,7 +4,8 @@ import battleData from '../data/battle-data.json';
 import { gmaxMoveOf } from '../data/gmaxMoves';
 import { formTypes } from '../data/formItems';
 import { moveSummaryOf } from './battleData';
-import { calculateDamage, sturdyHolds } from './damage';
+import { calculateDamage } from './calcEngine';
+import { sturdyHolds } from './knockout';
 import { canPowerUp, maxPower, zPower } from './poweredMoves';
 import { simulateTurn, turnOrder } from './turn';
 

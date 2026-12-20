@@ -5,6 +5,15 @@
   tirando o último pedaço do slug ("landorus-incarnate" → "Landorus").
 */
 
+// Conversões já feitas, por geração: a calculadora e o Esboço pedem os mesmos nomes a cada conta.
+const memo = new WeakMap();
+function remembered(gen, key, convert) {
+  let names = memo.get(gen);
+  if (!names) memo.set(gen, (names = new Map()));
+  if (!names.has(key)) names.set(key, convert());
+  return names.get(key);
+}
+
 /** ID do Showdown: minúsculas, só letras e números. */
 export const toShowdownId = (value) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -33,11 +42,13 @@ function speciesCandidates(slug) {
 /** Nome da espécie ou forma no Showdown; null se a geração não a tem. */
 export function speciesName(gen, slug) {
   if (!slug) return null;
-  for (const id of speciesCandidates(slug)) {
-    const species = gen.species.get(id);
-    if (species) return species.name;
-  }
-  return null;
+  return remembered(gen, `species:${slug}`, () => {
+    for (const id of speciesCandidates(slug)) {
+      const species = gen.species.get(id);
+      if (species) return species.name;
+    }
+    return null;
+  });
 }
 
 const TYPE_NAMES = {
@@ -55,14 +66,14 @@ export function moveName(gen, slug, type = null) {
   const base = slug.split('--')[0];
   // Hidden Power tem um golpe por tipo nos dados do Showdown.
   if (base === 'hidden-power' && type) return gen.moves.get(`hiddenpower${type}`)?.name ?? 'Hidden Power';
-  return gen.moves.get(toShowdownId(base))?.name ?? null;
+  return remembered(gen, `move:${base}`, () => gen.moves.get(toShowdownId(base))?.name ?? null);
 }
 
 /** Nome do item no Showdown; null sem item ou se a geração não o tem. */
-export const itemName = (gen, slug) => (slug ? gen.items.get(toShowdownId(slug))?.name ?? null : null);
+export const itemName = (gen, slug) => (slug ? remembered(gen, `item:${slug}`, () => gen.items.get(toShowdownId(slug))?.name ?? null) : null);
 
 /** Nome da habilidade no Showdown; null sem habilidade ou se a geração não a tem. */
-export const abilityName = (gen, slug) => (slug ? gen.abilities.get(toShowdownId(slug))?.name ?? null : null);
+export const abilityName = (gen, slug) => (slug ? remembered(gen, `ability:${slug}`, () => gen.abilities.get(toShowdownId(slug))?.name ?? null) : null);
 
 /** Nome da natureza no Showdown ("adamant" → "Adamant"); null se não existe. */
-export const natureName = (gen, slug) => (slug ? gen.natures.get(toShowdownId(slug))?.name ?? null : null);
+export const natureName = (gen, slug) => (slug ? remembered(gen, `nature:${slug}`, () => gen.natures.get(toShowdownId(slug))?.name ?? null) : null);

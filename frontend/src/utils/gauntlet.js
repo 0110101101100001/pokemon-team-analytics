@@ -1,7 +1,9 @@
 import { STAT_LABELS } from '../i18n/labels';
 import { createField, createSideConditions, defaultHits } from '../components/calc/calcState';
 import { baseStatsOf, weightOf } from './battleData';
-import { calcSpeed, calculateDamage, isCalculable } from './damage';
+import { isCalculable } from './battleRules';
+import { calculateDamage } from './calcEngine';
+import { calcSpeed } from './speed';
 import { formTypes } from '../data/formItems';
 import { formatSlug } from './filters';
 import { probableSet } from './sketchSets';

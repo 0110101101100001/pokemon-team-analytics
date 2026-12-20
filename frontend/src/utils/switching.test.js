@@ -5,7 +5,8 @@ import {
 import battleData from '../data/battle-data.json';
 import { gmaxMoveOf } from '../data/gmaxMoves';
 import { moveSummaryOf } from './battleData';
-import { calculateDamage, describeKnockout } from './damage';
+import { calculateDamage } from './calcEngine';
+import { describeKnockout } from './knockout';
 import { trapReason } from './switching';
 import { simulateTurn } from './turn';
 

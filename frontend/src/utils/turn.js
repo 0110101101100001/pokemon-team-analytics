@@ -1,6 +1,7 @@
-import {
-  activeItem, calcSpeed, confusionDamage, isDynamaxed, poweredType, residualEffects, sturdyHolds,
-} from './damage';
+import { activeItem, isDynamaxed, poweredType } from './battleRules';
+import { sturdyHolds } from './knockout';
+import { confusionDamage, residualEffects } from './residual';
+import { calcSpeed } from './speed';
 import { calculateDamage } from './calcEngine';
 import { FIELD_TIMED, SIDE_TIMED, countDown, withTimers } from './durations';
 import { baseMaxHp, dynamaxed, hpRatio, withoutDynamax } from './dynamax';

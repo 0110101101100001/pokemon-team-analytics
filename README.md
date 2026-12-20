@@ -16,6 +16,7 @@ Produção: [smearglepediaa.netlify.app](https://smearglepediaa.netlify.app). AP
 | Dados de Pokémon | PokéAPI, consultada pelo navegador, e índices estáticos gerados a partir dela | — |
 | Dados competitivos | Estatísticas mensais da Smogon na tabela `smogon_stats` | — |
 | Dados do Pokémon Champions | Uso do Smogon/Showdown, tier list e win rate do Pikalytics e times de torneio do Limitless, nas tabelas `champions_*` | — |
+| Cálculo de dano | @smogon/calc (MIT), no navegador | — |
 
 O navegador lê da PokéAPI os detalhes de espécies, golpes e habilidades e guarda as respostas por 24 horas no IndexedDB. A lista da Pokédex, os tipos e os grupos de ovos vêm de um índice estático (`frontend/src/data/pokedex-index.json`), e os dados maiores (builds, quem aprende cada golpe, efeitos de itens) ficam em `frontend/public/data/`, baixados por arquivo quando a tela precisa.
 
@@ -90,7 +91,9 @@ O esboço pode ser editado (fixar membros, trocar um vendo o efeito nas notas, c
 
 ### Calculadora de dano
 
-Dano em batalhas simples pela fórmula da Gen 5+, com simulação de turnos, trocas, clima, terreno, salas, hazards, telas, Tera, golpes Z e Dynamax. Os lados podem vir de um time salvo ou do time de uma batalha da Liga.
+Cálculo de dano: @smogon/calc (MIT), a mesma conta do calc.pokemonshowdown.com, rodando no navegador. A biblioteca vem em um pacote à parte, baixado só quando a calculadora ou o Esboço abrem. Batalhas simples ou duplas (golpes em dois alvos perdem 25%, com Helping Hand, Friend Guard, Battery, Power Spot, Flower Gift e as habilidades Ruin de um aliado), com as mecânicas de Scarlet e Violet ou as do Pokémon Champions, que liga sozinho quando um set do Champions entra. Também tem simulação de turnos, trocas, clima, terreno, salas, hazards, telas, Tera, golpes Z e Dynamax. Os lados podem vir de um time salvo ou do time de uma batalha da Liga.
+
+O adaptador fica em `frontend/src/utils/calcEngine.js`. Os hazards, o saldo de cada fim de turno e as chances de nocaute continuam próprios (`residual.js`, `knockout.js`, `speed.js`, `battleRules.js`). A comparação com o motor antigo e as correções da biblioteca estão em `docs/calc-parity.md`.
 
 ### Conta e temas
 

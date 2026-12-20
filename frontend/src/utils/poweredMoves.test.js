@@ -53,7 +53,7 @@ describe('golpes Z e Max na calculadora', () => {
 });
 
 describe('golpes Z e Max na fórmula', async () => {
-  const { calculateDamage } = await import('./damage');
+  const { calculateDamage } = await import('./calcEngine');
   const { createField, createSideConditions } = await import('../components/calc/calcState');
   const combatant = (types) => ({
     level: 100, types, originalTypes: types, tera: '', boosts: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }, item: '', ability: '', status: '',
@@ -80,7 +80,7 @@ describe('golpes Z e Max na fórmula', async () => {
 });
 
 describe('habilidades que trocam o tipo e golpes Z', async () => {
-  const { calculateDamage } = await import('./damage');
+  const { calculateDamage } = await import('./calcEngine');
   const { createField, createSideConditions } = await import('../components/calc/calcState');
   const combatant = (ability) => ({
     level: 100, types: ['normal'], tera: '', boosts: { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }, item: '', ability, status: '',
@@ -109,7 +109,7 @@ describe('habilidades que trocam o tipo e golpes Z', async () => {
 });
 
 describe('tipo do golpe antes de virar Z ou Max', async () => {
-  const { calculateDamage } = await import('./damage');
+  const { calculateDamage } = await import('./calcEngine');
   const { simulateTurn } = await import('./turn');
   const { createField, createMoveSlot, createSideConditions, resolveSlot } = await import('../components/calc/calcState');
   const { gmaxMoveOf } = await import('../data/gmaxMoves');

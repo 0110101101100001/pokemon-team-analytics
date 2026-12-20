@@ -2,12 +2,13 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { createField, createMoveSlot, createSideConditions, resolveSlot } from '../components/calc/calcState';
 import battleData from '../data/battle-data.json';
 import { moveSummaryOf } from './battleData';
-import { calculateDamage as oldDamage } from './damage';
+import OLD_ENGINE from './__fixtures__/oldEngineRolls.json';
 import { calculateDamage as newDamage, loadCalcEngine } from './calcEngine';
 
 /*
-  Paridade entre o motor antigo (utils/damage) e a @smogon/calc (utils/calcEngine) em batalhas simples. Cada cenário
-  compara os 16 resultados de um acerto. As divergências esperadas ficam em DIVERGENCES, com o resultado certo e a
+  Paridade entre o motor antigo (a fórmula própria que ficava em utils/damage) e a @smogon/calc (utils/calcEngine) em
+  batalhas simples. Os resultados do motor antigo ficaram gravados em __fixtures__/oldEngineRolls.json quando ele saiu;
+  cada cenário compara os 16 resultados de um acerto com eles. As divergências esperadas ficam em DIVERGENCES, com o resultado certo e a
   fonte em docs/calc-parity.md; o teste falha se uma divergência some ou aparece sem estar registrada.
 */
 
@@ -96,6 +97,8 @@ function build({ attacker, defender, move, hits, crit, field: fieldExtra = {}, s
   return { attacker: a, defender: d, move: resolved, field, defenderSide: { ...createSideConditions(), ...side }, attackerSide: createSideConditions() };
 }
 
+// Resultado do motor antigo gravado: { rolls, hits } ou { reason }.
+const oldDamage = (name) => OLD_ENGINE[name];
 const outcome = (result) => (result.reason ? 'falha' : `${result.rolls[0]}-${result.rolls.at(-1)}${result.hits > 1 ? ` ×${result.hits}` : ''}`);
 
 beforeAll(async () => {
@@ -109,7 +112,7 @@ describe('paridade com o motor antigo em simples', () => {
 
   it.each(SCENARIOS.map((scenario) => [scenario.name, scenario]))('%s', (name, scenario) => {
     const args = build(scenario);
-    const before = oldDamage(args);
+    const before = oldDamage(name);
     const after = newDamage(args);
     const known = DIVERGENCES[name];
     if (known) {

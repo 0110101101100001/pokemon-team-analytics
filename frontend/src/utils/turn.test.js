@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { calculateDamage, describeKnockout } from './damage';
+import { calculateDamage } from './calcEngine';
+import { describeKnockout } from './knockout';
 import { averageDamage, simulateTurn, turnOrder } from './turn';
 import { NATURAL_GIFT } from '../data/battleModifiers';
 import { createField, createSideConditions } from '../components/calc/calcState';

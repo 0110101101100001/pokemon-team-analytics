@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { calculateDamage, isCalculable } from './damage';
+import { isCalculable } from './battleRules';
+import { calculateDamage } from './calcEngine';
 import { hiddenPowerType, variablePower } from './variablePower';
 import { createField, createSideConditions } from '../components/calc/calcState';
 

@@ -1,6 +1,6 @@
 import { STAT_LABELS } from '../i18n/labels';
 import { GMAX_OUTCOMES } from '../data/gmaxMoves';
-import { SCREEN_BREAKERS, activeItem, isGrounded } from './damage';
+import { SCREEN_BREAKERS, activeItem, isGrounded } from './battleRules';
 import { durationOf, withTimer } from './durations';
 import { baseMaxHp } from './dynamax';
 import { effectiveness } from '../data/typeChart';

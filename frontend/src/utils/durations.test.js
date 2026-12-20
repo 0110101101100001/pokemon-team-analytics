@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { createField, createMoveSlot, resolveSlot } from '../components/calc/calcState';
 import battleData from '../data/battle-data.json';
 import { moveSummaryOf } from './battleData';
-import { calculateDamage, describeKnockout, residualEffects } from './damage';
+import { calculateDamage } from './calcEngine';
+import { describeKnockout } from './knockout';
+import { residualEffects } from './residual';
 import { durationOf, fieldAtTurn, turnsLeft, withTimer, withTimers } from './durations';
 import { simulateTurn } from './turn';
 

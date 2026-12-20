@@ -1,7 +1,7 @@
 import { createBattleSet } from '../../utils/stats';
 import { withMaxPower } from '../../utils/movePower';
 import { effectiveMode } from '../../utils/dynamax';
-import { poweredType } from '../../utils/damage';
+import { poweredType } from '../../utils/battleRules';
 import { poweredMove } from '../../utils/poweredMoves';
 
 export const MOVE_SLOTS = 4;

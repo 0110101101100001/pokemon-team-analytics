@@ -1,7 +1,7 @@
 import {
   MOLD_BREAKERS, PRIMAL_WEATHERS, TERRAIN_ABILITIES, WEATHER_ABILITIES,
 } from '../data/battleModifiers';
-import { activeItem, applyBoost, isGrounded } from './damage';
+import { activeItem, applyBoost, isGrounded } from './battleRules';
 import { baseMaxHp, withoutDynamax } from './dynamax';
 import { formatSlug } from './filters';
 import { changeStages, setWeather, startOnField, statusBlocked } from './moveEffects';

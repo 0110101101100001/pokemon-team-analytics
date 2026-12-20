@@ -181,7 +181,8 @@ describe('sanidade com o meta real do OU', () => {
         expect(scoreProfiles(gauntlet, profiles)).toBe(runGauntlet(gauntlet, members).score);
       }
     }
-  });
+    // 72 times com todos os duelos refeitos a cada um: com a @smogon/calc, cada conta custa ~50 µs.
+  }, 30000);
 
   it('o time do problema (sol) fica abaixo de 90', () => {
     const gauntlet = prepareGauntlet({ meta, pool, allSets, battleData, tierKey: 'ou', weather: 'sun' });

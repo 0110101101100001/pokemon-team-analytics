@@ -3,7 +3,10 @@ import { createField, createMoveSlot, createSideConditions, resolveSlot } from '
 import battleData from '../data/battle-data.json';
 import { gmaxMoveOf } from '../data/gmaxMoves';
 import { moveSummaryOf } from './battleData';
-import { calcSpeed, calculateDamage, describeKnockout, residualEffects } from './damage';
+import { calculateDamage } from './calcEngine';
+import { describeKnockout } from './knockout';
+import { residualEffects } from './residual';
+import { calcSpeed } from './speed';
 import { dynamaxed, toggleDynamax } from './dynamax';
 import { simulateTurn } from './turn';
 

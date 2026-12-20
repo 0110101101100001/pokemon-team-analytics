@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { damagePercent } from '../../utils/damage';
+import { damagePercent } from '../../utils/knockout';
 import { formatSlug } from '../../utils/filters';
 import { barTone } from './BattleScoreboard';
 import { usePreferences } from '../../preferences/usePreferences';

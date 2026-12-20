@@ -10,7 +10,7 @@ import PokemonPicker from '../battle/PokemonPicker';
 import StatSpreadEditor from '../battle/StatSpreadEditor';
 import { TYPE_NAMES, animatedSpriteUrl, thumbnailSpriteUrl } from '../../services/api';
 import { ABILITY_EFFECTS, KNOWN_ITEMS, STATUSES, itemGroups } from '../../data/battleModifiers';
-import { BOOST_STAGES } from '../../utils/damage';
+import { BOOST_STAGES } from '../../utils/battleRules';
 import { hpRatio, toggleDynamax } from '../../utils/dynamax';
 import { formatSlug } from '../../utils/filters';
 import { itemName } from '../../utils/itemNames';
