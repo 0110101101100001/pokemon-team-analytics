@@ -3,7 +3,8 @@ import {
   effectiveTypeMultiplier, failed, immunityReason, isGrounded, resolveMoveType, stabOf, strikesFirst, withWeatherType,
 } from './damage';
 import { MOLD_BREAKERS, UNBREAKABLE_ABILITIES } from '../data/battleModifiers';
-import { abilityName, itemName, moveName, speciesName, typeName } from './showdownNames';
+import { abilityName, itemName, moveName, natureName, speciesName, typeName } from './showdownNames';
+import { engineStatPoints } from './champions/statPoints';
 import { currentHp, fixedDamage, variablePower } from './variablePower';
 
 /*
@@ -51,7 +52,17 @@ const TERRAIN = { electric: 'Electric', grassy: 'Grassy', psychic: 'Psychic', mi
 // Espécie de reserva para um Pokémon que a geração não tem: tipos, atributos e habilidade entram por cima.
 const FALLBACK_SPECIES = 'Mew';
 
-const generationOf = (field) => engine.Generations.get(field.ruleset === 'champions' ? 0 : 9);
+/**
+ * Geração da biblioteca: 0 (mecânicas do Champions) no modo Champions, se os dois Pokémon existem nele; senão a 9.
+ * Um Pokémon fora do Champions faria a biblioteca cair em uma espécie de reserva e perder a habilidade e o item.
+ */
+function generationOf(field, attacker, defender) {
+  if (field.ruleset === 'champions') {
+    const champions = engine.Generations.get(0);
+    if ([attacker, defender].every((side) => speciesName(champions, side.form || side.species))) return champions;
+  }
+  return engine.Generations.get(9);
+}
 
 /** Tipos com a primeira letra maiúscula, como a biblioteca espera. */
 const typesOf = (types) => types.map(typeName).filter(Boolean);
@@ -61,6 +72,9 @@ function toPokemon(gen, side, { ability, spe }) {
   const { Pokemon } = engine;
   const options = {
     level: side.level,
+    // No Champions, os pontos de atributo vão no campo de EVs (ver champions/statPoints); só mudam o texto da conta.
+    ...(gen.num === 0 && engineStatPoints(side.statPoints) && { evs: engineStatPoints(side.statPoints) }),
+    ...(side.nature && natureName(gen, side.nature) && { nature: natureName(gen, side.nature) }),
     // Sem habilidade (ou anulada por Neutralizing Gas), nenhuma: sem isso a biblioteca usaria a padrão da espécie.
     ability: abilityName(gen, ability) ?? 'No Ability',
     item: itemName(gen, side.item) ?? undefined,
@@ -97,25 +111,28 @@ function withStats(pokemon, stats, curHp) {
   return pokemon;
 }
 
-function toSide(conditions) {
+function toSide(conditions, doubles) {
+  const ally = (key) => doubles && Boolean(conditions[key]);
   return {
     isReflect: Boolean(conditions.reflect),
     isLightScreen: Boolean(conditions.lightScreen),
     isAuroraVeil: Boolean(conditions.auroraVeil),
     isProtected: Boolean(conditions.protect),
     isTailwind: Boolean(conditions.tailwind),
-    isHelpingHand: Boolean(conditions.helpingHand),
-    isFriendGuard: Boolean(conditions.friendGuard),
-    isBattery: Boolean(conditions.battery),
-    isPowerSpot: Boolean(conditions.powerSpot),
-    isFlowerGift: Boolean(conditions.flowerGift),
+    // Efeitos de um aliado: só em duplas.
+    isHelpingHand: ally('helpingHand'),
+    isFriendGuard: ally('friendGuard'),
+    isBattery: ally('battery'),
+    isPowerSpot: ally('powerSpot'),
+    isFlowerGift: ally('flowerGift'),
   };
 }
 
 function toField(field, attackerSide, defenderSide, { throughProtect }) {
-  const ruin = field.ruin ?? {};
+  const doubles = field.gameType === 'doubles';
+  const ruin = doubles ? field.ruin ?? {} : {};
   return new engine.Field({
-    gameType: field.gameType === 'doubles' ? 'Doubles' : 'Singles',
+    gameType: doubles ? 'Doubles' : 'Singles',
     weather: WEATHER[field.weather],
     terrain: TERRAIN[field.terrain],
     isMagicRoom: Boolean(field.magicRoom),
@@ -126,8 +143,8 @@ function toField(field, attackerSide, defenderSide, { throughProtect }) {
     isBeadsOfRuin: Boolean(ruin.beads),
     isTabletsOfRuin: Boolean(ruin.tablets),
     isVesselOfRuin: Boolean(ruin.vessel),
-    attackerSide: toSide(attackerSide),
-    defenderSide: toSide({ ...defenderSide, protect: defenderSide.protect && !throughProtect }),
+    attackerSide: toSide(attackerSide, doubles),
+    defenderSide: toSide({ ...defenderSide, protect: defenderSide.protect && !throughProtect }, doubles),
   });
 }
 
@@ -216,7 +233,7 @@ export function calculateDamage({ attacker: user, defender: target, move, field,
   const variable = move.power ? null : variablePower(move, { attacker, defender, attackerItem: activeItem(attacker, field), attackerSpeed, defenderSpeed });
   if (variable?.reason) return failed(variable.reason, hp);
 
-  const gen = generationOf(field);
+  const gen = generationOf(field, attacker, defender);
   // No turno simulado, quem age primeiro já está decidido: a velocidade da conta segue essa ordem.
   let attackerSpe;
   if (FIRST_STRIKE_MOVES.has(move.slug) && targetMoved !== undefined) {

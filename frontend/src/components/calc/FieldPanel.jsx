@@ -26,6 +26,24 @@ const SIDE_TOGGLES = [
   { key: 'leechSeed', label: 'Leech Seed' },
 ];
 
+// Efeitos de um aliado em duplas, por lado. Follow Me não muda a conta: só fica marcado.
+const DOUBLES_TOGGLES = [
+  { key: 'helpingHand', label: 'Helping Hand', hint: 'O aliado deste lado usou Helping Hand: golpe ×1,5' },
+  { key: 'battery', label: 'Battery', hint: 'Aliado com Battery: golpes especiais ×1,3' },
+  { key: 'powerSpot', label: 'Power Spot', hint: 'Aliado com Power Spot: golpes ×1,3' },
+  { key: 'flowerGift', label: 'Flower Gift', hint: 'Aliado com Flower Gift no sol: Atk e DefE ×1,5' },
+  { key: 'friendGuard', label: 'Friend Guard', hint: 'Aliado com Friend Guard: dano recebido ×0,75' },
+  { key: 'followMe', label: 'Follow Me', hint: 'Follow Me ou Rage Powder puxa os golpes de alvo único. Não muda a conta' },
+];
+const DOUBLES_KEYS = new Set(DOUBLES_TOGGLES.map(({ key }) => key));
+
+const RUIN = [
+  { key: 'sword', label: 'Sword of Ruin', hint: 'Def de todos ×0,75, menos a do dono' },
+  { key: 'beads', label: 'Beads of Ruin', hint: 'DefE de todos ×0,75, menos a do dono' },
+  { key: 'tablets', label: 'Tablets of Ruin', hint: 'Atk de todos ×0,75, menos o do dono' },
+  { key: 'vessel', label: 'Vessel of Ruin', hint: 'AtqE de todos ×0,75, menos o do dono' },
+];
+
 const SELECT = 'paper-field h-9 min-w-0 cursor-pointer px-2 text-[13px]';
 
 // O que o último turno mudou pisca uma vez em aguada ocre (`flash.keys`; `flash.token` reinicia a animação).
@@ -69,11 +87,16 @@ function TurnsSelect({ label, turns, pressed = false, onChange }) {
   );
 }
 
-function SideConditions({ index, title, conditions, timed, flash, onChange }) {
+function SideConditions({ index, title, conditions, timed, flash, doubles, onChange }) {
   return (
     <fieldset className="min-w-0">
       <legend className="mb-1.5 font-hand text-base leading-none text-sepia">{title}</legend>
       <div className="flex flex-wrap gap-1">
+        {doubles && DOUBLES_TOGGLES.map(({ key, label, hint }) => (
+          <Chip key={key} pressed={conditions[key]} title={hint} onToggle={() => onChange({ [key]: !conditions[key] })}>
+            {label}
+          </Chip>
+        ))}
         {SIDE_TOGGLES.map(({ key, label }) => (
           <span key={flashKey(flash, `${index}:${key}`)} className="inline-flex gap-px">
             <Chip
@@ -136,13 +159,41 @@ function SideConditions({ index, title, conditions, timed, flash, onChange }) {
 // Salas ligadas e condições ativas dos dois lados (hazards, telas, camadas de Spikes contam como uma).
 const isActive = (value) => value === true || (typeof value === 'number' && value > 0) || (value && typeof value === 'object' && 'slug' in value);
 function countActive(field) {
+  const doubles = field.gameType === 'doubles';
   const rooms = ROOMS.filter(({ key }) => field[key]).length;
+  const ruin = doubles ? RUIN.filter(({ key }) => field.ruin?.[key]).length : 0;
   const sides = field.sides.reduce(
-    (total, side) => total + Object.entries(side).filter(([key, value]) => key !== 'timers' && isActive(value)).length,
+    (total, side) => total + Object.entries(side)
+      .filter(([key, value]) => key !== 'timers' && (doubles || !DOUBLES_KEYS.has(key)) && isActive(value)).length,
     0,
   );
-  return rooms + sides;
+  return rooms + ruin + sides;
 }
+
+/** Dois botões em que um fica ligado: Simples | Duplas, Smogon | Champions. */
+function Segmented({ label, value, options, onChange }) {
+  return (
+    <div className="min-w-0" role="group" aria-label={label}>
+      <span className="mb-0.5 flex h-5 items-end font-hand text-base leading-none text-umber">{label}</span>
+      <div className="flex gap-1">
+        {options.map((option) => (
+          <Chip key={option.value} pressed={value === option.value} title={option.hint} onToggle={() => onChange(option.value)}>
+            {option.label}
+          </Chip>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const GAME_TYPES = [
+  { value: 'singles', label: 'Simples' },
+  { value: 'doubles', label: 'Duplas', hint: 'Golpes em dois alvos perdem 25% e os efeitos de aliado aparecem' },
+];
+const RULESETS = [
+  { value: 'smogon', label: 'Smogon', hint: 'Mecânicas de Scarlet e Violet' },
+  { value: 'champions', label: 'Champions', hint: 'Mecânicas do Pokémon Champions, com as Megas novas' },
+];
 
 /**
  * Campo de batalha: clima, terreno, salas e as condições de cada lado.
@@ -156,10 +207,27 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
   const setTurns = (key) => (turns) => onChange({ timers: withTimer(timed, key, turns).timers });
   const setValue = (key, value) => onChange({ [key]: value, timers: withoutTimer(field.timers, key) });
   const activeEffects = countActive(field);
+  const doubles = field.gameType === 'doubles';
 
   return (
     <section className="paper-card space-y-3 p-4" aria-label="Campo de batalha">
       <h2 className="font-serif text-lg font-bold leading-none text-ink">Campo de batalha</h2>
+
+      <div className="grid grid-cols-2 gap-2">
+        <Segmented label="Batalha" value={field.gameType} options={GAME_TYPES} onChange={(gameType) => onChange({ gameType })} />
+        <Segmented label="Mecânicas" value={field.ruleset} options={RULESETS} onChange={(ruleset) => onChange({ ruleset })} />
+      </div>
+      {doubles && (
+        <div className="flex flex-wrap gap-1">
+          <Chip
+            pressed={field.spread}
+            title="Golpes como Heat Wave e Earthquake acertam os dois alvos e perdem 25%. Desligado, só um alvo sobrou"
+            onToggle={() => onChange({ spread: !field.spread })}
+          >
+            Acerta os dois
+          </Chip>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-2">
         <div key={flashKey(flash, 'weather')} className={`min-w-0 rounded-sm ${flashClass(flash, 'weather')}`}>
@@ -208,6 +276,18 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
           {activeEffects > 0 && <span className="font-mono text-xs tabular-nums text-ink">({activeEffects} {activeEffects === 1 ? 'ativo' : 'ativos'})</span>}
         </summary>
         <div className="mt-2 space-y-4">
+          {doubles && (
+            <fieldset className="min-w-0">
+              <legend className="mb-1.5 font-hand text-base leading-none text-sepia">Aliado com</legend>
+              <div className="flex flex-wrap gap-1">
+                {RUIN.map(({ key, label, hint }) => (
+                  <Chip key={key} pressed={Boolean(field.ruin?.[key])} title={hint} onToggle={() => onChange({ ruin: { ...field.ruin, [key]: !field.ruin?.[key] } })}>
+                    {label}
+                  </Chip>
+                ))}
+              </div>
+            </fieldset>
+          )}
           <div className="flex flex-wrap gap-1">
             {ROOMS.map(({ key, label, hint }) => (
               <span key={flashKey(flash, key)} className="inline-flex gap-px">
@@ -229,6 +309,7 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
                 conditions={field.sides[index]}
                 timed={battleField.sides[index]}
                 flash={flash}
+                doubles={doubles}
                 onChange={(changes) => onSideChange(index, changes)}
               />
             ))}

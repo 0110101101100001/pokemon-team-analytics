@@ -117,11 +117,25 @@ export const createSideConditions = () => ({
   toxicSpikes: 0,
   stickyWeb: false,
   gmaxDamage: null,
+  // Duplas: efeitos do aliado deste lado. Follow Me e Rage Powder só ficam marcados, sem mudar a conta.
+  helpingHand: false,
+  friendGuard: false,
+  battery: false,
+  powerSpot: false,
+  flowerGift: false,
+  followMe: false,
   // Turnos que faltam de cada efeito com prazo (utils/durations).
   timers: {},
 });
 
 export const createField = () => ({
+  // 'singles' | 'doubles'; 'smogon' | 'champions' (as mecânicas do Pokémon Champions no motor de dano).
+  gameType: 'singles',
+  ruleset: 'smogon',
+  // Em duplas, se o golpe que acerta os dois alvos (Heat Wave, Earthquake…) pega os dois: aí perde 25%.
+  spread: true,
+  // Habilidades "of Ruin" de um aliado em duplas.
+  ruin: { sword: false, beads: false, tablets: false, vessel: false },
   weather: '',
   terrain: '',
   magicRoom: false,

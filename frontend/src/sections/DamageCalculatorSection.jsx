@@ -90,6 +90,8 @@ function toCombatant(side, battle, ability, rawAbility = ability) {
     lastHit: side.lastHit,
     turnsOut: side.turnsOut,
     ivs: side.set.ivs,
+    nature: side.set.nature,
+    statPoints: side.set.statPoints ?? null,
     baseStats: battle.baseStats,
   };
 }
@@ -348,6 +350,13 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
   const patchFieldSide = useCallback((index, changes) => {
     setField((current) => ({ ...current, sides: current.sides.map((side, i) => (i === index ? { ...side, ...changes } : side)) }));
   }, []);
+
+  // Um set do Champions (com pontos de atributo) liga as mecânicas do Champions e as duplas, o formato do VGC.
+  // Depois disso os dois botões do campo continuam livres.
+  const championsContext = sides.some((side) => side.pokemon && side.set?.statPoints);
+  useEffect(() => {
+    if (championsContext) patchField({ ruleset: 'champions', gameType: 'doubles' });
+  }, [championsContext, patchField]);
 
   // Callbacks estáveis por lado, para os painéis memorizados não re-renderizarem à toa.
   const handlers = useMemo(() => [0, 1].map((index) => ({
