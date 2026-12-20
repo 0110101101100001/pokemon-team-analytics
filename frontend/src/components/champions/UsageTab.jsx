@@ -200,6 +200,8 @@ function megaShare(mega) {
     : `em ${pct(mega.usage)} dos times de torneio`;
 }
 
+const SPANNED = new Set(['tier', 'usage']);
+
 /** Sprite da forma Mega: o id dela em megas.json, com o resto da entrada da espécie. */
 function megaEntry(name, entryOf) {
   const mega = MEGA_BY_NAME.get(name);
@@ -309,8 +311,15 @@ function SpeciesTable({ board, builds, filters: { term, tier, type, megasOnly },
                       };
                       return (
                         <tr key={mega.name} onClick={() => onOpen(row.name)} className="cursor-pointer border-b border-line text-xs text-ink-soft last:border-b-0 hover:bg-ink/[0.03]">
-                          {columns.map((column) => (
-                            <td key={column.key} className={`px-2 py-1 sm:px-3 ${column.cell}`}>{megaContent[column.key] ?? null}</td>
+                          {/* Com a parte da espécie ao lado do nome, o nome ocupa também o tier e o uso, vazios nesta linha. */}
+                          {columns.filter((column) => !tournamentMegas || !SPANNED.has(column.key)).map((column) => (
+                            <td
+                              key={column.key}
+                              colSpan={tournamentMegas && column.key === 'name' ? 1 + columns.filter((other) => SPANNED.has(other.key)).length : undefined}
+                              className={`px-2 py-1 sm:px-3 ${column.cell}`}
+                            >
+                              {megaContent[column.key] ?? null}
+                            </td>
                           ))}
                         </tr>
                       );
