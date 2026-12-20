@@ -11,13 +11,14 @@ const FLAVOR_ICONS = { bench: BenchIcon, chest: ChestIcon, commit: CommitIcon };
 
 /**
  * Aviso rápido no pé da tela, por cima até da ficha: confirma uma ação (entrou no time, foi para a comparação)
- * e pode oferecer o passo seguinte (`action`: { label, onClick } ou { label, href }). Some sozinho.
- * `toast`: { id, message, tone: 'success' | 'info', action, flavor } ou null. `flavor` (bench, chest, commit): o aviso
+ * e pode oferecer o passo seguinte (`action`: { label, onClick } ou { label, href }). Some sozinho, menos com
+ * `persistent`, que espera a pessoa agir ou fechar.
+ * `toast`: { id, message, tone: 'success' | 'info', action, flavor, persistent } ou null. `flavor` (bench, chest, commit): o aviso
  * de uma referência do tema de aniversário, com o ícone dela.
  */
 function Toast({ toast, onDismiss }) {
   useEffect(() => {
-    if (!toast) return undefined;
+    if (!toast || toast.persistent) return undefined;
     const timer = setTimeout(onDismiss, DURATION_MS);
     return () => clearTimeout(timer);
   }, [toast, onDismiss]);

@@ -34,6 +34,7 @@ import { GAMES } from "./data/games";
 import { useScrollCollapsed } from "./hooks/useScrollCollapsed";
 import { useAuthSession } from "./hooks/useAuthSession";
 import { useUserCollections } from "./hooks/useUserCollections";
+import { useAppUpdate } from "./hooks/useAppUpdate";
 import { useTheme } from "./theme/useTheme";
 import { usePreferences, usePreferencesSession } from "./preferences/usePreferences";
 import {
@@ -275,10 +276,15 @@ export default function App() {
   }, [setPokedexSearch, setCollection]);
 
   // `flavor`: o ícone de uma referência do tema de aniversário (Toast, theme/birthday.js).
-  const notify = useCallback((message, { tone = "success", action = null, flavor = null } = {}) => {
-    setToast({ id: Date.now(), message, tone, action, flavor });
+  // `persistent`: o aviso fica até a pessoa agir ou fechar (o da versão nova).
+  const notify = useCallback((message, { tone = "success", action = null, flavor = null, persistent = false } = {}) => {
+    setToast({ id: Date.now(), message, tone, action, flavor, persistent });
   }, []);
   const dismissToast = useCallback(() => setToast(null), []);
+  // App instalado: deploy novo pronto vira um aviso com o botão de atualizar (hooks/useAppUpdate).
+  useAppUpdate(useCallback((apply) => {
+    notify("Saiu uma versão nova do site.", { tone: "info", persistent: true, action: { label: "Atualizar", onClick: apply } });
+  }, [notify]));
   // Sem login, o favorito fica no navegador (useUserCollections) e sobe para a conta ao entrar. No aniversário, quem
   // entra nos favoritos sai do baú da Zelda ("Você obteve <nome>!"); nos outros temas, sem aviso.
   // O conjunto vai por ref: a função fica estável e os cards memorizados não re-renderizam a cada favorito.

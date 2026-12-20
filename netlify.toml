@@ -31,6 +31,12 @@
   [headers.values]
     Cache-Control = "public, max-age=604800, stale-while-revalidate=604800"
 
+# Service worker do app instalável (vite-plugin-pwa): sempre revalidado, senão o navegador demora a ver um deploy novo
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
 # index.html sempre revalidado, para os deploys novos aparecerem de imediato
 [[headers]]
   for = "/index.html"

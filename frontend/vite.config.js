@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 import path from 'path';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -35,8 +36,76 @@ const preloadFont = () => ({
   },
 });
 
+const DAY = 24 * 60 * 60;
+
+/*
+  App instalável (PWA). O service worker guarda de saída só o esqueleto do site (JS, CSS, HTML, fontes e ícones), para
+  ele abrir sem internet; o resto entra no cache conforme é visitado:
+  - /data: as URLs levam ?v=<hash do conteúdo>, então o que está guardado nunca fica velho (CacheFirst); um deploy com
+    dados novos troca as URLs, e as antigas saem pelo limite de entradas.
+  - /sprites e as logos dos temas: nome fixo, então mostra o guardado e confere no fundo (StaleWhileRevalidate).
+  - PokéAPI: dados que quase não mudam, mesma estratégia, com prazo.
+  Supabase e o backend nunca passam pelo cache: login, contas e recomendações são sempre na rede.
+  Imagens de outros sites (jsDelivr, wsrv.nl, Showdown) ficam fora: o <img> as busca sem CORS, e o Chrome cobra cerca
+  de 7 MB da cota por resposta opaca guardada.
+  Versão nova: o service worker novo espera, e o site avisa com um botão para atualizar (src/hooks/useAppUpdate.js).
+*/
+const pwa = VitePWA({
+  registerType: 'prompt',
+  injectRegister: null,
+  includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+  manifest: {
+    id: '/',
+    name: 'Smearglepedia',
+    short_name: 'Smearglepedia',
+    description: 'Pokédex com estatísticas de uso da Smogon, montagem de times, calculadora de dano e o meta do Pokémon Champions.',
+    lang: 'pt-BR',
+    start_url: '/',
+    scope: '/',
+    display: 'standalone',
+    background_color: '#efe6d6',
+    theme_color: '#7a5f4e',
+    icons: [
+      { src: '/pwa-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/pwa-512.png', sizes: '512x512', type: 'image/png' },
+      { src: '/pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ],
+  },
+  workbox: {
+    globPatterns: ['**/*.{js,css,html,woff2,svg}', 'pwa-*.png', 'apple-touch-icon.png'],
+    globIgnores: ['data/**', 'sprites/**'],
+    navigateFallback: '/index.html',
+    cleanupOutdatedCaches: true,
+    runtimeCaching: [
+      {
+        urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith('/data/'),
+        handler: 'CacheFirst',
+        options: { cacheName: 'dados', expiration: { maxEntries: 600, purgeOnQuotaError: true }, cacheableResponse: { statuses: [200] } },
+      },
+      {
+        urlPattern: ({ sameOrigin, url }) => sameOrigin && (url.pathname.startsWith('/sprites/') || url.pathname.startsWith('/logo-')),
+        handler: 'StaleWhileRevalidate',
+        options: {
+          cacheName: 'imagens',
+          expiration: { maxEntries: 3000, maxAgeSeconds: 60 * DAY, purgeOnQuotaError: true },
+          cacheableResponse: { statuses: [200] },
+        },
+      },
+      {
+        urlPattern: ({ url }) => url.origin === 'https://pokeapi.co',
+        handler: 'StaleWhileRevalidate',
+        options: {
+          cacheName: 'pokeapi',
+          expiration: { maxEntries: 800, maxAgeSeconds: 30 * DAY, purgeOnQuotaError: true },
+          cacheableResponse: { statuses: [200] },
+        },
+      },
+    ],
+  },
+});
+
 export default defineConfig({
-  plugins: [react(), preloadFont()],
+  plugins: [react(), preloadFont(), pwa],
   build: {
     // As texturas e pincéis do header (src/assets/header) viram arquivos, nunca data: URI dentro do CSS: os SVG de
     // ~4 KB entrariam no limite padrão e, usados em mask e -webkit-mask, apareceriam duas vezes no CSS inicial.
