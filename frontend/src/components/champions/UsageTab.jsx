@@ -8,7 +8,7 @@ import { createTextMatcher } from '../../utils/textMatch';
 import { filterBuilds, speciesMatching } from '../../utils/championsBuilds';
 import { megasByName } from '../../utils/champions';
 import { MEGAS } from '../../utils/megas';
-import { EmptyState, FIELD, FormToggle, NUM, SEARCH, SourceLine, Sprite, TEXT_BUTTON, TYPE_CHIP, chipClass, pct } from './championsUi';
+import { EmptyState, FIELD, FormToggle, NUM, SEARCH, SourceLine, Sprite, TEXT_BUTTON, TYPE_CHIP, pct, toggleClass } from './championsUi';
 import { TierBadge } from './TierBadge';
 import UsageBuilds from './UsageBuilds';
 
@@ -23,11 +23,11 @@ const COLUMNS = [
   { key: 'rank', label: '#', className: 'w-9 text-left sm:w-12', cell: `${NUM} text-ink-soft` },
   { key: 'name', label: 'Pokémon', className: 'text-left', cell: '' },
   { key: 'tier', label: 'Tier', className: 'w-11 text-center sm:w-14', cell: 'text-center', pikalytics: true },
-  { key: 'usage', label: 'Uso %', className: 'w-16 text-right sm:w-20 md:w-44', cell: 'text-right' },
-  { key: 'win', label: 'Win %', className: 'w-16 text-right sm:w-20', cell: `${NUM} text-right` },
-  { key: 'brought', label: 'Brought %', className: 'hidden w-24 text-right md:table-cell', cell: `${NUM} hidden text-right text-ink-soft md:table-cell`, pikalytics: true },
-  { key: 'lead', label: 'Lead %', className: 'hidden w-20 text-right md:table-cell', cell: `${NUM} hidden text-right text-ink-soft md:table-cell`, pikalytics: true },
-  { key: 'delta', label: 'Δ semana', className: 'w-16 text-right sm:w-24', cell: 'text-right', pikalytics: true },
+  { key: 'usage', label: 'Uso %', hint: 'Parte dos times que levam o Pokémon', className: 'w-16 text-right sm:w-20 md:w-44', cell: 'text-right' },
+  { key: 'win', label: 'Win %', hint: 'Vitórias nas partidas em que ele foi levado', className: 'w-16 text-right sm:w-20', cell: `${NUM} text-right` },
+  { key: 'brought', label: 'Brought %', hint: 'Partidas em que foi escolhido entre os levados', className: 'hidden w-24 text-right md:table-cell', cell: `${NUM} hidden text-right text-ink-soft md:table-cell`, pikalytics: true },
+  { key: 'lead', label: 'Lead %', hint: 'Partidas em que abriu', className: 'hidden w-20 text-right md:table-cell', cell: `${NUM} hidden text-right text-ink-soft md:table-cell`, pikalytics: true },
+  { key: 'delta', label: 'Δ semana', hint: 'Posições no rank contra a semana anterior', className: 'w-16 text-right sm:w-24', cell: 'text-right', pikalytics: true },
 ];
 const TIER_ORDER = Object.fromEntries(TIERS.map((tier, index) => [tier, index]));
 // Ordem natural de cada coluna no primeiro clique: rank e nome crescentes, números do maior para o menor.
@@ -70,26 +70,17 @@ const VIEWS = [{ value: 'build', label: 'Por build' }, { value: 'pokemon', label
 function BuildsSource() {
   return (
     <SourceLine>
-      Builds com {USAGE_MIN_TEAMS} times ou mais nos torneios dos últimos 28 dias ({LIMITLESS_SOURCE}): forma, item,
-      habilidade e os 4 golpes, em qualquer ordem. % da forma: parte dos times com a forma (a Mega conta à parte) que usa
-      a build. Win rate: vitórias ÷ (vitórias + derrotas) dos times com a build; embaixo, a diferença para a média da
-      forma, em pontos percentuais. Cobertura: contra os 30 Pokémon mais presentes, com os tipos e a habilidade mais
-      comum de cada; super efetivo quando algum golpe de dano acerta com mais de 1×, resiste quando todos acertam com
-      menos (imunidade conta). Golpes de status e o Fake Out não contam; Weather Ball e Tera Blast contam como Normal.
-      Tier: {PIKALYTICS_SOURCE}.
+      Builds com {USAGE_MIN_TEAMS} times ou mais nos torneios dos últimos 28 dias, do {LIMITLESS_SOURCE}. Tier do {PIKALYTICS_SOURCE}.
     </SourceLine>
   );
 }
 
-function SpeciesSource({ pikalytics, weekly, megaSource, source }) {
+function SpeciesSource({ megaSource, source }) {
+  if (!source && megaSource !== 'limitless') return null;
   return (
     <SourceLine>
-      Uso: % dos times que levam o Pokémon (as Megas somam na espécie). Win: % de vitórias nas partidas em que ele foi
-      levado.
-      {pikalytics && ' Brought: % das partidas em que foi escolhido entre os levados. Lead: % das partidas em que abriu.'}
-      {weekly && ' Δ semana: posições no rank contra a semana anterior.'}
-      {megaSource === 'limitless' && ` As linhas das Megas vêm dos times de torneio dos últimos 28 dias (${LIMITLESS_SOURCE}), com o win rate desses times.`}
-      {source && ` Fonte: ${source}.`}
+      {source && `Fonte: ${source}.`}
+      {megaSource === 'limitless' && ` Megas: times de torneio do ${LIMITLESS_SOURCE} dos últimos 28 dias.`}
     </SourceLine>
   );
 }
@@ -136,7 +127,7 @@ export default function UsageTab({ board, builds, source, entryOf, onOpen, forma
           <option value="">Todos os tipos</option>
           {TYPES.map((value) => <option key={value} value={value}>{typeLabel(value)}</option>)}
         </select>
-        <button type="button" aria-pressed={megasOnly} onClick={() => setMegasOnly(!megasOnly)} className={chipClass(megasOnly)}>
+        <button type="button" aria-pressed={megasOnly} onClick={() => setMegasOnly(!megasOnly)} className={toggleClass(megasOnly)}>
           Só Megas
         </button>
       </div>
@@ -145,7 +136,7 @@ export default function UsageTab({ board, builds, source, entryOf, onOpen, forma
         : <SpeciesTable board={board} builds={builds} filters={filters} entryOf={entryOf} onOpen={onOpen} />}
       {byBuild
         ? <BuildsSource />
-        : <SpeciesSource pikalytics={pikalytics} weekly={isWeekly(board)} megaSource={board.megaSource} source={source} />}
+        : <SpeciesSource megaSource={board.megaSource} source={source} />}
     </div>
   );
 }
@@ -263,6 +254,7 @@ function SpeciesTable({ board, builds, filters: { term, tier, type, megasOnly },
                       <button
                         type="button"
                         onClick={() => toggleSort(column.key)}
+                        title={column.hint}
                         className={`inline-flex max-w-full cursor-pointer items-center gap-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${active ? 'text-accent-text' : 'hover:text-ink'}`}
                       >
                         <span className="truncate">{column.label}</span>

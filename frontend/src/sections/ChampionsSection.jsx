@@ -76,7 +76,7 @@ function emptyMessage(tab, format, snapshots) {
   if (tab === 'uso') return `Ainda não há dados de uso de ${label}.`;
   if (tab === 'velocidade') return `Ainda não há a lista de Pokémon liberados em ${label}.`;
   if (tab === 'times') {
-    if (format.mode === 'singles') return `Não há times de torneio de ${label}: os torneios com listas públicas de times são de duplas (VGC).`;
+    if (format.mode === 'singles') return `Não há times de torneio de ${label}: os torneios com times públicos são de duplas.`;
     return format.active
       ? `Ainda não há times de torneio de ${label}. A próxima atualização é ${weekdayAndDay(nextSync())}.`
       : `Não há times de torneio de ${label}.`;
@@ -196,10 +196,9 @@ export default function ChampionsSection({ pokemonList, onSelectPokemon, onOpenT
           <>
             <TeamsTab data={data.teams} period={teamsPeriod(format, data.teams.summary)} entryOf={entryOf} formatId={format.id} onOpenTeam={onOpenTeam} />
             <SourceLine>
-              Listas públicas de times dos torneios com 16 jogadores ou mais {teamsPeriod(format, data.teams.summary)}, do{' '}
-              <a href={LIMITLESS_URL} target="_blank" rel="noreferrer" className="text-accent-text underline-offset-2 hover:underline">{LIMITLESS_SOURCE}</a>,
-              atualizadas em {formatDate(localDay(data.teams.summary.computed_at))}. Ordem dos melhores times: taxa de
-              vitória × log2(jogadores) × bônus de colocação (campeão 1; top 4 0,9; top 8 0,8; os outros 0,6).
+              Torneios com 16 jogadores ou mais {teamsPeriod(format, data.teams.summary)}, do{' '}
+              <a href={LIMITLESS_URL} target="_blank" rel="noreferrer" className="text-accent-text underline-offset-2 hover:underline">{LIMITLESS_SOURCE}</a>.
+              Os melhores times vêm pela taxa de vitória, pelo tamanho do torneio e pela colocação.
             </SourceLine>
           </>
         )}

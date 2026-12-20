@@ -119,9 +119,8 @@ export default function SpeedTab({ roster, entryOf, top, onOpen }) {
         </table>
       </div>
       <SourceLine>
-        Velocidade no nível 50, com IV 31. Neutra: 32 pontos em Velocidade e natureza neutra. Positiva: 32 pontos e
-        natureza que aumenta a Velocidade. Scarf: a positiva × 1,5. Tailwind: a positiva × 2. Trick Room: nenhum ponto e
-        natureza que diminui a Velocidade.{top.size > 0 && ` Com fundo marcado, os ${top.size} mais usados.`}
+        Nível 50 e IV 31. Neutra e positiva com 32 pontos; Scarf e Tailwind sobre a positiva; Trick Room sem pontos e
+        com natureza negativa.{top.size > 0 && ` Fundo marcado: os ${top.size} mais usados.`}
       </SourceLine>
     </div>
   );

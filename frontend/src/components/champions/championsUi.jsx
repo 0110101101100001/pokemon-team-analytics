@@ -10,10 +10,8 @@ export const HEADING = 'font-reading text-sm font-semibold text-ink';
 export const FIELD = 'h-9 rounded-sm border border-line bg-surface px-3 font-reading text-sm text-ink focus:border-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt/40';
 export const SEARCH = `${FIELD} w-full min-w-0 placeholder:text-muted`;
 export const TEXT_BUTTON = 'h-9 cursor-pointer rounded-sm border border-line px-3 font-reading text-sm text-ink transition-colors hover:border-ink-soft disabled:cursor-default disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
-// Filtro liga/desliga ("Só Megas"): pílula, diferente dos campos, com borda e texto no destaque do tema quando ligado.
-export const chipClass = (active) => `h-8 shrink-0 cursor-pointer rounded-full border px-3 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
-  active ? 'border-accent font-semibold text-accent-text' : 'border-line text-ink-soft hover:border-ink-soft hover:text-ink'
-}`;
+// Botão liga/desliga ("Só Megas"): o botão do site, com o destaque do FormToggle quando ligado.
+export const toggleClass = (active) => `${TEXT_BUTTON} shrink-0 ${active ? 'border-accent bg-accent/10 font-semibold text-accent-text hover:border-accent' : ''}`;
 // Chip de tipo da Pokédex (PokemonTypeBadge) no tamanho das tabelas.
 export const TYPE_CHIP = '!px-1 !py-0.5 !text-xs';
 

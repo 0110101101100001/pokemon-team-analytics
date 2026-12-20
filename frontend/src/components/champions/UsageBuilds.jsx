@@ -12,9 +12,9 @@ import { championsTeamMembers } from '../../utils/championsTeam';
 const PAGE_SIZE = 50;
 const DELTA_CLASS = { good: 'text-good', bad: 'text-danger', flat: 'text-muted' };
 const SORTABLE = [
-  { key: 'teams', label: 'Times', className: 'w-16 sm:w-28' },
-  { key: 'win_rate', label: 'Win rate', className: 'w-[4.5rem] sm:w-28' },
-  { key: 'coverage', label: 'Cobertura', className: 'hidden w-52 sm:table-cell' },
+  { key: 'teams', label: 'Times', hint: 'Times com a build; embaixo, a parte dos times com a forma', className: 'w-16 sm:w-28' },
+  { key: 'win_rate', label: 'Win rate', hint: 'Vitórias dos times com a build; embaixo, a diferença para a média da forma', className: 'w-[4.5rem] sm:w-28' },
+  { key: 'coverage', label: 'Cobertura', hint: 'Contra os 30 Pokémon mais usados; golpes de status e Fake Out não contam', className: 'hidden w-52 sm:table-cell' },
 ];
 
 const SM = '(min-width: 640px)';
@@ -181,6 +181,7 @@ export default function UsageBuilds({ builds, entryOf, formatId, onOpenTeam }) {
                     <button
                       type="button"
                       onClick={() => { setSort(column.key); setPage(0); }}
+                      title={column.hint}
                       className={`inline-flex cursor-pointer items-center gap-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${active ? 'text-accent-text' : 'hover:text-ink'}`}
                     >
                       {column.label}
