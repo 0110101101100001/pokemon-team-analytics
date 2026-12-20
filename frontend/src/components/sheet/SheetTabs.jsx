@@ -11,12 +11,12 @@ const maskFor = ({ start, end }) => {
 };
 
 /**
- * Abas da ficha (tablist). No celular ficam em uma faixa que rola na horizontal, presa logo abaixo da barra de topo,
- * com a borda esmaecida do lado que ainda tem abas; a aba ativa sempre rola para dentro da vista. Setas, Home e End
- * trocam de aba. `renderMark(active)` desenha o traço da aba ativa. `shrink-0`: em uma coluna flex de altura fixa (a ficha
- * no celular), uma faixa com overflow teria altura mínima zero e seria espremida.
+ * Abas da ficha e da calculadora no celular (tablist). No celular ficam em uma faixa que rola na horizontal, presa logo
+ * abaixo da barra de topo, com a borda esmaecida do lado que ainda tem abas; a aba ativa sempre rola para dentro da
+ * faixa. Setas, Home e End trocam de aba. `renderMark(active)` desenha o traço da aba ativa. `shrink-0`: em uma coluna
+ * flex de altura fixa (a ficha no celular), uma faixa com overflow teria altura mínima zero e seria espremida.
  */
-function SheetTabs({ tabs, active, onChange, renderMark, className = '' }) {
+function SheetTabs({ tabs, active, onChange, renderMark, label = 'Seções do Pokémon', className = '' }) {
   const listRef = useRef(null);
   const tabRefs = useRef(new Map());
   const [overflow, setOverflow] = useState({ start: false, end: false });
@@ -36,8 +36,15 @@ function SheetTabs({ tabs, active, onChange, renderMark, className = '' }) {
     return () => observer.disconnect();
   }, [measure]);
 
+  // A aba ativa vai para o meio da faixa, só na horizontal: scrollIntoView também rolaria a página até a faixa quando
+  // ela está fora da tela (na calculadora, as abas ficam abaixo do resultado).
   useEffect(() => {
-    tabRefs.current.get(active)?.scrollIntoView?.({ inline: 'center', block: 'nearest' });
+    const list = listRef.current;
+    const tab = tabRefs.current.get(active);
+    if (!list || !tab || list.scrollWidth <= list.clientWidth) return;
+    const listBox = list.getBoundingClientRect();
+    const tabBox = tab.getBoundingClientRect();
+    list.scrollLeft += tabBox.left + tabBox.width / 2 - (listBox.left + listBox.width / 2);
   }, [active]);
 
   const handleKeys = (event) => {
@@ -60,7 +67,7 @@ function SheetTabs({ tabs, active, onChange, renderMark, className = '' }) {
     <div
       ref={listRef}
       role="tablist"
-      aria-label="Seções do Pokémon"
+      aria-label={label}
       onKeyDown={handleKeys}
       onScroll={measure}
       style={mask ? { WebkitMaskImage: mask, maskImage: mask } : undefined}

@@ -71,8 +71,8 @@ function TurnsSelect({ label, turns, pressed = false, onChange }) {
 
 function SideConditions({ index, title, conditions, timed, flash, onChange }) {
   return (
-    <fieldset className="min-w-0 rounded-md border border-sepia/25 p-2">
-      <legend className="px-1 font-hand text-base leading-none text-sepia">{title}</legend>
+    <fieldset className="min-w-0">
+      <legend className="mb-1.5 font-hand text-base leading-none text-sepia">{title}</legend>
       <div className="flex flex-wrap gap-1">
         {SIDE_TOGGLES.map(({ key, label }) => (
           <span key={flashKey(flash, `${index}:${key}`)} className="inline-flex gap-px">
@@ -158,8 +158,8 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
   const activeEffects = countActive(field);
 
   return (
-    <section className="paper-card space-y-2.5 p-3.5 sm:p-4" aria-label="Campo de batalha">
-      <h2 className="font-hand text-xl leading-none text-sepia">Campo de batalha</h2>
+    <section className="paper-card space-y-3 p-4" aria-label="Campo de batalha">
+      <h2 className="font-serif text-lg font-bold leading-none text-ink">Campo de batalha</h2>
 
       <div className="grid grid-cols-2 gap-2">
         <div key={flashKey(flash, 'weather')} className={`min-w-0 rounded-sm ${flashClass(flash, 'weather')}`}>
@@ -207,7 +207,7 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
           Salas, hazards e telas
           {activeEffects > 0 && <span className="font-mono text-xs tabular-nums text-ink">({activeEffects} {activeEffects === 1 ? 'ativo' : 'ativos'})</span>}
         </summary>
-        <div className="mt-2 space-y-2.5">
+        <div className="mt-2 space-y-4">
           <div className="flex flex-wrap gap-1">
             {ROOMS.map(({ key, label, hint }) => (
               <span key={flashKey(flash, key)} className="inline-flex gap-px">
@@ -219,7 +219,8 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
             ))}
           </div>
 
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
+          {/* Lado a lado só no sm (celular deitado), onde o campo ocupa a largura toda; nas colunas, um embaixo do outro. */}
+          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1">
             {sideTitles.map((title, index) => (
               <SideConditions
                 key={title}

@@ -27,7 +27,7 @@ function PartyStrip({ bench, pool, planned, inBattle, onBring, onAdd, onRemove, 
   };
 
   return (
-    <div className="rounded-md border border-sepia/30 bg-page/50 px-2.5 py-2" role="group" aria-label="Reservas">
+    <div role="group" aria-label="Reservas">
       <div className="flex items-baseline gap-2">
         <span className="font-hand text-lg leading-none text-sepia">Reservas</span>
         {bench.length > 0 && (
@@ -98,15 +98,17 @@ function PartyStrip({ bench, pool, planned, inBattle, onBring, onAdd, onRemove, 
           <PokemonPicker pool={pool} onPick={add} label="Adicionar reserva" placeholder="Nome ou número da reserva..." />
           {/* Ou uma build salva, que entra com o set dela. */}
           {onAddBuild && (
-            <SavedBuildPicker
-              pool={pool}
-              userId={userId}
-              onLoad={(build) => {
-                setAdding(false);
-                onAddBuild(build);
-              }}
-              onLogin={onLogin}
-            />
+            <div className="mt-2 border-t border-line">
+              <SavedBuildPicker
+                pool={pool}
+                userId={userId}
+                onLoad={(build) => {
+                  setAdding(false);
+                  onAddBuild(build);
+                }}
+                onLogin={onLogin}
+              />
+            </div>
           )}
         </div>
       )}

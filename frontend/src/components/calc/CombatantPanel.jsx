@@ -4,6 +4,7 @@ import HpBar from './HpBar';
 import MoveSlot from './MoveSlot';
 import PartyStrip from './PartyStrip';
 import SavedTeamPicker from './SavedTeamPicker';
+import StateChips from './StateChips';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import PokemonPicker from '../battle/PokemonPicker';
 import StatSpreadEditor from '../battle/StatSpreadEditor';
@@ -40,9 +41,10 @@ const STEP_BUTTON = 'flex h-full w-6 shrink-0 cursor-pointer items-center justif
 /**
  * Sprite 2D animado do combatente: o GIF em pixel art de Black/White. Ele só existe até o nº 649 e sem as formas
  * novas; nesses casos fica o sprite 2D estático. Com a economia de dados ou movimento reduzido, só o estático (o
- * mesmo desenho, parado). Sempre sem suavizar.
+ * mesmo desenho, parado). Sempre sem suavizar. `mirrored`: virado para a direita, de frente para o oponente (como no
+ * placar).
  */
-function BattleSprite({ id, fainted = false }) {
+function BattleSprite({ id, fainted = false, mirrored = false }) {
   const dataSaver = useDataSaver();
   const reduceMotion = useReducedMotion();
   const animated = !dataSaver && !reduceMotion;
@@ -54,13 +56,13 @@ function BattleSprite({ id, fainted = false }) {
     setIndex(0);
   }
   return (
-    <span className="flex h-[72px] w-[72px] shrink-0 items-center justify-center sm:h-[88px] sm:w-[88px]">
+    <span className="flex h-[72px] w-[72px] shrink-0 items-center justify-center lg:h-[88px] lg:w-[88px]">
       <img
         src={sources[Math.min(index, sources.length - 1)]}
         alt=""
         decoding="async"
         onError={() => setIndex((i) => Math.min(i + 1, sources.length - 1))}
-        className={`max-h-full max-w-full object-contain transition-[filter,opacity] duration-500 [image-rendering:pixelated] ${
+        className={`max-h-full max-w-full object-contain transition-[filter,opacity] duration-500 [image-rendering:pixelated] ${mirrored ? '-scale-x-100' : ''} ${
           fainted ? 'opacity-50 [filter:grayscale(1)_sepia(0.7)]' : ''
         }`}
       />
@@ -123,11 +125,18 @@ function LevelInput({ level, onChange }) {
   );
 }
 
+/** Liga e desliga um efeito do lado (Terastalizar, Dynamax): retângulo do tamanho de um campo, tingido quando ligado. */
+const toggleClass = (on, onClass) => `inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-sm border-[1.5px] px-2.5 font-reading text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-50 ${
+  on ? onClass : 'border-ink/40 bg-paper text-ink hover:border-ink'
+}`;
+
 /**
- * Um lado da calculadora: o Pokémon (pela busca ou do time), Mega/Primal, Tera, nível, habilidade, item, status,
- * os estágios de cada atributo, os quatro golpes e, recolhidos, natureza, EVs e IVs.
+ * Um lado da calculadora, de cima para baixo: de onde vem o Pokémon (busca, times, builds, treinador); quem está em
+ * campo, com HP, status e Dynamax; as reservas; os quatro golpes; a build (habilidade, item, forma e Tera); e,
+ * recolhidos, os estágios e natureza, EVs e IVs. `conditions` (o lado no campo) e o estado em batalha aparecem sob o
+ * nome só do xl em diante, onde o placar some. `facing`: 'right' vira o sprite para o oponente.
  */
-function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMove, moveTypes, ownTypes, hpPreview, ability, speed, faster, airborne, pool, teams, loggedIn, teamsOpen, userId = null, onLoadBuild, onLoadReserveBuild, extraSource, planned, inBattle, onBring, onAddReserve, onRemoveReserve, onChange, onMoveChange, onPick, onLogin, className = '' }) {
+function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMove, moveTypes, ownTypes, hpPreview, ability, speed, faster, airborne, conditions = null, facing = 'left', pool, teams, loggedIn, teamsOpen, userId = null, onLoadBuild, onLoadReserveBuild, extraSource, planned, inBattle, onBring, onAddReserve, onRemoveReserve, onChange, onMoveChange, onPick, onLogin, className = '' }) {
   const birthday = useBirthdayTheme();
   const { language: typeLanguage, typeLabel } = useTypeNames();
   const { pokemon, set, boosts } = side;
@@ -153,72 +162,109 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
 
   return (
     <section className={`paper-card p-4 sm:p-5 ${className}`} aria-label={title}>
-      <header className="mb-3">
-        <h2 className="font-serif text-xl font-black tracking-tight text-ink">{title}</h2>
-      </header>
+      <h2 className="mb-3 font-serif text-lg font-bold leading-none tracking-tight text-ink">{title}</h2>
 
       <PokemonPicker pool={pool} onPick={onPick} label={pickerPlaceholder} placeholder="Nome ou número..." />
 
-      {/* Cada lado escolhe o próprio time: dá para pôr um time salvo de um lado e outro do lado oposto. */}
-      <SavedTeamPicker
-        teams={teams}
-        loggedIn={loggedIn}
-        activeMember={`${side.teamKey}|${side.teamIndex}`}
-        defaultOpen={teamsOpen}
-        onPick={onPick}
-        onLogin={onLogin}
-      />
-
-      {onLoadBuild && <SavedBuildPicker pool={pool} userId={userId} onLoad={onLoadBuild} onLogin={onLogin} />}
-      {extraSource}
+      {/* Os atalhos para Pokémon prontos, um por linha. Cada lado escolhe o próprio time: dá para pôr um time salvo de
+          um lado e outro do lado oposto. */}
+      <div className="mt-2 border-t border-line">
+        <SavedTeamPicker
+          teams={teams}
+          loggedIn={loggedIn}
+          activeMember={`${side.teamKey}|${side.teamIndex}`}
+          defaultOpen={teamsOpen}
+          onPick={onPick}
+          onLogin={onLogin}
+        />
+        {onLoadBuild && <SavedBuildPicker pool={pool} userId={userId} onLoad={onLoadBuild} onLogin={onLogin} />}
+        {extraSource}
+      </div>
 
       {pokemon && (
-        <div className="mt-4 space-y-3.5 border-t border-sepia/25 pt-4">
-          <div className="flex items-center gap-3">
-            <BattleSprite id={side.form && battle.id ? battle.id : pokemon.id} fainted={side.currentHp === 0} />
-            <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-2 truncate font-serif text-xl font-black tracking-tight text-ink">
-                {formatSlug(side.form || pokemon.name)}
-                {battle.status === 'loading' && <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-umber" aria-label="carregando atributos" />}
+        <div className="mt-5 space-y-5">
+          {/* Em campo: quem é, o HP, o status e o Dynamax. */}
+          <div className="space-y-3">
+            <div className="flex items-start gap-3">
+              <BattleSprite id={side.form && battle.id ? battle.id : pokemon.id} fainted={side.currentHp === 0} mirrored={facing === 'right'} />
+              <div className="min-w-0 flex-1">
+                {/* O nível divide a linha só com o nome: tipos e velocidade usam a largura toda da coluna. */}
+                <div className="flex items-center gap-2">
+                  <p className="flex min-w-0 flex-1 items-center gap-2 font-serif text-xl font-black leading-tight tracking-tight text-ink lg:text-2xl">
+                    <span className="truncate" title={formatSlug(side.form || pokemon.name)}>{formatSlug(side.form || pokemon.name)}</span>
+                    {battle.status === 'loading' && <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-umber" aria-label="carregando atributos" />}
+                  </p>
+                  <LevelInput level={set.level} onChange={(level) => patchSet({ level })} />
+                </div>
                 {/* Aniversário: a estratégia da Ferrari enquanto os atributos carregam. */}
                 {battle.status === 'loading' && birthday && (
-                  <span className="font-reading text-xs font-normal italic tracking-normal text-ink-soft">{CHECKING_MESSAGE}</span>
+                  <p className="font-reading text-xs italic text-ink-soft">{CHECKING_MESSAGE}</p>
                 )}
-              </p>
-              <div className="mt-1 flex flex-wrap items-center gap-1">
-                {shownTypes.map((type) => (
-                  <PokemonTypeBadge key={type} type={type} className={side.tera && side.tera !== 'stellar' ? 'line-through opacity-50' : ''} />
-                ))}
-                {side.tera && (
-                  <span className="type-chip gap-1" data-type={side.tera}>
-                    Tera {side.tera === 'stellar' ? 'Stellar' : typeLabel(side.tera)}
-                  </span>
-                )}
-                {AIRBORNE_LABELS[airborne] && (
-                  <span
-                    title="No ar: imune a golpes Ground e fora dos efeitos de terreno e Spikes"
-                    className="inline-flex items-center rounded-sm border border-sepia/40 bg-paper-2 px-1.5 py-0.5 text-xs font-bold text-ink-soft"
-                  >
-                    No ar · {AIRBORNE_LABELS[airborne]}
-                  </span>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                  {shownTypes.map((type) => (
+                    <PokemonTypeBadge key={type} type={type} className={side.tera && side.tera !== 'stellar' ? 'line-through opacity-50' : ''} />
+                  ))}
+                  {side.tera && (
+                    <span className="type-chip gap-1" data-type={side.tera}>
+                      Tera {side.tera === 'stellar' ? 'Stellar' : typeLabel(side.tera)}
+                    </span>
+                  )}
+                  {AIRBORNE_LABELS[airborne] && (
+                    <span
+                      title="No ar: imune a golpes Ground e fora dos efeitos de terreno e Spikes"
+                      className="inline-flex items-center rounded-sm border border-sepia/40 bg-paper-2 px-1.5 py-0.5 text-xs font-bold text-ink-soft"
+                    >
+                      No ar · {AIRBORNE_LABELS[airborne]}
+                    </span>
+                  )}
+                </div>
+                {speed != null && (
+                  <p className={`mt-1.5 font-mono text-xs font-bold tabular-nums ${faster ? 'text-good' : 'text-umber'}`}>
+                    Vel. {speed}
+                    {faster && <span className="font-reading font-semibold"> · age primeiro</span>}
+                  </p>
                 )}
               </div>
-              {speed != null && (
-                <p className={`mt-1 font-mono text-xs font-bold tabular-nums ${faster ? 'text-good' : 'text-umber'}`}>
-                  Vel. {speed}
-                  {faster && <span className="font-reading font-semibold"> · age primeiro</span>}
-                </p>
+            </div>
+
+            {/* Do xl em diante não há placar: o estado em batalha fica aqui, sob o nome. */}
+            <StateChips side={side} conditions={conditions} className="hidden xl:flex" />
+
+            {battle.status === 'error' && (
+              <p role="alert" className="flex items-center gap-2 text-xs font-medium text-vermilion-deep">
+                <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                Não foi possível carregar os atributos deste Pokémon.
+              </p>
+            )}
+
+            {stats && (
+              <HpBar
+                current={Math.min(side.currentHp ?? maxHp, maxHp)}
+                max={maxHp}
+                preview={hpPreview}
+                onChange={(hp) => onChange({ currentHp: hp === maxHp ? null : hp })}
+              />
+            )}
+
+            <div className="grid grid-cols-2 items-end gap-2">
+              <Field label="Status">
+                <select value={side.status} onChange={(e) => onChange({ status: e.target.value, sleepTurns: null, toxicTurns: 0 })} className={`${SELECT} w-full`}>
+                  {STATUSES.map((status) => <option key={status.value} value={status.value}>{status.label}</option>)}
+                </select>
+              </Field>
+              {stats && (
+                <button
+                  type="button"
+                  aria-pressed={Boolean(side.dynamax)}
+                  onClick={() => onChange(toggleDynamax(side, stats.hp))}
+                  title="HP dobrado por 3 turnos; os golpes viram Max e os de status, Max Guard"
+                  className={toggleClass(side.dynamax, 'border-vermilion bg-vermilion text-paper')}
+                >
+                  {side.dynamax ? `Em Dynamax · ${side.dynamax} ${side.dynamax > 1 ? 'turnos' : 'turno'}` : 'Dynamax'}
+                </button>
               )}
             </div>
-            <LevelInput level={set.level} onChange={(level) => patchSet({ level })} />
           </div>
-
-          {battle.status === 'error' && (
-            <p role="alert" className="flex items-center gap-2 text-xs font-medium text-vermilion-deep">
-              <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              Não foi possível carregar os atributos deste Pokémon.
-            </p>
-          )}
 
           <PartyStrip
             bench={side.bench}
@@ -233,107 +279,9 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
             onLogin={onLogin}
           />
 
-          <div className="grid grid-cols-2 gap-2">
-            <Field label="Forma">
-              <select
-                value={side.form}
-                onChange={(e) => onChange({ form: e.target.value, ability: '' })}
-                disabled={forms.length === 0 && !side.form}
-                className={`${SELECT} disabled:cursor-not-allowed`}
-              >
-                <option value="">{forms.length || side.form ? 'Normal' : 'Única forma'}</option>
-                {/* Forma que veio da batalha (Palafin Hero). */}
-                {side.form && !forms.includes(side.form) && <option value={side.form}>{formatSlug(side.form)}</option>}
-                {forms.map((form) => <option key={form} value={form}>{formLabel(form, pokemon.name)}</option>)}
-              </select>
-            </Field>
-            <Field label="Tera">
-              <select
-                value={teraChoice}
-                data-type={teraChoice || undefined}
-                onChange={(e) => onChange({ teraType: e.target.value, tera: side.tera ? e.target.value : '' })}
-                className={`${SELECT} w-full`}
-              >
-                <option value="" className="bg-paper text-ink">Sem tipo Tera</option>
-                {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type}>Tera {typeLabel(type)}</option>)}
-                <option value="stellar" data-type="stellar">Tera Stellar</option>
-              </select>
-            </Field>
-          </div>
-
-          {/* Escolher o tipo não terastaliza: este botão liga e desliga. Trocar o tipo com ele ligado segue ligado. */}
-          <button
-            type="button"
-            onClick={() => onChange({ teraType: teraChoice, tera: side.tera ? '' : teraChoice })}
-            disabled={!teraChoice}
-            aria-pressed={Boolean(side.tera)}
-            title={!teraChoice ? 'Escolha um tipo Tera primeiro' : side.tera ? 'Desfazer a Terastalização' : `Terastalizar em ${formatSlug(teraChoice)}`}
-            className={`inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-sm border-[1.5px] px-2.5 font-reading text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-50 ${
-              side.tera ? 'border-paint-magenta bg-paint-magenta/15 text-paint-magenta' : 'border-ink/40 bg-paper text-ink hover:border-ink'
-            }`}
-          >
-            {side.tera ? 'Terastalizado' : 'Terastalizar'}
-          </button>
-
-          {stats && (
-            <>
-              <HpBar
-                current={Math.min(side.currentHp ?? maxHp, maxHp)}
-                max={maxHp}
-                preview={hpPreview}
-                onChange={(hp) => onChange({ currentHp: hp === maxHp ? null : hp })}
-              />
-              <button
-                type="button"
-                aria-pressed={Boolean(side.dynamax)}
-                onClick={() => onChange(toggleDynamax(side, stats.hp))}
-                title="HP dobrado por 3 turnos; os golpes viram Max e os de status, Max Guard"
-                className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-sm border px-2.5 font-serif text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
-                  side.dynamax ? 'border-vermilion bg-vermilion text-paper' : 'border-umber/25 bg-paper/70 text-umber hover:border-umber/50'
-                }`}
-              >
-                {side.dynamax ? `Em Dynamax · ${side.dynamax} ${side.dynamax > 1 ? 'turnos' : 'turno'}` : 'Dynamax'}
-              </button>
-            </>
-          )}
-
-          <Field label="Habilidade">
-            <select
-              value={ability}
-              onChange={(e) => onChange({ ability: e.target.value })}
-              disabled={battle.abilities.length === 0}
-              className={`${SELECT} w-full disabled:cursor-not-allowed`}
-            >
-              {battle.abilities.map((slug) => (
-                <option key={slug} value={slug}>{abilityLabel(slug)}{slug === battle.hiddenAbility ? ' (oculta)' : ''}</option>
-              ))}
-            </select>
-          </Field>
-
-          <div className="grid grid-cols-2 gap-2">
-            <Field label="Item">
-              <select value={side.item} onChange={(e) => onChange({ item: e.target.value })} className={SELECT}>
-                <option value="">Sem item</option>
-                {side.item && !KNOWN_ITEMS.has(side.item) && (
-                  <option value={side.item}>{itemName(side.item)} (não muda a conta)</option>
-                )}
-                {itemGroups(typeLanguage).map((group) => (
-                  <optgroup key={group.label} label={group.label}>
-                    {group.items.map(([slug, label]) => <option key={slug} value={slug}>{label}</option>)}
-                  </optgroup>
-                ))}
-              </select>
-            </Field>
-            <Field label="Status">
-              <select value={side.status} onChange={(e) => onChange({ status: e.target.value, sleepTurns: null, toxicTurns: 0 })} className={SELECT}>
-                {STATUSES.map((status) => <option key={status.value} value={status.value}>{status.label}</option>)}
-              </select>
-            </Field>
-          </div>
-
           <div>
-            <span className="mb-1 block font-hand text-base leading-none text-umber">Golpes</span>
-            <ul className="space-y-1.5">
+            <span className="mb-2 block font-hand text-lg leading-none text-sepia">Golpes</span>
+            <ul className="divide-y divide-line">
               {side.moves.map((slot, index) => (
                 // Os quatro espaços são fixos: a posição é a identidade de cada um.
                 <MoveSlot key={index} index={index} slot={slot} learnset={battle.learnset} gmaxMove={gmaxMove} dynamax={side.dynamax} dynamaxSpent={side.dynamaxSpent} battleType={typeBySlot[index]} onChange={onMoveChange} />
@@ -341,45 +289,118 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
             </ul>
           </div>
 
-          {/* Estágios começam fechados; o resumo mostra os que estão ativos. */}
-          <details className="group rounded-md border border-sepia/30 bg-page/50">
-            <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
-              <span id={stagesId} className="font-hand text-lg leading-none text-sepia">Estágios</span>
-              <span className="ml-auto truncate font-mono text-xs tabular-nums text-umber">{boostSummary(boosts)}</span>
-              <ChevronDown className="h-4 w-4 shrink-0 text-umber transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
-            </summary>
-            <div className="border-t border-sepia/25 px-2.5 pb-2.5 pt-2" role="group" aria-labelledby={stagesId}>
-              <div className="grid grid-cols-5 gap-1.5">
-                {BOOST_KEYS.map((key) => (
-                  <BoostStepper key={key} stat={key} value={boosts[key]} onChange={(stage) => onChange({ boosts: { ...boosts, [key]: stage } })} />
+          {/* A build: habilidade, item, forma e o tipo Tera, com o botão de terastalizar ao lado do tipo. */}
+          <div className="space-y-2.5">
+            <Field label="Habilidade">
+              <select
+                value={ability}
+                onChange={(e) => onChange({ ability: e.target.value })}
+                disabled={battle.abilities.length === 0}
+                className={`${SELECT} w-full disabled:cursor-not-allowed`}
+              >
+                {battle.abilities.map((slug) => (
+                  <option key={slug} value={slug}>{abilityLabel(slug)}{slug === battle.hiddenAbility ? ' (oculta)' : ''}</option>
                 ))}
-              </div>
-              {boosted && (
-                <button
-                  type="button"
-                  onClick={() => onChange({ boosts: NO_BOOSTS })}
-                  className="mt-1.5 inline-flex cursor-pointer items-center gap-1 rounded-sm px-2 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
-                >
-                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                  Zerar
-                </button>
-              )}
-            </div>
-          </details>
+              </select>
+            </Field>
 
-          <details className="group rounded-md border border-sepia/30 bg-page/50">
-            <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
-              <span className="font-hand text-lg leading-none text-sepia">Natureza, EVs e IVs</span>
-              <span className="ml-auto truncate font-mono text-xs tabular-nums text-umber">
-                {formatSlug(set.nature)} · {evTotal(set.evs)}/{MAX_EV_TOTAL} EVs
-                {stats && ` · ${stats.hp} HP`}
-              </span>
-              <ChevronDown className="h-4 w-4 shrink-0 text-umber transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
-            </summary>
-            <div className="border-t border-sepia/25 px-3 pb-3 pt-2">
-              <StatSpreadEditor baseStats={battle.baseStats} set={set} onChange={patchSet} />
+            <div className="grid grid-cols-2 gap-2">
+              <Field label="Item">
+                <select value={side.item} onChange={(e) => onChange({ item: e.target.value })} className={`${SELECT} w-full`}>
+                  <option value="">Sem item</option>
+                  {side.item && !KNOWN_ITEMS.has(side.item) && (
+                    <option value={side.item}>{itemName(side.item)} (não muda a conta)</option>
+                  )}
+                  {itemGroups(typeLanguage).map((group) => (
+                    <optgroup key={group.label} label={group.label}>
+                      {group.items.map(([slug, label]) => <option key={slug} value={slug}>{label}</option>)}
+                    </optgroup>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Forma">
+                <select
+                  value={side.form}
+                  onChange={(e) => onChange({ form: e.target.value, ability: '' })}
+                  disabled={forms.length === 0 && !side.form}
+                  className={`${SELECT} w-full disabled:cursor-not-allowed`}
+                >
+                  <option value="">{forms.length || side.form ? 'Normal' : 'Única forma'}</option>
+                  {/* Forma que veio da batalha (Palafin Hero). */}
+                  {side.form && !forms.includes(side.form) && <option value={side.form}>{formatSlug(side.form)}</option>}
+                  {forms.map((form) => <option key={form} value={form}>{formLabel(form, pokemon.name)}</option>)}
+                </select>
+              </Field>
             </div>
-          </details>
+
+            <div className="grid grid-cols-2 items-end gap-2">
+              <Field label="Tera">
+                <select
+                  value={teraChoice}
+                  data-type={teraChoice || undefined}
+                  onChange={(e) => onChange({ teraType: e.target.value, tera: side.tera ? e.target.value : '' })}
+                  className={`${SELECT} w-full`}
+                >
+                  <option value="" className="bg-paper text-ink">Sem tipo Tera</option>
+                  {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type}>Tera {typeLabel(type)}</option>)}
+                  <option value="stellar" data-type="stellar">Tera Stellar</option>
+                </select>
+              </Field>
+              {/* Escolher o tipo não terastaliza: este botão liga e desliga. Trocar o tipo com ele ligado segue ligado. */}
+              <button
+                type="button"
+                onClick={() => onChange({ teraType: teraChoice, tera: side.tera ? '' : teraChoice })}
+                disabled={!teraChoice}
+                aria-pressed={Boolean(side.tera)}
+                title={!teraChoice ? 'Escolha um tipo Tera primeiro' : side.tera ? 'Desfazer a Terastalização' : `Terastalizar em ${formatSlug(teraChoice)}`}
+                className={toggleClass(side.tera, 'border-paint-magenta bg-paint-magenta/15 text-paint-magenta')}
+              >
+                {side.tera ? 'Terastalizado' : 'Terastalizar'}
+              </button>
+            </div>
+          </div>
+
+          {/* Ajustes finos, recolhidos: o resumo de cada um mostra o que está valendo. */}
+          <div className="divide-y divide-line border-y border-line">
+            <details className="group">
+              <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
+                <span id={stagesId} className="shrink-0 font-hand text-lg leading-none text-sepia">Estágios</span>
+                <span className="ml-auto min-w-0 truncate font-mono text-xs tabular-nums text-umber">{boostSummary(boosts)}</span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-umber transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+              </summary>
+              <div className="pb-3 pt-1" role="group" aria-labelledby={stagesId}>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {BOOST_KEYS.map((key) => (
+                    <BoostStepper key={key} stat={key} value={boosts[key]} onChange={(stage) => onChange({ boosts: { ...boosts, [key]: stage } })} />
+                  ))}
+                </div>
+                {boosted && (
+                  <button
+                    type="button"
+                    onClick={() => onChange({ boosts: NO_BOOSTS })}
+                    className="mt-1.5 inline-flex cursor-pointer items-center gap-1 rounded-sm px-2 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                  >
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    Zerar
+                  </button>
+                )}
+              </div>
+            </details>
+
+            <details className="group">
+              <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
+                <span className="shrink-0 font-hand text-lg leading-none text-sepia">Natureza, EVs e IVs</span>
+                <span className="ml-auto min-w-0 truncate font-mono text-xs tabular-nums text-umber">
+                  {formatSlug(set.nature)} · {evTotal(set.evs)}/{MAX_EV_TOTAL} EVs
+                  {stats && ` · ${stats.hp} HP`}
+                </span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-umber transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+              </summary>
+              <div className="pb-3 pt-1">
+                <StatSpreadEditor baseStats={battle.baseStats} set={set} onChange={patchSet} />
+              </div>
+            </details>
+          </div>
 
           <div className="flex justify-end">
             <SaveBuildButton getBuild={getBuild} />

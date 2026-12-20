@@ -12,7 +12,7 @@ function HpBar({ current, max, preview, onChange }) {
   const full = current === max;
 
   return (
-    <div className="rounded-md border border-sepia/30 bg-page/50 px-3 py-2">
+    <div>
       <div className="flex items-center gap-2">
         <span className="font-hand text-lg leading-none text-sepia">HP</span>
         <label className="flex items-center gap-1 font-mono text-[13px] tabular-nums text-ink">

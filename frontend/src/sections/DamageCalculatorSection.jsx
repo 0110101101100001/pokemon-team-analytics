@@ -8,6 +8,9 @@ import {
   MAX_RESERVES, createField, createSide, resolveSlot, sideFromPokemon, sideFromTeam, swapIn,
 } from '../components/calc/calcState';
 import SectionHeading from '../components/layout/SectionHeading';
+import SheetTabs from '../components/sheet/SheetTabs';
+import { BrushUnderline } from '../components/InkDecor';
+import { getHeaderHeight } from '../components/layout/headerHeight';
 import { fetchCombatData, useBattleForms, useFormBattleData } from '../hooks/usePokemonBattleData';
 import { useSavedTeams } from '../hooks/useSavedTeams';
 import { formTypes } from '../data/formItems';
@@ -42,6 +45,8 @@ const SIDES = [
   { title: 'Seu Pokémon', picker: 'Escolher seu Pokémon por nome ou número', field: 'Seu lado' },
   { title: 'Oponente', picker: 'Escolher o oponente por nome ou número', field: 'Lado do oponente', trainers: true },
 ];
+// Celular: os dois lados e o campo viram abas, uma de cada vez abaixo do resultado.
+const PANELS = [...SIDES.map((side, index) => ({ value: String(index), label: side.title })), { value: 'field', label: 'Campo' }];
 
 /**
  * O lado como a fórmula espera: atributos finais, habilidade resolvida, item, status e estágios.
@@ -560,23 +565,70 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
     };
   });
 
+  // A barra do turno no celular só entra com a batalha em uso (uma ação escolhida, um turno passado ou alguém caído) e
+  // sai do caminho enquanto o botão de passar do próprio painel está à vista, fora do header e da faixa da barra.
+  const picked = sides.every((side) => side.pokemon);
+  const battleInUse = fighters.every(Boolean) && (inBattle || turnPicks.some((pick) => pick != null) || sides.some((side) => side.currentHp === 0));
+  const turnRef = useRef(null);
+  const [turnInView, setTurnInView] = useState(false);
+  useEffect(() => {
+    const button = turnRef.current?.querySelector('[data-turn-pass]');
+    if (!button || typeof IntersectionObserver === 'undefined') return undefined;
+    // Embaixo, a faixa da navegação do site (56px) e a da própria barra.
+    const observer = new IntersectionObserver(([entry]) => setTurnInView(entry.isIntersecting), {
+      rootMargin: `-${getHeaderHeight()}px 0px -176px 0px`,
+    });
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, [picked]);
+
+  // Abas do celular. Trocar de aba com a faixa já presa no topo leva ao começo do painel novo, não ao meio dele.
+  const [panel, setPanel] = useState('0');
+  const tabsRef = useRef(null);
+  const panelRefs = useRef({});
+  const jumpToPanel = useRef(false);
+  const changePanel = useCallback((value) => {
+    const bar = tabsRef.current;
+    jumpToPanel.current = Boolean(bar) && bar.getBoundingClientRect().top <= getHeaderHeight() + 1;
+    setPanel(value);
+  }, []);
+  useEffect(() => {
+    if (!jumpToPanel.current) return;
+    jumpToPanel.current = false;
+    panelRefs.current[panel]?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [panel]);
+  const tabPanel = (value) => ({
+    ref: (node) => { panelRefs.current[value] = node; },
+    // scroll-mt: a faixa das abas (44px) e o espaço até o painel, abaixo do header (scroll-padding do html).
+    className: `scroll-mt-16 max-md:order-5 ${panel === value ? '' : 'max-md:hidden'}`,
+  });
+
   return (
-    <div className={`space-y-4 ${fighters.every(Boolean) ? 'pb-32 lg:pb-0' : ''}`}>
+    <div className={`space-y-4 ${battleInUse ? 'pb-32 lg:pb-0' : ''}`}>
       <SectionHeading
         title="Calculadora de dano"
       />
 
-      <BattleScoreboard fighters={fighters} />
-      <MobileTurnBar fighters={fighters} sides={sides} picks={turnPicks} trapped={trapped} onPass={passTurn} />
+      <BattleScoreboard fighters={fighters} className="xl:hidden" />
+      <MobileTurnBar fighters={fighters} sides={sides} picks={turnPicks} trapped={trapped} shown={battleInUse && !turnInView} onPass={passTurn} />
 
       {/*
-        Telas largas: seu Pokémon | resultado, golpes e campo | oponente.
-        lg: resultado e campo em cima, os dois lados embaixo. Celular: tudo empilhado, com o resultado primeiro quando
-        os dois lados já têm Pokémon; antes disso, os lados vêm primeiro, porque não há golpe para escolher.
+        Celular: o resultado, a lista dos golpes e o turno em cima; embaixo, as abas (presas sob o header) com seu
+        Pokémon, o oponente e o campo. Enquanto falta um Pokémon, as abas vêm primeiro, porque não há golpe para escolher.
+        md e lg: o resultado ao lado da lista dos golpes, o turno ao lado do campo e, embaixo, os dois lados.
+        xl: seu Pokémon | resultado, golpes, turno e campo | oponente; o resultado fica preso no alto da coluna do meio
+        enquanto a página rola, para acompanhar a conta ao mexer nos EVs ou nos estágios.
+        A coluna do meio é `contents` abaixo do md: os cards dela entram na mesma coluna flex das abas e dos lados.
       */}
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(21rem,0.9fr)_minmax(0,1fr)]">
-        <div className={`${fighters.every(Boolean) ? '' : 'order-last lg:order-none'} space-y-3 lg:col-span-2 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:block xl:space-y-3`}>
-          <div className="space-y-3">
+      <div className="flex flex-col gap-4 md:grid md:grid-cols-2 md:items-start xl:grid-cols-[minmax(0,1fr)_minmax(22rem,0.9fr)_minmax(0,1fr)]">
+        <div className={`contents md:col-span-2 md:grid md:grid-cols-2 md:items-start md:gap-4 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:flex xl:flex-col xl:items-stretch xl:self-stretch ${picked ? '' : 'md:order-last xl:order-none'}`}>
+          <div className="empty:hidden max-md:order-1 xl:sticky xl:top-[var(--app-header-h,0px)] xl:z-10">
+            <DamageResult entry={detail} hint={resultHint(sides)} />
+          </div>
+          <div className="empty:hidden max-md:order-2">
+            <ResultsList directions={directions} selected={activeSelection} onSelect={setSelected} />
+          </div>
+          <div ref={turnRef} className={picked ? 'max-md:order-3' : 'max-md:order-last'}>
             <TurnPanel
               locked={!fighters.every(Boolean)}
               sides={sides}
@@ -592,61 +644,81 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
               onPass={passTurn}
               onReset={resetBattle}
             />
-            <DamageResult entry={detail} hint={resultHint(sides)} />
-            <ResultsList directions={directions} selected={activeSelection} onSelect={setSelected} />
           </div>
-          <FieldPanel
-            field={field}
-            battleField={battleField}
-            rawWeather={rawWeather}
-            autoWeather={autoWeather}
-            autoTerrain={autoTerrain}
-            weatherSuppressor={weatherSuppressor}
-            sideTitles={SIDES.map((side) => side.field)}
-            onChange={patchField}
-            onSideChange={patchFieldSide}
-            flash={fieldFlash}
+          <div {...tabPanel('field')}>
+            <FieldPanel
+              field={field}
+              battleField={battleField}
+              rawWeather={rawWeather}
+              autoWeather={autoWeather}
+              autoTerrain={autoTerrain}
+              weatherSuppressor={weatherSuppressor}
+              sideTitles={SIDES.map((side) => side.field)}
+              onChange={patchField}
+              onSideChange={patchFieldSide}
+              flash={fieldFlash}
+            />
+          </div>
+        </div>
+
+        <div
+          ref={tabsRef}
+          className="sticky z-30 -mx-4 border-b border-line bg-[color:var(--bar-bg)] max-md:order-4 sm:-mx-6 md:hidden"
+          style={{ top: 'var(--app-header-h, 56px)' }}
+        >
+          <SheetTabs
+            tabs={PANELS}
+            active={panel}
+            onChange={changePanel}
+            label="Painéis da calculadora"
+            renderMark={(active) => <BrushUnderline active={active} className="inset-x-2 bottom-1 h-[3px] w-[calc(100%-1rem)]" />}
           />
         </div>
 
-        {SIDES.map((meta, index) => (
-          <CombatantPanel
-            key={meta.title}
-            className={index === 0 ? 'xl:col-start-1 xl:row-start-1' : 'xl:col-start-3 xl:row-start-1'}
-            title={meta.title}
-            pickerPlaceholder={meta.picker}
-            side={sides[index]}
-            planned={switchUid(turnPicks[index])}
-            inBattle={inBattle}
-            onBring={handlers[index].bring}
-            onAddReserve={handlers[index].addReserve}
-            onRemoveReserve={handlers[index].removeReserve}
-            battle={battles[index]}
-            forms={forms[index]}
-            gmaxMove={gmaxMoves[index]}
-            moveTypes={moveTypes[index]}
-            ownTypes={sideStates[index].combatant?.originalTypes.join(',')}
-            hpPreview={previews[index]}
-            ability={chosenAbilities[index]}
-            speed={speeds[index]}
-            airborne={sideStates[index].airborne}
-            faster={actsFirst(speeds, index, field.trickRoom)}
-            pool={pool}
-            teams={teamSources}
-            loggedIn={Boolean(session)}
-            teamsOpen={index === 0}
-            onLogin={onLogin}
-            userId={session?.user?.id ?? null}
-            onLoadBuild={handlers[index].loadBuild}
-            onLoadReserveBuild={handlers[index].loadReserveBuild}
-            extraSource={meta.trainers && (
-              <TrainerTeamPicker pool={pool} activeMember={`${sides[index].teamKey}|${sides[index].teamIndex}`} initialBattleId={trainerBattleId} onPick={handlers[index].pick} />
-            )}
-            onChange={handlers[index].change}
-            onMoveChange={handlers[index].move}
-            onPick={handlers[index].pick}
-          />
-        ))}
+        {SIDES.map((meta, index) => {
+          const placement = index === 0 ? 'xl:col-start-1' : 'xl:col-start-3';
+          const { ref, className } = tabPanel(String(index));
+          return (
+            <div key={meta.title} ref={ref} className={`${className} xl:row-start-1 ${placement}`}>
+              <CombatantPanel
+                title={meta.title}
+                pickerPlaceholder={meta.picker}
+                side={sides[index]}
+                planned={switchUid(turnPicks[index])}
+                inBattle={inBattle}
+                onBring={handlers[index].bring}
+                onAddReserve={handlers[index].addReserve}
+                onRemoveReserve={handlers[index].removeReserve}
+                battle={battles[index]}
+                forms={forms[index]}
+                gmaxMove={gmaxMoves[index]}
+                moveTypes={moveTypes[index]}
+                ownTypes={sideStates[index].combatant?.originalTypes.join(',')}
+                hpPreview={previews[index]}
+                ability={chosenAbilities[index]}
+                speed={speeds[index]}
+                airborne={sideStates[index].airborne}
+                faster={actsFirst(speeds, index, field.trickRoom)}
+                conditions={battleField.sides[index]}
+                facing={index === 0 ? 'right' : 'left'}
+                pool={pool}
+                teams={teamSources}
+                loggedIn={Boolean(session)}
+                teamsOpen={index === 0}
+                onLogin={onLogin}
+                userId={session?.user?.id ?? null}
+                onLoadBuild={handlers[index].loadBuild}
+                onLoadReserveBuild={handlers[index].loadReserveBuild}
+                extraSource={meta.trainers && (
+                  <TrainerTeamPicker pool={pool} activeMember={`${sides[index].teamKey}|${sides[index].teamIndex}`} initialBattleId={trainerBattleId} onPick={handlers[index].pick} />
+                )}
+                onChange={handlers[index].change}
+                onMoveChange={handlers[index].move}
+                onPick={handlers[index].pick}
+              />
+            </div>
+          );
+        })}
       </div>
     </div>
   );

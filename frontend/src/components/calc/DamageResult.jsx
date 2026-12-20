@@ -33,9 +33,11 @@ function DamageResult({ entry, hint }) {
   const { attackerName, defenderName, move, result, ko, rainWater } = entry;
   const { rolls, extraRolls, hits, min, max, hp, typeMultiplier, stabMultiplier = 1, crit, reason, variablePower } = result;
 
+  // O tamanho do número acompanha a largura do card (container query), não a da tela: na coluna do meio do desktop o
+  // card é mais estreito que no celular deitado.
   return (
-    <section className="paper-card px-4 pb-3.5 pt-5" aria-label="Resultado" aria-live="polite">
-      <p className="font-hand text-lg leading-none text-umber">
+    <section className="paper-card px-4 pb-4 pt-5 [container-type:inline-size]" aria-label="Resultado" aria-live="polite">
+      <p className="font-hand text-lg leading-snug text-umber">
         {formatSlug(attackerName)} usa {move.name ?? moveName(move.slug)}{move.poweredFrom ? ` (${moveName(move.poweredFrom)})` : ''}{crit ? ' (crítico)' : ''} em {formatSlug(defenderName)}
       </p>
 
@@ -47,15 +49,15 @@ function DamageResult({ entry, hint }) {
           <div className="mt-1 flex flex-wrap items-baseline gap-x-3">
             {inPoints ? (
               <>
-                <p className="font-serif text-4xl font-black tabular-nums tracking-tight text-ink sm:text-5xl">
-                  {min}–{max}<span className="ml-2 font-reading text-lg font-semibold sm:text-xl">de {hp} HP</span>
+                <p className="font-serif text-4xl font-black tabular-nums tracking-tight text-ink [@container(min-width:26rem)]:text-5xl">
+                  {min}–{max}<span className="ml-2 font-reading text-lg font-semibold [@container(min-width:26rem)]:text-xl">de {hp} HP</span>
                 </p>
                 <p className="font-mono text-sm font-bold tabular-nums text-umber">{damagePercent(min, hp)}–{damagePercent(max, hp)}%</p>
               </>
             ) : (
               <>
-                <p className="font-serif text-4xl font-black tabular-nums tracking-tight text-ink sm:text-5xl">
-                  <span>{damagePercent(min, hp)}</span>–{damagePercent(max, hp)}<span className="text-2xl sm:text-3xl">%</span>
+                <p className="font-serif text-4xl font-black tabular-nums tracking-tight text-ink [@container(min-width:26rem)]:text-5xl">
+                  <span>{damagePercent(min, hp)}</span>–{damagePercent(max, hp)}<span className="text-2xl [@container(min-width:26rem)]:text-3xl">%</span>
                 </p>
                 <p className="font-mono text-sm font-bold tabular-nums text-umber">
                   {min}–{max}

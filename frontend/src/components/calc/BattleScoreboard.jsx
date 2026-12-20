@@ -76,10 +76,10 @@ function Fighter({ fighter, align }) {
  * Placar da batalha: os dois lados de frente, com sprite, HP, a prévia do dano do golpe escolhido para o turno
  * e os selos de estado. Some enquanto falta escolher um dos Pokémon.
  */
-function BattleScoreboard({ fighters }) {
+function BattleScoreboard({ fighters, className = '' }) {
   if (fighters.some((fighter) => !fighter)) return null;
   return (
-    <section className="paper-card grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 px-3 py-3 sm:gap-4 sm:px-4" aria-label="Placar da batalha">
+    <section className={`paper-card grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 px-3 py-3 sm:gap-4 sm:px-4 ${className}`} aria-label="Placar da batalha">
       <Fighter fighter={fighters[0]} align="left" />
       <span aria-hidden="true" className="self-center font-hand text-xl leading-none text-umber">vs</span>
       <Fighter fighter={fighters[1]} align="right" />

@@ -301,9 +301,20 @@
     box-shadow: var(--card-shadow);
   }
 
-  /* Com a barra do turno no rodapé (celular), o botão de voltar ao topo sobe para não ficar embaixo dela. */
-  body:has([data-turn-bar]) .back-to-top {
-    bottom: 7.5rem;
+  /*
+    Com a barra do turno da calculadora à vista (celular e tablet), o botão de voltar ao topo sobe para não ficar
+    embaixo dela. No celular a barra fica acima da navegação do site.
+  */
+  @media (max-width: 1023.98px) {
+    body:has([data-turn-bar='shown']) .back-to-top {
+      bottom: calc(7.75rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (max-width: 639.98px) {
+    body:has([data-turn-bar='shown']) .back-to-top {
+      bottom: calc(11.25rem + env(safe-area-inset-bottom));
+    }
   }
 
   /* Barra de HP como uma pincelada: pontas irregulares, sem contorno. */
@@ -397,10 +408,10 @@
   }
 
   /*
-    Barra de navegação do celular (MobileNav): some enquanto um campo de texto está em foco, para não ficar por cima
-    do teclado virtual.
+    Barra de navegação do celular (MobileNav) e a barra do turno da calculadora, que fica acima dela: as duas somem
+    enquanto um campo de texto está em foco, para não ficar por cima do teclado virtual.
   */
-  :root:has(input:is([type='search'], [type='text'], [type='email'], [type='password'], :not([type])):focus) .mobile-nav {
+  :root:has(input:is([type='search'], [type='text'], [type='email'], [type='password'], :not([type])):focus) :is(.mobile-nav, [data-turn-bar]) {
     display: none;
   }
 

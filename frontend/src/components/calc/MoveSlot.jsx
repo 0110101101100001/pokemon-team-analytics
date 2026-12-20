@@ -48,8 +48,10 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
     fetchMoveSummary(slug).then((summary) => summary && onChange(index, { move: summary, hits: defaultHits(summary) }));
   }, [index, onChange]);
 
+  const controls = canPowerUp(move) || outcomes || variableHits;
+
   return (
-    <li className="rounded-md border border-sepia/25 bg-paper/60 p-2">
+    <li className="py-2.5 first:pt-0 last:pb-0">
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <SuggestField
@@ -85,51 +87,57 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
           ) : (
             <span className="font-mono tabular-nums">· poder {move.power ?? 'variável'}</span>
           )}
-          {canPowerUp(move) && (
-            <span role="group" aria-label={`Golpe ${index + 1} como Z, Max${gmaxMove ? ' ou G-Max' : ''}`} className="inline-flex overflow-hidden rounded-sm border-[1.5px] border-ink/60">
-              {modes.map(([option, label]) => (
-                <button
-                  key={option || 'normal'}
-                  type="button"
-                  aria-pressed={mode === option}
-                  onClick={() => patch({ mode: option })}
-                  title={modeTitle(option, label, gmaxMove, typeLabel)}
-                  className={`h-6 cursor-pointer px-1.5 font-reading text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt ${
-                    mode === option ? 'bg-vermilion text-paper' : 'bg-paper text-ink hover:bg-paper-2'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
+          {move.maxHits > 1 && !variableHits && !powered && <span>· {move.maxHits} acertos</span>}
+          {/* O que se ajusta no golpe fica junto, na ponta direita da linha: modo, sorteio do G-Max e acertos. */}
+          {controls && (
+            <span className="ml-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
+              {canPowerUp(move) && (
+                // Grupo de alternância: um bloco só, com divisórias e a opção ativa tingida.
+                <span role="group" aria-label={`Golpe ${index + 1} como Z, Max${gmaxMove ? ' ou G-Max' : ''}`} className="inline-flex divide-x-[1.5px] divide-line-strong overflow-hidden rounded-sm border-[1.5px] border-line-strong">
+                  {modes.map(([option, label]) => (
+                    <button
+                      key={option || 'normal'}
+                      type="button"
+                      aria-pressed={mode === option}
+                      onClick={() => patch({ mode: option })}
+                      title={modeTitle(option, label, gmaxMove, typeLabel)}
+                      className={`h-6 cursor-pointer px-1.5 font-reading text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt ${
+                        mode === option ? 'bg-accent/15 font-semibold text-ink' : 'text-ink-soft hover:bg-ink/5 hover:text-ink'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </span>
+              )}
+              {outcomes && (
+                <label className="flex items-center gap-1 font-hand text-base leading-none text-umber">
+                  Sorteio
+                  <select
+                    value={outcomes.some(([value]) => value === slot.outcome) ? slot.outcome : outcomes[0][0]}
+                    onChange={(e) => patch({ outcome: e.target.value })}
+                    aria-label={`Sorteio do golpe ${index + 1}`}
+                    className="h-7 max-w-full cursor-pointer rounded-sm border-[1.5px] border-ink bg-paper px-1 font-reading text-xs text-ink"
+                  >
+                    {outcomes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </label>
+              )}
+              {variableHits && (
+                <label className="flex items-center gap-1 font-hand text-base leading-none text-umber">
+                  Acertos
+                  <select
+                    value={slot.hits}
+                    onChange={(e) => patch({ hits: Number(e.target.value) })}
+                    aria-label={`Acertos do golpe ${index + 1}`}
+                    className="h-7 cursor-pointer rounded-sm border-[1.5px] border-ink bg-paper px-1 font-mono text-xs tabular-nums text-ink"
+                  >
+                    {hitRange(move).map((hits) => <option key={hits} value={hits}>{hits}×</option>)}
+                  </select>
+                </label>
+              )}
             </span>
           )}
-          {outcomes && (
-            <label className="flex items-center gap-1 font-hand text-base leading-none text-umber">
-              Sorteio
-              <select
-                value={outcomes.some(([value]) => value === slot.outcome) ? slot.outcome : outcomes[0][0]}
-                onChange={(e) => patch({ outcome: e.target.value })}
-                aria-label={`Sorteio do golpe ${index + 1}`}
-                className="h-7 max-w-full cursor-pointer rounded-sm border-[1.5px] border-ink bg-paper px-1 font-reading text-xs text-ink"
-              >
-                {outcomes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </label>
-          )}
-          {variableHits && (
-            <label className="ml-auto flex items-center gap-1 font-hand text-base leading-none text-umber">
-              Acertos
-              <select
-                value={slot.hits}
-                onChange={(e) => patch({ hits: Number(e.target.value) })}
-                aria-label={`Acertos do golpe ${index + 1}`}
-                className="h-7 cursor-pointer rounded-sm border-[1.5px] border-ink bg-paper px-1 font-mono text-xs tabular-nums text-ink"
-              >
-                {hitRange(move).map((hits) => <option key={hits} value={hits}>{hits}×</option>)}
-              </select>
-            </label>
-          )}
-          {move.maxHits > 1 && !variableHits && !powered && <span>· {move.maxHits} acertos</span>}
           {powered?.effect && <span className="basis-full">{powered.effect}</span>}
         </div>
       )}

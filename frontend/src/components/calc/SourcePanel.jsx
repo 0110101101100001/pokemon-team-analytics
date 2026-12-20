@@ -16,22 +16,23 @@ export function SelectField({ label, value, onChange, children }) {
 }
 
 /**
- * Painel recolhível de onde o lado puxa Pokémon prontos (seus times, o time de um treinador).
+ * Painel recolhível de onde o lado puxa Pokémon prontos (seus times, o time de um treinador): uma linha de uma lista,
+ * separada das outras por um fio, sem caixa própria dentro do card.
  * `selected` aparece no resumo; `onOpen` roda cada vez que o painel abre.
  */
 export function SourcePanel({ title, selected, defaultOpen = false, onOpen, children }) {
   return (
     <details
       open={defaultOpen || undefined}
-      className="group mt-2 rounded-md border border-sepia/30 bg-page/50"
+      className="group border-b border-line"
       onToggle={(e) => e.currentTarget.open && onOpen?.()}
     >
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
-        <span className="font-hand text-lg leading-none text-sepia">{title}</span>
-        {selected && <span className="ml-auto truncate font-reading text-xs font-semibold text-sepia">{selected}</span>}
+      <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
+        <span className="shrink-0 font-hand text-lg leading-none text-sepia">{title}</span>
+        {selected && <span className="ml-auto min-w-0 truncate font-reading text-xs font-semibold text-sepia">{selected}</span>}
         <ChevronDown className={`h-4 w-4 shrink-0 text-umber transition-transform group-open:rotate-180 motion-reduce:transition-none ${selected ? '' : 'ml-auto'}`} aria-hidden="true" />
       </summary>
-      <div className="space-y-2.5 border-t border-sepia/25 px-3 pb-3 pt-2">{children}</div>
+      <div className="space-y-2.5 pb-3 pt-1">{children}</div>
     </details>
   );
 }

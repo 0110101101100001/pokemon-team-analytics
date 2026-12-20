@@ -4,17 +4,24 @@ import { HpTrack } from './BattleScoreboard';
 import { actionName, turnReady } from './TurnPanel';
 
 /**
- * Celular: barra presa no rodapé com o HP dos dois lados, os golpes escolhidos para o turno e o botão de passar,
- * para seguir a batalha sem rolar até o painel do turno. Some em telas largas (lg) e enquanto falta um Pokémon.
- * `data-turn-bar` faz o botão de voltar ao topo subir (index.css).
+ * Celular e tablet: barra presa embaixo com o HP dos dois lados, a ação escolhida de cada um e o botão de passar,
+ * para seguir a batalha sem voltar ao painel do turno. Abaixo do sm ela fica logo acima da navegação do site.
+ * `shown` vem da seção: a barra aparece com a batalha em uso e enquanto o botão do próprio painel do turno está fora da
+ * vista; no resto do tempo ela desce e some. Some também em telas largas (lg), enquanto falta um Pokémon e enquanto
+ * um campo de texto tem o foco, junto com a navegação (index.css). `data-turn-bar` faz o botão de voltar ao topo subir.
  */
-function MobileTurnBar({ fighters, sides, picks, trapped, onPass }) {
+function MobileTurnBar({ fighters, sides, picks, trapped, shown, onPass }) {
   if (fighters.some((fighter) => !fighter)) return null;
   const { ready, replacing, over } = turnReady(sides, picks, trapped);
   const moveName = (index) => (sides[index].bide ? 'Bide' : actionName(sides[index], picks[index]));
 
   return (
-    <div data-turn-bar className="fixed inset-x-0 bottom-0 z-30 border-t-[1.5px] border-ink bg-paper px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 shadow-[0_-3px_0_color-mix(in_srgb,var(--shadow-base)_12%,transparent)] lg:hidden">
+    <div
+      data-turn-bar={shown ? 'shown' : 'hidden'}
+      className={`fixed inset-x-0 bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] z-30 border-t-[1.5px] border-ink bg-paper px-4 py-2 shadow-[0_-3px_0_color-mix(in_srgb,var(--shadow-base)_12%,transparent)] transition-[transform,visibility] duration-200 ease-out motion-reduce:transition-none sm:bottom-0 sm:pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden ${
+        shown ? 'visible translate-y-0' : 'invisible translate-y-full'
+      }`}
+    >
       <div className="grid grid-cols-2 gap-3">
         {fighters.map((fighter, index) => (
           <div key={index} className="min-w-0">
