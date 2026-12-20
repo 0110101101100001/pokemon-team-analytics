@@ -1,12 +1,6 @@
-import { useEffect, useState } from 'react';
 import { thumbnailSpriteUrl } from '../../services/api';
-import { TYPE_INK } from '../PokemonTypeBadge';
-import TypeIcon from '../types/TypeIcon';
-import { useTypeNames } from '../../i18n/typeLanguage';
 import { useChampionsFormats } from '../../hooks/useChampionsFormats';
-import { loadBattleData, moveSummaryOf } from '../../utils/battleData';
 import { formatPercent } from '../../utils/formatPercent';
-import { toPokeApiSlug } from '../../utils/slug';
 
 // Peças da página Champions e do modo Champions da ficha: bordas de 1px na cor neutra, sem sombra, números na fonte
 // do corpo com algarismos tabulares.
@@ -16,6 +10,12 @@ export const HEADING = 'font-reading text-sm font-semibold text-ink';
 export const FIELD = 'h-9 rounded-sm border border-line bg-surface px-3 font-reading text-sm text-ink focus:border-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt/40';
 export const SEARCH = `${FIELD} w-full min-w-0 placeholder:text-muted`;
 export const TEXT_BUTTON = 'h-9 cursor-pointer rounded-sm border border-line px-3 font-reading text-sm text-ink transition-colors hover:border-ink-soft disabled:cursor-default disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
+// Filtro liga/desliga ("Só Megas"): pílula, diferente dos campos, com borda e texto no destaque do tema quando ligado.
+export const chipClass = (active) => `h-8 shrink-0 cursor-pointer rounded-full border px-3 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+  active ? 'border-accent font-semibold text-accent-text' : 'border-line text-ink-soft hover:border-ink-soft hover:text-ink'
+}`;
+// Chip de tipo da Pokédex (PokemonTypeBadge) no tamanho das tabelas.
+export const TYPE_CHIP = '!px-1 !py-0.5 !text-xs';
 
 export const pct = (value, digits = 1) => (value == null ? '—' : formatPercent(value, digits));
 
@@ -24,6 +24,12 @@ export function formatDate(date) {
   if (!date) return '';
   const [year, month, day] = date.split('-');
   return day ? `${day}/${month}/${year}` : `${month}/${year}`;
+}
+
+/** Dia local de um instante ISO ("2026-12-19"): a importação das 21h em Brasília já é o dia seguinte em UTC. */
+export function localDay(iso) {
+  const date = new Date(iso);
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
 }
 
 export function Sprite({ entry, size = 'h-8 w-8', title }) {
@@ -36,20 +42,6 @@ export function Sprite({ entry, size = 'h-8 w-8', title }) {
       loading="lazy"
       className={`${size} shrink-0 object-contain [image-rendering:pixelated]`}
     />
-  );
-}
-
-export function TypeIcons({ types = [] }) {
-  const { typeLabel } = useTypeNames();
-  return (
-    <span className="flex shrink-0 items-center gap-0.5">
-      {types.map((type) => (
-        <span key={type} title={typeLabel(type)} style={{ color: TYPE_INK[type]?.border }}>
-          <TypeIcon type={type} className="h-3.5 w-3.5" />
-          <span className="sr-only">{typeLabel(type)}</span>
-        </span>
-      ))}
-    </span>
   );
 }
 
@@ -66,31 +58,24 @@ export function usePointsOrigin(formatId) {
   };
 }
 
-/** Tipo de cada golpe pelos dados de batalha locais; enquanto carregam, os golpes aparecem sem ícone. */
-export function useMoveTypes() {
-  const [data, setData] = useState(null);
-  useEffect(() => {
-    let active = true;
-    loadBattleData().then((loaded) => { if (active) setData(loaded); }).catch(() => {});
-    return () => { active = false; };
-  }, []);
-  return (move) => (data ? moveSummaryOf(data, toPokeApiSlug(move))?.type ?? null : null);
-}
-
-/** Os 4 golpes em duas colunas, cada um com o ícone do tipo. */
-export function Moves({ moves, typeOf }) {
+/** Os 4 golpes em 2 × 2. */
+export function Moves({ moves }) {
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-0.5">
-      {moves.map((move) => {
-        const type = typeOf(move);
-        return (
-          <li key={move} className="flex min-w-0 items-center gap-1 font-reading text-xs text-ink">
-            {type ? <TypeIcons types={[type]} /> : <span className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-            <span className="truncate">{move}</span>
-          </li>
-        );
-      })}
+      {moves.map((move) => <li key={move} className="truncate font-reading text-xs text-ink" title={move}>{move}</li>)}
     </ul>
+  );
+}
+
+/** Opções do seletor de formato: os atuais, com "(atual)", e os encerrados abaixo, no grupo Anteriores. */
+export function FormatOptions({ formats, optionClassName }) {
+  const option = (format) => <option key={format.id} value={format.id} className={optionClassName}>{format.optionLabel}</option>;
+  const old = formats.filter((format) => !format.active);
+  return (
+    <>
+      {formats.filter((format) => format.active).map(option)}
+      {old.length > 0 && <optgroup label="Anteriores">{old.map(option)}</optgroup>}
+    </>
   );
 }
 
@@ -99,8 +84,22 @@ export function SourceLine({ children }) {
   return <p className="font-reading text-xs text-muted">{children}</p>;
 }
 
-export function EmptyState({ children }) {
-  return <p className="rounded-sm border border-line px-4 py-8 text-center font-reading text-sm text-muted">{children}</p>;
+/** Aviso de vazio: texto centralizado, sem caixa. `action` ({ label, onClick }): um link embaixo. */
+export function EmptyState({ children, action }) {
+  return (
+    <div className="px-4 py-12 text-center font-reading text-sm text-muted">
+      <p className="mx-auto max-w-prose text-pretty">{children}</p>
+      {action && (
+        <button
+          type="button"
+          onClick={action.onClick}
+          className="mt-3 cursor-pointer text-accent-text underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+        >
+          {action.label}
+        </button>
+      )}
+    </div>
+  );
 }
 
 /**

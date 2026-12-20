@@ -20,6 +20,7 @@ import { fetchMoveSummary } from '../services/api';
 import { useAppActions } from '../components/builds/appActions';
 import { applyChampionsSet, applyDefaultSpread, applySmogonChoices, newMemberSet } from '../utils/defaultSpread';
 import RulesetToggle from '../components/champions/RulesetToggle';
+import { FormatOptions } from '../components/champions/championsUi';
 import { useChampionsFormats } from '../hooks/useChampionsFormats';
 import { SMOGON_RULES, championsRules, isChampions, rulesOfSaved, showdownMember, toChampionsSet } from '../utils/teamRules';
 import { fromStoredTeam } from '../utils/savedTeams';
@@ -287,7 +288,7 @@ export default function TeamBuilderSection({
               aria-label="Formato do Champions"
               className={FORMAT_FIELD}
             >
-              {formats.map((row) => <option key={row.id} value={row.id}>{row.optionLabel}</option>)}
+              <FormatOptions formats={formats} />
             </select>
           )}
           {champions && formats?.length === 0 && (

@@ -1,4 +1,5 @@
 import { buildSmogonNameIndex } from './smogon';
+import { speedTiers } from './championsStats';
 import { baseSpecies, isMega } from '../services/championsMeta';
 
 const PLACEHOLDER = /^(nothing|other)$/i;
@@ -40,19 +41,52 @@ const stoneLabel = (slug) => slug.split('-').map((word) => word[0].toUpperCase()
 export const megaByStone = (megas) =>
   new Map(megas.filter((mega) => mega.stone).map((mega) => [stoneLabel(mega.stone), titleCase(mega.name)]));
 
+/** Nome da Mega no Smogon ("Charizard-Mega-Y") → a Mega de megas.json (id do sprite e atributos). */
+export const megasByName = (megas) => new Map(megas.map((mega) => [titleCase(mega.name), mega]));
+
+/**
+ * Tabela de velocidade do roster, da mais rápida para a mais lenta. O roster lista as Megas legais com o próprio nome
+ * ("Charizard-Mega-Y"): a velocidade delas vem de megas.json; a das outras entradas, de `baseSpeedOf(id da grade)`.
+ * `top`: espécies mais usadas, para o destaque (a Mega herda o da espécie).
+ */
+export function speedRows({ roster, entryOf, baseSpeedOf, megas = [], top = new Set() }) {
+  const megaByName = megasByName(megas);
+  const rows = [];
+  for (const { pokemon } of roster) {
+    const entry = entryOf(pokemon);
+    const mega = isMega(pokemon) ? megaByName.get(pokemon) : null;
+    const base = mega ? mega.stats[5] : !isMega(pokemon) && entry ? baseSpeedOf(entry.id) : null;
+    if (base == null) continue;
+    const shown = mega && entry ? { ...entry, id: mega.id } : entry;
+    rows.push({ name: pokemon, entry: shown, base, top: top.has(baseSpecies(pokemon)), ...speedTiers(base) });
+  }
+  return rows.sort((a, b) => b.positive - a.positive || a.name.localeCompare(b.name));
+}
+
 /**
  * Linhas da tabela de uso, uma por espécie. Com snapshot do Pikalytics, ele manda (rank, letra, uso, win, brought,
  * lead e a variação contra o snapshot anterior); sem snapshot, vale o uso do Smogon com o win rate mensal do
  * Pikalytics. As Megas, que o Smogon conta à parte, entram na linha da espécie: o uso da espécie é a soma (a cláusula
- * de espécie impede as duas no mesmo time) e cada Mega com uso próprio vira uma sublinha. Sem linhas do Smogon, a
- * marca de Mega vem das builds de torneio (Limitless) que levam a Mega Stone.
+ * de espécie impede as duas no mesmo time) e cada Mega com uso próprio vira uma sublinha, com o win rate dela. Sem
+ * Megas no Smogon (uma regulation nova), cada Mega vem dos times de torneio do Limitless (`teamMegas`, do resumo
+ * semanal): `share` é a parte dos times com o Pokémon que leva a Mega, porque o uso de outra fonte não se compara
+ * com o da espécie. A marca de Mega também vem das builds de torneio que levam a Mega Stone.
+ * `megaSource` diz de onde vieram as sublinhas.
  */
-export function usageBoard({ snapshot = [], previous = [], smogonRows = [], winRates = {}, builds = [] }) {
+export function usageBoard({ snapshot = [], previous = [], smogonRows = [], winRates = {}, builds = [], teamMegas = [] }) {
   const megasOf = new Map();
+  const addMega = (species, mega) => megasOf.set(species, [...(megasOf.get(species) ?? []), mega]);
   for (const row of smogonRows) {
-    if (!isMega(row.name)) continue;
-    const base = baseSpecies(row.name);
-    megasOf.set(base, [...(megasOf.get(base) ?? []), { name: row.name, usage: row.usage_percent ?? 0 }]);
+    if (isMega(row.name)) addMega(baseSpecies(row.name), { name: row.name, usage: row.usage_percent ?? 0, win: winRates[row.name] ?? null });
+  }
+  const megaSource = megasOf.size ? 'smogon' : teamMegas.length ? 'limitless' : null;
+  if (megaSource === 'limitless') {
+    for (const mega of teamMegas) {
+      const row = { name: mega.form, usage: mega.percent, share: mega.share ?? null, species: mega.species, win: mega.win_rate ?? null };
+      addMega(baseSpecies(mega.form), row);
+      // A Floette-Mega sai da Floette-Eternal: a linha da espécie pode ter qualquer um dos dois nomes.
+      if (mega.species !== baseSpecies(mega.form)) addMega(mega.species, row);
+    }
   }
   const stoneHolders = new Set(builds.filter((build) => build.mega).map((build) => build.species));
 
@@ -60,6 +94,7 @@ export function usageBoard({ snapshot = [], previous = [], smogonRows = [], winR
     const before = new Map(previous.map((row) => [row.pokemon, row]));
     return {
       source: 'pikalytics',
+      megaSource,
       rows: snapshot.map((row) => {
         const old = before.get(row.pokemon);
         const megas = (megasOf.get(row.pokemon) ?? []).sort((a, b) => b.usage - a.usage);
@@ -92,7 +127,7 @@ export function usageBoard({ snapshot = [], previous = [], smogonRows = [], winR
       delta: undefined, previousTier: null, megas, mega: megas.length > 0,
     };
   });
-  return { source: 'smogon', rows };
+  return { source: 'smogon', megaSource, rows };
 }
 
 const num = (value) => (value == null ? null : Number(value));
@@ -104,4 +139,25 @@ export function trends(rows, count = 8) {
     rising: moved.filter((row) => row.delta > 0).sort((a, b) => b.delta - a.delta || a.rank - b.rank).slice(0, count),
     falling: moved.filter((row) => row.delta < 0).sort((a, b) => a.delta - b.delta || a.rank - b.rank).slice(0, count),
   };
+}
+
+// A atualização semanal (champions-sync.yml) roda às terças, às 09:00 UTC.
+const SYNC_WEEKDAY = 2;
+const SYNC_HOUR_UTC = 9;
+
+/** A próxima atualização semanal depois de `from`. */
+export function nextSync(from = new Date()) {
+  const next = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate(), SYNC_HOUR_UTC));
+  next.setUTCDate(next.getUTCDate() + ((SYNC_WEEKDAY - next.getUTCDay() + 7) % 7));
+  if (next <= from) next.setUTCDate(next.getUTCDate() + 7);
+  return next;
+}
+
+/** "22/12". */
+export const dayAndMonth = (date) => new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(date);
+
+/** "terça, 22/12". */
+export function weekdayAndDay(date) {
+  const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(date).replace('-feira', '');
+  return `${weekday}, ${dayAndMonth(date)}`;
 }

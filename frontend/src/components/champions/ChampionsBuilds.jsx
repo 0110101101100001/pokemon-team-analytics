@@ -1,6 +1,6 @@
 import BrushLoader from '../BrushLoader';
 import { BuildCard } from '../PokemonBuilds';
-import { EmptyState, FormToggle, SourceLine, formatDate, pct, usePointsOrigin } from './championsUi';
+import { EmptyState, FormToggle, SourceLine, formatDate, localDay, pct, usePointsOrigin } from './championsUi';
 import { useChampionsPokemon } from './useChampionsPokemon';
 import { CHAMPIONS_SOURCE, LIMITLESS_SOURCE } from '../../services/championsMeta';
 import { formatPoints, showdownBuildText, usageBuild } from '../../utils/championsStats';
@@ -87,7 +87,7 @@ export default function ChampionsBuilds({ variety, displayName, formatId, format
       {builds.length > 0 && (
         <SourceLine>
           {megaForm && `${stone} é obrigatória nas builds da forma Mega. `}
-          {LIMITLESS_SOURCE}, listas de times de torneio dos últimos 28 dias, calculado em {formatDate(builds[0].computed_at.slice(0, 10))}.
+          {LIMITLESS_SOURCE}, listas de times de torneio dos últimos 28 dias, calculado em {formatDate(localDay(builds[0].computed_at))}.
           A natureza é a mais comum na build; os pontos são os do spread mais usado no {CHAMPIONS_SOURCE} com essa natureza
           {origin ? ` em ${origin}, porque ${formatLabel} ainda não tem dados do Smogon` : ''} (o Limitless não publica
           pontos). O botão Showdown copia no nível 50.

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, X } from 'lucide-react';
-import { EmptyState, HEADING, Moves, NUM, SEARCH, Sprite, TEXT_BUTTON, pct, useMoveTypes } from './championsUi';
+import { EmptyState, HEADING, Moves, NUM, SEARCH, Sprite, TEXT_BUTTON, pct } from './championsUi';
 import TeamActions from './TeamActions';
 import { itemSpriteUrl } from '../../services/api';
 import { daysAgo, filterTeams, placingLabel } from '../../utils/championsTeam';
@@ -94,7 +94,7 @@ function Combos({ id, title, combos, entryOf }) {
   );
 }
 
-function SetList({ team, entryOf, typeOf }) {
+function SetList({ team, entryOf }) {
   return (
     <ul className="grid gap-x-6 gap-y-4 sm:grid-cols-2 2xl:grid-cols-3">
       {team.pokemon.map((member) => (
@@ -111,7 +111,7 @@ function SetList({ team, entryOf, typeOf }) {
               )}
             </p>
             <p className="truncate">{[member.ability, member.nature && `${member.nature} Nature`].filter(Boolean).join(' · ')}</p>
-            <Moves moves={member.moves} typeOf={typeOf} />
+            <Moves moves={member.moves} />
           </div>
         </li>
       ))}
@@ -123,7 +123,7 @@ function SetList({ team, entryOf, typeOf }) {
  * Uma linha por time: os 6 sprites, o jogador com a campanha e o torneio. A linha inteira abre os sets e as ações;
  * no celular os sprites descem para baixo do nome.
  */
-function TeamRow({ team, position, entryOf, typeOf, formatId, onOpenTeam }) {
+function TeamRow({ team, position, entryOf, formatId, onOpenTeam }) {
   const [expanded, setExpanded] = useState(false);
   const detailsId = `team-${team.tournament_id}-${team.player_id}`;
   const where = team.tournament
@@ -159,7 +159,7 @@ function TeamRow({ team, position, entryOf, typeOf, formatId, onOpenTeam }) {
       </button>
       {expanded && (
         <div id={detailsId} className="space-y-4 px-1 pb-4 pt-2 sm:pl-12">
-          <SetList team={team} entryOf={entryOf} typeOf={typeOf} />
+          <SetList team={team} entryOf={entryOf} />
           <TeamActions team={team} entryOf={entryOf} formatId={formatId} onOpenTeam={onOpenTeam} />
         </div>
       )}
@@ -171,7 +171,6 @@ function TeamRow({ team, position, entryOf, typeOf, formatId, onOpenTeam }) {
 function BestTeams({ teams, archetype, archetypeLabel, onClearArchetype, entryOf, formatId, onOpenTeam }) {
   const [term, setTerm] = useState('');
   const [page, setPage] = useState(0);
-  const typeOf = useMoveTypes();
   const rows = useMemo(() => filterTeams(teams, { archetype, pokemon: term.trim() }), [teams, archetype, term]);
   const species = useMemo(
     () => [...new Set(teams.flatMap((team) => team.pokemon.map((member) => member.species)))].sort(),
@@ -217,7 +216,6 @@ function BestTeams({ teams, archetype, archetypeLabel, onClearArchetype, entryOf
               team={team}
               position={positions.get(team)}
               entryOf={entryOf}
-              typeOf={typeOf}
               formatId={formatId}
               onOpenTeam={onOpenTeam}
             />
@@ -254,20 +252,13 @@ function Highlights({ highlights }) {
 
 /**
  * Aba Times: arquétipos e a lista dos melhores times à esquerda (~70%), pares e núcleos à direita. No celular os
- * pares e os núcleos vão para depois da lista, lado a lado.
+ * pares e os núcleos vão para depois da lista, lado a lado. `period`: "nos últimos 28 dias" ou as datas da janela de
+ * um formato encerrado. Sem times, a página mostra o aviso no lugar da aba.
  */
-export default function TeamsTab({ singles, data, entryOf, formatId, onOpenTeam }) {
+export default function TeamsTab({ data, period, entryOf, formatId, onOpenTeam }) {
   const [archetype, setArchetype] = useState('');
   const { summary } = data;
-  if (!summary || !data.teams.length) {
-    return (
-      <EmptyState>
-        {singles
-          ? 'Não há times de torneio de singles: o Limitless só publica listas de times de duplas (VGC).'
-          : 'Nenhum time de torneio importado para este formato.'}
-      </EmptyState>
-    );
-  }
+  if (!summary || !data.teams.length) return null;
   const label = summary.archetypes.find((stat) => stat.key === archetype)?.label;
 
   return (
@@ -275,7 +266,7 @@ export default function TeamsTab({ singles, data, entryOf, formatId, onOpenTeam 
       <header className="space-y-0.5">
         <p className="font-reading text-base text-ink">
           <span className={`${NUM} font-semibold`}>{integer.format(summary.teams)}</span> times de{' '}
-          <span className={`${NUM} font-semibold`}>{summary.tournaments}</span> torneios nos últimos 28 dias
+          <span className={`${NUM} font-semibold`}>{summary.tournaments}</span> torneios {period}
         </p>
         <Highlights highlights={summary.highlights} />
       </header>

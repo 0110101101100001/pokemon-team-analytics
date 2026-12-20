@@ -16,6 +16,7 @@ import {
 import { fetchSmogonNames, fetchSmogonStats } from '../services/smogonMeta';
 import { useChampionsFormats } from '../hooks/useChampionsFormats';
 import RulesetToggle from './champions/RulesetToggle';
+import { FormatOptions } from './champions/championsUi';
 import ChampionsBuilds from './champions/ChampionsBuilds';
 import ChampionsCompetitive from './champions/ChampionsCompetitive';
 import { useHashParamState } from '../hooks/useHashParam';
@@ -876,9 +877,7 @@ export default function PokemonDrawer({
       {champions ? (
         championsFormats.formats?.length > 0 && (
           <select value={championsFormat?.id ?? ''} onChange={(e) => setChosenFormat(e.target.value)} aria-label="Formato do Champions" className={FIELD}>
-            {championsFormats.formats.map((format) => (
-              <option key={format.id} value={format.id}>{format.optionLabel}</option>
-            ))}
+            <FormatOptions formats={championsFormats.formats} />
           </select>
         )
       ) : withTier && (

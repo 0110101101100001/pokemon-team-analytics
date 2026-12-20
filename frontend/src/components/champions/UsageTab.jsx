@@ -1,28 +1,33 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useTypeNames } from '../../i18n/typeLanguage';
+import { TypeStamp } from '../PokemonTypeBadge';
 import { LIMITLESS_SOURCE, PIKALYTICS_SOURCE, USAGE_MIN_TEAMS } from '../../services/championsMeta';
 import { TERA_TYPES } from '../../utils/stats';
 import { createTextMatcher } from '../../utils/textMatch';
 import { filterBuilds, speciesMatching } from '../../utils/championsBuilds';
-import { EmptyState, FIELD, FormToggle, NUM, SEARCH, SourceLine, Sprite, TEXT_BUTTON, TypeIcons, pct } from './championsUi';
+import { megasByName } from '../../utils/champions';
+import { MEGAS } from '../../utils/megas';
+import { EmptyState, FIELD, FormToggle, NUM, SEARCH, SourceLine, Sprite, TEXT_BUTTON, TYPE_CHIP, chipClass, pct } from './championsUi';
 import { TierBadge } from './TierBadge';
 import UsageBuilds from './UsageBuilds';
 
 const PAGE_SIZE = 50;
 const TIERS = ['S', 'A', 'B', 'C', 'D'];
 const TYPES = TERA_TYPES.filter((type) => type !== 'stellar');
+const MEGA_BY_NAME = megasByName(MEGAS);
 
-// Colunas que só o snapshot do Pikalytics tem; sem ele, saem da tabela em vez de ficarem vazias.
+// Colunas que só o snapshot do Pikalytics tem saem da tabela sem ele, em vez de ficarem vazias. Brought, Lead e a
+// barra de uso aparecem a partir de 768px: antes disso espremeriam a coluna do Pokémon. `cell`: classes da célula.
 const COLUMNS = [
-  { key: 'rank', label: '#', className: 'w-9 text-left sm:w-12' },
-  { key: 'name', label: 'Pokémon', className: 'text-left' },
-  { key: 'tier', label: 'Tier', className: 'w-11 text-center sm:w-14', pikalytics: true },
-  { key: 'usage', label: 'Uso %', className: 'w-16 text-right sm:w-24' },
-  { key: 'win', label: 'Win %', className: 'w-16 text-right sm:w-20' },
-  { key: 'brought', label: 'Brought %', className: 'hidden w-24 text-right sm:table-cell', pikalytics: true },
-  { key: 'lead', label: 'Lead %', className: 'hidden w-20 text-right sm:table-cell', pikalytics: true },
-  { key: 'delta', label: 'Δ semana', className: 'w-16 text-right sm:w-24', pikalytics: true },
+  { key: 'rank', label: '#', className: 'w-9 text-left sm:w-12', cell: `${NUM} text-ink-soft` },
+  { key: 'name', label: 'Pokémon', className: 'text-left', cell: '' },
+  { key: 'tier', label: 'Tier', className: 'w-11 text-center sm:w-14', cell: 'text-center', pikalytics: true },
+  { key: 'usage', label: 'Uso %', className: 'w-16 text-right sm:w-20 md:w-44', cell: 'text-right' },
+  { key: 'win', label: 'Win %', className: 'w-16 text-right sm:w-20', cell: `${NUM} text-right` },
+  { key: 'brought', label: 'Brought %', className: 'hidden w-24 text-right md:table-cell', cell: `${NUM} hidden text-right text-ink-soft md:table-cell`, pikalytics: true },
+  { key: 'lead', label: 'Lead %', className: 'hidden w-20 text-right md:table-cell', cell: `${NUM} hidden text-right text-ink-soft md:table-cell`, pikalytics: true },
+  { key: 'delta', label: 'Δ semana', className: 'w-16 text-right sm:w-24', cell: 'text-right', pikalytics: true },
 ];
 const TIER_ORDER = Object.fromEntries(TIERS.map((tier, index) => [tier, index]));
 // Ordem natural de cada coluna no primeiro clique: rank e nome crescentes, números do maior para o menor.
@@ -76,12 +81,14 @@ function BuildsSource() {
   );
 }
 
-function SpeciesSource({ pikalytics, source }) {
+function SpeciesSource({ pikalytics, weekly, megaSource, source }) {
   return (
     <SourceLine>
       Uso: % dos times que levam o Pokémon (as Megas somam na espécie). Win: % de vitórias nas partidas em que ele foi
       levado.
-      {pikalytics && ' Brought: % das partidas em que foi escolhido entre os levados. Lead: % das partidas em que abriu. Δ semana: posições no rank contra o snapshot anterior.'}
+      {pikalytics && ' Brought: % das partidas em que foi escolhido entre os levados. Lead: % das partidas em que abriu.'}
+      {weekly && ' Δ semana: posições no rank contra a semana anterior.'}
+      {megaSource === 'limitless' && ` As linhas das Megas vêm dos times de torneio dos últimos 28 dias (${LIMITLESS_SOURCE}), com o win rate desses times.`}
       {source && ` Fonte: ${source}.`}
     </SourceLine>
   );
@@ -129,28 +136,82 @@ export default function UsageTab({ board, builds, source, entryOf, onOpen, forma
           <option value="">Todos os tipos</option>
           {TYPES.map((value) => <option key={value} value={value}>{typeLabel(value)}</option>)}
         </select>
-        <button
-          type="button"
-          aria-pressed={megasOnly}
-          onClick={() => setMegasOnly(!megasOnly)}
-          className={`${TEXT_BUTTON} ${megasOnly ? 'border-accent text-accent-text' : ''}`}
-        >
+        <button type="button" aria-pressed={megasOnly} onClick={() => setMegasOnly(!megasOnly)} className={chipClass(megasOnly)}>
           Só Megas
         </button>
       </div>
       {byBuild
         ? <UsageBuilds builds={shownBuilds} entryOf={entryOf} formatId={formatId} onOpenTeam={onOpenTeam} />
         : <SpeciesTable board={board} builds={builds} filters={filters} entryOf={entryOf} onOpen={onOpen} />}
-      {byBuild ? <BuildsSource /> : <SpeciesSource pikalytics={pikalytics} source={source} />}
+      {byBuild
+        ? <BuildsSource />
+        : <SpeciesSource pikalytics={pikalytics} weekly={isWeekly(board)} megaSource={board.megaSource} source={source} />}
     </div>
   );
+}
+
+// Δ semana só com uma semana anterior para comparar; antes disso a coluna ficaria vazia.
+const isWeekly = (board) => board.source === 'pikalytics' && board.rows.some((row) => row.delta !== undefined);
+
+/** Uso com a barra à esquerda: trilho fixo de 80 × 4 px, preenchido em relação ao maior uso da página. */
+function UsageCell({ value, max }) {
+  return (
+    <span className="flex items-center justify-end gap-2">
+      <span className="hidden h-1 w-20 shrink-0 overflow-hidden rounded-full bg-ink/10 md:block" aria-hidden="true">
+        <span className="block h-full rounded-full bg-ink-soft" style={{ width: `${Math.min((value / max) * 100, 100)}%` }} />
+      </span>
+      <span className={`${NUM} text-right text-ink md:min-w-[3rem]`}>{pct(value)}</span>
+    </span>
+  );
+}
+
+function NameCell({ row, entry, onOpen }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <Sprite entry={entry} />
+      <span className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+        <span className="flex min-w-0 max-w-full items-center gap-1.5">
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onOpen(row.name); }}
+            className="min-w-0 cursor-pointer truncate text-left text-ink hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          >
+            {row.name}
+          </button>
+          {row.mega && <span className="hidden shrink-0 rounded-sm border border-line px-1 text-xs text-ink-soft sm:block">Mega</span>}
+        </span>
+        {entry?.types?.length > 0 && (
+          <span className="flex shrink-0 gap-1">
+            {entry.types.map((type) => <TypeStamp key={type} type={type} className={TYPE_CHIP} />)}
+          </span>
+        )}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Uso de uma Mega dos times de torneio, ao lado do nome: a parte dos times com o Pokémon que leva a Mega. O uso da
+ * espécie vem de outra fonte (o Pikalytics), então os dois números não vão na mesma coluna.
+ */
+function megaShare(mega) {
+  return mega.share != null
+    ? `em ${pct(mega.share, 0)} dos times com ${mega.species}`
+    : `em ${pct(mega.usage)} dos times de torneio`;
+}
+
+/** Sprite da forma Mega: o id dela em megas.json, com o resto da entrada da espécie. */
+function megaEntry(name, entryOf) {
+  const mega = MEGA_BY_NAME.get(name);
+  const entry = entryOf(name);
+  return mega ? { ...entry, id: mega.id } : entry;
 }
 
 /** Visão Por Pokémon: uma linha por espécie, com as Megas embaixo. */
 function SpeciesTable({ board, builds, filters: { term, tier, type, megasOnly }, entryOf, onOpen }) {
   const pikalytics = board.source === 'pikalytics';
-  // Δ semana só com um snapshot anterior para comparar; antes disso a coluna ficaria vazia.
-  const weekly = pikalytics && board.rows.some((row) => row.delta !== undefined);
+  const weekly = isWeekly(board);
+  const tournamentMegas = board.megaSource === 'limitless';
   const columns = COLUMNS.filter((column) => (pikalytics || !column.pikalytics) && (weekly || column.key !== 'delta'));
   const [sort, setSort] = useState({ key: 'rank', direction: 'asc' });
   const [page, setPage] = useState(0);
@@ -170,7 +231,7 @@ function SpeciesTable({ board, builds, filters: { term, tier, type, megasOnly },
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pages - 1);
   const visible = rows.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
-  const maxUsage = Math.max(...board.rows.map((row) => row.usage), 1);
+  const maxUsage = Math.max(...visible.map((row) => row.usage), 1);
 
   const toggleSort = (key) => {
     setSort((previous) => (previous.key === key
@@ -184,7 +245,7 @@ function SpeciesTable({ board, builds, filters: { term, tier, type, megasOnly },
       {visible.length === 0 ? (
         <EmptyState>Nenhum Pokémon com esses filtros.</EmptyState>
       ) : (
-        <div className={`overflow-hidden rounded-sm border border-line ${pikalytics ? '' : 'max-w-3xl'}`}>
+        <div className="overflow-hidden rounded-sm border border-line">
           <table className="w-full table-fixed font-reading text-sm">
             <thead>
               <tr className="border-b border-line text-xs text-ink-soft">
@@ -215,49 +276,45 @@ function SpeciesTable({ board, builds, filters: { term, tier, type, megasOnly },
             <tbody>
               {visible.map((row) => {
                 const entry = entryOf(row.name);
+                const content = {
+                  rank: row.rank,
+                  name: <NameCell row={row} entry={entry} onOpen={onOpen} />,
+                  tier: <TierBadge tier={row.tier} />,
+                  usage: <UsageCell value={row.usage} max={maxUsage} />,
+                  win: <span className="text-ink-soft">{pct(row.win)}</span>,
+                  brought: pct(row.brought),
+                  lead: pct(row.lead),
+                  delta: <Delta row={row} />,
+                };
                 return (
                   <Fragment key={row.name}>
                     <tr onClick={() => onOpen(row.name)} className="cursor-pointer border-b border-line last:border-b-0 hover:bg-ink/[0.03]">
-                      <td className={`${NUM} px-2 py-1.5 text-ink-soft sm:px-3`}>{row.rank}</td>
-                      <td className="px-2 py-1.5 sm:px-3">
-                        <span className="flex min-w-0 items-center gap-2">
-                          <Sprite entry={entry} />
-                          <button
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); onOpen(row.name); }}
-                            className="min-w-0 cursor-pointer truncate text-left text-ink hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
-                          >
-                            {row.name}
-                          </button>
-                          {row.mega && <span className="shrink-0 rounded-sm border border-line px-1 text-xs text-ink-soft">Mega</span>}
-                          <span className="hidden sm:inline-flex"><TypeIcons types={entry?.types} /></span>
-                        </span>
-                      </td>
-                      {pikalytics && <td className="px-2 py-1.5 text-center sm:px-3"><TierBadge tier={row.tier} /></td>}
-                      <td className="px-2 py-1.5 text-right sm:px-3">
-                        <span className={`${NUM} text-ink`}>{pct(row.usage)}</span>
-                        <span className="ml-auto mt-1 block h-0.5 w-full max-w-16 bg-line">
-                          <span className="ml-auto block h-full bg-ink-soft" style={{ width: `${(row.usage / maxUsage) * 100}%` }} />
-                        </span>
-                      </td>
-                      <td className={`${NUM} px-2 py-1.5 text-right text-ink-soft sm:px-3`}>{pct(row.win)}</td>
-                      {pikalytics && (
-                        <>
-                          <td className={`${NUM} hidden px-3 py-1.5 text-right text-ink-soft sm:table-cell`}>{pct(row.brought)}</td>
-                          <td className={`${NUM} hidden px-3 py-1.5 text-right text-ink-soft sm:table-cell`}>{pct(row.lead)}</td>
-                          {weekly && <td className="px-2 py-1.5 text-right sm:px-3"><Delta row={row} /></td>}
-                        </>
-                      )}
+                      {columns.map((column) => (
+                        <td key={column.key} className={`px-2 py-1.5 sm:px-3 ${column.cell}`}>{content[column.key]}</td>
+                      ))}
                     </tr>
-                    {row.megas.map((mega) => (
-                      <tr key={mega.name} onClick={() => onOpen(row.name)} className="cursor-pointer border-b border-line text-ink-soft last:border-b-0 hover:bg-ink/[0.03]">
-                        <td />
-                        <td className="truncate py-1 pl-12 pr-2 text-xs sm:pr-3">{mega.name}</td>
-                        {pikalytics && <td />}
-                        <td className={`${NUM} px-2 py-1 text-right text-xs sm:px-3`}>{pct(mega.usage)}</td>
-                        <td colSpan={columns.length - (pikalytics ? 4 : 3)} />
-                      </tr>
-                    ))}
+                    {row.megas.map((mega) => {
+                      const megaContent = {
+                        name: (
+                          <span className="ml-6 flex min-w-0 items-center gap-1.5">
+                            <Sprite entry={megaEntry(mega.name, entryOf)} size="h-6 w-6" />
+                            <span className="flex min-w-0 flex-col sm:flex-row sm:gap-1">
+                              <span className="truncate">{mega.name}</span>
+                              {tournamentMegas && <span>{megaShare(mega)}</span>}
+                            </span>
+                          </span>
+                        ),
+                        usage: tournamentMegas ? null : <span className={NUM}>{pct(mega.usage)}</span>,
+                        win: pct(mega.win),
+                      };
+                      return (
+                        <tr key={mega.name} onClick={() => onOpen(row.name)} className="cursor-pointer border-b border-line text-xs text-ink-soft last:border-b-0 hover:bg-ink/[0.03]">
+                          {columns.map((column) => (
+                            <td key={column.key} className={`px-2 py-1 sm:px-3 ${column.cell}`}>{megaContent[column.key] ?? null}</td>
+                          ))}
+                        </tr>
+                      );
+                    })}
                   </Fragment>
                 );
               })}

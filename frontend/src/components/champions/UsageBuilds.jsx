@@ -1,6 +1,6 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
-import { EmptyState, Moves, NUM, Sprite, TEXT_BUTTON, pct, useMoveTypes, usePointsOrigin } from './championsUi';
+import { EmptyState, Moves, NUM, Sprite, TEXT_BUTTON, pct, usePointsOrigin } from './championsUi';
 import { ACTION, CopyPasteButton } from './TeamActions';
 import { TierBadge } from './TierBadge';
 import { useAppActions } from '../builds/appActions';
@@ -12,8 +12,8 @@ import { championsTeamMembers } from '../../utils/championsTeam';
 const PAGE_SIZE = 50;
 const DELTA_CLASS = { good: 'text-good', bad: 'text-danger', flat: 'text-muted' };
 const SORTABLE = [
-  { key: 'teams', label: 'Times', className: 'w-[4.5rem] sm:w-28' },
-  { key: 'win_rate', label: 'Win rate', className: 'w-20 sm:w-28' },
+  { key: 'teams', label: 'Times', className: 'w-16 sm:w-28' },
+  { key: 'win_rate', label: 'Win rate', className: 'w-[4.5rem] sm:w-28' },
   { key: 'coverage', label: 'Cobertura', className: 'hidden w-52 sm:table-cell' },
 ];
 
@@ -93,14 +93,10 @@ function BuildActions({ build, entryOf, formatId, onOpenTeam }) {
   );
 }
 
-function Details({ build, entryOf, typeOf, pointsOrigin, formatId, onOpenTeam }) {
+function Details({ build, entryOf, pointsOrigin, formatId, onOpenTeam }) {
   const origin = pointsOrigin(build);
   return (
     <div className="grid gap-x-8 gap-y-4 px-3 pb-4 pt-1 font-reading text-xs text-ink-soft sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)]">
-      <div className="space-y-1 lg:hidden">
-        <p className="font-semibold text-ink">Golpes</p>
-        <Moves moves={build.moves} typeOf={typeOf} />
-      </div>
       <div className="space-y-1 sm:hidden">
         <p className="font-semibold text-ink">Cobertura</p>
         <Coverage build={build} />
@@ -141,9 +137,15 @@ function Details({ build, entryOf, typeOf, pointsOrigin, formatId, onOpenTeam })
   );
 }
 
-/** Visão Por build: uma linha por (forma, item, habilidade, 4 golpes), com 30+ times nos últimos 28 dias. */
+// Abaixo de 1024px os golpes descem para uma linha própria: a célula fica com menos padding embaixo.
+const CELL = 'px-2 pb-1 pt-2 sm:px-3 lg:pb-2';
+
+/**
+ * Visão Por build: uma linha por (forma, item, habilidade, 4 golpes), com 30+ times nos últimos 28 dias. Os golpes vão
+ * em 2 × 2: na coluna própria a partir de 1024px; antes disso, em uma linha da largura da tabela embaixo da build,
+ * para os nomes não serem cortados.
+ */
 export default function UsageBuilds({ builds, entryOf, formatId, onOpenTeam }) {
-  const typeOf = useMoveTypes();
   const pointsOrigin = usePointsOrigin(formatId);
   const columns = useColumnCount();
   const [sort, setSort] = useState('teams');
@@ -189,67 +191,68 @@ export default function UsageBuilds({ builds, entryOf, formatId, onOpenTeam }) {
               })}
             </tr>
           </thead>
-          <tbody>
-            {visible.map((build, index) => {
-              const key = keyOf(build);
-              const expanded = open === key;
-              const entry = entryOf(build.form) ?? entryOf(build.species);
-              const toggle = () => setOpen(expanded ? null : key);
-              return (
-                <Fragment key={key}>
-                  <tr
-                    onClick={toggle}
-                    className={`cursor-pointer align-top transition-colors hover:bg-ink/[0.03] ${expanded ? 'bg-ink/[0.03]' : 'border-b border-line last:border-b-0'}`}
-                  >
-                    <td className={`${NUM} px-2 py-2 text-ink-soft sm:px-3`}>{current * PAGE_SIZE + index + 1}</td>
-                    <td className="px-2 py-2 sm:px-3">
-                      <span className="flex min-w-0 items-start gap-2">
-                        <Sprite entry={entry} />
-                        <span className="min-w-0">
-                          <span className="flex min-w-0 items-center gap-1.5">
-                            <button
-                              type="button"
-                              aria-expanded={expanded}
-                              onClick={(e) => { e.stopPropagation(); toggle(); }}
-                              className="min-w-0 cursor-pointer truncate text-left text-ink hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
-                            >
-                              {build.form}
-                            </button>
-                            <TierBadge tier={build.tier} />
-                          </span>
-                          <span className="flex min-w-0 items-center gap-1 text-xs text-ink-soft">
-                            {build.item && <img src={itemSpriteUrl(build.item)} alt="" loading="lazy" className="h-5 w-5 shrink-0 [image-rendering:pixelated]" />}
-                            <span className="truncate">{[build.item, build.ability].filter(Boolean).join(' · ')}</span>
-                          </span>
+          {/* Um tbody por build: a linha, os golpes (abaixo de 1024px) e os detalhes dividem o hover e a borda. */}
+          {visible.map((build, index) => {
+            const key = keyOf(build);
+            const expanded = open === key;
+            const entry = entryOf(build.form) ?? entryOf(build.species);
+            const toggle = () => setOpen(expanded ? null : key);
+            return (
+              <tbody key={key} className={`border-b border-line transition-colors last:border-b-0 ${expanded ? 'bg-ink/[0.03]' : 'hover:bg-ink/[0.03]'}`}>
+                <tr onClick={toggle} className="cursor-pointer align-top">
+                  <td className={`${NUM} ${CELL} text-ink-soft`}>{current * PAGE_SIZE + index + 1}</td>
+                  <td className={CELL}>
+                    <span className="flex min-w-0 items-start gap-2">
+                      <Sprite entry={entry} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            aria-expanded={expanded}
+                            onClick={(e) => { e.stopPropagation(); toggle(); }}
+                            className="min-w-0 cursor-pointer break-words text-left text-ink hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                          >
+                            {build.form}
+                          </button>
+                          <TierBadge tier={build.tier} />
+                        </span>
+                        <span className="flex min-w-0 items-center gap-1 text-xs text-ink-soft">
+                          {build.item && <img src={itemSpriteUrl(build.item)} alt="" loading="lazy" className="h-5 w-5 shrink-0 [image-rendering:pixelated]" />}
+                          <span className="truncate">{[build.item, build.ability].filter(Boolean).join(' · ')}</span>
                         </span>
                       </span>
+                    </span>
+                  </td>
+                  <td className="hidden px-3 py-2 lg:table-cell"><Moves moves={build.moves} /></td>
+                  <td className={CELL}>
+                    <span className={`${NUM} block text-ink`}>{build.teams}</span>
+                    <span className={`${NUM} block text-xs text-ink-soft`}>{pct(build.share_of_species, 0)}<span className="hidden sm:inline"> da forma</span></span>
+                  </td>
+                  <td className={CELL}><WinRate build={build} /></td>
+                  <td className={`hidden sm:table-cell ${CELL}`}><Coverage build={build} /></td>
+                </tr>
+                <tr onClick={toggle} className="cursor-pointer lg:hidden">
+                  <td aria-hidden="true" />
+                  <td colSpan={columns - 1} className="px-2 pb-2 sm:px-3">
+                    <span className="block pl-10"><Moves moves={build.moves} /></span>
+                  </td>
+                </tr>
+                {expanded && (
+                  <tr>
+                    <td colSpan={columns} className="p-0">
+                      <Details
+                        build={build}
+                        entryOf={entryOf}
+                        pointsOrigin={pointsOrigin}
+                        formatId={formatId}
+                        onOpenTeam={onOpenTeam}
+                      />
                     </td>
-                    <td className="hidden px-3 py-2 lg:table-cell"><Moves moves={build.moves} typeOf={typeOf} /></td>
-                    <td className="px-2 py-2 sm:px-3">
-                      <span className={`${NUM} block text-ink`}>{build.teams}</span>
-                      <span className={`${NUM} hidden text-xs text-ink-soft sm:block`}>{pct(build.share_of_species, 0)} da forma</span>
-                    </td>
-                    <td className="px-2 py-2 sm:px-3"><WinRate build={build} /></td>
-                    <td className="hidden px-3 py-2 sm:table-cell"><Coverage build={build} /></td>
                   </tr>
-                  {expanded && (
-                    <tr className="border-b border-line bg-ink/[0.03] last:border-b-0">
-                      <td colSpan={columns} className="p-0">
-                        <Details
-                          build={build}
-                          entryOf={entryOf}
-                          typeOf={typeOf}
-                          pointsOrigin={pointsOrigin}
-                          formatId={formatId}
-                          onOpenTeam={onOpenTeam}
-                        />
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
-              );
-            })}
-          </tbody>
+                )}
+              </tbody>
+            );
+          })}
         </table>
       </div>
       {pages > 1 && (

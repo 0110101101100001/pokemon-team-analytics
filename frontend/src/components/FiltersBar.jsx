@@ -15,6 +15,7 @@ import BottomSheet from './layout/BottomSheet';
 import { useTypeNames } from '../i18n/typeLanguage';
 import { usePreferences } from '../preferences/usePreferences';
 import { useChampionsFormats } from '../hooks/useChampionsFormats';
+import { FormatOptions } from './champions/championsUi';
 
 // No celular os selects de filtro dividem a linha em três (6 colunas, 2 cada); do sm em diante, uma coluna cada.
 // Em uma linha só (xl), todos os selects com a mesma largura: os sublinhados ficam do mesmo tamanho.
@@ -133,7 +134,7 @@ function ScopeSelects({ scope, gameId, onGameChange, championsFormatId, onChampi
           onChange={handleFormat}
           className={itemClassName}
         >
-          {formats.map((format) => <option key={format.id} value={format.id} className={OPTION_CLASS}>{format.label}</option>)}
+          <FormatOptions formats={formats} optionClassName={OPTION_CLASS} />
         </HeaderSelect>
       )}
       {scope === 'national' && (

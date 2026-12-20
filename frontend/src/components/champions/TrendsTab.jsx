@@ -6,7 +6,7 @@ function TrendList({ id, title, rows, entryOf, onOpen }) {
     <section aria-labelledby={id} className="space-y-2">
       <h2 id={id} className="font-reading text-sm font-semibold text-ink">{title}</h2>
       {rows.length === 0 ? (
-        <p className="rounded-sm border border-line px-3 py-4 font-reading text-sm text-muted">Ninguém nesta semana.</p>
+        <p className="py-4 font-reading text-sm text-muted">Ninguém nesta semana.</p>
       ) : (
         <ol className="divide-y divide-line rounded-sm border border-line">
           {rows.map((row) => (
