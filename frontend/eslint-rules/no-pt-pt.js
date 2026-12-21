@@ -1,4 +1,4 @@
-// Regra local (npm run lint carrega esta pasta com --rulesdir): texto em português é pt-BR, nunca pt-PT. Vale para
+// Regra local (eslint.config.js a registra como local/no-pt-pt): texto em português é pt-BR, nunca pt-PT. Vale para
 // strings, templates, texto de JSX e comentários. A lista de marcas fica em pt-pt-words.cjs.
 const { findPtPt } = require('./pt-pt-words.cjs');
 

@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { Scale, X } from 'lucide-react';
 import { thumbnailSpriteUrl } from '../../services/api';
 import { formatSlug } from '../../utils/filters';
+import Hint from '../ui/Hint';
 
 /**
  * Bandeja no canto inferior esquerdo, ao lado do "voltar ao topo", com os Pokémon separados para comparar.
@@ -33,17 +34,18 @@ function CompareTray({ names, entryByName, onRemove, onOpen }) {
           </li>
         ))}
       </ul>
+      <Hint disabled={!ready} content={ready ? null : 'Escolha mais um Pokémon na ficha para comparar'} className="shrink-0">
       <button
         type="button"
         onClick={onOpen}
         disabled={!ready}
-        title={ready ? undefined : 'Escolha mais um Pokémon na ficha para comparar'}
         className="btn-action h-10 shrink-0 px-3 text-sm"
       >
         <Scale className="h-4 w-4" aria-hidden="true" />
         Comparar
         <span className="font-mono text-xs tabular-nums">({entries.length})</span>
       </button>
+      </Hint>
     </aside>
   );
 }

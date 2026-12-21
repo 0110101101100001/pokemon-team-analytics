@@ -8,6 +8,7 @@ import { formatSlug } from '../utils/filters';
 import { searchKey } from '../utils/textMatch';
 import { moveName } from '../utils/moveNames';
 import { itemName } from '../utils/itemNames';
+import Modal from './ui/Modal';
 
 const PER_GROUP = 5;
 const MIN_LENGTH = 2;
@@ -87,16 +88,8 @@ function GlobalSearch({ pool, onSelectPokemon, onClose }) {
   useEffect(() => {
     let alive = true;
     loadLists().then((loaded) => alive && setLists(loaded));
-    inputRef.current?.focus();
-    const previous = document.activeElement;
-    const onKey = (event) => {
-      if (event.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
     return () => {
       alive = false;
-      document.removeEventListener('keydown', onKey);
-      if (previous instanceof HTMLElement) previous.focus?.();
     };
   }, [onClose]);
 
@@ -144,8 +137,13 @@ function GlobalSearch({ pool, onSelectPokemon, onClose }) {
   let index = -1;
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-start justify-center bg-scrim/60 p-3 pt-[10vh]" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-labelledby={`${ids}-titulo`} className="paper-card flex max-h-[75vh] w-full max-w-xl flex-col shadow-panel">
+    <Modal
+      onClose={onClose}
+      initialFocusRef={inputRef}
+      labelledBy={`${ids}-titulo`}
+      overlayClassName="fixed inset-0 z-[80] flex items-start justify-center bg-scrim/60 p-3 pt-[10vh]"
+      className="paper-card flex max-h-[75vh] w-full max-w-xl flex-col shadow-panel"
+    >
         <h2 id={`${ids}-titulo`} className="sr-only">Buscar no site</h2>
         <div className="flex items-center gap-2 border-b border-line p-3">
           <Search className="h-5 w-5 shrink-0 text-ink-soft" aria-hidden="true" />
@@ -203,8 +201,7 @@ function GlobalSearch({ pool, onSelectPokemon, onClose }) {
         <p className="hidden border-t border-line px-3 py-2 font-reading text-xs text-ink-soft sm:block">
           ↑ ↓ para escolher, Enter para abrir, Esc para fechar. Abra em qualquer tela com Ctrl+K.
         </p>
-      </div>
-    </div>
+    </Modal>
   );
 }
 

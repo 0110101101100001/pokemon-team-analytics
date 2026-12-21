@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Check, Loader2, LogOut, Pencil, TriangleAlert } from 'lucide-react';
+import * as RadioGroup from '@radix-ui/react-radio-group';
 import ProfilePickerModal from './ProfilePickerModal';
 import ProfilePhoto from './ProfilePhoto';
 import PokemonTypeBadge from '../PokemonTypeBadge';
@@ -120,40 +121,28 @@ function GenderField() {
   const choose = (gender) => {
     if (gender !== values.gender) save({ gender });
   };
-  const onKeyDown = (event) => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const index = GENDERS.findIndex((option) => option.value === values.gender);
-    const next = GENDERS[(index + step + GENDERS.length) % GENDERS.length];
-    choose(next.value);
-    event.currentTarget.querySelector(`[data-value="${next.value}"]`)?.focus();
-  };
 
   return (
     <div>
       <p id={labelId} className={FIELD_LABEL}>Sexo</p>
-      <div role="radiogroup" aria-labelledby={labelId} onKeyDown={onKeyDown} className="grid grid-cols-2 overflow-hidden rounded-sm border-[1.5px] border-ink">
-        {GENDERS.map((option, index) => {
-          const checked = option.value === values.gender;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              role="radio"
-              aria-checked={checked}
-              tabIndex={checked ? 0 : -1}
-              data-value={option.value}
-              onClick={() => choose(option.value)}
-              className={`h-11 cursor-pointer font-reading text-[15px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt ${
-                index ? 'border-l-[1.5px] border-ink' : ''
-              } ${checked ? 'bg-accent-fill font-semibold text-accent-on' : 'bg-paper text-ink hover:bg-ink/[0.06]'}`}
-            >
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
+      <RadioGroup.Root
+        value={values.gender ?? ''}
+        onValueChange={choose}
+        aria-labelledby={labelId}
+        className="grid grid-cols-2 overflow-hidden rounded-sm border-[1.5px] border-ink"
+      >
+        {GENDERS.map((option, index) => (
+          <RadioGroup.Item
+            key={option.value}
+            value={option.value}
+            className={`h-11 cursor-pointer bg-paper font-reading text-[15px] text-ink transition-colors hover:bg-ink/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt data-[state=checked]:bg-accent-fill data-[state=checked]:font-semibold data-[state=checked]:text-accent-on ${
+              index ? 'border-l-[1.5px] border-ink' : ''
+            }`}
+          >
+            {option.label}
+          </RadioGroup.Item>
+        ))}
+      </RadioGroup.Root>
       <SaveStatus status={status} savedText="Sexo salvo" />
     </div>
   );
@@ -238,7 +227,7 @@ function ProfilePanel({
   const species = useMemo(() => pool.filter((entry) => !entry.isForm), [pool]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const closePicker = useCallback(() => setPickerOpen(false), []);
-  // Escolher fecha a tela de escolha; o foco volta ao avatar (useModalBehavior), que já mostra o novo Pokémon.
+  // Escolher fecha a tela de escolha; o foco volta ao avatar (Modal), que já mostra o novo Pokémon.
   const choose = useCallback((id) => {
     onChoose(id);
     setPickerOpen(false);

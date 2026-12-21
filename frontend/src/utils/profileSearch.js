@@ -1,4 +1,7 @@
-const normalize = (text) => text.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+import { searchKey } from './textMatch';
+
+// A regra de busca do site, e o "#" de "#025" fora para a busca por número.
+const normalize = (text) => searchKey(text).replace(/^#/, '');
 
 /** Espécies pelo nome ou número: "mr. mime" acha mr-mime, "#025" acha o 25 antes de 250–259. */
 export function searchProfiles(species, query) {

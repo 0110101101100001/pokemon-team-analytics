@@ -4,6 +4,7 @@ import { fetchPokemonEncounters, itemSpriteUrl } from '../services/api';
 import { RARITY_STYLES, groupEncountersByVersion, withHeldItems } from '../utils/encounters';
 import { itemName } from '../utils/itemNames';
 import BrushLoader from './BrushLoader';
+import { scrollBehavior } from '../utils/motion';
 
 const EncounterLocation = memo(function EncounterLocation({ location }) {
   return (
@@ -137,7 +138,7 @@ function PokemonEncounters({ pokemonId, heldItems = null, onOpenItem = null, foc
     if (found) setOpenKey(focusKey);
     requestAnimationFrame(() => {
       const target = (found && rootRef.current?.querySelector(`[data-encounter-group="${focusKey}"]`)) || rootRef.current;
-      target?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      target?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
     });
   }, [focusKey, status, groups]);
 

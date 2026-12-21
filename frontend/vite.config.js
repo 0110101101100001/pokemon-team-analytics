@@ -125,7 +125,7 @@ export default defineConfig({
     __DATA_VERSION__: JSON.stringify(hashDirectory(path.resolve(__dirname, 'public/data'))),
   },
   test: {
-    setupFiles: ['./src/test/setupCalcEngine.js'],
+    setupFiles: ['./src/test/setupCalcEngine.js', './src/test/setupQueryClient.js'],
     // Os testes do Esboço, do gauntlet e da comparação de candidatos fazem milhares de contas na @smogon/calc: levam
     // de 1 a 2 s sozinhos, mas passam dos 5 s padrão com a máquina ocupada.
     testTimeout: 30000,

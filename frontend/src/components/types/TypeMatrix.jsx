@@ -107,7 +107,7 @@ function TypeMatrix({ selected, onSelectType }) {
         Sem rolagem vertical própria: a linha dos defensores gruda sob o header do site enquanto a página rola. Abaixo
         do lg a matriz não cabe e rola para os lados dentro da caixa, com a coluna dos atacantes presa à esquerda.
       */}
-      <div className="w-fit max-w-full rounded-md border border-line bg-surface max-lg:overflow-x-auto max-lg:[scrollbar-width:thin]">
+      <div className="relative w-fit max-w-full rounded-md border border-line bg-surface max-lg:overflow-x-auto max-lg:[scrollbar-width:thin]">
         <table className="border-separate border-spacing-0 font-mono text-sm" onMouseLeave={() => setSpot(null)} onBlur={leaveTable}>
           <caption className="caption-top border-b border-line px-2 py-1.5 text-left font-reading text-sm font-semibold text-ink">
             Dano causado (atacante)

@@ -1,4 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { queryClient } from '../services/queryClient';
 import {
   Check, ChevronDown, Egg, Images, Scale, Search, Sparkles, Swords,
 } from 'lucide-react';
@@ -59,7 +61,8 @@ import { useEffectTranslation } from '../hooks/useEffectTranslation';
 import { useAccurateHeight, useHeightMode } from '../hooks/useHeightMode';
 import { spriteStyleFor, useDataSaver } from '../hooks/useDataSaver';
 import { useActiveTheme } from '../theme/activeTheme';
-import { BIRTHDAY_NOTE, BIRTHDAY_SPECIES, HUNTER_NOTE, SHEET_QUOTES, useBirthdayTheme } from '../theme/birthday';
+import { BIRTHDAY_NOTE, BIRTHDAY_SPECIES, HUNTER_NOTE, useBirthdayTheme } from '../theme/birthday';
+import { SHEET_QUOTES } from '../theme/sheetQuotes';
 import { KnightMaskIcon, SheetQuote } from './BirthdayIcons';
 import { isGifUrl, useFirstFrame, useReducedMotion } from '../hooks/useReducedMotion';
 import EffectTranslationToggle from './EffectTranslationToggle';
@@ -634,6 +637,19 @@ function MoveRows({ move, columns, expanded, onToggle, parents = null, children 
 
 /* ---------------------------------------------------------------- drawer */
 
+/**
+ * O que a ficha precisa para abrir: o detalhe, a espécie e a cadeia evolutiva. Caminho rápido: na maioria das
+ * espécies o slug do Pokémon é o da espécie; para formas (landorus-therian, deoxys-attack…) a espécie vem do detalhe.
+ */
+async function loadSheet(name) {
+  const [detail, guessedSpecies] = await Promise.all([fetchPokemonDetail(name), fetchPokemonSpecies(name)]);
+  const species = guessedSpecies?.name === detail.species?.name
+    ? guessedSpecies
+    : await fetchPokemonSpecies(detail.species?.name ?? name);
+  const chain = species?.evolution_chain?.url ? await fetchEvolutionChain(species.evolution_chain.url) : null;
+  return { name, detail, species, chain: chain?.chain ?? null };
+}
+
 export default function PokemonDrawer({
   pokemonName, onClose, onSmogonDataFound, favorites, gridEntries, onToggleFavorite, team, onToggleTeam, compared, onToggleCompare, onSelectPokemon,
   encounterGame = null, navProps = {},
@@ -716,52 +732,44 @@ export default function PokemonDrawer({
   // Invalida respostas de troca de forma pendentes (troca rápida, mudança de Pokémon ou unmount).
   const formRequestRef = useRef(0);
 
+  const cleanName = getCleanPokemonName(pokemonName);
+  // TanStack Query: nova tentativa se a rede falhar e nenhuma resposta de um Pokémon anterior por cima do atual.
+  const { data: sheetData, status: sheetStatus, error: sheetError } = useQuery(
+    { queryKey: ['sheet', cleanName], queryFn: () => loadSheet(cleanName) },
+    queryClient,
+  );
+
   useEffect(() => {
-    let active = true;
-    formRequestRef.current++;
+    // Um contador, não um nó: a limpeza invalida as trocas de forma pendentes deste Pokémon.
+    const formRequests = formRequestRef;
+    formRequests.current++;
     setLoading(true);
     setActiveTab(startTab.current);
     // Outro Pokémon: o learnset só volta a ser baixado se a aba Golpes for aberta (ou for a de abertura).
     setMovesVisited(startTab.current === 'moves');
-    const cleanName = getCleanPokemonName(pokemonName);
-
-    (async () => {
-      try {
-        // Caminho rápido: na maioria das espécies o slug do Pokémon é o da espécie.
-        // Para formas (landorus-therian, deoxys-attack…) a espécie vem do próprio detalhe.
-        const [d, guessedSpecies] = await Promise.all([
-          fetchPokemonDetail(cleanName),
-          fetchPokemonSpecies(cleanName),
-        ]);
-        const s = guessedSpecies?.name === d.species?.name
-          ? guessedSpecies
-          : await fetchPokemonSpecies(d.species?.name ?? cleanName);
-        const effectiveness = typeEffectivenessOf(d.types);
-        const chainData = s?.evolution_chain?.url ? await fetchEvolutionChain(s.evolution_chain.url) : null;
-        if (!active) return;
-
-        const varieties = s?.varieties ?? [];
-        setDetail(d);
-        setSpecies(s);
-        // Os totem (Mimikyu, Raticate de Alola, Lurantis...) são só a versão maior do chefe de Sun/Moon: ficam fora do seletor.
-        setForms(varieties.filter((v) => !v.is_default && !TOTEM_FORM.test(v.pokemon.name)).map((v) => v.pokemon.name));
-        setBaseFormName(varieties.find((v) => v.is_default)?.pokemon.name ?? cleanName);
-        setCurrentFormName(cleanName);
-        setTypeEffectiveness(effectiveness);
-        setEvolutionChain(chainData?.chain ?? null);
-      } catch (err) {
-        console.error('Erro ao carregar Pokémon:', err);
-        if (active) setDetail(null);
-      } finally {
-        if (active) setLoading(false);
-      }
-    })();
-
-    return () => {
-      active = false;
-      formRequestRef.current++;
-    };
+    return () => { formRequests.current++; };
   }, [pokemonName]);
+
+  useEffect(() => {
+    if (sheetStatus === 'error') {
+      console.error('Erro ao carregar Pokémon:', sheetError);
+      setDetail(null);
+      setLoading(false);
+      return;
+    }
+    if (!sheetData) return;
+    const { detail: d, species: s, chain } = sheetData;
+    const varieties = s?.varieties ?? [];
+    setDetail(d);
+    setSpecies(s);
+    // Os totem (Mimikyu, Raticate de Alola, Lurantis...) são só a versão maior do chefe de Sun/Moon: ficam fora do seletor.
+    setForms(varieties.filter((v) => !v.is_default && !TOTEM_FORM.test(v.pokemon.name)).map((v) => v.pokemon.name));
+    setBaseFormName(varieties.find((v) => v.is_default)?.pokemon.name ?? sheetData.name);
+    setCurrentFormName(sheetData.name);
+    setTypeEffectiveness(typeEffectivenessOf(d.types));
+    setEvolutionChain(chain);
+    setLoading(false);
+  }, [sheetData, sheetStatus, sheetError]);
 
   // As estatísticas são buscadas pelo nome exato da variedade na Smogon ("Urshifu-Rapid-Strike").
   // Uma forma sem nome próprio na Smogon fica sem dados; nunca recebe os da espécie base.
@@ -1044,7 +1052,7 @@ export default function PokemonDrawer({
           Celular: ‹ › à esquerda; Favorito, Shiny, Cry, "…" (Time, Comparar, Sprites) e fechar à direita. O nome só
           aparece no meio quando o título sai de vista (useTitleHidden).
         */}
-        <div data-sheet-bar className="sticky top-0 z-30 flex min-h-14 shrink-0 items-center gap-0.5 border-b border-line bg-surface px-1 pt-[env(safe-area-inset-top)] sm:hidden">
+        <div data-sheet-bar className="sticky top-0 z-30 flex min-h-14 shrink-0 items-center gap-0.5 border-b border-line bg-surface px-1 pt-[env(safe-area-inset-top)] max-[359px]:gap-0 max-[359px]:px-0 sm:hidden">
           <div className="flex shrink-0 items-center">
             <RecordNav compact {...navProps} />
           </div>
@@ -1054,7 +1062,8 @@ export default function PokemonDrawer({
           >
             {displayName}
           </p>
-          <div className="flex shrink-0 items-center gap-0.5">
+          {/* Sete alvos de 44px: abaixo de 360px a barra perde as folgas para o fechar não sair da tela. */}
+          <div className="flex shrink-0 items-center gap-0.5 max-[359px]:gap-0">
             {onToggleFavorite && (
               <FavoriteButton
                 name={favoriteName}

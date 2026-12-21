@@ -17,6 +17,7 @@ import { ROLE_LABELS } from '../../utils/teamRoles';
 import { formatPercent } from '../../utils/formatPercent';
 import { CheckeredFlagIcon } from '../BirthdayIcons';
 import { BOX_MESSAGE, isBirthdayTheme } from '../../theme/birthday';
+import Hint from '../ui/Hint';
 
 /** Por quanto tempo o retorno da última edição (deltas e pulso na grade) fica visível. */
 const FEEDBACK_MS = 4000;
@@ -89,7 +90,7 @@ function GauntletGrid({ threats, changed }) {
         ))}
       </ul>
       {/* No celular a grade rola sozinha na horizontal; a página não. */}
-      <div className="-mx-1 overflow-x-auto p-1">
+      <div className="relative -mx-1 overflow-x-auto p-1">
         <ul className="grid w-max grid-cols-[repeat(10,2.25rem)] gap-1.5 sm:w-auto" aria-label="Ameaças mais usadas do tier">
           {sorted.map((threat) => (
             <li key={threat.name}>
@@ -301,10 +302,12 @@ function SketchCard({
           {fix.status === 'searching' ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />}
           {fix.status === 'searching' ? 'Procurando…' : 'Corrigir a pior ameaça'}
         </button>
-        <button type="button" onClick={regenerate} disabled={disabled || busy} title="Mantém os fixos" className={toolButton}>
+        <Hint action content="Troca os membros que não estão fixados">
+        <button type="button" onClick={regenerate} disabled={disabled || busy} className={toolButton}>
           {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
           {busy ? 'Procurando…' : 'Regenerar'}
         </button>
+        </Hint>
         <button type="button" onClick={() => { setFix({ status: 'idle' }); setNotice(null); onEdit(index, { type: 'undo' }); }} disabled={disabled || !card.history.length} className={toolButton}>
           <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
           Desfazer

@@ -25,6 +25,7 @@ import { useTypeNames } from '../../i18n/typeLanguage';
 import { useDataSaver } from '../../hooks/useDataSaver';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { CHECKING_MESSAGE, useBirthdayTheme } from '../../theme/birthday';
+import Hint from '../ui/Hint';
 
 const SELECT = 'paper-field h-9 min-w-0 cursor-pointer px-2 text-[13px]';
 const MAX_STAGE = BOOST_STAGES[0];
@@ -214,12 +215,14 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                     </span>
                   )}
                   {AIRBORNE_LABELS[airborne] && (
-                    <span
-                      title="No ar: imune a golpes Ground e fora dos efeitos de terreno e Spikes"
-                      className="inline-flex items-center rounded-sm border border-sepia/40 bg-paper-2 px-1.5 py-0.5 text-xs font-bold text-ink-soft"
-                    >
-                      No ar · {AIRBORNE_LABELS[airborne]}
-                    </span>
+                    <Hint content="No ar: imune a golpes Ground e fora dos efeitos de terreno e Spikes">
+                      <button
+                        type="button"
+                        className="inline-flex cursor-help items-center rounded-sm border border-sepia/40 bg-paper-2 px-1.5 py-0.5 text-xs font-bold text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                      >
+                        No ar · {AIRBORNE_LABELS[airborne]}
+                      </button>
+                    </Hint>
                   )}
                 </div>
                 {speed != null && (
@@ -257,15 +260,16 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                 </select>
               </Field>
               {stats && (
-                <button
-                  type="button"
-                  aria-pressed={Boolean(side.dynamax)}
-                  onClick={() => onChange(toggleDynamax(side, stats.hp))}
-                  title="HP dobrado por 3 turnos; os golpes viram Max e os de status, Max Guard"
-                  className={toggleClass(side.dynamax, 'border-vermilion bg-vermilion text-paper')}
-                >
-                  {side.dynamax ? `Em Dynamax · ${side.dynamax} ${side.dynamax > 1 ? 'turnos' : 'turno'}` : 'Dynamax'}
-                </button>
+                <Hint action content="HP dobrado por 3 turnos; os golpes viram Max e os de status, Max Guard">
+                  <button
+                    type="button"
+                    aria-pressed={Boolean(side.dynamax)}
+                    onClick={() => onChange(toggleDynamax(side, stats.hp))}
+                    className={toggleClass(side.dynamax, 'border-vermilion bg-vermilion text-paper')}
+                  >
+                    {side.dynamax ? `Em Dynamax · ${side.dynamax} ${side.dynamax > 1 ? 'turnos' : 'turno'}` : 'Dynamax'}
+                  </button>
+                </Hint>
               )}
             </div>
           </div>
@@ -351,16 +355,18 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                 </select>
               </Field>
               {/* Escolher o tipo não terastaliza: este botão liga e desliga. Trocar o tipo com ele ligado segue ligado. */}
-              <button
-                type="button"
-                onClick={() => onChange({ teraType: teraChoice, tera: side.tera ? '' : teraChoice })}
-                disabled={!teraChoice}
-                aria-pressed={Boolean(side.tera)}
-                title={!teraChoice ? 'Escolha um tipo Tera primeiro' : side.tera ? 'Desfazer a Terastalização' : `Terastalizar em ${formatSlug(teraChoice)}`}
-                className={toggleClass(side.tera, 'border-paint-magenta bg-paint-magenta/15 text-paint-magenta')}
-              >
-                {side.tera ? 'Terastalizado' : 'Terastalizar'}
-              </button>
+              <Hint disabled={!teraChoice} content={!teraChoice ? 'Escolha um tipo Tera primeiro' : null}>
+                <button
+                  type="button"
+                  onClick={() => onChange({ teraType: teraChoice, tera: side.tera ? '' : teraChoice })}
+                  disabled={!teraChoice}
+                  aria-pressed={Boolean(side.tera)}
+                  title={side.tera ? 'Desfazer a Terastalização' : teraChoice ? `Terastalizar em ${formatSlug(teraChoice)}` : undefined}
+                  className={toggleClass(side.tera, 'border-paint-magenta bg-paint-magenta/15 text-paint-magenta')}
+                >
+                  {side.tera ? 'Terastalizado' : 'Terastalizar'}
+                </button>
+              </Hint>
             </div>
           </div>
 

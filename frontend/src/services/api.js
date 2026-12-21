@@ -2,7 +2,6 @@ import { supabase } from './supabase';
 import { HIDDEN_ITEM_CATEGORIES } from '../data/itemCategories';
 import { readCached, writeCached } from './persistentCache';
 import { evolutionsByItem } from '../utils/itemData';
-import { groupHeldByVersion } from '../utils/encounters';
 import { movePowerOf } from '../utils/movePower';
 import { SPRITES_BASE, spriteCdnUrl } from './sprites';
 import { tidyEffectText } from '../utils/effectText';
@@ -391,7 +390,11 @@ export async function fetchItemInfo(slug) {
     flingPower: data.fling_power ?? null,
     flingEffect: data.fling_effect?.name ?? null,
     attributes: (data.attributes ?? []).map((attribute) => attribute.name),
-    heldBy: groupHeldByVersion(data.held_by_pokemon, await fetchStaticJson('wild-by-version.json').catch(() => null)),
+    // utils/encounters só vem quando um item é aberto: fica fora do pacote inicial.
+    heldBy: (await import('../utils/encounters')).groupHeldByVersion(
+      data.held_by_pokemon,
+      await fetchStaticJson('wild-by-version.json').catch(() => null),
+    ),
     evolutions: await evolutionsByItem(data.name),
   };
 }

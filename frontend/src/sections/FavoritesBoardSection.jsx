@@ -64,7 +64,7 @@ function BoardGrid({ board, entryByName, onOpen }) {
   const { typeLabel } = useTypeNames();
   const columnLabel = (column) => (column.type ? typeLabel(column.type) : column.label);
   return (
-    <div className="overflow-x-auto pb-2">
+    <div className="relative overflow-x-auto pb-2">
       <table className="border-collapse border-2 border-ink bg-paper">
         <thead>
           <tr>
@@ -328,7 +328,7 @@ export default function FavoritesBoardSection({ pokemonList, userId = null }) {
         <>
           <BoardGrid board={board} entryByName={entryByName} onOpen={setTarget} />
           {/* Time à esquerda e as categorias em 11 × 2, como na imagem; no celular a faixa rola na horizontal. */}
-          <div className="flex flex-wrap items-start gap-x-10 gap-y-6 overflow-x-auto pb-2 pl-1 pt-1">
+          <div className="relative flex flex-wrap items-start gap-x-10 gap-y-6 overflow-x-auto pb-2 pl-1 pt-1">
             <section aria-labelledby="quadro-time">
               <h2 id="quadro-time" className="mb-1 text-center font-reading text-sm font-semibold text-ink">Time</h2>
               <ul className="grid grid-cols-3">

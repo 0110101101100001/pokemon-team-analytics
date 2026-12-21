@@ -12,6 +12,7 @@ import { useWindowRows } from '../hooks/useWindowRows';
 import { useGridSprite } from '../hooks/useGridSprite';
 import { prefetchSprite } from '../utils/spriteFit';
 import { getHeaderHeight, useHeaderHeight } from './layout/headerHeight';
+import { prefersReducedMotion } from '../utils/motion';
 
 // Até o lg, colunas fixas por breakpoint (md, e 360px: no celular duas colunas, uma abaixo de 360px). Do lg em diante
 // (DESKTOP) o número sai da largura da grade, como um repeat(auto-fill, minmax(210px, 1fr)) com 16px de vão: 5 colunas
@@ -300,7 +301,7 @@ function PokemonGrid({
     let row = rowOf[index] ?? 0;
     if (rows[row - 1]?.kind === 'heading' && rows[row].first === index) row -= 1;
     const [top] = virtualizer.getOffsetForIndex(row, 'start') ?? [0];
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotion = prefersReducedMotion();
     const settle = () => {
       jumpingRef.current = false;
       virtualizer.scrollToIndex(row, { align: 'start' });

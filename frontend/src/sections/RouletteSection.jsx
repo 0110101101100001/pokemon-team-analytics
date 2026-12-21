@@ -15,6 +15,7 @@ import { thumbnailSpriteUrl } from '../services/api';
 import { ROULETTE_IDLE_MESSAGE, useBirthdayTheme } from '../theme/birthday';
 import { formatSlug } from '../utils/filters';
 import { filterPool, locationEntries, randomInt, spinRotation, withChosen } from '../utils/roulette';
+import { prefersReducedMotion } from '../utils/motion';
 
 const MODES = [
   { id: 'pokemon', label: 'Pokémon' },
@@ -26,8 +27,6 @@ const MAX_LABELED = 40;
 const TYPE_ORDER = new Map(TYPE_NAMES.map((type, index) => [type, index]));
 const INITIAL_FILTERS = { gameId: '', dexSlug: '', location: null, generation: '', type: '', rarity: '', fossil: false, includeForms: false };
 
-const prefersReducedMotion = () =>
-  document.documentElement.classList.contains('reduce-motion') || Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
 const typeColors = (type) => ({ color: `var(--type-${type})`, textColor: `var(--type-${type}-text)` });
 

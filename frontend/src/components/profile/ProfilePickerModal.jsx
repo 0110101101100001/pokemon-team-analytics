@@ -1,10 +1,9 @@
 import { memo, useId, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Heart, Search, X } from 'lucide-react';
 import ProfileSprite from './ProfileSprite';
 import { formatSlug } from '../../utils/filters';
 import { arrangeProfiles, searchProfiles } from '../../utils/profileSearch';
-import { trapFocus, useModalBehavior } from '../../hooks/useModalBehavior';
+import Modal from '../ui/Modal';
 
 const GENERATIONS = Array.from({ length: 9 }, (_, index) => index + 1);
 const PAGE_SIZE = 18;
@@ -39,9 +38,7 @@ const Option = memo(function Option({ entry, selected, onChoose }) {
  * um clique fora fecham, e o foco volta ao avatar.
  */
 function ProfilePickerModal({ species, favorites, selectedId, onChoose, onClose }) {
-  const dialogRef = useRef(null);
   const closeRef = useRef(null);
-  useModalBehavior(onClose, closeRef);
   const [query, setQuery] = useState('');
   const [generation, setGeneration] = useState(null);
   const [favoritesFirst, setFavoritesFirst] = useState(false);
@@ -61,95 +58,88 @@ function ProfilePickerModal({ species, favorites, selectedId, onChoose, onClose 
     setPage(0);
   };
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-scrim/60 p-2 backdrop-blur-sm animate-fade-in motion-reduce:animate-none sm:p-4"
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+  return (
+    <Modal
+      onClose={onClose}
+      initialFocusRef={closeRef}
+      labelledBy={titleId}
+      overlayClassName="fixed inset-0 z-[80] flex items-center justify-center bg-scrim/60 p-2 backdrop-blur-sm animate-fade-in motion-reduce:animate-none sm:p-4"
+      className="paper-card relative flex max-h-[min(92dvh,760px)] w-full max-w-3xl flex-col overflow-hidden font-reading shadow-panel"
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        onKeyDown={(event) => trapFocus(event, dialogRef.current)}
-        className="paper-card relative flex max-h-[min(92dvh,760px)] w-full max-w-3xl flex-col overflow-hidden font-reading shadow-panel"
-      >
-        <header className="flex shrink-0 items-center gap-3 border-b border-ink/15 px-4 py-3 sm:px-5">
-          <h2 id={titleId} className="min-w-0 flex-1 font-serif text-xl font-black text-ink sm:text-2xl">Pokémon do perfil</h2>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label="Fechar" className={ICON_BUTTON}>
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </header>
+      <header className="flex shrink-0 items-center gap-3 border-b border-ink/15 px-4 py-3 sm:px-5">
+        <h2 id={titleId} className="min-w-0 flex-1 font-serif text-xl font-black text-ink sm:text-2xl">Pokémon do perfil</h2>
+        <button ref={closeRef} type="button" onClick={onClose} aria-label="Fechar" className={ICON_BUTTON}>
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </header>
 
-        <div className="flex min-h-0 flex-1 flex-col px-4 pb-3 pt-3 sm:px-5">
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <select
-              value={generation ?? ''}
-              onChange={(event) => {
-                setGeneration(event.target.value ? Number(event.target.value) : null);
+      <div className="flex min-h-0 flex-1 flex-col px-4 pb-3 pt-3 sm:px-5">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <select
+            value={generation ?? ''}
+            onChange={(event) => {
+              setGeneration(event.target.value ? Number(event.target.value) : null);
+              setPage(0);
+            }}
+            aria-label="Geração"
+            className="paper-field h-9 px-2 text-sm"
+          >
+            <option value="">Todas as gerações</option>
+            {GENERATIONS.map((value) => <option key={value} value={value}>Geração {value}</option>)}
+          </select>
+          {favoriteSet.size > 0 && (
+            <button
+              type="button"
+              aria-pressed={favoritesFirst}
+              onClick={() => {
+                setFavoritesFirst((current) => !current);
                 setPage(0);
               }}
-              aria-label="Geração"
-              className="paper-field h-9 px-2 text-sm"
+              className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] px-3 text-sm transition-colors ${
+                favoritesFirst ? 'border-accent-text bg-accent/15 font-semibold text-ink' : 'border-ink/25 text-ink-soft hover:border-ink/60 hover:text-ink'
+              }`}
             >
-              <option value="">Todas as gerações</option>
-              {GENERATIONS.map((value) => <option key={value} value={value}>Geração {value}</option>)}
-            </select>
-            {favoriteSet.size > 0 && (
-              <button
-                type="button"
-                aria-pressed={favoritesFirst}
-                onClick={() => {
-                  setFavoritesFirst((current) => !current);
-                  setPage(0);
-                }}
-                className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] px-3 text-sm transition-colors ${
-                  favoritesFirst ? 'border-accent-text bg-accent/15 font-semibold text-ink' : 'border-ink/25 text-ink-soft hover:border-ink/60 hover:text-ink'
-                }`}
-              >
-                <Heart className={`h-4 w-4 ${favoritesFirst ? 'fill-current' : ''}`} aria-hidden="true" />
-                Favoritos primeiro
-              </button>
-            )}
-          </div>
-
-          <label className="relative mt-2 block shrink-0">
-            <Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={search}
-              aria-label="Buscar Pokémon por nome ou número"
-              placeholder="Nome ou número..."
-              className="h-10 w-full rounded-none border-0 border-b-[1.5px] border-line-strong bg-transparent pl-8 pr-2 text-base text-ink"
-            />
-          </label>
-
-          <div className="min-h-0 flex-1 overflow-y-auto py-4">
-            {options.length ? (
-              <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                {options.map((entry) => (
-                  <Option key={entry.id} entry={entry} selected={entry.id === selectedId} onChoose={onChoose} />
-                ))}
-              </ul>
-            ) : (
-              <p role="status" className="py-10 text-center text-ink-soft">Nenhum Pokémon com esse nome ou número.</p>
-            )}
-          </div>
-
-          <div className="mt-auto flex items-center justify-between gap-3 border-t border-ink/15 pt-3">
-            <button type="button" onClick={() => setPage(page - 1)} disabled={page === 0} aria-label="Página anterior" className={ICON_BUTTON}>
-              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+              <Heart className={`h-4 w-4 ${favoritesFirst ? 'fill-current' : ''}`} aria-hidden="true" />
+              Favoritos primeiro
             </button>
-            <p className="text-sm tabular-nums text-ink-soft" aria-live="polite">{page + 1} de {pages}</p>
-            <button type="button" onClick={() => setPage(page + 1)} disabled={page + 1 >= pages} aria-label="Próxima página" className={ICON_BUTTON}>
-              <ChevronRight className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
+          )}
+        </div>
+
+        <label className="relative mt-2 block shrink-0">
+          <Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={search}
+            aria-label="Buscar Pokémon por nome ou número"
+            placeholder="Nome ou número..."
+            className="h-10 w-full rounded-none border-0 border-b-[1.5px] border-line-strong bg-transparent pl-8 pr-2 text-base text-ink"
+          />
+        </label>
+
+        <div className="min-h-0 flex-1 overflow-y-auto py-4">
+          {options.length ? (
+            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+              {options.map((entry) => (
+                <Option key={entry.id} entry={entry} selected={entry.id === selectedId} onChoose={onChoose} />
+              ))}
+            </ul>
+          ) : (
+            <p role="status" className="py-10 text-center text-ink-soft">Nenhum Pokémon com esse nome ou número.</p>
+          )}
+        </div>
+
+        <div className="mt-auto flex items-center justify-between gap-3 border-t border-ink/15 pt-3">
+          <button type="button" onClick={() => setPage(page - 1)} disabled={page === 0} aria-label="Página anterior" className={ICON_BUTTON}>
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <p className="text-sm tabular-nums text-ink-soft" aria-live="polite">{page + 1} de {pages}</p>
+          <button type="button" onClick={() => setPage(page + 1)} disabled={page + 1 >= pages} aria-label="Próxima página" className={ICON_BUTTON}>
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </button>
         </div>
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }
 

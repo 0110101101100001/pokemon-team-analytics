@@ -1,6 +1,7 @@
 import { thumbnailSpriteUrl } from '../../services/api';
 import { useChampionsFormats } from '../../hooks/useChampionsFormats';
 import { formatPercent } from '../../utils/formatPercent';
+import { Tab, TabBar } from '../ui/Tabs';
 
 // Peças da página Champions e do modo Champions da ficha: bordas de 1px na cor neutra, sem sombra, números na fonte
 // do corpo com algarismos tabulares.
@@ -106,27 +107,24 @@ export function EmptyState({ children, action }) {
  */
 export function PageTabs({ tabs, value, onChange, label }) {
   return (
-    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--border)]">
+    <TabBar value={value} onChange={onChange} label={label} className="relative flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--border)]">
       {tabs.map((tab) => {
         const active = tab.value === value;
         return (
-          <button
+          <Tab
             key={tab.value}
-            type="button"
-            role="tab"
+            value={tab.value}
             id={`tab-${tab.value}`}
-            aria-selected={active}
-            aria-controls={`panel-${tab.value}`}
-            onClick={() => onChange(tab.value)}
+            panelId={`panel-${tab.value}`}
             className={`shrink-0 cursor-pointer border-b-2 px-3 py-2 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt ${
               active ? 'border-accent font-semibold text-accent-text' : 'border-transparent text-ink-soft hover:text-ink'
             }`}
           >
             {tab.label}
-          </button>
+          </Tab>
         );
       })}
-    </div>
+    </TabBar>
   );
 }
 

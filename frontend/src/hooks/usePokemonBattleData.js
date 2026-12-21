@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { fetchBattleForms, fetchPokemonDetail } from '../services/api';
+import { queryClient } from '../services/queryClient';
 import { toBaseStats } from '../utils/stats';
 
 const EMPTY = { status: 'idle', id: null, types: [], baseStats: null, weight: null, learnset: [], abilities: [], hiddenAbility: null };
 const LOADING = { ...EMPTY, status: 'loading' };
+const ERROR = { ...EMPTY, status: 'error' };
 
 const battleDataFrom = (data) => ({
   status: 'ready',
@@ -26,37 +29,24 @@ export const fetchCombatData = (name, form) => fetchPokemonDetail(form || name).
  * `name` nulo desliga o hook. As respostas ficam no cache do serviço: voltar a um Pokémon não refaz a requisição.
  */
 export function usePokemonBattleData(name) {
-  const [state, setState] = useState({ name: null, ...EMPTY });
-
-  useEffect(() => {
-    if (!name) return undefined;
-    let active = true;
-    fetchPokemonDetail(name)
-      .then((data) => active && setState({ name, ...battleDataFrom(data) }))
-      .catch(() => active && setState({ name, ...EMPTY, status: 'error' }));
-    return () => { active = false; };
-  }, [name]);
-
+  const { data, status } = useQuery(
+    { queryKey: ['pokemon-detail', name], queryFn: () => fetchPokemonDetail(name), enabled: Boolean(name), select: battleDataFrom },
+    queryClient,
+  );
   if (!name) return EMPTY;
-  return state.name === name ? state : LOADING;
+  if (status === 'success') return data;
+  return status === 'error' ? ERROR : LOADING;
 }
 
 const NO_FORMS = [];
 
 /** Megas e Primal disponíveis para uma variedade (lista vazia enquanto carrega ou se não houver). */
 export function useBattleForms(name) {
-  const [state, setState] = useState({ name: null, forms: NO_FORMS });
-
-  useEffect(() => {
-    if (!name) return undefined;
-    let active = true;
-    fetchBattleForms(name)
-      .then((forms) => active && setState({ name, forms }))
-      .catch(() => active && setState({ name, forms: NO_FORMS }));
-    return () => { active = false; };
-  }, [name]);
-
-  return name && state.name === name ? state.forms : NO_FORMS;
+  const { data } = useQuery(
+    { queryKey: ['battle-forms', name], queryFn: () => fetchBattleForms(name), enabled: Boolean(name) },
+    queryClient,
+  );
+  return (name && data) || NO_FORMS;
 }
 
 /**

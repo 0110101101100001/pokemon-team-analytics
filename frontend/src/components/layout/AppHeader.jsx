@@ -22,7 +22,8 @@ const AccountSettings = lazy(() => import('../account/AccountSettings'));
   largura de tela e não muda ao recolher: o header recolhido só encolhe a logo com transform (e, onde ela sai para dar
   lugar à busca, com opacidade), então nada no layout se mexe durante a animação.
 */
-const LOGO_SIZE = 'h-[clamp(36px,10vw,40px)] w-auto sm:h-[52px] lg:h-16 xl:h-[52px] min-[1340px]:h-16';
+// No celular a altura acompanha a tela, e abaixo de ~345px cede o lugar dos botões da conta (78px) para não descer de linha.
+const LOGO_SIZE = 'h-[clamp(28px,min(10vw,calc((100vw-130px)/6.3)),40px)] w-auto sm:h-[52px] lg:h-16 xl:h-[52px] min-[1340px]:h-16';
 const LOGO_MOTION = 'origin-left transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
 const BRAND_ALT = 'Smearglepedia';
 

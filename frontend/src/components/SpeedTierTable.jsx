@@ -10,6 +10,7 @@ import {
   INVESTMENTS, SPEED_TIER_SIZE, boostedSpeed, buildSpeedTiers, placeSpeed, speedStat, tierLevel, topSpread,
 } from '../utils/speedTiers';
 import { formatPercent } from '../utils/formatPercent';
+import Hint from './ui/Hint';
 
 const LABEL = 'font-reading text-xs font-semibold text-ink-soft';
 const FIELD = 'paper-field h-9 cursor-pointer pl-2.5 pr-7 font-reading text-sm';
@@ -85,10 +86,14 @@ function MetaRow({ tier, position, onSelect }) {
       </button>
       <span className="hidden text-right font-mono text-xs tabular-nums text-ink-soft sm:block">{formatPercent(tier.usage)}</span>
       <span className="text-right font-mono text-sm font-bold tabular-nums text-ink">{tier.speed}</span>
-      <span className="text-right font-mono text-xs tabular-nums text-ink-soft" title={tier.scarfSpeed ? `Choice Scarf em ${formatPercent(tier.scarfUsage, 0)} dos sets` : undefined}>
-        {/* No celular, a fatia de quem leva Scarf fica só no title: a coluna estreita deixa espaço para o nome. */}
-        {tier.scarfSpeed ? <>{tier.scarfSpeed}<span className="opacity-75 max-sm:hidden"> ({formatPercent(tier.scarfUsage, 0)})</span></> : '–'}
-      </span>
+      {/* No celular, a fatia de quem leva Scarf fica na dica (toque): a coluna estreita deixa espaço para o nome. */}
+      {tier.scarfSpeed ? (
+        <Hint content={`Choice Scarf em ${formatPercent(tier.scarfUsage, 0)} dos sets`}>
+          <button type="button" className="cursor-help text-right font-mono text-xs tabular-nums text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt">
+            {tier.scarfSpeed}<span className="opacity-75 max-sm:hidden"> ({formatPercent(tier.scarfUsage, 0)})</span>
+          </button>
+        </Hint>
+      ) : <span className="text-right font-mono text-xs tabular-nums text-ink-soft">–</span>}
     </li>
   );
 }

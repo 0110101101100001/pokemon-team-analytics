@@ -3,6 +3,7 @@ import PokemonTypeBadge from './PokemonTypeBadge';
 import { thumbnailSpriteUrl } from '../services/api';
 import { TYPE_NAMES, effectiveness } from '../data/typeChart';
 import { formatSlug } from '../utils/filters';
+import Hint from './ui/Hint';
 
 // Fraqueza em vermelho (--danger) e resistência em verde (--good), iguais em todos os temas.
 const MULTIPLIER_STYLE = {
@@ -41,7 +42,7 @@ function TeamTypeTable({ team }) {
 
   return (
     <div>
-      <div className="rounded-md border border-umber/20 bg-paper/70 table-scroll max-lg:overflow-x-auto">
+      <div className="relative rounded-md border border-umber/20 bg-paper/70 table-scroll max-lg:overflow-x-auto">
         <table className="w-full border-collapse font-reading text-xs text-smeargle-text">
           <thead>
             <tr className="border-b border-umber/20">
@@ -53,7 +54,11 @@ function TeamTypeTable({ team }) {
               ))}
               <th scope="col" className={`${HEAD} border-l border-sepia/25 pt-2`}>Fracos</th>
               <th scope="col" className={`${HEAD} pt-2`}>Resist.</th>
-              <th scope="col" className={`${HEAD} pt-2 pr-3`} title="Membros que acertam este tipo com dano super efetivo usando STAB">Cobertura</th>
+              <th scope="col" className={`${HEAD} pt-2 pr-3`}>
+                <Hint content="Membros que acertam este tipo com dano super efetivo usando STAB">
+                  <button type="button" className="cursor-help underline decoration-dotted underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt">Cobertura</button>
+                </Hint>
+              </th>
             </tr>
           </thead>
           <tbody>

@@ -10,7 +10,6 @@ import Toast from "./components/Toast";
 import PartyNotice from "./components/PartyNotice";
 import BlobDefs from "./components/BlobDefs";
 import AppHeader from "./components/layout/AppHeader";
-import ThemeFx from "./components/ThemeFx";
 import SmeargleLoader from "./components/SmeargleLoader";
 import BrushLoader from "./components/BrushLoader";
 import PokemonSheet, { loadPokemonDrawer } from "./components/PokemonSheet";
@@ -82,6 +81,8 @@ const AboutModal = lazy(() => import("./components/AboutModal"));
 const AuthModal = lazy(() => import("./components/AuthModal"));
 const CompareModal = lazy(() => import("./components/compare/CompareModal"));
 const GlobalSearch = lazy(() => import("./components/GlobalSearch"));
+// Efeitos dos temas (partículas, confete): decoração, chegam depois da primeira pintura.
+const ThemeFx = lazy(() => import("./components/ThemeFx"));
 
 const APP_NAME = "Smearglepedia";
 const POKEMON_PARAM = "pokemon";
@@ -579,7 +580,9 @@ export default function App() {
           <AboutButton onClick={openAbout} />
         </AppHeader>
         {/* Decorações animadas dos temas especiais; depois do header, cujos encaixes ela usa. Nos outros temas, nada. */}
-        <ThemeFx />
+        <Suspense fallback={null}>
+          <ThemeFx />
+        </Suspense>
         {/* Só no dia de festa, para quem tem outro tema salvo: o convite para experimentar o de aniversário. */}
         <PartyNotice />
 

@@ -1,5 +1,6 @@
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Search, TriangleAlert } from 'lucide-react';
+import * as RadioGroup from '@radix-ui/react-radio-group';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import ShowMoreButton from '../ShowMoreButton';
 import { useIncrementalList } from '../../hooks/useIncrementalList';
@@ -124,25 +125,22 @@ const METHOD_OPTIONS = [{ value: 'all', label: 'Todos' }, ...LEARN_METHODS];
 /** "Todos | Nível | TM | Ovo | Tutor": filtra a lista pelo jeito de aprender. */
 function MethodFilter({ value, onChange }) {
   return (
-    <div role="radiogroup" aria-label="Filtrar por jeito de aprender" className="flex flex-wrap gap-1 sm:ml-auto">
-      {METHOD_OPTIONS.map((option) => {
-        const selected = option.value === value;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            onClick={() => onChange(option.value)}
-            className={`h-8 cursor-pointer rounded-sm border-[1.5px] px-2.5 font-reading text-[13px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
-              selected ? 'border-vermilion font-semibold text-vermilion' : 'border-ink/40 text-ink hover:border-ink'
-            }`}
-          >
-            {option.label}
-          </button>
-        );
-      })}
-    </div>
+    <RadioGroup.Root
+      value={value}
+      onValueChange={onChange}
+      aria-label="Filtrar por jeito de aprender"
+      className="flex flex-wrap gap-1 sm:ml-auto"
+    >
+      {METHOD_OPTIONS.map((option) => (
+        <RadioGroup.Item
+          key={option.value}
+          value={option.value}
+          className="h-8 cursor-pointer rounded-sm border-[1.5px] border-ink/40 px-2.5 font-reading text-[13px] text-ink transition-colors hover:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt data-[state=checked]:border-vermilion data-[state=checked]:font-semibold data-[state=checked]:text-vermilion"
+        >
+          {option.label}
+        </RadioGroup.Item>
+      ))}
+    </RadioGroup.Root>
   );
 }
 

@@ -1,4 +1,3 @@
-/* eslint-env node */
 // Conferência dos temas especiais em um Chrome headless de verdade, pelo DevTools Protocol (WebSocket nativo do Node,
 // sem dependências): troca por todos os temas (atributo data-theme do <html>, como faz o controlador), conta os nós
 // .fx-* de cada um, confere que nada sobra ao voltar a um tema comum, mede CLS e long tasks e tira screenshots.

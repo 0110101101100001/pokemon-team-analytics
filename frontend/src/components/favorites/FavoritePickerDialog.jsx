@@ -1,10 +1,9 @@
 import { memo, useDeferredValue, useId, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Search, Sparkles, X } from 'lucide-react';
 import Sprite from '../Sprite';
 import TypeIcon from '../types/TypeIcon';
 import { TYPE_NAMES } from '../../data/typeChart';
-import { useModalBehavior } from '../../hooks/useModalBehavior';
+import Modal from '../ui/Modal';
 import { useTypeNames } from '../../i18n/typeLanguage';
 import { itemSpriteUrl, thumbnailSpriteUrl } from '../../services/api';
 import { BALLS } from '../../utils/favoritesBoard';
@@ -114,48 +113,47 @@ function BallOptions({ value, onPick }) {
 function FavoritePickerDialog({ title, kind = 'pokemon', candidates = [], value, empty, shiny = false, onToggleShiny, onPick, onClose }) {
   const titleId = useId();
   const closeRef = useRef(null);
-  useModalBehavior(onClose, closeRef);
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-scrim p-3 animate-fade-in motion-reduce:animate-none md:bg-scrim/80"
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+  return (
+    <Modal
+      onClose={onClose}
+      initialFocusRef={closeRef}
+      labelledBy={titleId}
+      overlayClassName="fixed inset-0 z-[70] flex items-center justify-center bg-scrim p-3 animate-fade-in motion-reduce:animate-none md:bg-scrim/80"
+      className="flex max-h-[85vh] w-full max-w-2xl flex-col paper-card shadow-panel"
     >
-      <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="flex max-h-[85vh] w-full max-w-2xl flex-col paper-card shadow-panel">
-        <header className="flex items-center gap-3 border-b border-sepia/25 px-5 py-3">
-          <h2 id={titleId} className="min-w-0 flex-1 font-serif text-xl font-bold text-ink">{title}</h2>
-          {kind === 'pokemon' && onToggleShiny && (
-            <button
-              type="button"
-              onClick={onToggleShiny}
-              aria-pressed={shiny}
-              className={`btn-outline !min-h-9 !px-3 !py-1 !text-sm ${shiny ? '!border-ink bg-accent/15 font-semibold' : ''}`}
-            >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Shiny
-            </button>
-          )}
-          {value && (
-            <button type="button" onClick={() => onPick(null)} className="btn-outline !min-h-9 !px-3 !py-1 !text-sm">Esvaziar</button>
-          )}
+      <header className="flex items-center gap-3 border-b border-sepia/25 px-5 py-3">
+        <h2 id={titleId} className="min-w-0 flex-1 font-serif text-xl font-bold text-ink">{title}</h2>
+        {kind === 'pokemon' && onToggleShiny && (
           <button
-            ref={closeRef}
             type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-ink-soft/20 bg-paper text-umber hover:border-ink-soft/40 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+            onClick={onToggleShiny}
+            aria-pressed={shiny}
+            className={`btn-outline !min-h-9 !px-3 !py-1 !text-sm ${shiny ? '!border-ink bg-accent/15 font-semibold' : ''}`}
           >
-            <X className="h-5 w-5" aria-hidden="true" />
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            Shiny
           </button>
-        </header>
-        <div className="space-y-3 overflow-y-auto overscroll-contain px-5 py-4">
-          {kind === 'type' && <TypeOptions value={value} onPick={onPick} />}
-          {kind === 'ball' && <BallOptions value={value} onPick={onPick} />}
-          {kind === 'pokemon' && <PokemonOptions candidates={candidates} value={value} shiny={shiny} empty={empty} onPick={onPick} />}
-        </div>
+        )}
+        {value && (
+          <button type="button" onClick={() => onPick(null)} className="btn-outline !min-h-9 !px-3 !py-1 !text-sm">Esvaziar</button>
+        )}
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          aria-label="Fechar"
+          className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-ink-soft/20 bg-paper text-umber hover:border-ink-soft/40 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </header>
+      <div className="space-y-3 overflow-y-auto overscroll-contain px-5 py-4">
+        {kind === 'type' && <TypeOptions value={value} onPick={onPick} />}
+        {kind === 'ball' && <BallOptions value={value} onPick={onPick} />}
+        {kind === 'pokemon' && <PokemonOptions candidates={candidates} value={value} shiny={shiny} empty={empty} onPick={onPick} />}
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }
 

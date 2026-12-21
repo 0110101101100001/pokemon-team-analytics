@@ -1,4 +1,5 @@
-import { memo, useRef } from 'react';
+import { memo } from 'react';
+import * as RadioGroup from '@radix-ui/react-radio-group';
 import { Check } from 'lucide-react';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import { MODE_LABELS, THEMES, THEME_GROUPS, defaultThemeFor, fxFor, prefetchThemeLogos } from '../../theme/themes';
@@ -55,17 +56,12 @@ function prefetchTheme(id) {
   prefetchThemeLogos(id);
 }
 
-const ThemeCard = memo(function ThemeCard({ theme, checked, onChoose, cardRef }) {
+const ThemeCard = memo(function ThemeCard({ theme, checked }) {
   return (
-    <button
-      ref={cardRef}
-      type="button"
-      role="radio"
-      aria-checked={checked}
-      tabIndex={checked ? 0 : -1}
+    <RadioGroup.Item
+      value={theme.id}
       data-theme={theme.id}
       aria-label={`${theme.name} — ${MODE_LABELS[theme.mode]}`}
-      onClick={() => onChoose(theme.id)}
       // As logos do tema começam a baixar antes do clique: a troca do header sai sem buraco.
       onMouseEnter={() => prefetchTheme(theme.id)}
       onFocus={() => prefetchTheme(theme.id)}
@@ -92,54 +88,29 @@ const ThemeCard = memo(function ThemeCard({ theme, checked, onChoose, cardRef })
           {checked && <Check className="h-4 w-4" strokeWidth={3} />}
         </span>
       </span>
-    </button>
+    </RadioGroup.Item>
   );
 });
 
-const NEXT_KEYS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-// As setas seguem a ordem da tela: os claros, os escuros e os especiais.
-const ORDERED = THEME_GROUPS.flatMap((group) => THEMES.filter((candidate) => candidate.group === group.id));
-
-/** "Tema do site": um radiogroup com os três grupos; as setas andam pelos 19 temas e já escolhem. */
+/** "Tema do site": um radiogroup com os três grupos; as setas andam pelos temas na ordem da tela e já escolhem. */
 function AppearancePanel({ theme, onChooseTheme }) {
-  const cards = useRef(new Map());
-
-  const handleKeyDown = (event) => {
-    const step = NEXT_KEYS[event.key];
-    const index = ORDERED.findIndex((candidate) => candidate.id === theme);
-    let next = null;
-    if (step) next = ORDERED[(index + step + ORDERED.length) % ORDERED.length];
-    else if (event.key === 'Home') next = ORDERED[0];
-    else if (event.key === 'End') next = ORDERED.at(-1);
-    if (!next) return;
-    event.preventDefault();
-    onChooseTheme(next.id);
-    cards.current.get(next.id)?.focus();
-  };
-
   return (
     <div>
       <section aria-labelledby="tema-do-site" className="border-b border-ink/15 pb-5">
         <h3 id="tema-do-site" className="font-serif text-lg font-bold text-ink">Tema do site</h3>
         <p className="mt-0.5 text-sm text-ink-soft">O tema fica salvo na sua conta e vale em qualquer aparelho em que você entrar.</p>
-        <div role="radiogroup" aria-labelledby="tema-do-site" onKeyDown={handleKeyDown} className="mt-4 space-y-5">
+        <RadioGroup.Root value={theme} onValueChange={onChooseTheme} aria-labelledby="tema-do-site" className="mt-4 space-y-5">
           {THEME_GROUPS.map((group) => (
             <div key={group.id} role="group" aria-labelledby={`grupo-${group.id}`}>
               <h4 id={`grupo-${group.id}`} className="mb-2 text-sm font-semibold text-umber">{group.label}</h4>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {THEMES.filter((candidate) => candidate.group === group.id).map((candidate) => (
-                  <ThemeCard
-                    key={candidate.id}
-                    theme={candidate}
-                    checked={candidate.id === theme}
-                    onChoose={onChooseTheme}
-                    cardRef={(node) => (node ? cards.current.set(candidate.id, node) : cards.current.delete(candidate.id))}
-                  />
+                  <ThemeCard key={candidate.id} theme={candidate} checked={candidate.id === theme} />
                 ))}
               </div>
             </div>
           ))}
-        </div>
+        </RadioGroup.Root>
         {fxFor(theme) && <ThemeFxToggle />}
         {theme === BIRTHDAY_THEME && <CardReferencesToggle />}
       </section>

@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react';
 import { NATURES, STAT_KEYS, STAT_LABELS, calcStats, natureOf } from '../../utils/stats';
 import { MAX_POINTS, MAX_POINTS_TOTAL, clampPoints, pointsFromSet, pointsTotal, toChampionsSet } from '../../utils/teamRules';
 import { formatSlug } from '../../utils/filters';
+import { NatureArrow } from '../battle/StatSpreadEditor';
 
 const NUMBER_CLASS =
   'h-8 w-full rounded-sm border-[1.5px] border-ink bg-paper px-1.5 text-center font-mono text-sm tabular-nums text-ink';
@@ -59,8 +60,8 @@ function StatPointsEditor({ baseStats, set, onChange }) {
             <tr>
               <th scope="row" className="text-left font-reading text-sm font-semibold text-smeargle-text">
                 {STAT_LABELS[key]}
-                {nature.plus === key && <span className="ml-1 text-good" title="A natureza sobe este atributo">↑</span>}
-                {nature.minus === key && <span className="ml-1 text-danger" title="A natureza baixa este atributo">↓</span>}
+                {nature.plus === key && <NatureArrow up />}
+                {nature.minus === key && <NatureArrow />}
               </th>
               <td className="text-center font-mono text-sm tabular-nums text-smeargle-textDim">{baseStats?.[key] ?? '—'}</td>
               <td>

@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { BookOpen, Heart, History, LogIn, Trash2, TriangleAlert } from 'lucide-react';
 import EmptyState from './EmptyState';
 import BrushLoader from './BrushLoader';
+import { Tab, TabBar } from './ui/Tabs';
 
 export const COLLECTIONS = {
   all: { label: 'Todos', icon: BookOpen },
@@ -29,17 +30,13 @@ function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error
   return (
     <div className="flex items-center justify-end gap-x-1.5 gap-y-1.5 sm:flex-wrap sm:gap-x-2">
       {/* Grupo de alternância (como Grade/Lista): um bloco com divisórias e a opção ativa preenchida. */}
-      <div role="tablist" aria-label="Coleções" className="inline-flex shrink-0 divide-x-[1.5px] divide-line-strong overflow-hidden rounded-sm border-[1.5px] border-line-strong">
+      <TabBar value={view} onChange={onChange} label="Coleções" className="relative inline-flex shrink-0 divide-x-[1.5px] divide-line-strong overflow-hidden rounded-sm border-[1.5px] border-line-strong">
         {Object.entries(COLLECTIONS).map(([key, { label, icon: Icon }]) => {
           const selected = view === key;
           return (
-            <button
+            <Tab
               key={key}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => onChange(key)}
-              title={counts[key] > 0 ? `${label} (${counts[key]})` : label}
+              value={key}
               className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap font-reading text-sm sm:h-8 sm:w-auto sm:px-3 transition-colors focus:outline-none focus-visible:relative focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt ${
                 selected
                   ? 'bg-accent/15 font-semibold text-ink'
@@ -51,10 +48,10 @@ function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error
               {counts[key] > 0 && (
                 <span className="font-mono text-xs tabular-nums text-ink-soft max-sm:sr-only">{counts[key]}</span>
               )}
-            </button>
+            </Tab>
           );
         })}
-      </div>
+      </TabBar>
 
       {view === 'history' && counts.history > 0 && (
         <button

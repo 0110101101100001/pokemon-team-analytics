@@ -1,4 +1,3 @@
-/* eslint-env node */
 import { describe, expect, it } from 'vitest';
 import { unknownTrainerValues } from './trainers';
 

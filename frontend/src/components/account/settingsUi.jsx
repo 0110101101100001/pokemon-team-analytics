@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import * as RadioGroup from '@radix-ui/react-radio-group';
 import { Check, Loader2, TriangleAlert } from 'lucide-react';
 import BrushLoader from '../BrushLoader';
 
@@ -61,43 +62,32 @@ export function SaveStatus({ status, savedText }) {
   );
 }
 
-/** Opções lado a lado (radiogroup); as setas trocam a escolha. */
+/** Opções lado a lado (radiogroup); as setas trocam a escolha. Os valores podem ser números ou booleanos. */
 export function ChoiceGroup({ label, options, value, onChange }) {
   const labelId = useId();
-  const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-  const handleKeyDown = (event) => {
-    const step = keys[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const index = options.findIndex((option) => option.value === value);
-    const next = options[(index + step + options.length) % options.length];
-    onChange(next.value);
-    event.currentTarget.querySelector(`[data-value="${CSS.escape(String(next.value))}"]`)?.focus();
+  const choose = (key) => {
+    const option = options.find((candidate) => String(candidate.value) === key);
+    if (option) onChange(option.value);
   };
   return (
     <div>
       <p id={labelId} className="mb-1.5 text-sm font-semibold text-ink">{label}</p>
-      <div role="radiogroup" aria-labelledby={labelId} onKeyDown={handleKeyDown} className="inline-flex flex-wrap gap-1.5">
-        {options.map((option) => {
-          const checked = option.value === value;
-          return (
-            <button
-              key={String(option.value)}
-              type="button"
-              role="radio"
-              aria-checked={checked}
-              tabIndex={checked ? 0 : -1}
-              data-value={String(option.value)}
-              onClick={() => onChange(option.value)}
-              className={`min-h-9 cursor-pointer rounded-sm border-[1.5px] px-3 text-sm transition-colors ${
-                checked ? 'border-accent-text bg-accent/15 font-semibold text-ink' : 'border-ink/25 text-ink-soft hover:border-ink/60 hover:text-ink'
-              }`}
-            >
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
+      <RadioGroup.Root
+        value={String(value)}
+        onValueChange={choose}
+        aria-labelledby={labelId}
+        className="inline-flex flex-wrap gap-1.5"
+      >
+        {options.map((option) => (
+          <RadioGroup.Item
+            key={String(option.value)}
+            value={String(option.value)}
+            className="min-h-9 cursor-pointer rounded-sm border-[1.5px] border-ink/25 px-3 text-sm text-ink-soft transition-colors hover:border-ink/60 hover:text-ink data-[state=checked]:border-accent-text data-[state=checked]:bg-accent/15 data-[state=checked]:font-semibold data-[state=checked]:text-ink"
+          >
+            {option.label}
+          </RadioGroup.Item>
+        ))}
+      </RadioGroup.Root>
     </div>
   );
 }

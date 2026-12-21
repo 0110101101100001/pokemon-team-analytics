@@ -4,7 +4,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { STATES } from '../copy/states';
 import { fxParts } from '../components/ThemeFx';
-import { CARD_REFS, PRECEPT_STATES, SHEET_QUOTES, ZOTE_PRECEPTS, gotchaKnockout, randomPrecept } from './birthday';
+import { CARD_REFS, PRECEPT_STATES, ZOTE_PRECEPTS, gotchaKnockout, randomPrecept } from './birthday';
+import { SHEET_QUOTES } from './sheetQuotes';
 
 describe('referências do aniversário', () => {
   it('o Gotcha! troca só o OHKO garantido e mantém as observações', () => {

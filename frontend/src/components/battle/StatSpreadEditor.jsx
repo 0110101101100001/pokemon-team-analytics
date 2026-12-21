@@ -4,6 +4,7 @@ import {
   calcStats, clampEv, clampIv, evTotal, natureOf,
 } from '../../utils/stats';
 import { formatSlug } from '../../utils/filters';
+import Hint from '../ui/Hint';
 
 const NUMBER_CLASS =
   'h-8 w-full rounded-sm border-[1.5px] border-ink bg-paper px-1.5 text-center font-mono text-sm tabular-nums text-ink';
@@ -17,10 +18,21 @@ const EV_SHORTCUTS = [0, MAX_EV];
 const SHORTCUT_CLASS =
   'h-7 min-w-9 cursor-pointer rounded-sm border border-ink/30 px-1.5 font-mono text-xs tabular-nums text-ink transition-colors hover:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-default disabled:opacity-40';
 
-// ↑ verde no atributo que a natureza sobe, ↓ vermelho no que ela baixa.
+// ↑ verde no atributo que a natureza sobe, ↓ vermelho no que ela baixa; tocar mostra o que a seta quer dizer.
+export function NatureArrow({ up = false }) {
+  const text = up ? 'A natureza sobe este atributo' : 'A natureza baixa este atributo';
+  return (
+    <Hint content={text}>
+      <button type="button" aria-label={text} className={`ml-1 cursor-help rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${up ? 'text-good' : 'text-danger'}`}>
+        {up ? '↑' : '↓'}
+      </button>
+    </Hint>
+  );
+}
+
 function NatureMark({ nature, stat }) {
-  if (nature.plus === stat) return <span className="ml-1 text-good" title="A natureza sobe este atributo">↑</span>;
-  if (nature.minus === stat) return <span className="ml-1 text-danger" title="A natureza baixa este atributo">↓</span>;
+  if (nature.plus === stat) return <NatureArrow up />;
+  if (nature.minus === stat) return <NatureArrow />;
   return null;
 }
 

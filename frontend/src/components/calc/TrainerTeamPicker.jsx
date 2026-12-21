@@ -1,4 +1,4 @@
-import { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Search, TriangleAlert } from 'lucide-react';
 import BrushLoader from '../BrushLoader';
 import { MemberShortcut, SelectField, SourcePanel } from './SourcePanel';
@@ -141,10 +141,14 @@ function TrainerTeamPicker({ pool, activeMember, initialBattleId = null, onPick 
       .catch(() => setState({ status: 'error', trainers: [], battleData: null }));
   };
 
-  // Com uma batalha pedida no endereço, o seletor já abre e carrega sozinho.
+  // Com uma batalha pedida no endereço, o seletor já abre e carrega sozinho. Só na montagem: a seção lê o endereço
+  // uma vez (a batalha inicial fica guardada, e o load mais recente vem pela ref).
+  const [mountBattleId] = useState(initialBattleId);
+  const loadRef = useRef(load);
+  useEffect(() => { loadRef.current = load; });
   useEffect(() => {
-    if (initialBattleId) load();
-  }, []); // Só na montagem: a seção lê o endereço uma vez.
+    if (mountBattleId) loadRef.current();
+  }, [mountBattleId]);
 
   const trainer = state.trainers.find((candidate) => candidate.slug === selection.slug);
   const { games, game, groups, group, battle } = useMemo(() => resolveSelection(trainer, selection), [trainer, selection]);

@@ -1,4 +1,4 @@
-import { memo, useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { TypeStamp } from './PokemonTypeBadge';
 import FavoriteButton from './FavoriteButton';
 import CompareCardButton from './CompareCardButton';
@@ -10,6 +10,7 @@ import { blobStyle } from '../utils/blob';
 import { CardReference, CheckeredFlagIcon, KnightMaskIcon } from './BirthdayIcons';
 import { BIRTHDAY_ID, CARD_REFS, RACE_NUMBER_ID } from '../theme/birthday';
 import { useCardReferences } from '../hooks/useCardReferences';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 
 // Tinta da segunda passada da impressão fora de registro (hover do card, index.css): o token do tipo no tema.
 const risoStyles = new Map();
@@ -71,12 +72,6 @@ const TABLET_BLOB = { w: 132, h: 120 };
 const DESKTOP_BLOB = { w: 85, h: 77 };
 
 const TABLET_QUERY = '(min-width: 640px)';
-const subscribeTablet = (onChange) => {
-  const list = window.matchMedia(TABLET_QUERY);
-  list.addEventListener('change', onChange);
-  return () => list.removeEventListener('change', onChange);
-};
-const readTablet = () => window.matchMedia(TABLET_QUERY).matches;
 
 /**
  * Sprite recortado nos pixels opacos e ampliado até ocupar a mancha (spriteFit.js), para todos ficarem grandes mesmo
@@ -148,7 +143,7 @@ function PokemonCard({
 }) {
   const gridSprite = useGridSprite();
   const name = displayName(pokemon);
-  const tablet = useSyncExternalStore(subscribeTablet, readTablet, () => false);
+  const tablet = useMediaQuery(TABLET_QUERY);
   // Com o modo Pokédex ligado (`registered` booleano), quem não está registrado aparece a lápis.
   const sketched = registered === false;
   // Aniversário: o enfeite de referência deste Pokémon, se tiver (só o CSS do tema mostra).

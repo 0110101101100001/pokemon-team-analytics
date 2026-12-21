@@ -1,7 +1,5 @@
-import { useRef } from 'react';
-import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { trapFocus, useModalBehavior } from '../../hooks/useModalBehavior';
+import Modal from '../ui/Modal';
 
 /*
   Moldura comum das fichas (Pokémon e treinador): o mesmo fundo, a mesma entrada (até 200ms, nenhuma com
@@ -79,11 +77,7 @@ export function RecordNavFooter(props) {
 export default function RecordModal({
   label, labelledBy, onClose, initialFocusRef, previous = null, next = null, onNavigate, className = '', overlayClassName = '', children,
 }) {
-  const dialogRef = useRef(null);
-  useModalBehavior(onClose, initialFocusRef ?? dialogRef);
-
   const onKeyDown = (event) => {
-    trapFocus(event, dialogRef.current);
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (isTypingTarget(event.target) || event.target.closest?.('[data-arrow-keys], [role="tablist"], [role="slider"]')) return;
@@ -93,24 +87,17 @@ export default function RecordModal({
     onNavigate(target.key);
   };
 
-  return createPortal(
-    <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-scrim animate-scrim-in motion-reduce:animate-none md:bg-scrim/80 ${overlayClassName}`}
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+  return (
+    <Modal
+      onClose={onClose}
+      label={labelledBy ? undefined : label}
+      labelledBy={labelledBy}
+      initialFocusRef={initialFocusRef}
+      onKeyDown={onKeyDown}
+      overlayClassName={`fixed inset-0 z-50 flex items-center justify-center bg-scrim animate-scrim-in motion-reduce:animate-none md:bg-scrim/80 ${overlayClassName}`}
+      className={`relative flex flex-col animate-modal-in motion-reduce:animate-none ${className}`}
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={labelledBy ? undefined : label}
-        aria-labelledby={labelledBy}
-        tabIndex={-1}
-        onKeyDown={onKeyDown}
-        className={`relative flex flex-col focus:outline-none animate-modal-in motion-reduce:animate-none ${className}`}
-      >
-        {children}
-      </div>
-    </div>,
-    document.body,
+      {children}
+    </Modal>
   );
 }

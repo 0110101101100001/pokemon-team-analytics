@@ -1,5 +1,4 @@
 import { memo, useEffect, useId, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { ArrowRight, ChevronDown, Fingerprint, Loader2, Package, Swords, TriangleAlert, X } from 'lucide-react';
 import PokemonTypeBadge from './PokemonTypeBadge';
 import CategoryLabel from './moves/CategoryLabel';
@@ -8,7 +7,7 @@ import { formatSlug } from '../utils/filters';
 import { evolutionConditionLabel } from '../utils/itemData';
 import { RARITY_STYLES } from '../utils/encounters';
 import { MOVE_GAMES } from '../utils/moveGames';
-import { useModalBehavior } from '../hooks/useModalBehavior';
+import Modal from './ui/Modal';
 import { useEffectTranslation } from '../hooks/useEffectTranslation';
 import EffectTranslationToggle from './EffectTranslationToggle';
 
@@ -307,7 +306,6 @@ function MoveAbilityModal({ kind, name, onClose, onSelectHolder }) {
     return () => { active = false; };
   }, [load, slug]);
 
-  useModalBehavior(onClose, closeRef);
 
   const { status, info } = state;
   const title = info?.name ?? { text: formatSlug(slug), lang: 'en' };
@@ -332,96 +330,91 @@ function MoveAbilityModal({ kind, name, onClose, onSelectHolder }) {
   );
 
   // Portal: fica fora do drawer, que tem rolagem própria e cantos recortados.
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-scrim p-4 animate-fade-in motion-reduce:animate-none md:bg-scrim/80"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+  return (
+    <Modal
+      onClose={onClose}
+      initialFocusRef={closeRef}
+      labelledBy={titleId}
+      overlayClassName="fixed inset-0 z-[70] flex items-center justify-center bg-scrim p-4 animate-fade-in motion-reduce:animate-none md:bg-scrim/80"
+      className="paper-card relative flex max-h-[85vh] w-full max-w-lg flex-col shadow-panel animate-bubble-pop motion-reduce:animate-none"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="paper-card relative flex max-h-[85vh] w-full max-w-lg flex-col shadow-panel animate-bubble-pop motion-reduce:animate-none"
-      >
-        <header className="flex items-start gap-3 border-b-[1.5px] border-ink px-6 pb-4 pt-5">
-          <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink bg-paper-2 text-ink shadow-hard-sm">
-            {state.info?.sprite ? (
-              <img src={state.info.sprite} alt="" width={30} height={30} className="h-[30px] w-[30px] object-contain [image-rendering:pixelated]" />
-            ) : (
-              <Icon className="h-5 w-5" aria-hidden="true" />
-            )}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="font-hand text-lg leading-none text-ink-soft">{label}</p>
-            <h2
-              id={titleId}
-              lang={title.lang}
-              className="mt-0.5 font-serif text-2xl font-black capitalize leading-tight tracking-tight text-ink"
-            >
-              {title.text}
-            </h2>
-          </div>
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink bg-paper text-ink transition-colors hover:bg-paper-2"
+      <header className="flex items-start gap-3 border-b-[1.5px] border-ink px-6 pb-4 pt-5">
+        <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink bg-paper-2 text-ink shadow-hard-sm">
+          {state.info?.sprite ? (
+            <img src={state.info.sprite} alt="" width={30} height={30} className="h-[30px] w-[30px] object-contain [image-rendering:pixelated]" />
+          ) : (
+            <Icon className="h-5 w-5" aria-hidden="true" />
+          )}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-hand text-lg leading-none text-ink-soft">{label}</p>
+          <h2
+            id={titleId}
+            lang={title.lang}
+            className="mt-0.5 font-serif text-2xl font-black capitalize leading-tight tracking-tight text-ink"
           >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </header>
-
-        <div className="space-y-4 overflow-y-auto overscroll-contain px-6 pb-6 pt-4" aria-live="polite">
-          {status === 'loading' && (
-            <p className="flex items-center justify-center gap-2 py-10 font-reading text-sm text-ink-soft">
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              Consultando a PokéAPI...
-            </p>
-          )}
-
-          {status === 'error' && (
-            <p className="flex items-center justify-center gap-2 py-10 text-center font-reading text-sm text-vermilion">
-              <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-              Não foi possível carregar os dados de “{formatSlug(slug)}”.
-            </p>
-          )}
-
-          {status === 'ready' && (
-            <>
-              <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {attributesFor(info).map(([term, value]) => (
-                  <div key={term} className="rounded-sm border-[1.5px] border-ink/70 bg-paper-2 px-3 py-2">
-                    <dt className="font-reading text-xs font-semibold text-ink-soft">{term}</dt>
-                    <dd className="mt-0.5 font-reading text-[15px] font-semibold text-ink">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              {info.kind === 'item' && <ItemAttributes attributes={info.attributes} />}
-
-              <TextBlock
-                title="Descrição"
-                entries={[translatedDescription ?? info.description]}
-                aside={descriptionToggle}
-              />
-              <TextBlock
-                title="Efeito em batalha"
-                entries={translatedEffect ? [translatedEffect] : [info.shortEffect, detailedEffect]}
-                aside={translationToggle}
-              />
-              <ChangesSection current={translatedEffect ?? info.shortEffect ?? info.effect} changes={info.changes} />
-              <EvolutionSection evolutions={info.evolutions} />
-              {info.heldBy && <HeldBySection groups={info.heldBy} onSelect={onSelectHolder} />}
-
-              {!info.description && !info.shortEffect && !info.effect && (
-                <p className="font-reading text-sm text-ink-soft">A PokéAPI ainda não tem descrição para este registro.</p>
-              )}
-            </>
-          )}
+            {title.text}
+          </h2>
         </div>
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          aria-label="Fechar"
+          className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink bg-paper text-ink transition-colors hover:bg-paper-2"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </header>
+
+      <div className="space-y-4 overflow-y-auto overscroll-contain px-6 pb-6 pt-4" aria-live="polite">
+        {status === 'loading' && (
+          <p className="flex items-center justify-center gap-2 py-10 font-reading text-sm text-ink-soft">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            Consultando a PokéAPI...
+          </p>
+        )}
+
+        {status === 'error' && (
+          <p className="flex items-center justify-center gap-2 py-10 text-center font-reading text-sm text-vermilion">
+            <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Não foi possível carregar os dados de “{formatSlug(slug)}”.
+          </p>
+        )}
+
+        {status === 'ready' && (
+          <>
+            <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {attributesFor(info).map(([term, value]) => (
+                <div key={term} className="rounded-sm border-[1.5px] border-ink/70 bg-paper-2 px-3 py-2">
+                  <dt className="font-reading text-xs font-semibold text-ink-soft">{term}</dt>
+                  <dd className="mt-0.5 font-reading text-[15px] font-semibold text-ink">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {info.kind === 'item' && <ItemAttributes attributes={info.attributes} />}
+
+            <TextBlock
+              title="Descrição"
+              entries={[translatedDescription ?? info.description]}
+              aside={descriptionToggle}
+            />
+            <TextBlock
+              title="Efeito em batalha"
+              entries={translatedEffect ? [translatedEffect] : [info.shortEffect, detailedEffect]}
+              aside={translationToggle}
+            />
+            <ChangesSection current={translatedEffect ?? info.shortEffect ?? info.effect} changes={info.changes} />
+            <EvolutionSection evolutions={info.evolutions} />
+            {info.heldBy && <HeldBySection groups={info.heldBy} onSelect={onSelectHolder} />}
+
+            {!info.description && !info.shortEffect && !info.effect && (
+              <p className="font-reading text-sm text-ink-soft">A PokéAPI ainda não tem descrição para este registro.</p>
+            )}
+          </>
+        )}
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }
 

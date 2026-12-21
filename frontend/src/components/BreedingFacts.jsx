@@ -5,6 +5,7 @@ import { thumbnailSpriteUrl } from '../services/api';
 import { useGenderless } from '../hooks/useGenderless';
 import { breedingPartners, eggGroupsOf, genderRatio, hatchInfo } from '../utils/breeding';
 import { eggGroupLabel, formatSlug } from '../utils/filters';
+import { searchKey } from '../utils/textMatch';
 
 const LABEL = 'block text-xs font-semibold text-umber';
 // Sem caixa própria: os dados já ficam dentro do card da seção.
@@ -19,9 +20,8 @@ const FEMALE_BAR = 'var(--gender-female-bar, var(--gender-female))';
 const percent = (value) => `${value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
 
 const SEARCH_DEBOUNCE_MS = 150;
-const normalizeName = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 // O nome como aparece na tela ("Mr. Mime") e o slug ("mr-mime"): a busca acha pelos dois.
-const searchableName = (name) => normalizeName(`${formatSlug(name)} ${name}`);
+const nameMatches = (name, term) => searchKey(formatSlug(name)).includes(term) || searchKey(name).includes(term);
 
 function GenderTile({ rate }) {
   const ratio = genderRatio(rate);
@@ -152,12 +152,12 @@ function PartnerList({ species, entries, onSelectPokemon }) {
 
   // A busca vale para todos os grupos de uma vez; com ela, grupo sem resultado some e o contador mostra o filtrado.
   const [query, setQuery] = useState('');
-  const term = normalizeName(useDebouncedValue(query, query ? SEARCH_DEBOUNCE_MS : 0).trim());
+  const term = searchKey(useDebouncedValue(query, query ? SEARCH_DEBOUNCE_MS : 0).trim());
   const groups = useMemo(() => {
     const all = breeding?.groups ?? [];
     if (!term) return all;
     return all
-      .map((group) => ({ ...group, partners: group.partners.filter((entry) => searchableName(entry.name).includes(term)) }))
+      .map((group) => ({ ...group, partners: group.partners.filter((entry) => nameMatches(entry.name, term)) }))
       .filter((group) => group.partners.length > 0);
   }, [breeding, term]);
 

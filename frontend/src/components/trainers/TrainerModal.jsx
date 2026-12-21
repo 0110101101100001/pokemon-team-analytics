@@ -70,7 +70,7 @@ function ChoiceGroup({ title, label, scroll = false, children }) {
       <div
         role="group"
         aria-label={label}
-        className={`flex flex-wrap gap-2 ${scroll ? 'max-sm:-mx-4 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none] [&>*]:shrink-0' : ''}`}
+        className={`relative flex flex-wrap gap-2 ${scroll ? 'max-sm:-mx-4 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none] [&>*]:shrink-0' : ''}`}
       >
         {children}
       </div>

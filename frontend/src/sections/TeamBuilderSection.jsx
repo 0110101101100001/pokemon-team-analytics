@@ -29,6 +29,7 @@ import { TEAM_SIZE, speciesOf, teamSlotFor } from '../utils/teamScore';
 import { SHARE_PARAM, decodeTeam, membersFromBuilds } from '../utils/teamShare';
 import { useConsumeHashParam } from '../hooks/useHashParam';
 import { ALONE_MESSAGE, BENCH_MESSAGE, isBirthdayTheme, useBirthdayTheme } from '../theme/birthday';
+import { Tab, TabBar } from '../components/ui/Tabs';
 
 const OUTLINE_BUTTON = 'btn-outline cursor-pointer font-serif disabled:cursor-not-allowed disabled:opacity-50';
 
@@ -218,13 +219,14 @@ export default function TeamBuilderSection({
 
   // Com o time completo não há o que sugerir nem esboçar; com o time vazio, o esboço começa do zero.
   // Comparar precisa de um time para comparar contra; com o time cheio, o candidato entra no lugar de alguém.
-  // O motivo vai no title da aba desativada, que segue focável (aria-disabled) para o title aparecer.
+  // A aba desativada segue focável (aria-disabled); ativá-la mostra o motivo embaixo das abas.
   const disabledReason = (key) => {
     if ((key === 'suggestions' || key === 'sketch') && isFull) return 'O time já tem seis Pokémon.';
     if (key === 'compare' && team.length === 0) return 'Adicione um Pokémon ao time para comparar candidatos.';
     return null;
   };
   const isPanelDisabled = (key) => disabledReason(key) != null;
+  const [blockedReason, setBlockedReason] = useState(null);
   const panels = champions ? CHAMPIONS_PANELS : PANELS;
   const activePanel = isPanelDisabled(panel) || !panels.some(({ key }) => key === panel) ? 'defense' : panel;
 
@@ -324,22 +326,31 @@ export default function TeamBuilderSection({
         </div>
 
         <section className="paper-card p-4 pt-5 sm:p-5 sm:pt-6" aria-label="Análise do time">
-          <div role="tablist" aria-label="Painéis de análise do time" className="isolate mb-4 flex flex-wrap gap-x-1 gap-y-2">
+          {/* Manual: um painel desativado (time vazio, por exemplo) não abre; tocar nele mostra o motivo embaixo,
+              que no celular não apareceria como dica do mouse. */}
+          <TabBar
+            value={activePanel}
+            onChange={(key) => {
+              const reason = disabledReason(key);
+              setBlockedReason(reason);
+              if (reason == null) setPanel(key);
+            }}
+            label="Painéis de análise do time"
+            activationMode="manual"
+            className="isolate mb-4 flex flex-wrap gap-x-1 gap-y-2"
+          >
             {panels.map(({ key, label }) => (
-              <button
+              <Tab
                 key={key}
-                type="button"
-                role="tab"
-                aria-selected={activePanel === key}
+                value={key}
                 aria-disabled={isPanelDisabled(key) || undefined}
-                title={disabledReason(key) ?? undefined}
-                onClick={() => !isPanelDisabled(key) && setPanel(key)}
                 className="ink-tab"
               >
                 {label}
-              </button>
+              </Tab>
             ))}
-          </div>
+          </TabBar>
+          {blockedReason && <p role="status" className="-mt-2 mb-3 font-reading text-sm text-ink-soft">{blockedReason}</p>}
 
           {team.length === 0 && activePanel !== 'sketch' ? (
             birthday ? (

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { matchesMedia } from '../../hooks/useMediaQuery';
 
 // Altura do header fixo, que muda quando ele recolhe ao rolar ou quando a seção desenha filtros nele.
 // Fica em uma variável CSS (--app-header-h, para o que gruda logo abaixo dele) e em um estado lido pelo JS
@@ -68,7 +69,7 @@ const WIDE_ESTIMATE = { pokedex: 136, items: 136, moves: 136, abilities: 136, tr
 export function seedHeaderReserve(sectionId) {
   const root = document.documentElement;
   if (root.style.getPropertyValue('--app-header-reserve')) return;
-  const phone = window.matchMedia('(max-width: 639px)').matches;
+  const phone = matchesMedia('(max-width: 639px)');
   const estimate = phone ? PHONE_ESTIMATE[sectionId] ?? 42 : WIDE_ESTIMATE[sectionId] ?? 60;
   root.style.setProperty('--app-header-reserve', `${estimate}px`);
 }

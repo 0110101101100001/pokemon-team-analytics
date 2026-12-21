@@ -2,6 +2,7 @@ import { memo, useState } from 'react';
 import { SPRITES_BASE, spriteRawUrl } from '../services/sprites';
 import { stateCopy } from '../copy/states';
 import { DEATH_TITLE, NOT_FOUND_TITLE, PRECEPT_STATES, randomPrecept, useBirthdayTheme } from '../theme/birthday';
+import { prefersReducedMotion } from '../utils/motion';
 
 const SMEARGLE_ID = 235;
 const SHOWDOWN_GIF = `${SPRITES_BASE}/pokemon/other/showdown/${SMEARGLE_ID}.gif`;
@@ -9,9 +10,6 @@ const STATIC_SPRITE = `${SPRITES_BASE}/pokemon/${SMEARGLE_ID}.png`;
 // Altura-alvo do Smeargle: a escala é o maior múltiplo inteiro do tamanho natural que não passa dela (mínimo 1×).
 const TARGET_HEIGHT = 112;
 
-const prefersReducedMotion = () =>
-  document.documentElement.classList.contains('reduce-motion')
-  || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 // Ordem de tentativa: o GIF do Showdown (o sprite parado com movimento reduzido), cada um pela CDN e pelo GitHub.
 const sourcesFor = (reduced) => (reduced ? [STATIC_SPRITE] : [SHOWDOWN_GIF, STATIC_SPRITE])

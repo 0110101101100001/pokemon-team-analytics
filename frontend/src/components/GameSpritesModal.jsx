@@ -1,10 +1,10 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Repeat2, Sparkles, X } from 'lucide-react';
 import { spriteGroups } from '../data/spriteGames';
-import { trapFocus, useModalBehavior } from '../hooks/useModalBehavior';
+import Modal from './ui/Modal';
 import { processSprite } from '../utils/spriteImage';
 import { useFirstFrame } from '../hooks/useReducedMotion';
+import { prefersReducedMotion } from '../utils/motion';
 
 // Espaço de cada sprite (igual em todas as caixas) e a margem interna: o sprite cabe em SLOT_PX - 2 × PAD_PX.
 const SLOT_PX = 136;
@@ -13,9 +13,6 @@ const INNER_PX = SLOT_PX - 2 * PAD_PX;
 const OTHERS = 'Outros';
 const IMAGE_CLASS = { pixel: '[image-rendering:pixelated]', art: '[image-rendering:auto]' };
 
-const prefersReducedMotion = () =>
-  document.documentElement.classList.contains('reduce-motion')
-  || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Tamanho de desenho de um sprite já recortado: a pixel art cresce pelo maior múltiplo inteiro que cabe (os pixels
@@ -139,11 +136,9 @@ const SpriteSlot = memo(function SpriteSlot({ entry, alt, reduceMotion, onFail }
  */
 function GameSpritesModal({ sprites, pokemonId, name, number, shiny = false, onToggleShiny, onClose }) {
   const closeRef = useRef(null);
-  const dialogRef = useRef(null);
   // O shiny é o mesmo da ficha: alternar aqui alterna lá (e na linha e no card do Pokémon).
   const [back, setBack] = useState(false);
   const [failed, setFailed] = useState(() => new Set());
-  useModalBehavior(onClose, closeRef);
 
   const reduceMotion = useMemo(prefersReducedMotion, []);
   const { groups: available, rejected } = useMemo(
@@ -162,87 +157,80 @@ function GameSpritesModal({ sprites, pokemonId, name, number, shiny = false, onT
   const markFailed = useCallback((id) => setFailed((current) => new Set(current).add(`${variant}:${id}`)), [variant]);
   const suffix = `${shiny ? ' shiny' : ''}${back ? ' de costas' : ''}`;
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-scrim p-2 animate-fade-in motion-reduce:animate-none sm:p-4"
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+  return (
+    <Modal
+      onClose={onClose}
+      initialFocusRef={closeRef}
+      labelledBy="sprites-por-geracao"
+      overlayClassName="fixed inset-0 z-[80] flex items-center justify-center bg-scrim p-2 animate-fade-in motion-reduce:animate-none sm:p-4"
+      className="paper-card relative flex h-[min(92dvh,820px)] w-full max-w-5xl flex-col overflow-hidden font-reading shadow-panel"
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="sprites-por-geracao"
-        onKeyDown={(event) => trapFocus(event, dialogRef.current)}
-        className="paper-card relative flex h-[min(92dvh,820px)] w-full max-w-5xl flex-col overflow-hidden font-reading shadow-panel"
-      >
-        <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-ink/15 px-4 py-3 sm:px-5">
-          <div className="min-w-0 flex-1">
-            <p className="font-mono text-xs font-bold text-ink-soft">
-              Nº {String(number).padStart(4, '0')} · <span className="capitalize">{name}</span>
-            </p>
-            <h2 id="sprites-por-geracao" className="font-serif text-xl font-black text-ink sm:text-2xl">Sprites</h2>
-          </div>
-          <button
-            type="button"
-            aria-pressed={shiny}
-            onClick={onToggleShiny}
-            className={`inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] px-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              shiny ? 'border-accent-text bg-accent/15 text-ink' : 'border-ink/60 text-ink hover:bg-ink/5'
-            }`}
-          >
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-            Shiny
-          </button>
-          <button
-            type="button"
-            aria-pressed={back}
-            onClick={() => setBack((current) => !current)}
-            className={`inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] px-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              back ? 'border-accent-text bg-accent/15 text-ink' : 'border-ink/60 text-ink hover:bg-ink/5'
-            }`}
-          >
-            <Repeat2 className="h-4 w-4" aria-hidden="true" />
-            De costas
-          </button>
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink/60 text-ink transition-colors hover:bg-ink/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </header>
-
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
-          <div className="flex flex-wrap gap-4">
-            {groups.map((group) => (
-              <section key={group.label} aria-label={group.label} className="rounded-md border border-line p-3">
-                <h3 className="mb-2 text-xs font-semibold text-ink-soft">{group.label}</h3>
-                <div className="flex flex-wrap gap-3">
-                  {group.entries.map((entry) => (
-                    <SpriteSlot
-                      key={`${variant}:${entry.id}`}
-                      entry={entry}
-                      alt={`${name} em ${entry.label}${suffix}`}
-                      reduceMotion={reduceMotion}
-                      onFail={markFailed}
-                    />
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-          {!hasGames && (
-            <p role="status" className="mt-4 text-ink-soft">
-              {back ? 'Sem sprites de costas para este Pokémon.' : 'Sem sprites de jogos para este Pokémon.'}
-            </p>
-          )}
+      <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-ink/15 px-4 py-3 sm:px-5">
+        <div className="min-w-0 flex-1">
+          <p className="font-mono text-xs font-bold text-ink-soft">
+            Nº {String(number).padStart(4, '0')} · <span className="capitalize">{name}</span>
+          </p>
+          <h2 id="sprites-por-geracao" className="font-serif text-xl font-black text-ink sm:text-2xl">Sprites</h2>
         </div>
+        <button
+          type="button"
+          aria-pressed={shiny}
+          onClick={onToggleShiny}
+          className={`inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] px-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            shiny ? 'border-accent-text bg-accent/15 text-ink' : 'border-ink/60 text-ink hover:bg-ink/5'
+          }`}
+        >
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+          Shiny
+        </button>
+        <button
+          type="button"
+          aria-pressed={back}
+          onClick={() => setBack((current) => !current)}
+          className={`inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] px-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            back ? 'border-accent-text bg-accent/15 text-ink' : 'border-ink/60 text-ink hover:bg-ink/5'
+          }`}
+        >
+          <Repeat2 className="h-4 w-4" aria-hidden="true" />
+          De costas
+        </button>
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          aria-label="Fechar"
+          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink/60 text-ink transition-colors hover:bg-ink/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </header>
+
+      <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
+        <div className="flex flex-wrap gap-4">
+          {groups.map((group) => (
+            <section key={group.label} aria-label={group.label} className="rounded-md border border-line p-3">
+              <h3 className="mb-2 text-xs font-semibold text-ink-soft">{group.label}</h3>
+              <div className="flex flex-wrap gap-3">
+                {group.entries.map((entry) => (
+                  <SpriteSlot
+                    key={`${variant}:${entry.id}`}
+                    entry={entry}
+                    alt={`${name} em ${entry.label}${suffix}`}
+                    reduceMotion={reduceMotion}
+                    onFail={markFailed}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+        {!hasGames && (
+          <p role="status" className="mt-4 text-ink-soft">
+            {back ? 'Sem sprites de costas para este Pokémon.' : 'Sem sprites de jogos para este Pokémon.'}
+          </p>
+        )}
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }
 

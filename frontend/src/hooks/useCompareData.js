@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useQueries } from '@tanstack/react-query';
 import { fetchPokemonDetail } from '../services/api';
+import { queryClient } from '../services/queryClient';
 import { fetchSmogonNames, fetchSmogonStats } from '../services/smogonMeta';
 import { topUsage } from '../utils/compare';
 import { resolveSmogonName } from '../utils/smogon';
@@ -7,30 +8,38 @@ import { toBaseStats } from '../utils/stats';
 
 const ERROR = 'error';
 
+const detailsFrom = (data) => ({
+  stats: toBaseStats(data.stats),
+  abilities: data.abilities.filter((entry) => !entry.is_hidden).map(({ ability }) => ability.name),
+  hiddenAbility: data.abilities.find((entry) => entry.is_hidden)?.ability.name ?? null,
+});
+
+// { [nome]: dado | 'error' } das consultas que já voltaram; quem ainda carrega fica de fora.
+function byName(names, results) {
+  const out = {};
+  results.forEach((result, index) => {
+    if (result.status === 'success') out[names[index]] = result.data;
+    else if (result.status === 'error') out[names[index]] = ERROR;
+  });
+  return out;
+}
+
 /**
  * Atributos base e habilidades de cada Pokémon: { [name]: { stats, abilities, hiddenAbility } | 'error' }.
  * Quem ainda carrega fica de fora. As respostas ficam no cache do serviço.
  */
 export function usePokemonDetails(names) {
-  const [details, setDetails] = useState({});
-  const key = names.join('|');
-
-  useEffect(() => {
-    let active = true;
-    const save = (name, value) => active && setDetails((current) => ({ ...current, [name]: value }));
-    for (const name of key ? key.split('|') : []) {
-      fetchPokemonDetail(name)
-        .then((data) => save(name, {
-          stats: toBaseStats(data.stats),
-          abilities: data.abilities.filter((entry) => !entry.is_hidden).map(({ ability }) => ability.name),
-          hiddenAbility: data.abilities.find((entry) => entry.is_hidden)?.ability.name ?? null,
-        }))
-        .catch(() => save(name, ERROR));
-    }
-    return () => { active = false; };
-  }, [key]);
-
-  return details;
+  return useQueries(
+    {
+      queries: names.map((name) => ({
+        queryKey: ['pokemon-detail', name],
+        queryFn: () => fetchPokemonDetail(name),
+        select: detailsFrom,
+      })),
+      combine: (results) => byName(names, results),
+    },
+    queryClient,
+  );
 }
 
 /**
@@ -38,31 +47,20 @@ export function usePokemonDetails(names) {
  * { [name]: { usage, item, ability } | null (sem dados no tier) | 'error' }. Quem ainda carrega fica de fora.
  */
 export function useSmogonUsage(entries, tier) {
-  const [state, setState] = useState({ tier, byName: {} });
-  const key = entries.map((entry) => entry.name).join('|');
-
-  useEffect(() => {
-    let active = true;
-    const save = (name, value) => active && setState((current) => ({
-      tier,
-      byName: { ...(current.tier === tier ? current.byName : {}), [name]: value },
-    }));
-
-    fetchSmogonNames()
-      .then((smogonNames) => entries.forEach((entry) => {
-        const smogonName = resolveSmogonName(entry, smogonNames);
-        if (!smogonName) return save(entry.name, null);
-        return fetchSmogonStats(smogonName, tier)
-          .then((stats) => save(entry.name, stats && {
-            usage: stats.usage_percent,
-            item: topUsage(stats.items),
-            ability: topUsage(stats.abilities),
-          }))
-          .catch(() => save(entry.name, ERROR));
-      }))
-      .catch(() => entries.forEach((entry) => save(entry.name, ERROR)));
-    return () => { active = false; };
-  }, [key, tier]); // `key` resume as entradas: a mesma lista em um array novo não refaz as consultas.
-
-  return state.tier === tier ? state.byName : {};
+  const names = entries.map((entry) => entry.name);
+  return useQueries(
+    {
+      queries: entries.map((entry) => ({
+        queryKey: ['smogon-usage', tier, entry.name],
+        queryFn: async () => {
+          const smogonName = resolveSmogonName(entry, await fetchSmogonNames());
+          if (!smogonName) return null;
+          const stats = await fetchSmogonStats(smogonName, tier);
+          return stats && { usage: stats.usage_percent, item: topUsage(stats.items), ability: topUsage(stats.abilities) };
+        },
+      })),
+      combine: (results) => byName(names, results),
+    },
+    queryClient,
+  );
 }

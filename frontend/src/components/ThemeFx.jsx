@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { fxFor, partyThemeFor } from '../theme/themes';
 import { useActiveTheme } from '../theme/activeTheme';
 import { useThemeFxEnabled } from '../theme/themeFxPreference';
+import { prefersReducedMotion } from '../utils/motion';
 
 /*
   Decorações animadas dos dez temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 16 temas
@@ -31,10 +32,7 @@ export function isLiteDevice(nav = typeof navigator === 'undefined' ? undefined 
 const LITE = isLiteDevice();
 
 const REDUCE_QUERY = '(prefers-reduced-motion: reduce)';
-function readReduced() {
-  const system = typeof window.matchMedia === 'function' && window.matchMedia(REDUCE_QUERY).matches;
-  return system || document.documentElement.classList.contains('reduce-motion');
-}
+const readReduced = prefersReducedMotion;
 function subscribeReduced(onChange) {
   const media = typeof window.matchMedia === 'function' ? window.matchMedia(REDUCE_QUERY) : null;
   media?.addEventListener?.('change', onChange);

@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Tab, TabBar } from '../ui/Tabs';
 
 // Largura do esmaecido na borda que ainda tem abas escondidas.
 const FADE = '28px';
@@ -13,7 +14,7 @@ const maskFor = ({ start, end }) => {
 /**
  * Abas da ficha e da calculadora no celular (tablist). No celular ficam em uma faixa que rola na horizontal, presa logo
  * abaixo da barra de topo, com a borda esmaecida do lado que ainda tem abas; a aba ativa sempre rola para dentro da
- * faixa. Setas, Home e End trocam de aba. `renderMark(active)` desenha o traço da aba ativa. `shrink-0`: em uma coluna
+ * faixa. Setas, Home e End trocam de aba (Radix Tabs). `renderMark(active)` desenha o traço da aba ativa. `shrink-0`: em uma coluna
  * flex de altura fixa (a ficha no celular), uma faixa com overflow teria altura mínima zero e seria espremida.
  */
 function SheetTabs({ tabs, active, onChange, renderMark, label = 'Seções do Pokémon', className = '' }) {
@@ -47,53 +48,34 @@ function SheetTabs({ tabs, active, onChange, renderMark, label = 'Seções do Po
     list.scrollLeft += tabBox.left + tabBox.width / 2 - (listBox.left + listBox.width / 2);
   }, [active]);
 
-  const handleKeys = (event) => {
-    const index = tabs.findIndex((tab) => tab.value === active);
-    const target = {
-      ArrowRight: (index + 1) % tabs.length,
-      ArrowLeft: (index - 1 + tabs.length) % tabs.length,
-      Home: 0,
-      End: tabs.length - 1,
-    }[event.key];
-    if (target === undefined) return;
-    event.preventDefault();
-    onChange(tabs[target].value);
-    tabRefs.current.get(tabs[target].value)?.focus();
-  };
-
   const mask = maskFor(overflow);
 
   return (
-    <div
+    <TabBar
       ref={listRef}
-      role="tablist"
-      aria-label={label}
-      onKeyDown={handleKeys}
-      onScroll={measure}
-      style={mask ? { WebkitMaskImage: mask, maskImage: mask } : undefined}
-      className={`flex shrink-0 snap-x snap-proximity gap-0.5 overflow-x-auto whitespace-nowrap px-2 [scrollbar-width:none] sm:gap-1 sm:px-5 [&::-webkit-scrollbar]:hidden ${className}`}
+      value={active}
+      onChange={onChange}
+      label={label}
+      listProps={{ onScroll: measure, style: mask ? { WebkitMaskImage: mask, maskImage: mask } : undefined }}
+      className={`relative flex shrink-0 snap-x snap-proximity gap-0.5 overflow-x-auto whitespace-nowrap px-2 [scrollbar-width:none] sm:gap-1 sm:px-5 [&::-webkit-scrollbar]:hidden ${className}`}
     >
-      {tabs.map(({ value, label }) => {
+      {tabs.map(({ value, label: tabLabel }) => {
         const selected = active === value;
         return (
-          <button
+          <Tab
             key={value}
             ref={(node) => (node ? tabRefs.current.set(value, node) : tabRefs.current.delete(value))}
-            type="button"
-            role="tab"
-            aria-selected={selected}
-            tabIndex={selected ? 0 : -1}
-            onClick={() => onChange(value)}
+            value={value}
             className={`relative inline-flex min-h-11 shrink-0 cursor-pointer snap-start items-center justify-center gap-1.5 px-2.5 pb-3 pt-2.5 max-sm:flex-1 font-reading text-[13px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt sm:min-h-0 sm:px-3 ${
               selected ? 'text-ink' : 'text-brown/80 hover:text-ink'
             }`}
           >
-            {label}
+            {tabLabel}
             {renderMark(selected)}
-          </button>
+          </Tab>
         );
       })}
-    </div>
+    </TabBar>
   );
 }
 

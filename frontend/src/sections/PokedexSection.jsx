@@ -1,7 +1,7 @@
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, TriangleAlert } from 'lucide-react';
 import CollectionTabs, { ClearHistoryLink, CollectionNotice } from '../components/CollectionTabs';
-import { BrushUnderline } from '../components/InkDecor';
+import { UnderlineTabs } from '../components/ui/Tabs';
 import FiltersBar, { ActiveFilters, AdvancedFilters } from '../components/FiltersBar';
 import PokemonGrid from '../components/PokemonGrid';
 import HeaderToolbar, { ToolbarRow } from '../components/layout/HeaderToolbar';
@@ -16,7 +16,7 @@ import { sortEntries } from '../utils/pokedexView';
 import { useTypeLanguage } from '../i18n/typeLanguage';
 import { MAX_TYPE_FILTERS, typeFilterCount } from '../utils/filters';
 import { setRegistered, usePreferences } from '../preferences/usePreferences';
-import { resolveTrainerPokemon } from '../utils/trainers';
+import { resolveFormEntry } from '../utils/formEntry';
 import BrushLoader from '../components/BrushLoader';
 import { useChampionsFormats } from '../hooks/useChampionsFormats';
 import { useChampionsRoster } from '../hooks/useChampionsRoster';
@@ -81,28 +81,8 @@ function RegionalNotice({ status, notices = REGIONAL_NOTICES }) {
 
 /** Seletor das dexes de um jogo que tem mais de uma (Kalos em três partes, DLCs de Galar e Paldea). */
 function DexAreaTabs({ dexes, value, onChange }) {
-  return (
-    <div role="tablist" aria-label="Área da Pokédex regional" className="inline-flex flex-wrap gap-1 border-b-[1.5px] border-ink/70">
-      {dexes.map((dex) => {
-        const selected = dex.slug === value;
-        return (
-          <button
-            key={dex.slug}
-            type="button"
-            role="tab"
-            aria-selected={selected}
-            onClick={() => onChange(dex.slug)}
-            className={`relative h-9 cursor-pointer rounded-sm px-3 font-reading text-[15px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
-              selected ? 'font-semibold text-ink' : 'text-ink-soft hover:text-ink'
-            }`}
-          >
-            {dex.label}
-            <BrushUnderline color="var(--accent)" active={selected} className="inset-x-2 -bottom-1 h-[5px] w-[calc(100%-1rem)]" />
-          </button>
-        );
-      })}
-    </div>
-  );
+  const items = dexes.map((dex) => ({ value: dex.slug, label: dex.label }));
+  return <UnderlineTabs items={items} value={value} onChange={onChange} label="Área da Pokédex regional" />;
 }
 
 function PokedexSection({
@@ -176,7 +156,7 @@ function PokedexSection({
 
   // A forma base pela entrada da Pokédex ("pyroar-male" → "pyroar"); sem ela, o nome fica sem atalho.
   const resolveBase = useCallback(
-    (name) => resolveTrainerPokemon(entryByName, name) ?? entryByName.get(name.split('-')[0]) ?? null,
+    (name) => resolveFormEntry(entryByName, name) ?? entryByName.get(name.split('-')[0]) ?? null,
     [entryByName],
   );
 

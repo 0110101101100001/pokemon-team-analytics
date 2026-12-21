@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, Search, SlidersHorizontal, TriangleAlert, X } from 'lucide-react';
 import GameOptions from './GameOptions';
 import { BrushUnderline } from './InkDecor';
@@ -16,6 +16,8 @@ import { useTypeNames } from '../i18n/typeLanguage';
 import { usePreferences } from '../preferences/usePreferences';
 import { useChampionsFormats } from '../hooks/useChampionsFormats';
 import { FormatOptions } from './champions/championsUi';
+import { useMediaQuery } from '../hooks/useMediaQuery';
+import Hint from './ui/Hint';
 
 // No celular os selects de filtro dividem a linha em três (6 colunas, 2 cada); do sm em diante, uma coluna cada.
 // Em uma linha só (xl), todos os selects com a mesma largura: os sublinhados ficam do mesmo tamanho.
@@ -25,20 +27,8 @@ const SEARCH_DEBOUNCE_MS = 150;
 
 // Celular (abaixo de sm): o recorte vira select e a busca ganha um placeholder curto.
 const PHONE_QUERY = '(max-width: 639px)';
-const subscribePhone = (onChange) => {
-  const media = window.matchMedia(PHONE_QUERY);
-  media.addEventListener('change', onChange);
-  return () => media.removeEventListener('change', onChange);
-};
-const readPhone = () => window.matchMedia(PHONE_QUERY).matches;
 // Celular estreito (abaixo de 340px): Filtros, Ordenar e Grade/Lista não cabem com "Ordenar: Nº", que vira "Nº".
 const NARROW_QUERY = '(max-width: 339px)';
-const subscribeNarrow = (onChange) => {
-  const media = window.matchMedia(NARROW_QUERY);
-  media.addEventListener('change', onChange);
-  return () => media.removeEventListener('change', onChange);
-};
-const readNarrow = () => window.matchMedia(NARROW_QUERY).matches;
 
 const SCOPES = [
   { value: 'national', label: 'Nacional' },
@@ -303,8 +293,8 @@ function FiltersBar({
 
   const handleSort = useCallback((e) => onSortChange(e.target.value), [onSortChange]);
   const handleScope = useCallback((e) => onScopeChange(e.target.value), [onScopeChange]);
-  const phone = useSyncExternalStore(subscribePhone, readPhone, () => false);
-  const narrow = useSyncExternalStore(subscribeNarrow, readNarrow, () => false);
+  const phone = useMediaQuery(PHONE_QUERY);
+  const narrow = useMediaQuery(NARROW_QUERY);
   const searchRef = useRef(null);
   useSlashFocus(searchRef);
 
@@ -563,7 +553,7 @@ function ActiveFiltersComponent({ activeFilters, filterStatus, onRemoveFilter, o
   if (activeFilters.length === 0) return null;
 
   return (
-    <div aria-label="Filtros ativos" role="group" className="flex items-center gap-2 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none] sm:flex-wrap [&::-webkit-scrollbar]:hidden">
+    <div aria-label="Filtros ativos" role="group" className="relative flex items-center gap-2 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none] sm:flex-wrap [&::-webkit-scrollbar]:hidden">
       <span className="mr-1 font-reading text-sm text-ink-soft max-sm:hidden">Filtros ativos:</span>
       {activeFilters.map((filter) => {
         const key = filterKey(filter);
@@ -573,13 +563,16 @@ function ActiveFiltersComponent({ activeFilters, filterStatus, onRemoveFilter, o
         return (
           <div
             key={key}
-            title={failed ? 'Não foi possível carregar este filtro; está sendo ignorado.' : undefined}
             className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border-[1.5px] py-0.5 pl-2.5 pr-0.5 font-reading text-sm max-sm:py-0 ${
               failed ? 'border-danger/60 text-danger' : 'border-ink/70 text-ink'
             }`}
           >
             {FILTER_STATUS_ICON[status]}
-            <span>{label}</span>
+            {failed ? (
+              <Hint content="Não foi possível carregar este filtro; está sendo ignorado.">
+                <button type="button" className="cursor-help focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt">{label}</button>
+              </Hint>
+            ) : <span>{label}</span>}
             <button
               type="button"
               onClick={() => onRemoveFilter(key)}

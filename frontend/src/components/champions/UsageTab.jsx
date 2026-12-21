@@ -11,6 +11,7 @@ import { MEGAS } from '../../utils/megas';
 import { EmptyState, FIELD, FormToggle, NUM, SEARCH, SourceLine, Sprite, TEXT_BUTTON, TYPE_CHIP, pct, toggleClass } from './championsUi';
 import { TierBadge } from './TierBadge';
 import UsageBuilds from './UsageBuilds';
+import Hint from '../ui/Hint';
 
 const PAGE_SIZE = 50;
 const TIERS = ['S', 'A', 'B', 'C', 'D'];
@@ -251,10 +252,10 @@ function SpeciesTable({ board, builds, filters: { term, tier, type, megasOnly },
                       aria-sort={active ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}
                       className={`px-2 py-2 font-semibold sm:px-3 ${column.className}`}
                     >
+                      <Hint action content={column.hint}>
                       <button
                         type="button"
                         onClick={() => toggleSort(column.key)}
-                        title={column.hint}
                         className={`inline-flex max-w-full cursor-pointer items-center gap-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${active ? 'text-accent-text' : 'hover:text-ink'}`}
                       >
                         <span className="truncate">{column.label}</span>
@@ -262,6 +263,7 @@ function SpeciesTable({ board, builds, filters: { term, tier, type, megasOnly },
                           ? <ArrowUp className="h-3 w-3 shrink-0" aria-hidden="true" />
                           : <ArrowDown className="h-3 w-3 shrink-0" aria-hidden="true" />)}
                       </button>
+                      </Hint>
                     </th>
                   );
                 })}

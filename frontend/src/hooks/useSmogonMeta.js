@@ -1,4 +1,6 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { queryClient } from '../services/queryClient';
 import { fetchSmogonMeta } from '../services/smogonMeta';
 import { buildMeta } from '../utils/metaScore';
 
@@ -9,21 +11,10 @@ import { buildMeta } from '../utils/metaScore';
  */
 export function useSmogonMeta(pool, tier = 'gen9ou') {
   const deferredPool = useDeferredValue(pool);
-  const [rows, setRows] = useState(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    setRows(null);
-    setFailed(false);
-    fetchSmogonMeta(tier)
-      .then((data) => active && setRows(data))
-      .catch((error) => {
-        console.warn('Dados da Smogon indisponíveis:', error);
-        if (active) setFailed(true);
-      });
-    return () => { active = false; };
-  }, [tier]);
+  const { data: rows = null, isError: failed } = useQuery(
+    { queryKey: ['smogon-meta', tier], queryFn: () => fetchSmogonMeta(tier) },
+    queryClient,
+  );
 
   const meta = useMemo(
     () => (rows?.length ? buildMeta(rows, deferredPool) : null),

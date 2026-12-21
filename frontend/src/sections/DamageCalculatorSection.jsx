@@ -119,6 +119,11 @@ function actsFirst(speeds, index, trickRoom) {
 }
 
 /** Neutralizing Gas desliga a habilidade do oponente (a não ser que ele também a tenha). */
+/** Os dois lados em um array que só muda quando um deles muda (comparação por referência, como as dependências). */
+function usePair([first, second]) {
+  return useMemo(() => [first, second], [first, second]);
+}
+
 const neutralize = (abilities) => abilities.map((ability, index) => (
   abilities[1 - index] === 'neutralizing-gas' && ability !== 'neutralizing-gas' ? '' : ability
 ));
@@ -217,19 +222,20 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
       .map((saved) => ({ id: saved.id, label: saved.name, members: saved.pokemons })),
   ], [team, savedTeams]);
 
-  const battles = [
+  // Pares estáveis (usePair): o mesmo array enquanto os dois lados não mudam, para servirem de dependência.
+  const battles = usePair([
     useFormBattleData(sides[0].pokemon?.name ?? null, sides[0].form),
     useFormBattleData(sides[1].pokemon?.name ?? null, sides[1].form),
-  ];
+  ]);
   const forms = [useBattleForms(sides[0].pokemon?.name ?? null), useBattleForms(sides[1].pokemon?.name ?? null)];
   // G-Max de cada lado: só a forma base que Gigantamaxiza (Charizard sim, Charizard Mega X não).
-  const gmaxMoves = sides.map((side) => gmaxMoveOf(side.form || side.pokemon?.name));
+  const gmaxMoves = usePair(sides.map((side) => gmaxMoveOf(side.form || side.pokemon?.name)));
   // Só valem habilidades da espécie (ou da forma); sem escolha válida, a primeira delas.
-  const chosenAbilities = sides.map((side, index) => {
+  const chosenAbilities = usePair(sides.map((side, index) => {
     const own = battles[index].abilities;
     return own.includes(side.ability) ? side.ability : own[0] ?? '';
-  });
-  const abilities = neutralize(chosenAbilities);
+  }));
+  const abilities = usePair(neutralize(chosenAbilities));
 
   const patchSide = useCallback((index, changes) => {
     setSides((current) => current.map((side, i) => (i === index ? { ...side, ...changes } : side)));
@@ -379,8 +385,7 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
 
   const combatants = useMemo(
     () => (ready ? sides.map((side, index) => toCombatant(side, battles[index], abilities[index], chosenAbilities[index])) : null),
-    // O hook devolve o mesmo objeto enquanto os dados não mudam, então cada lado entra como dependência.
-    [ready, sides, battles[0], battles[1], abilities[0], abilities[1], chosenAbilities[0], chosenAbilities[1]],
+    [ready, sides, battles, abilities, chosenAbilities],
   );
 
   const { autoWeather, autoTerrain } = useMemo(() => {
@@ -394,7 +399,7 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
       ),
       autoTerrain: fromAbilities(abilities, rawSpeeds, TERRAIN_ABILITIES),
     };
-  }, [abilities[0], abilities[1], sides, battles[0], battles[1]]);
+  }, [abilities, sides, battles]);
   const weatherSuppressor = abilities.find((ability) => WEATHER_SUPPRESSORS.has(ability)) ?? null;
 
   // Clima e terreno das habilidades valem quando nenhum foi escolhido à mão; os climas primais não podem ser trocados.
@@ -403,7 +408,7 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
   const rawWeather = autoWeather && (!field.weather || PRIMAL_WEATHERS.has(autoWeather.value))
     ? autoWeather.value
     : field.weather === 'none' ? '' : field.weather;
-  const heldItems = sides.map((side, index) => activeItem({ item: side.item, ability: abilities[index] }, field));
+  const heldItems = usePair(sides.map((side, index) => activeItem({ item: side.item, ability: abilities[index] }, field)));
   const battleField = useMemo(() => {
     // 'none': removido na batalha, então a habilidade que o trouxe não o repõe.
     const terrain = field.terrain === 'none' ? '' : field.terrain || autoTerrain?.value || '';
@@ -413,7 +418,7 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
       [0, 1].map((index) => ({ ability: abilities[index], item: heldItems[index] })),
     );
     return { ...timed, weather: weatherSuppressor ? '' : rawWeather };
-  }, [field, rawWeather, autoTerrain, weatherSuppressor, abilities[0], abilities[1], heldItems[0], heldItems[1]]);
+  }, [field, rawWeather, autoTerrain, weatherSuppressor, abilities, heldItems]);
 
   // Velocidade e o que deixa cada lado no ar valem mesmo antes do outro lado ser escolhido.
   const sideStates = useMemo(
@@ -422,7 +427,7 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
       const combatant = withWeatherType(toCombatant(side, battles[index], abilities[index]), battleField);
       return { combatant, speed: calcSpeed(combatant, battleField.sides[index], battleField), airborne: airborneBy(combatant, battleField) };
     }),
-    [sides, battles[0], battles[1], abilities[0], abilities[1], battleField],
+    [sides, battles, abilities, battleField],
   );
   const speeds = sideStates.map((state) => state.speed);
 
@@ -430,7 +435,7 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
     () => sides.map((side, index) => side.moves.map((slot) => (
       resolveSlot(slot, gmaxMoves[index], { attacker: sideStates[index].combatant, field: battleField })
     ))),
-    [sides, gmaxMoves[0], gmaxMoves[1], sideStates, battleField],
+    [sides, gmaxMoves, sideStates, battleField],
   );
   // Como texto, para o painel memorizado só re-renderizar quando um tipo muda.
   const moveTypes = sideMoves.map((moves, index) => moves
@@ -454,7 +459,7 @@ export default function DamageCalculatorSection({ pool, team, session, onLogin, 
       });
     }
     return { key: from, attacker: shownPokemon(sides[from], battles[from]), defender: shownPokemon(sides[to], battles[to]), rows };
-  }), [combatants, sides, sideMoves, battles[0], battles[1], battleField]);
+  }), [combatants, sides, sideMoves, battles, battleField]);
 
   // O detalhe mostra o golpe escolhido; se ele sumiu, o primeiro golpe com conta.
   const allRows = directions.flatMap((direction) => direction.rows.map((row) => ({ ...row, side: direction.key })));

@@ -1,4 +1,5 @@
 import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
+import * as Popover from '@radix-ui/react-popover';
 import { MapPin, X } from 'lucide-react';
 import { fetchGameLocations } from '../services/gameLocations';
 import { LOCATION_FILTER, filterKey, locationFilter } from '../utils/filters';
@@ -64,19 +65,6 @@ function LocationFilter({ game, activeFilters, onAddFilter, onRemoveFilter }) {
 
   useEffect(() => setActive(0), [text]);
 
-  // Fecha ao clicar fora.
-  useEffect(() => {
-    if (!open) return undefined;
-    const onPointer = (event) => {
-      if (!rootRef.current?.contains(event.target)) {
-        setOpen(false);
-        setText(currentLocation?.name ?? '');
-      }
-    };
-    document.addEventListener('pointerdown', onPointer);
-    return () => document.removeEventListener('pointerdown', onPointer);
-  }, [open, currentLocation]);
-
   const empty = locations?.length === 0;
   const pick = (location) => {
     onAddFilter(locationFilter(game.id, location));
@@ -114,8 +102,14 @@ function LocationFilter({ game, activeFilters, onAddFilter, onRemoveFilter }) {
   const listId = `${ids}-locais`;
   const optionId = (at) => `${ids}-local-${at}`;
   const showList = open && !empty && locations !== null;
+  const dismiss = () => {
+    setOpen(false);
+    setText(currentLocation?.name ?? '');
+  };
 
   return (
+    <Popover.Root open={showList} onOpenChange={(next) => !next && dismiss()}>
+    <Popover.Anchor asChild>
     <div ref={rootRef} className="relative w-full sm:w-64">
       <MapPin className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
       <input
@@ -150,12 +144,24 @@ function LocationFilter({ game, activeFilters, onAddFilter, onRemoveFilter }) {
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       )}
-      {showList && (
+    </div>
+    </Popover.Anchor>
+      <Popover.Portal>
+        {/* A lista muda de lado perto da borda da tela; o foco fica no campo (combobox), por isso o Popover não o pega. */}
+        <Popover.Content
+          align="end"
+          sideOffset={4}
+          collisionPadding={8}
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          onCloseAutoFocus={(event) => event.preventDefault()}
+          onInteractOutside={(event) => { if (rootRef.current?.contains(event.target)) event.preventDefault(); }}
+          className="z-[85] w-[var(--radix-popper-anchor-width)] focus:outline-none"
+        >
         <ul
           id={listId}
           role="listbox"
           aria-label="Locais do jogo"
-          className="absolute right-0 z-30 mt-1 max-h-72 w-full overflow-y-auto overscroll-contain rounded-sm border-[1.5px] border-ink/60 bg-paper p-1 shadow-panel"
+          className="max-h-[min(18rem,var(--radix-popper-available-height))] overflow-y-auto overscroll-contain rounded-sm border-[1.5px] border-ink/60 bg-paper p-1 shadow-panel"
         >
           {suggestions.length === 0 ? (
             <li className="px-2 py-2 font-reading text-sm text-ink-soft">Nenhum local com esse nome.</li>
@@ -181,8 +187,9 @@ function LocationFilter({ game, activeFilters, onAddFilter, onRemoveFilter }) {
             );
           })}
         </ul>
-      )}
-    </div>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
 

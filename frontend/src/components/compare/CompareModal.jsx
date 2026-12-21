@@ -1,10 +1,9 @@
 import { useId, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { ChevronDown, X } from 'lucide-react';
 import PokemonPicker from '../battle/PokemonPicker';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import { thumbnailSpriteUrl } from '../../services/api';
-import { useModalBehavior } from '../../hooks/useModalBehavior';
+import Modal from '../ui/Modal';
 import { usePokemonDetails, useSmogonUsage } from '../../hooks/useCompareData';
 import { COMPARE_LIMIT, statLeaders, statTotal } from '../../utils/compare';
 import { formatSlug } from '../../utils/filters';
@@ -140,7 +139,6 @@ export default function CompareModal({ names, entryByName, pool, onAdd, onRemove
   const { compare_view: compareView, compare_tier: compareTier } = usePreferences().values;
   const hexagon = compareView === 'hexagon';
   const [tier, setTier] = useState(() => (SINGLES_TIERS.some((option) => option.value === compareTier) ? compareTier : DEFAULT_TIER));
-  useModalBehavior(onClose, closeRef);
 
   const entries = useMemo(() => names.map((name) => entryByName.get(name)).filter(Boolean), [names, entryByName]);
   const details = usePokemonDetails(names);
@@ -149,100 +147,95 @@ export default function CompareModal({ names, entryByName, pool, onAdd, onRemove
   const statsList = entries.map((entry) => (details[entry.name]?.stats ?? null));
   const leaders = statLeaders(statsList);
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[45] flex items-center justify-center bg-scrim p-4 animate-fade-in motion-reduce:animate-none md:bg-scrim/80 sm:p-6"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+  return (
+    <Modal
+      onClose={onClose}
+      initialFocusRef={closeRef}
+      labelledBy={titleId}
+      overlayClassName="fixed inset-0 z-[45] flex items-center justify-center bg-scrim p-4 animate-fade-in motion-reduce:animate-none md:bg-scrim/80 sm:p-6"
+      className="paper-card relative flex max-h-[90vh] w-full max-w-5xl flex-col shadow-panel animate-bubble-pop motion-reduce:animate-none"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="paper-card relative flex max-h-[90vh] w-full max-w-5xl flex-col shadow-panel animate-bubble-pop motion-reduce:animate-none"
-      >
-        <header className="flex items-start gap-4 border-b-[1.5px] border-ink px-5 pb-4 pt-5 sm:px-6">
-          <div className="min-w-0 flex-1">
-            <p className="font-hand text-lg leading-none text-ink-soft">{entries.length} de {COMPARE_LIMIT} Pokémon</p>
-            <h2 id={titleId} className="mt-0.5 font-serif text-2xl font-black leading-tight tracking-tight text-ink sm:text-3xl">
-              Comparar Pokémon
-            </h2>
-          </div>
-          <button type="button" onClick={onClear} className="btn-outline min-h-9 px-3 py-1.5 text-sm">Limpar</button>
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink bg-paper text-ink transition-colors hover:bg-paper-2"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </header>
+      <header className="flex items-start gap-4 border-b-[1.5px] border-ink px-5 pb-4 pt-5 sm:px-6">
+        <div className="min-w-0 flex-1">
+          <p className="font-hand text-lg leading-none text-ink-soft">{entries.length} de {COMPARE_LIMIT} Pokémon</p>
+          <h2 id={titleId} className="mt-0.5 font-serif text-2xl font-black leading-tight tracking-tight text-ink sm:text-3xl">
+            Comparar Pokémon
+          </h2>
+        </div>
+        <button type="button" onClick={onClear} className="btn-outline min-h-9 px-3 py-1.5 text-sm">Limpar</button>
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          aria-label="Fechar"
+          className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink bg-paper text-ink transition-colors hover:bg-paper-2"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </header>
 
-        <div className="space-y-6 overflow-y-auto overscroll-contain px-5 pb-6 pt-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <label className="block w-full sm:w-44">
-              <span className={`mb-1 block ${LABEL}`}>Tier da Smogon</span>
-              <span className="relative block">
-                <select value={tier} onChange={(e) => setTier(e.target.value)} className="paper-field h-9 w-full cursor-pointer appearance-none pl-2.5 pr-7 font-reading text-sm">
-                  {SINGLES_TIERS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-umber" aria-hidden="true" />
-              </span>
-            </label>
-            {entries.length < COMPARE_LIMIT && (
-              <div className="w-full sm:w-80">
-                <span className={`mb-1 block ${LABEL}`}>Adicionar Pokémon</span>
-                <PokemonPicker
-                  pool={pool}
-                  onPick={(entry) => onAdd(entry.name)}
-                  label="Adicionar Pokémon à comparação"
-                  placeholder="Nome ou número..."
-                />
-              </div>
-            )}
-          </div>
-
-          <ul className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4">
-            {entries.map((entry, index) => (
-              <PokemonColumn
-                key={entry.name}
-                entry={entry}
-                index={index}
-                detail={details[entry.name]}
-                usage={usage[entry.name]}
-                onSelect={onSelectPokemon}
-                onRemove={onRemove}
+      <div className="space-y-6 overflow-y-auto overscroll-contain px-5 pb-6 pt-4 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <label className="block w-full sm:w-44">
+            <span className={`mb-1 block ${LABEL}`}>Tier da Smogon</span>
+            <span className="relative block">
+              <select value={tier} onChange={(e) => setTier(e.target.value)} className="paper-field h-9 w-full cursor-pointer appearance-none pl-2.5 pr-7 font-reading text-sm">
+                {SINGLES_TIERS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-umber" aria-hidden="true" />
+            </span>
+          </label>
+          {entries.length < COMPARE_LIMIT && (
+            <div className="w-full sm:w-80">
+              <span className={`mb-1 block ${LABEL}`}>Adicionar Pokémon</span>
+              <PokemonPicker
+                pool={pool}
+                onPick={(entry) => onAdd(entry.name)}
+                label="Adicionar Pokémon à comparação"
+                placeholder="Nome ou número..."
               />
-            ))}
-          </ul>
-
-          {entries.length > 0 && (
-            <section className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className={LABEL}>Atributos base</h3>
-                {!hexagon && <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label="Legenda das barras">
-                  {entries.map((entry, index) => (
-                    <li key={entry.name} className="flex items-center gap-1.5 font-reading text-[13px] text-ink">
-                      <SeriesMark index={index} />
-                      {formatSlug(entry.name)}
-                    </li>
-                  ))}
-                </ul>}
-              </div>
-              {hexagon ? <StatRadar entries={entries} statsList={statsList} leaders={leaders} /> : <div className="space-y-3">
-                {STAT_KEYS.map((key) => (
-                  <StatBars key={key} label={STAT_NAMES[key]} values={statsList.map((stats) => stats?.[key] ?? null)} leader={leaders[key]} max={STAT_MAX} />
-                ))}
-                <div className="border-t border-ink/20 pt-3">
-                  <StatBars label="Total" values={statsList.map((stats) => (stats ? statTotal(stats) : null))} leader={leaders.total} max={TOTAL_MAX} />
-                </div>
-              </div>}
-            </section>
+            </div>
           )}
         </div>
+
+        <ul className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4">
+          {entries.map((entry, index) => (
+            <PokemonColumn
+              key={entry.name}
+              entry={entry}
+              index={index}
+              detail={details[entry.name]}
+              usage={usage[entry.name]}
+              onSelect={onSelectPokemon}
+              onRemove={onRemove}
+            />
+          ))}
+        </ul>
+
+        {entries.length > 0 && (
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className={LABEL}>Atributos base</h3>
+              {!hexagon && <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label="Legenda das barras">
+                {entries.map((entry, index) => (
+                  <li key={entry.name} className="flex items-center gap-1.5 font-reading text-[13px] text-ink">
+                    <SeriesMark index={index} />
+                    {formatSlug(entry.name)}
+                  </li>
+                ))}
+              </ul>}
+            </div>
+            {hexagon ? <StatRadar entries={entries} statsList={statsList} leaders={leaders} /> : <div className="space-y-3">
+              {STAT_KEYS.map((key) => (
+                <StatBars key={key} label={STAT_NAMES[key]} values={statsList.map((stats) => stats?.[key] ?? null)} leader={leaders[key]} max={STAT_MAX} />
+              ))}
+              <div className="border-t border-ink/20 pt-3">
+                <StatBars label="Total" values={statsList.map((stats) => (stats ? statTotal(stats) : null))} leader={leaders.total} max={TOTAL_MAX} />
+              </div>
+            </div>}
+          </section>
+        )}
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }

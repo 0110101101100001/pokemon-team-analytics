@@ -1,4 +1,4 @@
-/* eslint-disable no-pt-pt -- os exemplos de pt-PT do último teste estão aqui de propósito. */
+/* eslint-disable local/no-pt-pt -- os exemplos de pt-PT do último teste estão aqui de propósito. */
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';

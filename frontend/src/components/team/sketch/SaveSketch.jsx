@@ -4,6 +4,7 @@ import { SAVED_TEAM_NAME_MAX, describeSavedTeamError } from '../../../utils/save
 import { TOOL_BUTTON_CLASS } from './shared';
 import { BenchIcon } from '../../BirthdayIcons';
 import { BENCH_MESSAGE, useBirthdayTheme } from '../../../theme/birthday';
+import Hint from '../../ui/Hint';
 
 const toolButton = TOOL_BUTTON_CLASS;
 
@@ -60,16 +61,17 @@ function SaveSketch({ defaultName, canSave, disabled, onSave }) {
             {birthday ? BENCH_MESSAGE : 'Salvo em Meus times'}
           </span>
         )}
-        <button
-          type="button"
-          onClick={start}
-          disabled={disabled || !canSave}
-          title={canSave ? 'Salvar este esboço em Meus times, sem trocar o time atual' : 'Entre na conta para salvar times'}
-          className={toolButton}
-        >
-          <Save className="h-3.5 w-3.5" aria-hidden="true" />
-          Salvar
-        </button>
+        <Hint disabled={!canSave} action content={canSave ? 'Salvar este esboço em Meus times, sem trocar o time atual' : 'Entre na conta para salvar times'}>
+          <button
+            type="button"
+            onClick={start}
+            disabled={disabled || !canSave}
+            className={toolButton}
+          >
+            <Save className="h-3.5 w-3.5" aria-hidden="true" />
+            Salvar
+          </button>
+        </Hint>
       </>
     );
   }

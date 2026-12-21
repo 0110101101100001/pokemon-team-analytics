@@ -8,6 +8,8 @@ import { itemSpriteUrl } from '../../services/api';
 import { deltaTone, sortBuilds } from '../../utils/championsBuilds';
 import { formatPoints, showdownBuildText } from '../../utils/championsStats';
 import { championsTeamMembers } from '../../utils/championsTeam';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
+import Hint from '../ui/Hint';
 
 const PAGE_SIZE = 50;
 const DELTA_CLASS = { good: 'text-good', bad: 'text-danger', flat: 'text-muted' };
@@ -23,15 +25,7 @@ const LG = '(min-width: 1024px)';
 /** Colunas visíveis na largura atual (Cobertura a partir de 640px, Golpes a partir de 1024px), para o colSpan da linha
  * aberta: um colSpan maior que as colunas visíveis cria colunas fantasmas e espreme a coluna do Pokémon. */
 function useColumnCount() {
-  const count = () => 4 + Number(window.matchMedia(SM).matches) + Number(window.matchMedia(LG).matches);
-  const [columns, setColumns] = useState(count);
-  useEffect(() => {
-    const lists = [window.matchMedia(SM), window.matchMedia(LG)];
-    const update = () => setColumns(count());
-    lists.forEach((list) => list.addEventListener('change', update));
-    return () => lists.forEach((list) => list.removeEventListener('change', update));
-  }, []);
-  return columns;
+  return 4 + Number(useMediaQuery(SM)) + Number(useMediaQuery(LG));
 }
 
 function Coverage({ build }) {
@@ -178,15 +172,16 @@ export default function UsageBuilds({ builds, entryOf, formatId, onOpenTeam }) {
                     aria-sort={active ? 'descending' : 'none'}
                     className={`px-2 py-2 font-semibold sm:px-3 ${column.className}`}
                   >
+                    <Hint action content={column.hint}>
                     <button
                       type="button"
                       onClick={() => { setSort(column.key); setPage(0); }}
-                      title={column.hint}
                       className={`inline-flex cursor-pointer items-center gap-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${active ? 'text-accent-text' : 'hover:text-ink'}`}
                     >
                       {column.label}
                       {active && <ArrowDown className="h-3 w-3" aria-hidden="true" />}
                     </button>
+                    </Hint>
                   </th>
                 );
               })}
@@ -204,9 +199,10 @@ export default function UsageBuilds({ builds, entryOf, formatId, onOpenTeam }) {
                   <td className={`${NUM} ${CELL} text-ink-soft`}>{current * PAGE_SIZE + index + 1}</td>
                   <td className={CELL}>
                     <span className="flex min-w-0 items-start gap-2">
-                      <Sprite entry={entry} />
+                      {/* Abaixo de 360px a coluna tem uns 80px: sem o sprite, o nome cabe sem quebrar no meio da palavra. */}
+                      <span className="shrink-0 max-[359px]:hidden"><Sprite entry={entry} /></span>
                       <span className="min-w-0 flex-1">
-                        <span className="flex min-w-0 items-center gap-1.5">
+                        <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
                           <button
                             type="button"
                             aria-expanded={expanded}

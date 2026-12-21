@@ -4,6 +4,7 @@ import { deleteSavedTeam, fetchSavedTeams, insertSavedTeam } from '../services/u
 import { SAVED_TEAM_NAME_MAX, describeSavedTeamError as describeError, toStoredTeam } from '../utils/savedTeams';
 import { TEAM_SIZE } from '../utils/teamScore';
 import TeamSprites from './team/TeamSprites';
+import Modal from './ui/Modal';
 
 const MAX_NAME_LENGTH = SAVED_TEAM_NAME_MAX;
 
@@ -98,13 +99,6 @@ export default function TeamManagerModal({ open, onClose, session, team = [], ru
   onCloseRef.current = onClose;
 
   useEffect(() => {
-    if (!open) return undefined;
-    const handleKey = (e) => e.key === 'Escape' && onCloseRef.current?.();
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [open]);
-
-  useEffect(() => {
     if (!open || !userId) return undefined;
     let active = true;
     setStatus('loading');
@@ -169,91 +163,86 @@ export default function TeamManagerModal({ open, onClose, session, team = [], ru
   const canSave = Boolean(userId) && team.length > 0 && name.trim().length > 0 && !saving;
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-scrim p-4 animate-fade-in motion-reduce:animate-none md:bg-scrim/80"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}
+    <Modal
+      onClose={() => onClose?.()}
+      labelledBy={`${ids}-title`}
+      overlayClassName="fixed inset-0 z-[60] flex items-center justify-center bg-scrim p-4 animate-fade-in motion-reduce:animate-none md:bg-scrim/80"
+      className="relative flex max-h-[85vh] w-full max-w-md flex-col paper-card p-7 shadow-panel animate-bubble-pop motion-reduce:animate-none"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={`${ids}-title`}
-        className="relative flex max-h-[85vh] w-full max-w-md flex-col paper-card p-7 shadow-panel animate-bubble-pop motion-reduce:animate-none"
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Fechar"
+        className="absolute right-4 top-4 rounded-full p-1.5 text-umber/70 transition-colors hover:bg-umber/10 hover:text-umber focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
       >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Fechar"
-          className="absolute right-4 top-4 rounded-full p-1.5 text-umber/70 transition-colors hover:bg-umber/10 hover:text-umber focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        <X className="h-4 w-4" />
+      </button>
 
-        <header className="mb-5 pr-6">
-          <h2 id={`${ids}-title`} className="font-display text-2xl font-bold text-umber">Meus times</h2>
-        </header>
+      <header className="mb-5 pr-6">
+        <h2 id={`${ids}-title`} className="font-display text-2xl font-bold text-umber">Meus times</h2>
+      </header>
 
-        {!userId ? (
-          <p className="rounded-sketch border border-dashed border-umber/30 px-4 py-6 text-center font-reading text-sm text-ink-soft">
-            Entre na sua conta para salvar e ver seus times.
-          </p>
-        ) : (
-          <>
-            <form onSubmit={handleSave} className="mb-4">
-              <label htmlFor={`${ids}-name`} className="mb-1.5 block font-hand text-lg leading-none text-umber">
-                Salvar time atual
-                <span className="ml-2 font-sans text-xs text-smeargle-textDim/70">{team.length}/{TEAM_SIZE}</span>
-              </label>
-              <div className="flex gap-2">
-                <input
-                  id={`${ids}-name`}
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  maxLength={MAX_NAME_LENGTH}
-                  placeholder={team.length ? 'Nome do time' : 'Adicione Pokémon ao time primeiro'}
-                  disabled={!team.length}
-                  className="h-11 min-w-0 flex-1 rounded-sm border-[1.5px] border-ink bg-paper px-3 font-reading text-[15px] text-ink transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-                />
-                <button
-                  type="submit"
-                  disabled={!canSave}
-                  className="btn-action shrink-0 px-4 disabled:pointer-events-none"
-                >
-                  {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
-                  Salvar
-                </button>
-              </div>
-            </form>
-
-            {error && (
-              <p role="alert" className="mb-4 flex items-start gap-2 rounded-sketch border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
-                <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                {error}
-              </p>
-            )}
-
-            <div className="-mr-2 min-h-0 flex-1 overflow-y-auto pr-2">
-              {status === 'loading' ? (
-                <p className="flex items-center justify-center gap-2 py-8 font-hand text-xl text-umber">
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  Carregando...
-                </p>
-              ) : teams.length === 0 ? (
-                <p className="flex flex-col items-center gap-2 py-8 text-center font-serif text-sm text-smeargle-textDim/70">
-                  <BookOpen className="h-6 w-6 text-umber/50" aria-hidden="true" />
-                  Você ainda não salvou nenhum time.
-                </p>
-              ) : (
-                <ul className="space-y-2.5">
-                  {teams.map((saved) => (
-                    <SavedTeamRow key={saved.id} team={saved} onLoad={handleLoad} onDelete={handleDelete} />
-                  ))}
-                </ul>
-              )}
+      {!userId ? (
+        <p className="rounded-sketch border border-dashed border-umber/30 px-4 py-6 text-center font-reading text-sm text-ink-soft">
+          Entre na sua conta para salvar e ver seus times.
+        </p>
+      ) : (
+        <>
+          <form onSubmit={handleSave} className="mb-4">
+            <label htmlFor={`${ids}-name`} className="mb-1.5 block font-hand text-lg leading-none text-umber">
+              Salvar time atual
+              <span className="ml-2 font-sans text-xs text-smeargle-textDim/70">{team.length}/{TEAM_SIZE}</span>
+            </label>
+            <div className="flex gap-2">
+              <input
+                id={`${ids}-name`}
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={MAX_NAME_LENGTH}
+                placeholder={team.length ? 'Nome do time' : 'Adicione Pokémon ao time primeiro'}
+                disabled={!team.length}
+                className="h-11 min-w-0 flex-1 rounded-sm border-[1.5px] border-ink bg-paper px-3 font-reading text-[15px] text-ink transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+              />
+              <button
+                type="submit"
+                disabled={!canSave}
+                className="btn-action shrink-0 px-4 disabled:pointer-events-none"
+              >
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
+                Salvar
+              </button>
             </div>
-          </>
-        )}
-      </div>
-    </div>
+          </form>
+
+          {error && (
+            <p role="alert" className="mb-4 flex items-start gap-2 rounded-sketch border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
+              <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {error}
+            </p>
+          )}
+
+          <div className="-mr-2 min-h-0 flex-1 overflow-y-auto pr-2">
+            {status === 'loading' ? (
+              <p className="flex items-center justify-center gap-2 py-8 font-hand text-xl text-umber">
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                Carregando...
+              </p>
+            ) : teams.length === 0 ? (
+              <p className="flex flex-col items-center gap-2 py-8 text-center font-serif text-sm text-smeargle-textDim/70">
+                <BookOpen className="h-6 w-6 text-umber/50" aria-hidden="true" />
+                Você ainda não salvou nenhum time.
+              </p>
+            ) : (
+              <ul className="space-y-2.5">
+                {teams.map((saved) => (
+                  <SavedTeamRow key={saved.id} team={saved} onLoad={handleLoad} onDelete={handleDelete} />
+                ))}
+              </ul>
+            )}
+          </div>
+        </>
+      )}
+    </Modal>
   );
 }

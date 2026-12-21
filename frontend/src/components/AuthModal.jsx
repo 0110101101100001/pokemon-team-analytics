@@ -1,6 +1,8 @@
 import { forwardRef, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, Loader2, Lock, Mail, TriangleAlert, X } from 'lucide-react';
 import { supabase } from '../services/supabase';
+import Modal from './ui/Modal';
+import { Tab, TabBar } from './ui/Tabs';
 import { MIN_PASSWORD, passwordProblem } from '../utils/accountSecurity';
 
 // login e signup são as abas; forgot pede o e-mail do link de redefinição; recovery é a volta desse link.
@@ -74,10 +76,6 @@ export default function AuthModal({ recovery = false, onClose }) {
   useEffect(() => {
     // O cliente de login só é baixado quando precisa: abrir o modal já adianta o download.
     supabase.auth.preload();
-    emailRef.current?.focus();
-    const handleKey = (e) => e.key === 'Escape' && onCloseRef.current?.();
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
   }, []);
 
   const switchMode = useCallback((next) => {
@@ -139,153 +137,146 @@ export default function AuthModal({ recovery = false, onClose }) {
   const loading = status === 'loading';
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4 animate-fade-in motion-reduce:animate-none md:bg-scrim/80"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}
+    <Modal
+      onClose={() => onClose?.()}
+      initialFocusRef={emailRef}
+      labelledBy={`${ids}-title`}
+      overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4 animate-fade-in motion-reduce:animate-none md:bg-scrim/80"
+      className="relative w-full max-w-sm paper-card p-7 shadow-panel animate-bubble-pop motion-reduce:animate-none"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={`${ids}-title`}
-        className="relative w-full max-w-sm paper-card p-7 shadow-panel animate-bubble-pop motion-reduce:animate-none"
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Fechar diálogo"
+        className="absolute right-4 top-4 rounded-full p-1.5 text-umber/70 transition-colors hover:bg-umber/10 hover:text-umber focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
       >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Fechar diálogo"
-          className="absolute right-4 top-4 rounded-full p-1.5 text-umber/70 transition-colors hover:bg-umber/10 hover:text-umber focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        <X className="h-4 w-4" />
+      </button>
 
-        <header className="mb-6 pr-6">
-          <h2 id={`${ids}-title`} className="font-display text-2xl font-bold text-umber">{copy.title}</h2>
-          <p className="mt-1 font-serif text-sm text-smeargle-textDim/80">{copy.subtitle}</p>
-        </header>
+      <header className="mb-6 pr-6">
+        <h2 id={`${ids}-title`} className="font-display text-2xl font-bold text-umber">{copy.title}</h2>
+        <p className="mt-1 font-serif text-sm text-smeargle-textDim/80">{copy.subtitle}</p>
+      </header>
 
-        {TABBED.has(mode) && (
-          <div role="tablist" className="relative mb-6 grid grid-cols-2 rounded-pill border border-umber/20 bg-umber/5 p-1">
-            <span
-              aria-hidden="true"
-              className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-pill bg-umber shadow-card transition-transform duration-300 ease-out ${mode === 'signup' ? 'translate-x-full' : ''}`}
-            />
-            {['login', 'signup'].map((key) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={mode === key}
-                onClick={() => switchMode(key)}
-                className={`relative z-10 py-1.5 text-xs font-semibold transition-colors duration-300 ${mode === key ? 'text-paper' : 'text-umber/75 hover:text-umber'}`}
-              >
-                {key === 'login' ? 'Entrar' : 'Cadastro'}
-              </button>
-            ))}
-          </div>
+      {TABBED.has(mode) && (
+        <TabBar value={mode} onChange={switchMode} label="Entrar ou criar conta" className="relative mb-6 grid grid-cols-2 rounded-pill border border-umber/20 bg-umber/5 p-1">
+          <span
+            aria-hidden="true"
+            className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-pill bg-umber shadow-card transition-transform duration-300 ease-out ${mode === 'signup' ? 'translate-x-full' : ''}`}
+          />
+          {['login', 'signup'].map((key) => (
+            <Tab
+              key={key}
+              value={key}
+              className={`relative z-10 cursor-pointer py-1.5 text-xs font-semibold transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${mode === key ? 'text-paper' : 'text-umber/75 hover:text-umber'}`}
+            >
+              {key === 'login' ? 'Entrar' : 'Cadastro'}
+            </Tab>
+          ))}
+        </TabBar>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {mode !== 'recovery' && (
+          <Field
+            ref={emailRef}
+            id={`${ids}-email`}
+            label="Email"
+            icon={Mail}
+            type="email"
+            autoComplete="email"
+            placeholder="treinador@exemplo.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        )}
+        {mode !== 'forgot' && (
+          <Field
+            ref={mode === 'recovery' ? emailRef : undefined}
+            id={`${ids}-password`}
+            label={mode === 'recovery' ? 'Nova senha' : 'Senha'}
+            icon={Lock}
+            type="password"
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+            minLength={mode === 'recovery' ? MIN_PASSWORD : 6}
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        )}
+        {mode === 'recovery' && (
+          <Field
+            id={`${ids}-confirmation`}
+            label="Repita a nova senha"
+            icon={Lock}
+            type="password"
+            autoComplete="new-password"
+            minLength={MIN_PASSWORD}
+            placeholder="••••••••"
+            value={confirmation}
+            onChange={(e) => setConfirmation(e.target.value)}
+            required
+          />
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {mode !== 'recovery' && (
-            <Field
-              ref={emailRef}
-              id={`${ids}-email`}
-              label="Email"
-              icon={Mail}
-              type="email"
-              autoComplete="email"
-              placeholder="treinador@exemplo.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          )}
-          {mode !== 'forgot' && (
-            <Field
-              ref={mode === 'recovery' ? emailRef : undefined}
-              id={`${ids}-password`}
-              label={mode === 'recovery' ? 'Nova senha' : 'Senha'}
-              icon={Lock}
-              type="password"
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              minLength={mode === 'recovery' ? MIN_PASSWORD : 6}
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          )}
-          {mode === 'recovery' && (
-            <Field
-              id={`${ids}-confirmation`}
-              label="Repita a nova senha"
-              icon={Lock}
-              type="password"
-              autoComplete="new-password"
-              minLength={MIN_PASSWORD}
-              placeholder="••••••••"
-              value={confirmation}
-              onChange={(e) => setConfirmation(e.target.value)}
-              required
-            />
-          )}
-
-          {mode === 'login' && (
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-sm">
-              <label className="flex cursor-pointer items-center gap-2 text-ink">
-                <input
-                  type="checkbox"
-                  checked={remember}
-                  onChange={(e) => setRemember(e.target.checked)}
-                  className="h-4 w-4 cursor-pointer accent-[var(--accent-fill)]"
-                />
-                Lembre-se de mim
-              </label>
-              <button
-                type="button"
-                onClick={() => switchMode('forgot')}
-                className="cursor-pointer text-accent-text underline decoration-dotted underline-offset-4 hover:decoration-solid focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
-              >
-                Esqueci minha senha
-              </button>
-            </div>
-          )}
-          {mode === 'login' && !remember && (
-            <p className="-mt-2 text-xs text-umber">Você sai ao fechar o navegador. Bom para computador compartilhado.</p>
-          )}
-
-          {error && (
-            <p role="alert" className="flex items-start gap-2 rounded-sketch border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
-              <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              {error}
-            </p>
-          )}
-          {notice && (
-            <p role="status" className="rounded-sketch border border-smeargle-olive/40 bg-smeargle-olive/10 px-3 py-2 text-xs text-smeargle-ink-darkGreen">
-              {notice}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn-action w-full disabled:cursor-wait"
-          >
-            {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            {copy.submit}
-          </button>
-
-          {mode === 'forgot' && (
+        {mode === 'login' && (
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-sm">
+            <label className="flex cursor-pointer items-center gap-2 text-ink">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                className="h-4 w-4 cursor-pointer accent-[var(--accent-fill)]"
+              />
+              Lembre-se de mim
+            </label>
             <button
               type="button"
-              onClick={() => switchMode('login')}
-              className="mx-auto flex cursor-pointer items-center gap-1.5 text-sm text-umber hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+              onClick={() => switchMode('forgot')}
+              className="cursor-pointer text-accent-text underline decoration-dotted underline-offset-4 hover:decoration-solid focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
             >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Voltar ao login
+              Esqueci minha senha
             </button>
-          )}
-        </form>
-      </div>
-    </div>
+          </div>
+        )}
+        {mode === 'login' && !remember && (
+          <p className="-mt-2 text-xs text-umber">Você sai ao fechar o navegador. Bom para computador compartilhado.</p>
+        )}
+
+        {error && (
+          <p role="alert" className="flex items-start gap-2 rounded-sketch border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
+            <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            {error}
+          </p>
+        )}
+        {notice && (
+          <p role="status" className="rounded-sketch border border-smeargle-olive/40 bg-smeargle-olive/10 px-3 py-2 text-xs text-smeargle-ink-darkGreen">
+            {notice}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="btn-action w-full disabled:cursor-wait"
+        >
+          {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+          {copy.submit}
+        </button>
+
+        {mode === 'forgot' && (
+          <button
+            type="button"
+            onClick={() => switchMode('login')}
+            className="mx-auto flex cursor-pointer items-center gap-1.5 text-sm text-umber hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Voltar ao login
+          </button>
+        )}
+      </form>
+    </Modal>
   );
 }

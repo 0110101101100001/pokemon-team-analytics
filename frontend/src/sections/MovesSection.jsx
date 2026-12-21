@@ -4,7 +4,7 @@ import MoveTable from '../components/moves/MoveTable';
 import SpecialMoves, { specialMovesOf } from '../components/moves/SpecialMoves';
 import ContestTable from '../components/moves/ContestTable';
 import { CONTEST_CATEGORIES, CONTEST_MOVES, filterContestMoves } from '../utils/contests';
-import { BrushUnderline } from '../components/InkDecor';
+import { UnderlineTabs } from '../components/ui/Tabs';
 import { DAMAGE_CLASS_LABELS } from '../components/moves/moveTableStyles';
 import { HeaderMultiSelect, HeaderSearch, HeaderSegmented, HeaderSelect, OPTION_CLASS } from '../components/layout/HeaderControls';
 import HeaderToolbar, { ToolbarRow } from '../components/layout/HeaderToolbar';
@@ -51,28 +51,7 @@ const KINDS = [
 ];
 
 function KindTabs({ value, onChange }) {
-  return (
-    <div role="tablist" aria-label="Tipo de golpe" className="inline-flex flex-wrap gap-1 border-b-[1.5px] border-ink/70">
-      {KINDS.map((kind) => {
-        const selected = kind.value === value;
-        return (
-          <button
-            key={kind.value}
-            type="button"
-            role="tab"
-            aria-selected={selected}
-            onClick={() => onChange(kind.value)}
-            className={`relative h-9 cursor-pointer rounded-sm px-3 font-reading text-[15px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
-              selected ? 'font-semibold text-ink' : 'text-ink-soft hover:text-ink'
-            }`}
-          >
-            {kind.label}
-            <BrushUnderline color="var(--accent)" active={selected} className="inset-x-2 -bottom-1 h-[5px] w-[calc(100%-1rem)]" />
-          </button>
-        );
-      })}
-    </div>
-  );
+  return <UnderlineTabs items={KINDS} value={value} onChange={onChange} label="Tipo de golpe" />;
 }
 
 export default function MovesSection({ entryByName, onSelectPokemon }) {

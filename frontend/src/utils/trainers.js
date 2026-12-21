@@ -425,18 +425,8 @@ export function battleGroupsOf(trainer, game = null) {
 /** O grupo só oferece variantes quando tem pelo menos dois times diferentes. */
 export const hasTeamVariants = (group) => teamVariantsOf(group.variants).length > 1;
 
-/**
- * Entrada da Pokédex de um Pokémon do time. A tabela usa o nome da espécie, e algumas só existem com a forma
- * ("aegislash" → "aegislash-shield"); a primeira forma no índice é a padrão.
- */
-export function resolveTrainerPokemon(entryByName, slug) {
-  const exact = entryByName.get(slug);
-  if (exact) return exact;
-  for (const [name, entry] of entryByName) {
-    if (name.startsWith(`${slug}-`)) return entry;
-  }
-  return null;
-}
+// Entrada da Pokédex de um Pokémon do time ("aegislash" → "aegislash-shield"); fica em formEntry, fora deste módulo.
+export { resolveFormEntry as resolveTrainerPokemon } from './formEntry';
 
 /** "Will-O-Wisp" → "will-o-wisp"; "King's Shield" → "kings-shield". */
 export const moveSlug = (name) => name.toLowerCase().replace(/['’.,]/g, '').trim().replace(/\s+/g, '-');

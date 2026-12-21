@@ -1,8 +1,7 @@
 import { memo, useCallback, useId, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { BookmarkPlus, Loader2, TriangleAlert, X } from 'lucide-react';
 import { useAppActions } from './appActions';
-import { useModalBehavior } from '../../hooks/useModalBehavior';
+import Modal from '../ui/Modal';
 import { insertBuild, isBuildLimitError } from '../../services/userBuilds';
 import { BUILD_NAME_MAX, defaultBuildName, validateBuild } from '../../utils/builds';
 import { COMMIT_MESSAGE, isBirthdayTheme } from '../../theme/birthday';
@@ -15,7 +14,6 @@ function SaveBuildDialog({ build, userId, onClose, notify }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const problems = validateBuild(build);
-  useModalBehavior(onClose, inputRef);
 
   const save = async (event) => {
     event.preventDefault();
@@ -41,18 +39,15 @@ function SaveBuildDialog({ build, userId, onClose, notify }) {
     }
   };
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-scrim p-4 animate-fade-in motion-reduce:animate-none md:bg-scrim/80"
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+  return (
+    <Modal
+      onClose={onClose}
+      initialFocusRef={inputRef}
+      labelledBy={`${ids}-titulo`}
+      overlayClassName="fixed inset-0 z-[80] flex items-center justify-center bg-scrim p-4 animate-fade-in motion-reduce:animate-none md:bg-scrim/80"
+      className="relative w-full max-w-sm paper-card p-5 font-reading shadow-panel animate-bubble-pop motion-reduce:animate-none"
     >
-      <form
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={`${ids}-titulo`}
-        onSubmit={save}
-        className="relative w-full max-w-sm paper-card p-5 font-reading shadow-panel animate-bubble-pop motion-reduce:animate-none"
-      >
+      <form onSubmit={save}>
         <button type="button" onClick={onClose} aria-label="Fechar" className="absolute right-3 top-3 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-sm text-ink-soft hover:bg-ink/10 hover:text-ink">
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -85,8 +80,7 @@ function SaveBuildDialog({ build, userId, onClose, notify }) {
           </button>
         </div>
       </form>
-    </div>,
-    document.body,
+    </Modal>
   );
 }
 

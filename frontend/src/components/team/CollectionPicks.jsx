@@ -1,12 +1,13 @@
 import { memo, useCallback, useId, useMemo, useState } from 'react';
 import { ChevronDown, Loader2 } from 'lucide-react';
-import { BrushUnderline } from '../InkDecor';
+import { UnderlineTabs } from '../ui/Tabs';
 import { thumbnailSpriteUrl } from '../../services/api';
 import { formatSlug } from '../../utils/filters';
 import { readStored, writeStored } from '../../utils/browserStorage';
 import { speciesOf } from '../../utils/teamScore';
 import { useSavedBuilds } from '../../hooks/useSavedBuilds';
 import { entryForBuild, setFromBuild } from '../../utils/builds';
+import Hint from '../ui/Hint';
 
 const SOURCES = [
   { key: 'favorites', label: 'Favoritos', empty: 'Nenhum favorito ainda. Toque no coração de um card da Pokédex.' },
@@ -66,27 +67,28 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
       content = <p className="font-reading text-sm text-smeargle-textDim/80">{active.empty}</p>;
     } else {
       content = (
-        <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+        <ul className="relative -mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
           {buildEntries.map(({ row, entry }) => {
             const taken = entry ? takenSpecies.has(speciesOf(entry)) : false;
             const species = row.build?.species ?? row.pokemon_name;
             const reason = !entry ? `${species} não está na Pokédex` : taken ? `${species} já está no time` : null;
             return (
               <li key={row.id} className="shrink-0">
-                <button
-                  type="button"
-                  onClick={() => onPickBuild(row.build)}
-                  disabled={disabled || Boolean(reason)}
-                  title={reason ?? `Adicionar a build "${row.name}" (${species})`}
-                  aria-label={reason ?? `Adicionar a build ${row.name}, de ${species}, ao time`}
-                  className={`${BUTTON_CLASS} w-[5.5rem]`}
-                >
-                  {entry
-                    ? <img src={thumbnailSpriteUrl(entry.id)} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 object-contain" />
-                    : <span className="h-12 w-12" aria-hidden="true" />}
-                  <span className="w-full truncate text-center font-serif text-xs font-semibold text-smeargle-text">{row.name}</span>
-                  <span className="w-full truncate text-center font-reading text-xs text-ink-soft">{species}</span>
-                </button>
+                <Hint disabled={Boolean(reason)} content={reason}>
+                  <button
+                    type="button"
+                    onClick={() => onPickBuild(row.build)}
+                    disabled={disabled || Boolean(reason)}
+                    aria-label={reason ?? `Adicionar a build ${row.name}, de ${species}, ao time`}
+                    className={`${BUTTON_CLASS} w-[5.5rem]`}
+                  >
+                    {entry
+                      ? <img src={thumbnailSpriteUrl(entry.id)} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 object-contain" />
+                      : <span className="h-12 w-12" aria-hidden="true" />}
+                    <span className="w-full truncate text-center font-serif text-xs font-semibold text-smeargle-text">{row.name}</span>
+                    <span className="w-full truncate text-center font-reading text-xs text-ink-soft">{species}</span>
+                  </button>
+                </Hint>
               </li>
             );
           })}
@@ -110,23 +112,24 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
     content = <p className="font-reading text-sm text-smeargle-textDim/80">{active.empty}</p>;
   } else {
     content = (
-      <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+      <ul className="relative -mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
         {pokemon.map((entry) => {
           const name = formatSlug(entry.name);
           const taken = takenSpecies.has(speciesOf(entry));
           return (
             <li key={entry.name} className="shrink-0">
-              <button
-                type="button"
-                onClick={() => onPick(entry)}
-                disabled={disabled || taken}
-                title={taken ? `${name} já está no time` : `Adicionar ${name}`}
-                aria-label={taken ? `${name} já está no time` : `Adicionar ${name} ao time`}
-                className={`${BUTTON_CLASS} w-[4.5rem]`}
-              >
-                <img src={thumbnailSpriteUrl(entry.id)} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 object-contain" />
-                <span className="w-full truncate text-center font-serif text-xs font-semibold text-smeargle-text">{name}</span>
-              </button>
+              <Hint disabled={taken} content={taken ? `${name} já está no time` : null}>
+                <button
+                  type="button"
+                  onClick={() => onPick(entry)}
+                  disabled={disabled || taken}
+                  aria-label={taken ? `${name} já está no time` : `Adicionar ${name} ao time`}
+                  className={`${BUTTON_CLASS} w-[4.5rem]`}
+                >
+                  <img src={thumbnailSpriteUrl(entry.id)} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 object-contain" />
+                  <span className="w-full truncate text-center font-serif text-xs font-semibold text-smeargle-text">{name}</span>
+                </button>
+              </Hint>
             </li>
           );
         })}
@@ -152,32 +155,18 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
 
       {open && (
       <div id={panelId} className="mt-2.5">
-      <div role="tablist" className="mb-2.5 flex flex-wrap gap-1 border-b-[1.5px] border-ink/70">
-        {sources.map(({ key, label }) => {
-          const selected = key === source;
-          const count = key === 'favorites' ? collections.favorites.length
-            : key === 'history' ? collections.history.length
-              : builds.rows.length;
-          return (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => setSource(key)}
-              className={`relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-sm px-3 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
-                selected ? 'font-semibold text-ink' : 'text-ink-soft hover:text-ink'
-              }`}
-            >
-              {label}
-              {count > 0 && (
-                <span className="font-mono text-xs tabular-nums text-ink-soft">{count}</span>
-              )}
-              <BrushUnderline color="var(--accent)" active={selected} className="inset-x-2 -bottom-0.5 h-[5px] w-[calc(100%-1rem)]" />
-            </button>
-          );
-        })}
-      </div>
+      <UnderlineTabs
+        items={sources.map(({ key, label }) => ({
+          value: key,
+          label,
+          count: key === 'favorites' ? collections.favorites.length : key === 'history' ? collections.history.length : builds.rows.length,
+        }))}
+        value={source}
+        onChange={setSource}
+        label="Origem dos Pokémon"
+        size="sm"
+        className="mb-2.5"
+      />
       {content}
       </div>
       )}

@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { useScrollCollapsed } from '../hooks/useScrollCollapsed';
+import { prefersReducedMotion } from '../utils/motion';
 
 /** Telas que rolam suave no fim do caminho; o resto é pulado de uma vez. */
 const SMOOTH_SCREENS = 2;
@@ -18,7 +19,7 @@ const CANCEL_EVENTS = ['wheel', 'touchstart', 'keydown'];
  * Se a pessoa rolar ou teclar no meio, desiste.
  */
 function scrollToTop() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (prefersReducedMotion()) {
     window.scrollTo({ top: 0, behavior: 'instant' });
     return;
   }

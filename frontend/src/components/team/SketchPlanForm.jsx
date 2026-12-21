@@ -6,6 +6,7 @@ import { ARCHETYPES, archetypeByKey } from '../../utils/archetypes';
 import { formatSlug } from '../../utils/filters';
 import { speciesOf } from '../../utils/teamScore';
 import { SINGLES_TIERS } from '../../utils/tiers';
+import Hint from '../ui/Hint';
 
 const MiniSprite = ({ pokemon, faded = false }) => (
   <img
@@ -69,20 +70,20 @@ function SketchPlanForm({ plan, onChange, seed, pool, onRun, running, disabled }
         <legend className="paper-label">Estilo</legend>
         <div className="flex flex-wrap gap-1.5">
           {ARCHETYPES.map((option) => (
-            <button
-              key={option.key}
-              type="button"
-              aria-pressed={plan.archetype === option.key}
-              title={option.description}
-              onClick={() => onChange({ archetype: option.key })}
-              className={`cursor-pointer rounded-sm border px-3 py-1.5 text-xs font-semibold transition-[background-color,border-color,box-shadow] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
-                plan.archetype === option.key
-                  ? 'border-vermilion bg-vermilion text-paper shadow-hard-sm'
-                  : 'border-ink/20 bg-paper text-smeargle-text hover:border-ink/45'
-              }`}
-            >
-              {option.label}
-            </button>
+            <Hint key={option.key} action content={option.description}>
+              <button
+                type="button"
+                aria-pressed={plan.archetype === option.key}
+                onClick={() => onChange({ archetype: option.key })}
+                className={`cursor-pointer rounded-sm border px-3 py-1.5 text-xs font-semibold transition-[background-color,border-color,box-shadow] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+                  plan.archetype === option.key
+                    ? 'border-vermilion bg-vermilion text-paper shadow-hard-sm'
+                    : 'border-ink/20 bg-paper text-smeargle-text hover:border-ink/45'
+                }`}
+              >
+                {option.label}
+              </button>
+            </Hint>
           ))}
         </div>
         <p className="mt-1.5 font-reading text-xs text-smeargle-textDim/90">{archetype.description}</p>

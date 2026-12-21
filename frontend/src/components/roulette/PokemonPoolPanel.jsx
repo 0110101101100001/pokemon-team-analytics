@@ -7,6 +7,7 @@ import { TYPE_NAMES } from '../../data/typeChart';
 import { useTypeNames } from '../../i18n/typeLanguage';
 import { thumbnailSpriteUrl } from '../../services/api';
 import { FIXED_FILTERS, GENERATIONS, formatSlug } from '../../utils/filters';
+import Hint from '../ui/Hint';
 
 const GENERATION_NUMBERS = [...new Set(GAMES.map((game) => game.generation))];
 
@@ -62,15 +63,16 @@ function PokemonPoolPanel({ filters, onChange, chosen, onChoose, onUnchoose, onC
           </Field>
           {game && game.dexes.length > 1 && (
             <Field label="Área da Pokédex">
-              <select
-                value={filters.dexSlug || game.dexes[0].slug}
-                onChange={(event) => patch({ dexSlug: event.target.value })}
-                disabled={Boolean(filters.location)}
-                title={filters.location ? 'Com um local escolhido, entram os Pokémon dele.' : undefined}
-                className="paper-field cursor-pointer"
-              >
-                {game.dexes.map((dex) => <option key={dex.slug} value={dex.slug}>{dex.label}</option>)}
-              </select>
+              <Hint disabled={Boolean(filters.location)} content={filters.location ? 'Com um local escolhido, entram os Pokémon dele.' : null} className="w-full">
+                <select
+                  value={filters.dexSlug || game.dexes[0].slug}
+                  onChange={(event) => patch({ dexSlug: event.target.value })}
+                  disabled={Boolean(filters.location)}
+                  className="paper-field cursor-pointer"
+                >
+                  {game.dexes.map((dex) => <option key={dex.slug} value={dex.slug}>{dex.label}</option>)}
+                </select>
+              </Hint>
             </Field>
           )}
           {game && (

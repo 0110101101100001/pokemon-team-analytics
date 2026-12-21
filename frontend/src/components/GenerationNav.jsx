@@ -1,6 +1,8 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { useHeaderHeight } from './layout/headerHeight';
 import { GENERATIONS } from '../utils/filters';
+import { prefersReducedMotion } from '../utils/motion';
+import { matchesMedia } from '../hooks/useMediaQuery';
 
 // "1ª geração · Kanto" → { generation: 1, short: '1ª', name: 'Kanto' }, uma vez só.
 export const GENERATION_SECTIONS = GENERATIONS.map(({ value, label }) => ({
@@ -11,7 +13,7 @@ export const GENERATION_SECTIONS = GENERATIONS.map(({ value, label }) => ({
 // entre a barra de cima e a toolbar, então nada cobre a barra quando ela gruda.
 export function jumpBarHeight() {
   if (typeof window === 'undefined' || !window.matchMedia) return 40;
-  return window.matchMedia('(max-width: 639px)').matches ? 44 : 40;
+  return matchesMedia('(max-width: 639px)') ? 44 : 40;
 }
 
 // Gestos que interrompem um salto pela barra: com qualquer um deles, a barra volta a seguir a rolagem na hora.
@@ -34,7 +36,7 @@ const SCROLL_END_FALLBACK_MS = 1200;
  * `onFinish` (opcional) é chamado quando a rolagem termina.
  */
 export function scrollToElement(element, onFinish) {
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = prefersReducedMotion();
   if (onFinish) {
     if (reduceMotion) requestAnimationFrame(onFinish);
     else {

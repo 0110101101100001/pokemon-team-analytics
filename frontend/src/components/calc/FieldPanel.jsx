@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { PRIMAL_WEATHERS, TERRAINS, WEATHERS } from '../../data/battleModifiers';
 import { FOREVER, MAX_DURATION, turnsLeft, withTimer, withoutTimer } from '../../utils/durations';
 import { formatSlug } from '../../utils/filters';
+import Hint from '../ui/Hint';
 
 const weatherLabel = (value) => WEATHERS.find((weather) => weather.value === value)?.label ?? value;
 const terrainLabel = (value) => TERRAINS.find((terrain) => terrain.value === value)?.label ?? value;
@@ -50,19 +51,21 @@ const SELECT = 'paper-field h-9 min-w-0 cursor-pointer px-2 text-[13px]';
 const flashClass = (flash, key) => (flash?.keys.includes(key) ? 'animate-ink-flash motion-reduce:animate-none' : '');
 const flashKey = (flash, key) => (flash?.keys.includes(key) ? `${key}-${flash.token}` : key);
 
+/** Botão liga/desliga do campo. `title`: a explicação do efeito, no mouse, no foco ou segurando o dedo (Hint). */
 function Chip({ pressed, onToggle, title, flashing = '', children }) {
   return (
+    <Hint action content={title}>
     <button
       type="button"
       aria-pressed={pressed}
       onClick={onToggle}
-      title={title}
       className={`h-7 cursor-pointer rounded-sm border px-2.5 font-serif text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${flashing} ${
         pressed ? 'border-vermilion bg-vermilion text-paper' : 'border-umber/25 bg-paper/70 text-umber hover:border-umber/50'
       }`}
     >
       {children}
     </button>
+    </Hint>
   );
 }
 

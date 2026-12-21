@@ -32,7 +32,7 @@ function Toast({ toast, onDismiss }) {
   };
 
   return createPortal(
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[90] flex justify-center px-4 sm:bottom-24">
+    <div role="status" aria-live="polite" data-over-modal className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[90] flex justify-center px-4 sm:bottom-24">
       {toast && (
         <div
           key={toast.id}
