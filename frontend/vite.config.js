@@ -75,6 +75,8 @@ const pwa = VitePWA({
     globPatterns: ['**/*.{js,css,html,woff2,svg}', 'pwa-*.png', 'apple-touch-icon.png'],
     globIgnores: ['data/**', 'sprites/**'],
     navigateFallback: '/index.html',
+    // Endereço de arquivo (/favoritos-dev.webp em outra aba) vai à rede; sem isso o service worker abriria o site.
+    navigateFallbackDenylist: [/\/[^/?]+\.[a-z\d]+(?:\?|$)/i],
     cleanupOutdatedCaches: true,
     runtimeCaching: [
       {
