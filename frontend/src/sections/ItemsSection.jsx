@@ -1,4 +1,5 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import LoadError from '../components/LoadError';
 import BrushLoader from '../components/BrushLoader';
 import GameOptions from '../components/GameOptions';
@@ -15,13 +16,15 @@ import SectionHeading, { ResultCount } from '../components/layout/SectionHeading
 import { DEFAULT_GAME_ID, GAMES } from '../data/games';
 import { ITEM_GROUPS, OTHER_GROUP, categoryLabel, categoryOrder, itemGroupOf } from '../data/itemCategories';
 import MACHINES from '../data/machines.json';
-import { TYPE_NAMES, fetchItemIndex } from '../services/api';
+import { TYPE_NAMES } from '../services/api';
+import { queryClient } from '../services/queryClient';
 import { formatSlug } from '../utils/filters';
 import { itemName } from '../utils/itemNames';
 import { createTextMatcher } from '../utils/textMatch';
 import { readStored, writeStored } from '../utils/browserStorage';
 import { moveAccuracyOf, movePowerOf } from '../utils/movePower';
 import { useTypeNames } from '../i18n/typeLanguage';
+import { itemIndexQuery } from '../hooks/sharedQueries';
 import { useEffectTranslation } from '../hooks/useEffectTranslation';
 import EffectTranslationToggle from '../components/EffectTranslationToggle';
 import { useConsumeHashParam } from '../hooks/useHashParam';
@@ -75,6 +78,7 @@ const ITEM_SORTS = [
   { value: 'alpha', label: 'Ordenar: A–Z' },
   { value: 'group', label: 'Ordenar: por grupo' },
 ];
+const NO_ITEMS = [];
 const nameCollator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
 
 function useItemSort() {
@@ -83,23 +87,6 @@ function useItemSort() {
   return [sort, setSort];
 }
 
-
-
-// Índice dos itens, baixado na primeira vez que a visão Itens abre; `retry` volta para 'idle' e busca de novo.
-function useItemIndex(enabled) {
-  const [state, setState] = useState({ status: 'idle', items: [] });
-
-  useEffect(() => {
-    if (!enabled || state.status !== 'idle') return;
-    setState({ status: 'loading', items: [] });
-    fetchItemIndex()
-      .then((items) => setState({ status: 'ready', items: toListing(items) }))
-      .catch(() => setState({ status: 'error', items: [] }));
-  }, [enabled, state.status]);
-
-  const retry = useCallback(() => setState({ status: 'idle', items: [] }), []);
-  return { ...state, retry };
-}
 
 export default function ItemsSection({ entryByName, onSelectPokemon }) {
   const { typeLabel } = useTypeNames();
@@ -120,23 +107,25 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
   const showingItems = view === 'items';
   const showingBerries = view === 'berries';
   const [berryCategory, setBerryCategory] = useState('');
-  const index = useItemIndex(showingItems);
+  // Baixado na primeira vez que a visão Itens abre.
+  const index = useQuery({ ...itemIndexQuery, select: toListing, enabled: showingItems }, queryClient);
+  const listing = index.data ?? NO_ITEMS;
 
   // Só os grupos que têm itens; "Outros" aparece apenas se a PokéAPI trouxer uma categoria fora dos grupos.
   const groups = useMemo(() => {
-    const present = new Set(index.items.map((item) => item.group));
+    const present = new Set(listing.map((item) => item.group));
     return [...ITEM_GROUPS, OTHER_GROUP].filter(({ id }) => present.has(id));
-  }, [index.items]);
+  }, [listing]);
 
   // A lista já vem ordenada por grupo e categoria: o Set guarda essa ordem.
   const categories = useMemo(() => {
-    const scoped = group ? index.items.filter((item) => item.group === group) : index.items;
+    const scoped = group ? listing.filter((item) => item.group === group) : listing;
     return [...new Set(scoped.map((item) => item.category))];
-  }, [index.items, group]);
+  }, [listing, group]);
 
   const items = useMemo(() => {
     const matches = createTextMatcher(deferredQuery);
-    const filtered = index.items.filter((item) =>
+    const filtered = listing.filter((item) =>
       (!group || item.group === group) &&
       (!category || item.category === category) &&
       matches(item.name, itemName(item.name)));
@@ -144,7 +133,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
     return itemSort === 'group'
       ? filtered
       : [...filtered].sort((a, b) => nameCollator.compare(itemName(a.name), itemName(b.name)));
-  }, [index.items, group, category, deferredQuery, itemSort]);
+  }, [listing, group, category, deferredQuery, itemSort]);
 
   const gameMachines = useMemo(() => machinesOf(gameId), [gameId]);
   const machines = useMemo(() => {
@@ -266,7 +255,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
         title="Itens"
         subtitle={<ResultCount count={count} {...COUNT_WORDS[view]} query={deferredQuery} />}
         asideBesideTitle
-        aside={showingItems && index.status === 'ready' && (
+        aside={showingItems && index.isSuccess && (
           // Os efeitos da lista vêm do pacote em inglês (public/data/item-effects.json) ou da tradução feita por IA.
           <p className="flex items-center justify-end gap-1.5 text-xs text-umber">
             Efeitos:
@@ -289,10 +278,10 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
           onSelectPokemon={onSelectPokemon}
           onClearFilters={() => setMoveType('')}
         />
-      ) : index.status === 'ready' ? (
+      ) : index.isSuccess ? (
         <ItemGrid items={items} onSelect={selectItem} grouped={itemSort === 'group'} onClearFilters={clearFilters} />
-      ) : index.status === 'error' ? (
-        <LoadError onRetry={index.retry} />
+      ) : index.isError ? (
+        <LoadError onRetry={() => index.refetch()} />
       ) : (
         <BrushLoader label="Carregando os itens..." className="py-16" />
       )}

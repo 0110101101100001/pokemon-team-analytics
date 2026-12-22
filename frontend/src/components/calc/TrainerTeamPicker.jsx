@@ -1,13 +1,17 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Search, TriangleAlert } from 'lucide-react';
 import BrushLoader from '../BrushLoader';
 import { MemberShortcut, SelectField, SourcePanel } from './SourcePanel';
+import { queryClient } from '../../services/queryClient';
 import { fetchTrainersWithTeams } from '../../services/trainers';
-import { loadBattleData, moveSummaryOf } from '../../utils/battleData';
+import { battleDataQuery, moveSummaryOf } from '../../utils/battleData';
 import { formatSlug } from '../../utils/filters';
 import { battleGroupsOf, battleKey, createNameMatcher, gameLabelsOf, hasTeamVariants, resolveTrainerPokemon, stageName, trainerMemberSet } from '../../utils/trainers';
 
 const RESULT_LIMIT = 6;
+const NO_TRAINERS = [];
+const trainersWithTeamsQuery = { queryKey: ['trainers-with-teams'], queryFn: () => fetchTrainersWithTeams(), retry: false };
 
 /** Busca de treinador pelo nome, com os resultados logo abaixo do campo. Enter escolhe o primeiro. */
 function TrainerSearch({ trainers, onPick }) {
@@ -97,19 +101,28 @@ function selectionForBattle(trainers, battleId) {
  * Os dados só são buscados ao abrir.
  */
 function TrainerTeamPicker({ pool, activeMember, initialBattleId = null, onPick }) {
-  const [state, setState] = useState({ status: 'idle', trainers: [], battleData: null });
+  // Com uma batalha pedida no endereço, o seletor já nasce aberto.
+  const [opened, setOpened] = useState(Boolean(initialBattleId));
+  const league = useQuery({ ...trainersWithTeamsQuery, enabled: opened }, queryClient);
+  const battleData = useQuery({ ...battleDataQuery, enabled: opened }, queryClient);
+  const queries = [league, battleData];
+  const ready = queries.every((query) => query.isSuccess);
+  const failed = queries.some((query) => query.isError);
+  const retry = () => queries.filter((query) => query.isError).forEach((query) => query.refetch());
+  const trainers = league.data ?? NO_TRAINERS;
   const [selection, setSelection] = useState({ slug: '', game: '', groupKey: '', battleId: '' });
 
   const entryByName = useMemo(() => new Map(pool.map((entry) => [entry.name, entry])), [pool]);
 
-  const membersOf = useCallback((chosen, battleData) => {
-    if (!chosen || !battleData) return [];
-    const summaryOf = (slug) => moveSummaryOf(battleData, slug);
+  const moveData = battleData.data;
+  const membersOf = useCallback((chosen) => {
+    if (!chosen || !moveData) return [];
+    const summaryOf = (slug) => moveSummaryOf(moveData, slug);
     return chosen.team
       .map((member) => ({ member, entry: resolveTrainerPokemon(entryByName, member.slug) }))
       .filter(({ entry }) => entry)
       .map(({ member, entry }) => ({ member, entry, set: trainerMemberSet(member, summaryOf) }));
-  }, [entryByName]);
+  }, [entryByName, moveData]);
   // O time inteiro vai junto, para os outros virarem reservas.
   const teamPick = (chosen, team, index) => ({
     key: `trainer:${chosen.id}`,
@@ -119,59 +132,45 @@ function TrainerTeamPicker({ pool, activeMember, initialBattleId = null, onPick 
 
   // Ao trocar de treinador, jogo, batalha ou variante, o primeiro Pokémon do time já entra em campo.
   // Trocar de jogo volta para a primeira batalha dele; trocar de batalha, para a primeira variante.
-  const apply = (next, trainers, battleData) => {
+  const apply = (next) => {
     setSelection(next);
     const { battle } = resolveSelection(trainers.find((candidate) => candidate.slug === next.slug), next);
-    if (!battle) return;
-    const team = membersOf(battle, battleData);
+    const team = membersOf(battle);
     if (team.length) onPick(team[0].entry, team[0].set, teamPick(battle, team, 0));
   };
-  const choose = (slug, game = '', groupKey = '', battleId = '') =>
-    apply({ slug, game, groupKey, battleId }, state.trainers, state.battleData);
+  const choose = (slug, game = '', groupKey = '', battleId = '') => apply({ slug, game, groupKey, battleId });
 
-  const load = () => {
-    if (state.status !== 'idle' && state.status !== 'error') return;
-    setState((current) => ({ ...current, status: 'loading' }));
-    Promise.all([fetchTrainersWithTeams(), loadBattleData()])
-      .then(([trainers, battleData]) => {
-        setState({ status: 'ready', trainers, battleData });
-        const preset = initialBattleId && selectionForBattle(trainers, initialBattleId);
-        if (preset) apply(preset, trainers, battleData);
-      })
-      .catch(() => setState({ status: 'error', trainers: [], battleData: null }));
-  };
-
-  // Com uma batalha pedida no endereço, o seletor já abre e carrega sozinho. Só na montagem: a seção lê o endereço
-  // uma vez (a batalha inicial fica guardada, e o load mais recente vem pela ref).
-  const [mountBattleId] = useState(initialBattleId);
-  const loadRef = useRef(load);
-  useEffect(() => { loadRef.current = load; });
+  // O time da batalha pedida no endereço entra em campo quando os dados chegam, uma vez só.
+  const presetBattle = useRef(initialBattleId);
   useEffect(() => {
-    if (mountBattleId) loadRef.current();
-  }, [mountBattleId]);
+    if (!ready || !presetBattle.current) return;
+    const preset = selectionForBattle(trainers, presetBattle.current);
+    presetBattle.current = null;
+    if (preset) apply(preset);
+  });
 
-  const trainer = state.trainers.find((candidate) => candidate.slug === selection.slug);
+  const trainer = trainers.find((candidate) => candidate.slug === selection.slug);
   const { games, game, groups, group, battle } = useMemo(() => resolveSelection(trainer, selection), [trainer, selection]);
 
-  const members = useMemo(() => membersOf(battle, state.battleData), [battle, state.battleData, membersOf]);
+  const members = useMemo(() => membersOf(battle), [battle, membersOf]);
 
   return (
-    <SourcePanel title="Time de um treinador" selected={trainer && battle ? [trainer.name, stageName(battle)?.toLowerCase()].filter(Boolean).join(' · ') : trainer?.name} defaultOpen={Boolean(initialBattleId)} onOpen={load}>
-      {state.status === 'loading' && (
+    <SourcePanel title="Time de um treinador" selected={trainer && battle ? [trainer.name, stageName(battle)?.toLowerCase()].filter(Boolean).join(' · ') : trainer?.name} defaultOpen={Boolean(initialBattleId)} onOpen={() => (opened ? retry() : setOpened(true))}>
+      {!ready && !failed && (
         <BrushLoader label="Carregando os treinadores..." className="items-start py-2" />
       )}
 
-      {state.status === 'error' && (
+      {failed && (
         <p role="alert" className="flex items-center gap-2 py-1 text-xs font-medium text-vermilion-deep">
           <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           Não foi possível carregar os treinadores.
-          <button type="button" onClick={load} className="cursor-pointer underline underline-offset-2">Tentar de novo</button>
+          <button type="button" onClick={retry} className="cursor-pointer underline underline-offset-2">Tentar de novo</button>
         </p>
       )}
 
-      {state.status === 'ready' && (
+      {ready && (
         <>
-          <TrainerSearch trainers={state.trainers} onPick={choose} />
+          <TrainerSearch trainers={trainers} onPick={choose} />
           {group && (
             <div className="flex flex-wrap items-end gap-2">
               {games.length > 1 && (

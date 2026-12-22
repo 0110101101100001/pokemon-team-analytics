@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Download, Loader2 } from 'lucide-react';
 import SectionHeading from '../components/layout/SectionHeading';
 import BoardSprite from '../components/favorites/BoardSprite';
@@ -9,6 +10,7 @@ import { useAccountBoard } from '../components/favorites/useAccountBoard';
 import { renderBoardImage } from '../components/favorites/boardImage';
 import { useTypeNames } from '../i18n/typeLanguage';
 import { fetchVarieties, itemSpriteUrl } from '../services/api';
+import { queryClient } from '../services/queryClient';
 import { formatSlug } from '../utils/filters';
 import { itemName } from '../utils/itemNames';
 import { createLocalStore } from '../utils/localStore';
@@ -25,6 +27,7 @@ const store = createLocalStore({
   fallback: EMPTY_BOARD,
 });
 
+const NO_VARIETIES = [];
 const ROWS = [...BOARD_GENERATIONS, ALL_ROW];
 const FOCUS = 'focus:outline-none focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt';
 
@@ -201,7 +204,7 @@ function pickerFor(target, board, pool, typeLabel) {
 export default function FavoritesBoardSection({ pokemonList, userId = null }) {
   const board = store.useValue();
   const { typeLabel } = useTypeNames();
-  const [varieties, setVarieties] = useState([]);
+  const { data: varieties = NO_VARIETIES } = useQuery({ queryKey: ['varieties'], queryFn: () => fetchVarieties() }, queryClient);
   const [target, setTarget] = useState(null);
   const [exporting, setExporting] = useState(false);
   // { message, board }: o quadro que o "Desfazer" devolve (o de antes do Limpar, ou o do navegador que a conta trocou).
@@ -209,12 +212,6 @@ export default function FavoritesBoardSection({ pokemonList, userId = null }) {
   const account = useAccountBoard(store, userId);
   const [error, setError] = useState('');
   const [showDev, setShowDev] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    fetchVarieties().then((list) => active && setVarieties(list)).catch(() => {});
-    return () => { active = false; };
-  }, []);
 
   const pool = useMemo(() => boardPool(pokemonList, varieties), [pokemonList, varieties]);
   const entryByName = useMemo(() => new Map(pool.map((entry) => [entry.name, entry])), [pool]);

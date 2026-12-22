@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { formatHash, navigateHash, parseHash } from '../navigation/hashRoute';
 import {
   normalizeViewState, paramsWithViewState, readStoredViewState, sortNeedsStats, viewStateFromParams, writeStoredViewState,
 } from '../utils/pokedexView';
-import { fetchStaticJson } from '../services/staticData';
+import { queryClient } from '../services/queryClient';
 import { browserStorage } from '../utils/browserStorage';
-
+import { staticJsonQuery } from './sharedQueries';
 
 /**
  * Ordenação e modo (Grade/Lista) da Pokédex. Valem para todas as coleções (Todos, Favoritos, Histórico) e ficam:
@@ -74,16 +75,8 @@ export function usePokedexView(route, active) {
  * com gzip) e só quando alguém precisa: ordenação por atributo ou a visualização em Lista. null até chegar.
  */
 export function useBaseStats(needed) {
-  const [stats, setStats] = useState(null);
-  useEffect(() => {
-    if (!needed || stats) return undefined;
-    let active = true;
-    fetchStaticJson('base-stats.json')
-      .then((data) => active && data && setStats(data))
-      .catch((error) => console.warn('Atributos base indisponíveis:', error));
-    return () => { active = false; };
-  }, [needed, stats]);
-  return stats;
+  const { data = null } = useQuery({ ...staticJsonQuery('base-stats.json'), enabled: needed }, queryClient);
+  return data;
 }
 
 export const viewNeedsStats = ({ sort, view }) => sortNeedsStats(sort) || view === 'list';

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Calculator, Loader2, TriangleAlert } from 'lucide-react';
 import MoveAbilityModal from '../MoveAbilityModal';
 import TrainerSprite from './TrainerSprite';
@@ -6,6 +7,7 @@ import GymBadge from './GymBadge';
 import BattlePicker from './BattlePicker';
 import TrainerTeam from './TrainerTeam';
 import { SpecialtyStamp, trainerBlobStyle } from './TrainerCard';
+import { queryClient } from '../../services/queryClient';
 import { fetchTrainerTeams } from '../../services/trainers';
 import RecordModal, { RecordCloseButton, RecordNav, RecordNavFooter } from '../layout/RecordModal';
 import { calculatorTrainerHref } from '../../navigation/sections';
@@ -81,28 +83,17 @@ function ChoiceGroup({ title, label, scroll = false, children }) {
 /** Times das batalhas do treinador, buscados ao abrir o modal (a lista da Liga vem sem eles). */
 function useBattleTeams(battles) {
   const missing = useMemo(() => battles.filter((battle) => !battle.team).map((battle) => battle.id), [battles]);
-  const [state, setState] = useState({ status: 'loading', teams: null });
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    if (missing.length === 0) return undefined;
-    let active = true;
-    setState({ status: 'loading', teams: null });
-    fetchTrainerTeams(missing)
-      .then((teams) => active && setState({ status: 'ready', teams }))
-      .catch(() => active && setState({ status: 'error', teams: null }));
-    return () => { active = false; };
-  }, [missing, attempt]);
-
-  return {
-    status: missing.length === 0 ? 'ready' : state.status,
-    teamOf: (battle) => battle.team ?? state.teams?.get(battle.id) ?? null,
-    retry: () => setAttempt((count) => count + 1),
-  };
+  const { data, isError, refetch } = useQuery({
+    queryKey: ['trainer-teams', missing],
+    queryFn: () => fetchTrainerTeams(missing),
+    enabled: missing.length > 0,
+    retry: false,
+  }, queryClient);
+  return { teamOf: (battle) => battle.team ?? data?.get(battle.id) ?? null, failed: isError, retry: () => refetch() };
 }
 
-function TeamStatus({ status, onRetry }) {
-  if (status === 'error') {
+function TeamStatus({ failed, onRetry }) {
+  if (failed) {
     return (
       <p role="alert" className="flex items-center gap-2 py-2 font-reading text-sm text-vermilion-deep">
         <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -225,7 +216,7 @@ function TrainerSheet({ trainer, initialBattleId, entryByName, onSelectPokemon, 
           </div>
           {team
             ? <TrainerTeam team={team} resolve={resolve} onSelectPokemon={onSelectPokemon} onSelectMove={onSelectMove} />
-            : <TeamStatus status={teams.status} onRetry={teams.retry} />}
+            : <TeamStatus failed={teams.failed} onRetry={teams.retry} />}
         </section>
       </div>
 

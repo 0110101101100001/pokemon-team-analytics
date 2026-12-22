@@ -6,22 +6,14 @@ const EXTRA_GROUPS = {
   'sword-shield': ['the-isle-of-armor', 'the-crown-tundra'],
 };
 
-const requests = new Map();
-
 /**
  * Os locais do jogo (id de data/games.js), como [{ slug, name, ids }], na ordem dos nomes. [] quando a PokéAPI não
  * tem encontros do jogo (Scarlet/Violet, Legends, BDSP).
  */
-export function fetchGameLocations(gameId) {
-  let pending = requests.get(gameId);
-  if (!pending) {
-    const groups = [gameId, ...(EXTRA_GROUPS[gameId] ?? [])];
-    pending = Promise.all(groups.map((group) => fetchStaticJson(`game-locations/${group}.json`).then((data) => data ?? [])))
-      .then((files) => mergeLocations(files.flat()));
-    pending.catch(() => requests.delete(gameId));
-    requests.set(gameId, pending);
-  }
-  return pending;
+export async function fetchGameLocations(gameId) {
+  const groups = [gameId, ...(EXTRA_GROUPS[gameId] ?? [])];
+  const files = await Promise.all(groups.map((group) => fetchStaticJson(`game-locations/${group}.json`)));
+  return mergeLocations(files.flatMap((rows) => rows ?? []));
 }
 
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });

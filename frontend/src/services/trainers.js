@@ -24,32 +24,13 @@ async function selectRows(columns, filter = (query) => query) {
   return data;
 }
 
-const trainerListeners = new Set();
-let trainersRequest = null;
-
-/** Avisa `listener(trainers)` quando a lista do banco chegar diferente da guardada. Devolve o cancelamento. */
-export function subscribeTrainers(listener) {
-  trainerListeners.add(listener);
-  return () => trainerListeners.delete(listener);
-}
-
 /**
- * Todos os treinadores, agrupados, sem os times (team_json é quase metade do peso da tabela). Vem do IndexedDB na
- * hora, quando houver, e é revalidada no Supabase a cada visita; quem precisa da versão nova assina subscribeTrainers.
+ * Todos os treinadores, agrupados, sem os times (team_json é quase metade do peso da tabela). Vêm do IndexedDB na
+ * hora, quando houver, e são conferidos no Supabase: se o banco mandar outra lista, `onUpdate` a recebe.
  */
-export function fetchTrainers() {
-  trainersRequest ??= staleWhileRevalidate(LIST_CACHE_KEY, () => selectRows(LIST_COLUMNS), (rows) => {
-    const trainers = groupTrainers(rows);
-    trainersRequest = Promise.resolve(trainers);
-    trainerListeners.forEach((listener) => listener(trainers));
-  })
-    .then(groupTrainers)
-    .catch((error) => {
-      trainersRequest = null;
-      throw error;
-    });
-  return trainersRequest;
-}
+export const fetchTrainers = (onUpdate) =>
+  staleWhileRevalidate(LIST_CACHE_KEY, () => selectRows(LIST_COLUMNS), (rows) => onUpdate(groupTrainers(rows)))
+    .then(groupTrainers);
 
 /** Os mesmos treinadores com os times de todas as batalhas, para o seletor da Calculadora. */
 export const fetchTrainersWithTeams = memoize(() => selectRows(FULL_COLUMNS).then(groupTrainers));

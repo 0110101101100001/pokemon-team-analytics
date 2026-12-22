@@ -1,4 +1,5 @@
-import { memo, useEffect, useId, useState } from 'react';
+import { memo, useId, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ChoiceGroup, PanelSection, SaveStatus, Toggle } from './settingsUi';
 import {
   COMPARE_VIEWS, DAMAGE_DISPLAYS, FORMATS, GRID_SPRITE_STYLES, LEVELS, SHEET_TABS, SPREADS, SPRITE_STYLES, UNIT_SYSTEMS,
@@ -12,7 +13,8 @@ import { SORTS, VIEWS } from '../../utils/pokedexView';
 import { SINGLES_TIERS } from '../../utils/tiers';
 import { usePreferenceSaver, usePreferences } from '../../preferences/usePreferences';
 import { SECTIONS } from '../../navigation/sections';
-import { fetchTrainers, subscribeTrainers } from '../../services/trainers';
+import { trainersQuery } from '../../hooks/trainersQueries';
+import { queryClient } from '../../services/queryClient';
 import { gamesOf } from '../../utils/trainers';
 import { setEffectTranslationDefault, useEffectTranslationDefault } from '../../hooks/useEffectTranslation';
 import { HEIGHT_MODES, setHeightMode, useHeightMode } from '../../hooks/useHeightMode';
@@ -49,21 +51,10 @@ function SelectField({ label, note, value, onChange, children }) {
   );
 }
 
-// Jogos da Liga, da mesma lista que o filtro da seção usa (guardada no navegador e conferida com o banco).
+// Jogos da Liga, da mesma lista que o filtro da seção usa; null enquanto ela carrega.
 function useLeagueGames() {
-  const [games, setGames] = useState(null);
-  useEffect(() => {
-    let active = true;
-    fetchTrainers()
-      .then((trainers) => active && setGames(gamesOf(trainers)))
-      .catch(() => active && setGames([]));
-    const unsubscribe = subscribeTrainers((trainers) => setGames(gamesOf(trainers)));
-    return () => {
-      active = false;
-      unsubscribe();
-    };
-  }, []);
-  return games;
+  const { data: trainers, isPending } = useQuery(trainersQuery, queryClient);
+  return useMemo(() => (isPending ? null : gamesOf(trainers ?? [])), [isPending, trainers]);
 }
 
 /** Preferências de uso: valem na hora e ficam na conta (user_settings). */

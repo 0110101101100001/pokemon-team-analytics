@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { CircleHelp, Dices, Loader2, RotateCcw } from 'lucide-react';
 import SectionHeading from '../components/layout/SectionHeading';
 import RouletteWheel from '../components/roulette/RouletteWheel';
@@ -10,7 +11,8 @@ import { TYPE_NAMES } from '../data/typeChart';
 import { gameById } from '../data/games';
 import { buildRegionalEntries, useRegionalDex } from '../hooks/useRegionalDex';
 import { useTypeNames } from '../i18n/typeLanguage';
-import { fetchGameLocations } from '../services/gameLocations';
+import { gameLocationsQuery } from '../hooks/sharedQueries';
+import { queryClient } from '../services/queryClient';
 import { thumbnailSpriteUrl } from '../services/api';
 import { ROULETTE_IDLE_MESSAGE, useBirthdayTheme } from '../theme/birthday';
 import { formatSlug } from '../utils/filters';
@@ -28,21 +30,16 @@ const TYPE_ORDER = new Map(TYPE_NAMES.map((type, index) => [type, index]));
 const INITIAL_FILTERS = { gameId: '', dexSlug: '', location: null, generation: '', type: '', rarity: '', fossil: false, includeForms: false };
 
 
+const NO_IDS = [];
+
 const typeColors = (type) => ({ color: `var(--type-${type})`, textColor: `var(--type-${type}-text)` });
 
 /** Os ids da PokéAPI do local escolhido ("<jogo>|<local>"): null enquanto carrega, [] se ele não existe mais. */
 function useLocationIds(value) {
-  const [state, setState] = useState({ value: null, ids: null });
-  useEffect(() => {
-    if (!value) return undefined;
-    let active = true;
-    const [gameId, slug] = value.split('|');
-    fetchGameLocations(gameId)
-      .then((locations) => active && setState({ value, ids: locations.find((location) => location.slug === slug)?.ids ?? [] }))
-      .catch(() => active && setState({ value, ids: [] }));
-    return () => { active = false; };
-  }, [value]);
-  return value && state.value === value ? state.ids : null;
+  const [gameId, slug] = value?.split('|') ?? [];
+  const { data: locations, isPending } = useQuery(gameLocationsQuery(gameId), queryClient);
+  if (isPending) return null;
+  return locations?.find((location) => location.slug === slug)?.ids ?? NO_IDS;
 }
 
 function ModeSwitch({ mode, onChange, disabled }) {
@@ -214,7 +211,7 @@ export default function RouletteSection({ pokemonList, onSelectPokemon, onShowPo
       keepRegion = game.region;
     }
     return { status: 'ready', list: withChosen(filterPool(base, { ...filters, keepRegion }), chosen) };
-  }, [onlyChosen, chosen, pokemonList, usesLocation, locationIds, game, regional, filters]);
+  }, [onlyChosen, chosen, pokemonList, usesLocation, locationIds, game, regional.status, regional.numbers, filters]);
 
   const allItems = useMemo(() => {
     if (mode === 'types') {

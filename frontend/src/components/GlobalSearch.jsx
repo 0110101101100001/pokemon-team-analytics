@@ -1,7 +1,9 @@
 import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useQueries } from '@tanstack/react-query';
 import { Backpack, BookOpen, Disc3, Fingerprint, Medal, Search, X } from 'lucide-react';
-import { fetchItemIndex } from '../services/api';
-import { fetchTrainers } from '../services/trainers';
+import { itemIndexQuery } from '../hooks/sharedQueries';
+import { trainersQuery } from '../hooks/trainersQueries';
+import { queryClient } from '../services/queryClient';
 import { SEARCH_PARAM, SECTIONS, sectionHref, trainerHref } from '../navigation/sections';
 import { formatHash, navigateHash } from '../navigation/hashRoute';
 import { formatSlug } from '../utils/filters';
@@ -36,27 +38,23 @@ function megaResult({ name, base }) {
 }
 const gmaxResult = ({ name, base }) => result(name, `${formatSlug(base)} Gigantamax`, `gigantamax ${base}`, `${base} gmax`);
 
-// Listas que só descem ao abrir a busca, uma vez por visita: os mesmos índices que as seções de Golpes e
-// Habilidades mostram (um golpe Z ou Max da PokéAPI não estaria na tabela de golpes).
-const slugsOf = (module) => (module.default ?? module).map(([slug]) => slug);
-let listsRequest = null;
-function loadLists() {
-  listsRequest ??= Promise.all([
-    import('../data/moves.json').then(slugsOf).catch(() => []),
-    import('../data/abilities.json').then(slugsOf).catch(() => []),
-    fetchItemIndex().then((items) => items.map((item) => item.name)).catch(() => []),
-    fetchTrainers().catch(() => []),
-    import('../data/megas.json').then((module) => module.default ?? module).catch(() => []),
-    import('../data/gmaxForms').then((module) => module.GMAX_FORMS).catch(() => []),
-  ]).then(([moves, abilities, items, trainers, megas, gmax]) => ({
-    moves: moves.map((name) => result(name, moveName(name))),
-    abilities: abilities.map((name) => result(name, formatSlug(name))),
-    items: items.map((name) => result(name, itemName(name))),
-    trainers: trainers.map((trainer) => result(trainer.slug, trainer.name)),
-    specialForms: [...megas.map(megaResult), ...gmax.map(gmaxResult)],
-  }));
-  return listsRequest;
-}
+// Listas que só descem ao abrir a busca: os mesmos índices que as seções de Golpes e Habilidades mostram (um golpe Z
+// ou Max da PokéAPI não estaria na tabela de golpes). A que falhar fica de fora até a próxima abertura.
+const searchList = (key, query, toResult) => ({ key, query: { ...query, select: (rows) => rows.map(toResult) } });
+const dataQuery = (name, load) => ({ queryKey: ['data', name], queryFn: load });
+const LISTS = [
+  searchList('moves', dataQuery('moves', () => import('../data/moves.json').then((module) => module.default)), ([slug]) => result(slug, moveName(slug))),
+  searchList('abilities', dataQuery('abilities', () => import('../data/abilities.json').then((module) => module.default)), ([slug]) => result(slug, formatSlug(slug))),
+  searchList('items', itemIndexQuery, ({ name }) => result(name, itemName(name))),
+  searchList('trainers', trainersQuery, ({ slug, name }) => result(slug, name)),
+  searchList('megas', dataQuery('megas', () => import('../data/megas.json').then((module) => module.default)), megaResult),
+  searchList('gmax', dataQuery('gmax', () => import('../data/gmaxForms').then((module) => module.GMAX_FORMS)), gmaxResult),
+];
+const LIST_QUERIES = LISTS.map(({ query }) => query);
+const combineLists = (results) => ({
+  lists: Object.fromEntries(LISTS.map(({ key }, index) => [key, results[index].data ?? []])),
+  loading: results.some(({ isPending }) => isPending),
+});
 
 /** Começa com o termo antes de conter; dentro de cada um, o nome mais curto. */
 function rank(list, term) {
@@ -81,17 +79,9 @@ function GlobalSearch({ pool, onSelectPokemon, onClose }) {
   const ids = useId();
   const inputRef = useRef(null);
   const [query, setQuery] = useState('');
-  const [lists, setLists] = useState(null);
+  const { lists, loading } = useQueries({ queries: LIST_QUERIES, combine: combineLists }, queryClient);
   const [active, setActive] = useState(0);
   const deferred = useDeferredValue(query);
-
-  useEffect(() => {
-    let alive = true;
-    loadLists().then((loaded) => alive && setLists(loaded));
-    return () => {
-      alive = false;
-    };
-  }, [onClose]);
 
   const pokemon = useMemo(
     () => pool.map((entry) => ({ ...result(entry.name, formatSlug(entry.name)), number: entry.isForm ? null : entry.id })),
@@ -103,9 +93,8 @@ function GlobalSearch({ pool, onSelectPokemon, onClose }) {
     const term = searchKey(deferred.trim());
     if (term.length < MIN_LENGTH) return [];
     const byNumber = /^\d+$/.test(term) ? pokemon.filter((entry) => entry.number === Number(term)) : [];
-    const { specialForms = [], ...otherLists } = lists ?? {};
-    const sources = { sections, pokemon: byNumber.length ? byNumber : [...pokemon, ...specialForms], ...otherLists };
-    return GROUPS.map((group) => ({ ...group, results: rank(sources[group.key] ?? [], term) }))
+    const sources = { ...lists, sections, pokemon: byNumber.length ? byNumber : [...pokemon, ...lists.megas, ...lists.gmax] };
+    return GROUPS.map((group) => ({ ...group, results: rank(sources[group.key], term) }))
       .filter((group) => group.results.length);
   }, [deferred, lists, pokemon, sections]);
   const flat = useMemo(() => groups.flatMap((group) => group.results.map((result) => ({ group, result }))), [groups]);
@@ -169,7 +158,7 @@ function GlobalSearch({ pool, onSelectPokemon, onClose }) {
         <div id={`${ids}-lista`} role="listbox" aria-label="Resultados" className="overflow-y-auto p-2">
           {!searching && <p className="px-2 py-6 text-center font-reading text-sm text-ink-soft">Digite ao menos {MIN_LENGTH} letras ou o número do Pokémon.</p>}
           {searching && !flat.length && (
-            <p className="px-2 py-6 text-center font-reading text-sm text-ink-soft">{lists ? 'Nada encontrado.' : 'Carregando as listas...'}</p>
+            <p className="px-2 py-6 text-center font-reading text-sm text-ink-soft">{loading ? 'Carregando as listas...' : 'Nada encontrado.'}</p>
           )}
           {groups.map((group) => (
             <div key={group.key} role="group" aria-label={group.label} className="mb-2">

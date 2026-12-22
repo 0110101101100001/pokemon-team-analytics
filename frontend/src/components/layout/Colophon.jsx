@@ -1,4 +1,6 @@
-import { memo, useEffect, useState } from 'react';
+import { memo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { queryClient } from '../../services/queryClient';
 import { fetchSmogonEdition } from '../../services/smogonMeta';
 import { thumbnailSpriteUrl } from '../../services/api';
 import { useSpriteSource } from '../../hooks/useSpriteSource';
@@ -24,15 +26,7 @@ function SmeargleSprite() {
  * Smogon), os créditos dos dados, versão e ano, e o "Sobre". Textos em copy/footer.js.
  */
 function Colophon({ onOpenAbout }) {
-  const [edition, setEdition] = useState(null);
-
-  useEffect(() => {
-    let active = true;
-    fetchSmogonEdition()
-      .then((month) => active && month && setEdition(editionLabel(month)))
-      .catch((error) => console.warn('Edição da Smogon indisponível:', error));
-    return () => { active = false; };
-  }, []);
+  const { data: edition } = useQuery({ queryKey: ['smogon-edition'], queryFn: () => fetchSmogonEdition(), retry: false }, queryClient);
 
   return (
     <footer className="page-container flex flex-col items-center gap-1.5 pb-24 pt-2 text-center font-reading text-sm text-ink-soft">
@@ -42,7 +36,7 @@ function Colophon({ onOpenAbout }) {
         {edition && (
           <>
             {' · '}
-            <span>{FOOTER.editionPrefix} {edition}</span>
+            <span>{FOOTER.editionPrefix} {editionLabel(edition)}</span>
           </>
         )}
       </p>

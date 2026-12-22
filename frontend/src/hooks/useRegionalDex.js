@@ -1,28 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { fetchRegionalDex } from '../services/api';
-
-const IDLE = { status: 'idle', numbers: null };
-const LOADING = { status: 'loading', numbers: null };
+import { queryClient } from '../services/queryClient';
 
 /**
  * Numeração de uma Pokédex regional: { status, numbers } com `numbers` = Map número nacional → número regional.
  * `slug` nulo desliga o hook (visão nacional).
  */
 export function useRegionalDex(slug) {
-  const [state, setState] = useState({ slug: null, ...IDLE });
-
-  useEffect(() => {
-    if (!slug) return undefined;
-    let active = true;
-    fetchRegionalDex(slug)
-      .then((numbers) => active && setState({ slug, status: 'ready', numbers }))
-      .catch(() => active && setState({ slug, status: 'error', numbers: null }));
-    return () => { active = false; };
-  }, [slug]);
-
-  if (!slug) return IDLE;
-  // Enquanto a requisição da dex nova não chega, o estado guardado ainda é o da anterior.
-  return state.slug === slug ? state : LOADING;
+  const { data: numbers = null, isError } = useQuery(
+    { queryKey: ['regional-dex', slug], queryFn: () => fetchRegionalDex(slug), enabled: Boolean(slug) },
+    queryClient,
+  );
+  if (!slug) return { status: 'idle', numbers };
+  return { status: numbers ? 'ready' : isError ? 'error' : 'loading', numbers };
 }
 
 /**

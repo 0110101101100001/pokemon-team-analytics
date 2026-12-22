@@ -1,23 +1,43 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { fetchPokemonIdsLearningMove, fetchPokemonIdsWithAbility } from '../services/api';
 import { DEFAULT_GAME_ID, gameById } from '../data/games';
 import { FIXED_FILTERS, LOCATION_FILTER, createFiltersMatcher, filterKey, filterPokedex, withFilter } from '../utils/filters';
-import { fetchGameLocations, locationPokemonIds } from '../services/gameLocations';
-import { createSearch, createSearchIndex, loadFuzzySearch, suggestName } from '../utils/search';
+import { locationPokemonIds } from '../services/gameLocations';
+import { queryClient } from '../services/queryClient';
+import { createSearch, createSearchIndex, suggestName } from '../utils/search';
 import { usePreferences } from '../preferences/usePreferences';
+import { fuzzySearchQuery, gameLocationsQuery } from './sharedQueries';
 
-// Filtros resolvidos sob demanda: cada um devolve o Set de ids de Pokémon que o cumprem.
+// Filtros resolvidos sob demanda: a consulta de cada um devolve o Set de ids de Pokémon que o cumprem.
 // Recebem o valor do filtro e as entradas da grade.
 const REMOTE_FILTERS = {
-  ability: fetchPokemonIdsWithAbility,
-  move: fetchPokemonIdsLearningMove,
+  ability: (ability) => ({ queryKey: ['ability-ids', ability], queryFn: () => fetchPokemonIdsWithAbility(ability) }),
+  move: (move) => ({ queryKey: ['move-ids', move], queryFn: () => fetchPokemonIdsLearningMove(move) }),
   // Local da Pokédex regional ("<jogo>|<local>"): os Pokémon que aparecem selvagens nele.
   [LOCATION_FILTER]: (value, entries) => {
     const [gameId, slug] = value.split('|');
-    return fetchGameLocations(gameId).then((locations) => locationPokemonIds(locations.find((l) => l.slug === slug), entries));
+    return {
+      ...gameLocationsQuery(gameId),
+      select: (locations) => locationPokemonIds(locations.find((location) => location.slug === slug), entries),
+    };
   },
 };
 const ADVANCED_TYPES = new Set(['ability', 'move', 'eggGroup', ...Object.keys(FIXED_FILTERS)]);
+
+/** { [filterKey]: Set de ids | 'loading' | 'error' } dos filtros ativos que dependem de uma consulta. */
+function useRemoteFilterSets(activeFilters, pokemonList) {
+  const remote = useMemo(
+    () => activeFilters
+      .filter(({ type }) => REMOTE_FILTERS[type])
+      .map((filter) => ({ key: filterKey(filter), query: REMOTE_FILTERS[filter.type](filter.value, pokemonList) })),
+    [activeFilters, pokemonList],
+  );
+  const combine = useCallback((results) => Object.fromEntries(
+    results.map(({ data, isError }, index) => [remote[index].key, data ?? (isError ? 'error' : 'loading')]),
+  ), [remote]);
+  return useQueries({ queries: remote.map(({ query }) => query), combine }, queryClient);
+}
 
 /**
  * Estado dos filtros da Pokédex: busca, filtros ativos, coleção e o recorte nacional/regional.
@@ -27,8 +47,7 @@ export function usePokedexFilters(pokemonList) {
   // Vem do FiltersBar já com debounce: digitar não re-renderiza a seção a cada tecla.
   const [searchTerm, setSearchTerm] = useState('');
   const [activeFilters, setActiveFilters] = useState([]);
-  // filterKey → Set de ids (resolvido) | "loading" | "error"
-  const [remoteFilterSets, setRemoteFilterSets] = useState({});
+  const remoteFilterSets = useRemoteFilterSets(activeFilters, pokemonList);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   // "all" | "favorites" | "history" | "megas" (esta última, ligada nos filtros avançados, mostra a grade das Megas)
   const [collection, setCollection] = useState('all');
@@ -39,20 +58,7 @@ export function usePokedexFilters(pokemonList) {
   const [gameId, setGameId] = useState(DEFAULT_GAME_ID);
   const [dexSlug, setDexSlug] = useState(null);
 
-  const pokemonListRef = useRef(pokemonList);
-  pokemonListRef.current = pokemonList;
-
-  const addFilter = useCallback((filter) => {
-    const key = filterKey(filter);
-    setActiveFilters((prev) => withFilter(prev, filter));
-
-    const resolve = REMOTE_FILTERS[filter.type];
-    if (!resolve) return;
-    setRemoteFilterSets((prev) => (prev[key] instanceof Set ? prev : { ...prev, [key]: 'loading' }));
-    resolve(filter.value, pokemonListRef.current)
-      .then((ids) => setRemoteFilterSets((prev) => ({ ...prev, [key]: ids })))
-      .catch(() => setRemoteFilterSets((prev) => ({ ...prev, [key]: 'error' })));
-  }, []);
+  const addFilter = useCallback((filter) => setActiveFilters((prev) => withFilter(prev, filter)), []);
 
   const removeFilter = useCallback((key) => {
     setActiveFilters((prev) => prev.filter((f) => filterKey(f) !== key));
@@ -76,14 +82,7 @@ export function usePokedexFilters(pokemonList) {
   }, [scope, gameId]);
 
   // O fuzzy chega com a primeira busca; a busca em curso é refeita quando ele fica disponível.
-  const [fuzzyReady, setFuzzyReady] = useState(false);
-  const hasSearch = searchTerm.trim() !== '';
-  useEffect(() => {
-    if (!hasSearch || fuzzyReady) return undefined;
-    let active = true;
-    loadFuzzySearch().then((ready) => active && ready && setFuzzyReady(true));
-    return () => { active = false; };
-  }, [hasSearch, fuzzyReady]);
+  const { data: fuzzyReady } = useQuery({ ...fuzzySearchQuery, enabled: searchTerm.trim() !== '' }, queryClient);
 
   // Montado uma vez por lista, não a cada tecla.
   const searchIndex = useMemo(() => createSearchIndex(pokemonList), [pokemonList]);

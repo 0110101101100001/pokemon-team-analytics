@@ -1,13 +1,15 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Package } from 'lucide-react';
 import ShowMoreButton from '../ShowMoreButton';
 import { useIncrementalList } from '../../hooks/useIncrementalList';
 import { itemSpriteUrl } from '../../services/api';
-import { fetchStaticJson } from '../../services/staticData';
+import { queryClient } from '../../services/queryClient';
 import { categoryLabel } from '../../data/itemCategories';
 import { itemName } from '../../utils/itemNames';
 import { tidyEffectText } from '../../utils/effectText';
 import EmptyState from '../EmptyState';
+import { staticJsonQuery } from '../../hooks/sharedQueries';
 import { useEffectTranslation } from '../../hooks/useEffectTranslation';
 
 const BATCH_SIZE = 60;
@@ -28,23 +30,6 @@ function ItemSprite({ name, size }) {
       className="object-contain [image-rendering:pixelated]"
     />
   );
-}
-
-/**
- * Efeito de cada item ({ nome: texto }, public/data/item-effects.json, ~40 KB com gzip), baixado uma vez.
- * null até chegar (ou se falhar: a lista segue sem o efeito).
- */
-function useItemEffects() {
-  const [effects, setEffects] = useState(null);
-  useEffect(() => {
-    if (effects) return undefined;
-    let active = true;
-    fetchStaticJson('item-effects.json')
-      .then((data) => active && data && setEffects(data))
-      .catch((error) => console.warn('Efeitos dos itens indisponíveis:', error));
-    return () => { active = false; };
-  }, [effects]);
-  return effects;
 }
 
 /**
@@ -97,7 +82,8 @@ function withTitles(items, renderItem, grouped) {
  */
 function ItemGrid({ items, onSelect, grouped = false, onClearFilters }) {
   const batch = useIncrementalList(items, BATCH_SIZE);
-  const effects = useItemEffects();
+  // { nome: texto } (~40 KB com gzip); até chegar, ou se falhar, a lista segue sem o efeito.
+  const { data: effects } = useQuery(staticJsonQuery('item-effects.json'), queryClient);
   // Com a tradução ligada, o efeito traduzido por IA entra no lugar do inglês (os itens fora de batalha não têm).
   const { translate } = useEffectTranslation('item');
   const renderRow = (item) => {

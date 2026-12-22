@@ -161,10 +161,10 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
   1. [x] Champions: `useChampionsFormats`, `useChampionsRoster`, `useChampionsPokemon`, `ChampionsRankLine`, `ChampionsSpeedTable`, `SpeedTab`, `ChampionsSection`.
   2. [x] Conta: `useSavedTeams`, `useSavedBuilds`, `useProfilePokemon`, `TeamManagerModal`, `SavedTeamsPanel`, `MyBuilds`.
   3. [x] Ficha: `PokemonDrawer`, `PokemonBuilds`, `PokemonEncounters`, `EvolutionTree`, `SpeedTierTable`, `MoveLearners`, `EggParents`, `MoveTable`, `MoveEffectRow`, `useGenderless`.
-  4. [ ] Resto: `GlobalSearch`, `LocationFilter`, `PreferencesPanel`, `ItemGrid`, `ItemsSection`, `Colophon`, `ProfilePanel`, `TrainerModal`, `TrainersSection`, `TrainerTeamPicker`, `usePokedexFilters`, `usePokedexView`, `useRegionalDex`, `FavoritesBoardSection`, `RouletteSection`.
+  4. [x] Resto: `GlobalSearch`, `LocationFilter`, `PreferencesPanel`, `ItemGrid`, `ItemsSection`, `Colophon`, `ProfilePanel`, `TrainerModal`, `TrainersSection`, `TrainerTeamPicker`, `usePokedexFilters`, `usePokedexView`, `useRegionalDex`, `FavoritesBoardSection`, `RouletteSection`.
 - Ficam como estão, porque sincronizam ou guardam estado global: `App`, `useAccountBoard`, `useUserCollections`, `useSketchData`, `useEffectTranslation`, `useHeightMode`.
 
-- [ ] Aceite: nenhuma tela dos lotes busca dado com useEffect. Sem internet, a ficha já visitada continua abrindo.
+- [x] Aceite: nenhuma tela dos lotes busca dado com useEffect. Sem internet, a ficha já visitada continua abrindo.
 
 ## Fase 7. Visual
 

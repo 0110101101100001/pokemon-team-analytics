@@ -1,10 +1,12 @@
 import { memo, useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Check, Loader2, LogOut, Pencil, TriangleAlert } from 'lucide-react';
 import * as RadioGroup from '@radix-ui/react-radio-group';
 import ProfilePickerModal from './ProfilePickerModal';
 import ProfilePhoto from './ProfilePhoto';
 import PokemonTypeBadge from '../PokemonTypeBadge';
-import { fetchPokemonDetail } from '../../services/api';
+import { pokemonDetailQuery } from '../../hooks/sharedQueries';
+import { queryClient } from '../../services/queryClient';
 import { formatSlug } from '../../utils/filters';
 import { PROFILE_ICON_STYLES } from '../../utils/profilePokemon';
 import { SaveStatus } from '../account/settingsUi';
@@ -46,18 +48,10 @@ function IconStylePicker({ value, onChange }) {
 
 /** Nome e tipos do escolhido, pela PokéAPI (com cache); até chegar, ou se ela falhar, valem os do índice local. */
 function useProfileDetail(id, entry) {
-  const [detail, setDetail] = useState(null);
-
-  useEffect(() => {
-    if (id == null) return undefined;
-    let active = true;
-    fetchPokemonDetail(id)
-      .then((data) => active && setDetail({ id, name: data.species.name, types: data.types.map(({ type }) => type.name) }))
-      .catch((error) => console.warn('Dados do perfil indisponíveis:', error));
-    return () => { active = false; };
-  }, [id]);
-
-  return detail?.id === id ? detail : { name: entry?.species ?? '', types: entry?.types ?? [] };
+  const { data } = useQuery(pokemonDetailQuery(id), queryClient);
+  return data
+    ? { name: data.species.name, types: data.types.map(({ type }) => type.name) }
+    : { name: entry?.species ?? '', types: entry?.types ?? [] };
 }
 
 // Rótulo e controle únicos da coluna da conta: mesmo rótulo em todos os campos e controles de 44px (a altura mínima

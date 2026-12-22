@@ -1,30 +1,20 @@
 import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import * as Popover from '@radix-ui/react-popover';
 import { MapPin, X } from 'lucide-react';
-import { fetchGameLocations } from '../services/gameLocations';
+import { fuzzySearchQuery, gameLocationsQuery } from '../hooks/sharedQueries';
+import { queryClient } from '../services/queryClient';
 import { LOCATION_FILTER, filterKey, locationFilter } from '../utils/filters';
-import { createSearch, createSearchIndex, loadFuzzySearch } from '../utils/search';
+import { createSearch, createSearchIndex } from '../utils/search';
 
 const MAX_SUGGESTIONS = 50;
+const NO_LOCATIONS = [];
 // Os nomes dos locais vêm em inglês da PokéAPI: "rota 1" e "caverna" também acham "Route 1" e "Cave".
 const PORTUGUESE_WORDS = [[/\brota\b/gi, 'route'], [/\bcaverna\b/gi, 'cave'], [/\bcidade\b/gi, 'city'], [/\bfloresta\b/gi, 'forest']];
 // Só o número ("11") é a rota: a busca da Pokédex leria como número da dex.
 const toEnglish = (text) => (/^\d+$/.test(text)
   ? `route ${text}`
   : PORTUGUESE_WORDS.reduce((result, [pattern, word]) => result.replace(pattern, word), text));
-
-/** Os locais do jogo (id de data/games.js); null enquanto carrega, [] sem dados na PokéAPI. */
-function useGameLocations(gameId) {
-  const [state, setState] = useState({ gameId: null, locations: null });
-  useEffect(() => {
-    let active = true;
-    fetchGameLocations(gameId)
-      .then((locations) => active && setState({ gameId, locations }))
-      .catch(() => active && setState({ gameId, locations: [] }));
-    return () => { active = false; };
-  }, [gameId]);
-  return state.gameId === gameId ? state.locations : null;
-}
 
 /**
  * Filtro "Local" da Pokédex regional: escreve-se o nome e a lista sugere os locais do jogo, com a mesma tolerância a
@@ -33,14 +23,16 @@ function useGameLocations(gameId) {
  */
 function LocationFilter({ game, activeFilters, onAddFilter, onRemoveFilter }) {
   const ids = useId();
-  const locations = useGameLocations(game.id);
+  const { data, isError } = useQuery(gameLocationsQuery(game.id), queryClient);
+  // null enquanto carrega; [] sem dados na PokéAPI.
+  const locations = data ?? (isError ? NO_LOCATIONS : null);
   const current = activeFilters.find((filter) => filter.type === LOCATION_FILTER);
   const currentLocation = locations?.find((location) => location.slug === current?.value.split('|')[1]) ?? null;
 
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const [fuzzyReady, setFuzzyReady] = useState(false);
+  const { data: fuzzyReady } = useQuery({ ...fuzzySearchQuery, enabled: open }, queryClient);
   const rootRef = useRef(null);
 
   // O campo mostra o local escolhido; trocando de local por fora (pílula, outro jogo), ele acompanha.
@@ -77,10 +69,6 @@ function LocationFilter({ game, activeFilters, onAddFilter, onRemoveFilter }) {
     setOpen(false);
   };
 
-  const onFocus = () => {
-    setOpen(true);
-    if (!fuzzyReady) loadFuzzySearch().then((ready) => ready && setFuzzyReady(true));
-  };
   const onKeyDown = (event) => {
     if (event.key === 'Escape') {
       setOpen(false);
@@ -125,7 +113,7 @@ function LocationFilter({ game, activeFilters, onAddFilter, onRemoveFilter }) {
           setText(event.target.value);
           setOpen(true);
         }}
-        onFocus={onFocus}
+        onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
         disabled={!locations || empty}
         placeholder={!locations ? 'Carregando os locais...' : empty ? 'Sem locais na PokéAPI' : 'Local (ex.: Route 1)'}

@@ -23,20 +23,11 @@ export function normalizeSearchText(text) {
 
 // O fuse.js fica fora do pacote inicial: é baixado na primeira busca. Até chegar, valem só igual/começa/contém.
 let Fuse = null;
-let fuzzyRequest = null;
 
-/** Carrega o fuse.js uma vez; resolve com true quando o fuzzy fica disponível. */
-export function loadFuzzySearch() {
-  fuzzyRequest ??= import('fuse.js')
-    .then((module) => {
-      Fuse = module.default;
-      return true;
-    })
-    .catch(() => {
-      fuzzyRequest = null;
-      return false;
-    });
-  return fuzzyRequest;
+/** Carrega o fuse.js; resolve com true quando o fuzzy fica disponível. */
+export async function loadFuzzySearch() {
+  Fuse = (await import('fuse.js')).default;
+  return true;
 }
 
 /**

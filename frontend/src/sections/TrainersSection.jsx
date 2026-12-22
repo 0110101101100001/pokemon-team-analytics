@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import LoadError from '../components/LoadError';
 import { ActiveFilters } from '../components/FiltersBar';
 import GenerationNav, { jumpBarHeight, listenForInterrupt, scrollToElement } from '../components/GenerationNav';
@@ -10,7 +11,8 @@ import HeaderToolbar from '../components/layout/HeaderToolbar';
 import MobileFilters from '../components/layout/MobileFilters';
 import SectionHeading, { ResultCount } from '../components/layout/SectionHeading';
 import { TYPE_NAMES } from '../services/api';
-import { fetchTrainers, subscribeTrainers } from '../services/trainers';
+import { trainersQuery } from '../hooks/trainersQueries';
+import { queryClient } from '../services/queryClient';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { getHeaderHeight } from '../components/layout/headerHeight';
 import { useHashOverlay, useHashRoute } from '../hooks/useHashPath';
@@ -106,22 +108,10 @@ function useCurrentRegion(keys, refs) {
   return [Math.min(current, Math.max(0, keys.length - 1)), lock];
 }
 
-function useTrainers() {
-  const [state, setState] = useState({ status: 'loading', trainers: [] });
-  const load = useCallback(() => {
-    setState({ status: 'loading', trainers: [] });
-    fetchTrainers()
-      .then((trainers) => setState({ status: 'ready', trainers }))
-      .catch(() => setState({ status: 'error', trainers: [] }));
-  }, []);
-  useEffect(load, [load]);
-  // A lista guardada aparece primeiro; se o banco mandar outra, ela substitui a da tela.
-  useEffect(() => subscribeTrainers((trainers) => setState({ status: 'ready', trainers })), []);
-  return { ...state, retry: load };
-}
+const NO_TRAINERS = [];
 
 export default function TrainersSection({ entryByName, onSelectPokemon }) {
-  const { status, trainers, retry } = useTrainers();
+  const { data: trainers = NO_TRAINERS, isPending, isSuccess, isError, refetch } = useQuery(trainersQuery, queryClient);
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebouncedValue(query, query ? SEARCH_DEBOUNCE_MS : 0);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -295,7 +285,7 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
 
       <SectionHeading
         title={HEADING_TITLE}
-        subtitle={status === 'ready' ? (
+        subtitle={isSuccess ? (
           <>
             Líderes, Elite 4 e campeões · <ResultCount count={count} singular="treinador" plural="treinadores" query={debouncedQuery} />
           </>
@@ -318,7 +308,7 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
       )}
 
       {/* Esqueleto no formato da primeira região: a grade de verdade entra no mesmo lugar, sem empurrar nada. */}
-      {status === 'loading' && (
+      {isPending && (
         <div role="status" aria-label="Carregando os treinadores...">
           <div aria-hidden="true" className="mb-4 border-b border-ink/15 pb-2">
             <span className="block h-6 w-56 animate-pulse rounded-sm bg-line/70 motion-reduce:animate-none sm:h-7" />
@@ -329,11 +319,9 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
         </div>
       )}
 
-      {status === 'error' && (
-        <LoadError onRetry={retry} />
-      )}
+      {isError && <LoadError onRetry={() => refetch()} />}
 
-      {status === 'ready' && count === 0 && (
+      {isSuccess && count === 0 && (
         <EmptyState copy="league" action={{ onClick: () => setFilters(EMPTY_FILTERS) }} />
       )}
 
