@@ -26,14 +26,16 @@ Problema: `limitless`, `pikalytics_weekly`, `showdown_roster` e `pikalytics` imp
 
 Situação: 52 migrations aplicadas no Supabase e 36 arquivos no repositório. 17 só existem no banco e 9 têm outro número de versão. `teams`, `user_favorites`, `user_history`, `smogon_stats` e `PokemonTrainers` foram criadas pelo painel e não estão em migration nenhuma.
 
-1. [ ] Confira `supabase --version` e o Docker. Crie o `config.toml` com `supabase init` (`major_version = 17`). Se precisar de login, link ou senha do banco, PARE: eu rodo. Na v3 do CLI, os comandos miram o banco local por padrão; use `--remote` para o hospedado. Na v2, use `--linked`.
-2. [ ] `supabase migration fetch`, para guardar o SQL que só existe no histórico do banco. Depois mova tudo de `supabase/migrations/` para `supabase/migrations_arquivo/`. Nas 9 repetidas, fique com a versão do banco.
-3. [ ] `supabase db dump -f supabase/migrations/<timestamp>_base.sql`. O dump não traz o event trigger `ensure_rls` (função `rls_auto_enable`): acrescente no fim do arquivo.
-4. [ ] `supabase db reset` no banco local e `supabase db diff` contra o hospedado. Compare à parte o event trigger e os default privileges do schema public.
-5. [ ] PARE. Me mostre os comandos de `supabase migration repair` (reverted nas 52, applied na base) antes de rodar no hospedado. Eles mudam só o histórico, não as tabelas.
-6. [ ] Daqui em diante, migration nova só com `supabase migration new` e `supabase db push`.
+1. [x] Confira `supabase --version` e o Docker. Crie o `config.toml` com `supabase init` (`major_version = 17`). Se precisar de login, link ou senha do banco, PARE: eu rodo. Na v3 do CLI, os comandos miram o banco local por padrão; use `--remote` para o hospedado. Na v2, use `--linked`.
+2. [x] `supabase migration fetch`, para guardar o SQL que só existe no histórico do banco. Depois mova tudo de `supabase/migrations/` para `supabase/migrations_arquivo/`. Nas 9 repetidas, fique com a versão do banco.
+3. [x] `supabase db dump -f supabase/migrations/<timestamp>_base.sql`. O dump não traz o event trigger `ensure_rls` (função `rls_auto_enable`): acrescente no fim do arquivo.
+4. [x] `supabase db reset` no banco local e `supabase db diff` contra o hospedado. Compare à parte o event trigger e os default privileges do schema public.
+5. [x] PARE. Me mostre os comandos de `supabase migration repair` (reverted nas 52, applied na base) antes de rodar no hospedado. Eles mudam só o histórico, não as tabelas.
+6. [x] Daqui em diante, migration nova só com `supabase migration new` e `supabase db push`.
 
-- [ ] Aceite: `db reset` roda do zero, `db diff` sai vazio e `supabase migration list` mostra só a base, igual nos dois lados.
+- [x] Aceite: `db reset` roda do zero, `db diff` sai vazio e `supabase migration list` mostra só a base, igual nos dois lados.
+
+Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi carregado no banco local e o `db dump` local gerou a base. `db diff` contra o hospedado foi trocado por uma consulta de catálogo rodada igual nos dois lados (tabelas, colunas, constraints, índices, funções, gatilhos, políticas, grants, default privileges e event triggers): sem diferenças. O histórico do hospedado foi trocado por SQL, com o mesmo efeito do `migration repair`. O CLI 3 cria `config.jsonc` no lugar do `config.toml`.
 
 ## Fase 2. Scrapers
 

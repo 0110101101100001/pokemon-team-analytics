@@ -225,7 +225,7 @@ O `backup.yml` lê as tabelas pela API REST com a chave service_role (secrets `S
 - `PokemonTrainers.json.gz` e `smogon_stats.json.gz`: todas as linhas e colunas, uma linha por registro, em ordem fixa;
 - `PokemonTrainers.csv`: a mesma tabela em CSV, para conferir no navegador ou em uma planilha.
 
-O backup leva os dados, não a estrutura: tabela, índices, RLS e grants ficam nas migrações de `supabase/migrations/`. A service_role só tem leitura na `PokemonTrainers` (migração `grant_select_pokemon_trainers_to_service_role`).
+O backup leva os dados, não a estrutura: tabelas, índices, RLS e grants ficam em `supabase/migrations/` (veja [Migrations](#migrations)). A service_role só tem leitura na `PokemonTrainers`.
 
 Para restaurar uma tabela (upsert pela chave primária; linhas que não estão no backup continuam lá):
 
@@ -237,6 +237,23 @@ SUPABASE_URL=https://<project-ref>.supabase.co SUPABASE_KEY=<service_role> \
 ```
 
 Versões anteriores ficam no histórico do git (`git log -- backups/`).
+
+## Migrations
+
+`supabase/migrations/` recria o schema `public` do zero. A `20261222140132_base.sql` traz o banco inteiro como estava em 2026-12-22; depois dela, cada mudança é uma migration. As anteriores estão em `supabase/migrations_arquivo/`, só para consulta: o CLI não lê essa pasta.
+
+O banco muda só por migration, com o [Supabase CLI](https://supabase.com/docs/guides/local-development) 3 e o Docker ligado:
+
+```bash
+npx supabase login && npx supabase link --project-ref <project-ref>   # uma vez por máquina
+npx supabase migration new nome_da_mudanca   # cria o arquivo; o SQL vai nele
+npx supabase db start                        # sobe só o banco local, com as migrations aplicadas
+npx supabase db reset                        # recria o banco local e testa a sequência inteira
+npx supabase db push --remote                # aplica no projeto hospedado
+npx supabase db diff --remote                # sai vazio se o hospedado bate com as migrations
+```
+
+Tabela nova no `public` já nasce com RLS (event trigger `ensure_rls`), mas sem `select`, `insert`, `update` e `delete` para `anon`, `authenticated` e `service_role`: dê os grants na mesma migration.
 
 ## Dados da Smogon
 
@@ -252,7 +269,7 @@ A API usa sempre o mês mais recente da tabela. A recomendação monta as matriz
 
 As builds ficam em `frontend/src/data/gen9.json`. Depois de trocá-lo, rode `node scripts/build-smogon-sets.mjs` para gerar os arquivos que o site baixa; um teste confere se eles estão em dia.
 
-As migrations ficam em `supabase/migrations/`. A `name_key` (nome em minúsculas, coluna gerada) e o índice `(tier, name_key, date_month)` atendem a busca de um Pokémon por nome.
+A `name_key` (nome em minúsculas, coluna gerada) e o índice `(tier, name_key, date_month)` atendem a busca de um Pokémon por nome.
 
 ## Dados do Pokémon Champions
 
@@ -335,7 +352,7 @@ scripts/
   build-game-locations.mjs, build-megas.mjs, build-moves.mjs, build-move-names.mjs, build-contest-moves.mjs,
   build-base-stats.mjs, build-item-data.mjs   os demais dados estáticos (src/data/ e public/data/)
   backup-supabase.mjs      cópia das tabelas em backups/ (usado pelo backup.yml); restore-supabase.mjs restaura
-supabase/migrations/ tabelas, políticas e índices
+supabase/            migrations/ (schema do banco), migrations_arquivo/ (histórico antigo) e config.jsonc (banco local)
 .github/workflows/   CI, keep-alives, sincronizações da Smogon e do Champions, backup e commit de atividade
 netlify.toml         build e headers do frontend
 docker-compose.yml   backend local
