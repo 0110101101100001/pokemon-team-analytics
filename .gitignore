@@ -42,6 +42,9 @@ poetry.lock
 .env.production
 .secrets
 
+# Configuração local do Codex (caminhos da máquina)
+.codex/
+
 # IDE / editores
 .vscode/
 .idea/
