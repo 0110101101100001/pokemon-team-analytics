@@ -16,12 +16,12 @@ const KIND_RULES = {
   info: 'border-muted/40',
 };
 
-/** O texto da linha com "−N HP" em vermelho-escuro e "+N HP" em oliva, os dois em mono. */
+/** O texto da linha com "−N HP" em vermelho-escuro e "+N HP" em oliva, os dois em negrito. */
 function LineText({ text }) {
   return text.split(/([−+]\d+ HP)/).map((part, index) => {
     if (!/^[−+]\d+ HP$/.test(part)) return part;
     const tone = part.startsWith('+') ? 'text-good' : 'text-danger';
-    return <span key={index} className={`font-mono text-[12px] font-bold tabular-nums ${tone}`}>{part}</span>;
+    return <span key={index} className={`font-reading text-[12px] font-bold tabular-nums ${tone}`}>{part}</span>;
   });
 }
 

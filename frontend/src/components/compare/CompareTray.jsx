@@ -43,7 +43,7 @@ function CompareTray({ names, entryByName, onRemove, onOpen }) {
       >
         <Scale className="h-4 w-4" aria-hidden="true" />
         Comparar
-        <span className="font-mono text-xs tabular-nums">({entries.length})</span>
+        <span className="font-reading text-xs tabular-nums">({entries.length})</span>
       </button>
       </Hint>
     </aside>

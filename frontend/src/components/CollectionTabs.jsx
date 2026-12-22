@@ -46,7 +46,7 @@ function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error
               <Icon className="h-4 w-4 sm:hidden" aria-hidden="true" />
               <span className="max-sm:sr-only">{label}</span>
               {counts[key] > 0 && (
-                <span className="font-mono text-xs tabular-nums text-ink-soft max-sm:sr-only">{counts[key]}</span>
+                <span className="font-reading text-xs tabular-nums text-ink-soft max-sm:sr-only">{counts[key]}</span>
               )}
             </Tab>
           );

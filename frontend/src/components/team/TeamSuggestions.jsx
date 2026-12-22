@@ -48,7 +48,7 @@ const SuggestionRow = memo(function SuggestionRow({ pokemon, score, detail, onAd
           </span>
           {detail && <span className="mt-0.5 block font-serif text-xs text-muted/80 sm:truncate">{detail}</span>}
         </span>
-        <span className="shrink-0 rounded-sm bg-muted px-2 py-0.5 font-mono text-sm tabular-nums text-surface">{score}</span>
+        <span className="shrink-0 rounded-sm bg-muted px-2 py-0.5 font-reading text-sm tabular-nums text-surface">{score}</span>
         <Plus className="h-4 w-4 shrink-0 text-muted/60" aria-hidden="true" />
       </button>
     </li>

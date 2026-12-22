@@ -200,11 +200,11 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 7C. Números
 
-- [ ] `font-mono` vira `font-reading tabular-nums`, como o `NUM` do `championsUi.jsx` (114 usos em 59 arquivos). Os algarismos da Newsreader têm largura fixa, então as colunas continuam alinhadas.
-- [ ] Exceção: a caixa de colar time do Showdown (`ImportTeamForm`) usa a monoespaçada do sistema.
-- [ ] Remova `@fontsource-variable/jetbrains-mono` do `package.json`, do `fonts.css` e do `themes-personality.css`. No Tailwind, `mono` vira `ui-monospace, monospace`.
+- [x] `font-mono` vira `font-reading tabular-nums`, como o `NUM` do `championsUi.jsx` (114 usos em 59 arquivos). Os algarismos da Newsreader têm largura fixa, então as colunas continuam alinhadas.
+- [x] Exceção: a caixa de colar time do Showdown (`ImportTeamForm`) usa a monoespaçada do sistema.
+- [x] Remova `@fontsource-variable/jetbrains-mono` do `package.json`, do `fonts.css` e do `themes-personality.css`. No Tailwind, `mono` vira `ui-monospace, monospace`.
 
-- [ ] Aceite: 7A sem diferença nos prints; 7B e 7C só com as mudanças pedidas. `npm run audit:contrast` passa.
+- [x] Aceite: 7A sem diferença nos prints; 7B e 7C só com as mudanças pedidas. `npm run audit:contrast` passa.
 
 ## Fase 8. Documentação
 

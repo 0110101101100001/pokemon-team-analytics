@@ -25,7 +25,7 @@ function StatDiffs({ mega }) {
           <th className="pb-1 text-right font-semibold">Dif.</th>
         </tr>
       </thead>
-      <tbody className="font-mono tabular-nums">
+      <tbody className="font-reading tabular-nums">
         {MEGA_STAT_KEYS.map((key, index) => (
           <tr key={key}>
             <td className="py-0.5 font-reading font-semibold text-ink">{STAT_LABELS[key]}</td>

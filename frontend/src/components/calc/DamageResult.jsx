@@ -46,20 +46,20 @@ function DamageResult({ entry, hint }) {
       ) : (
         <>
           {/* O número grande segue a preferência (% do HP ou pontos); o outro fica como nota ao lado. */}
-          <div className="mt-1 flex flex-wrap items-baseline gap-x-3">
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
             {inPoints ? (
               <>
                 <p className="font-serif text-4xl font-black tabular-nums tracking-tight text-ink [@container(min-width:26rem)]:text-5xl">
                   {min}–{max}<span className="ml-2 font-reading text-lg font-semibold [@container(min-width:26rem)]:text-xl">de {hp} HP</span>
                 </p>
-                <p className="font-mono text-sm font-bold tabular-nums text-muted">{damagePercent(min, hp)}–{damagePercent(max, hp)}%</p>
+                <p className="font-reading text-sm font-bold tabular-nums text-muted">{damagePercent(min, hp)}–{damagePercent(max, hp)}%</p>
               </>
             ) : (
               <>
                 <p className="font-serif text-4xl font-black tabular-nums tracking-tight text-ink [@container(min-width:26rem)]:text-5xl">
                   <span>{damagePercent(min, hp)}</span>–{damagePercent(max, hp)}<span className="text-2xl [@container(min-width:26rem)]:text-3xl">%</span>
                 </p>
-                <p className="font-mono text-sm font-bold tabular-nums text-muted">
+                <p className="font-reading text-sm font-bold tabular-nums text-muted">
                   {min}–{max}
                   <span className="ml-1 font-sans text-xs font-semibold">de {hp} HP</span>
                 </p>
@@ -90,9 +90,9 @@ function DamageResult({ entry, hint }) {
             <summary className="cursor-pointer font-hand text-base leading-none text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt">
               Ver os 16 resultados possíveis{hits > 1 ? ' (por acerto)' : ''}
             </summary>
-            <p className="mt-1.5 font-mono text-xs tabular-nums leading-relaxed text-ink">{rolls.join(' · ')}</p>
+            <p className="mt-1.5 font-reading text-xs tabular-nums leading-relaxed text-ink">{rolls.join(' · ')}</p>
             {extraRolls && (
-              <p className="mt-1 font-mono text-xs tabular-nums leading-relaxed text-muted">
+              <p className="mt-1 font-reading text-xs tabular-nums leading-relaxed text-muted">
                 <span className="font-reading font-semibold">2º acerto:</span> {extraRolls.join(' · ')}
               </p>
             )}

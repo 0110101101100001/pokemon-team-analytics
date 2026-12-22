@@ -51,7 +51,7 @@ export default function StatRadar({ entries, statsList, leaders }) {
             />
           ) : null,
         )}
-        <text x={FRAME.cx + 4} y={FRAME.cy - FRAME.radius / 2} className="fill-ink-soft font-mono text-[12px]">{max / 2}</text>
+        <text x={FRAME.cx + 4} y={FRAME.cy - FRAME.radius / 2} className="fill-ink-soft font-reading tabular-nums text-[12px]">{max / 2}</text>
       </svg>
 
       <table className="w-full font-reading text-sm text-ink">
@@ -75,7 +75,7 @@ export default function StatRadar({ entries, statsList, leaders }) {
               {statsList.map((stats, index) => {
                 const value = stats ? read(stats) : null;
                 return (
-                  <td key={entries[index].name} className={`px-1.5 py-1 text-right font-mono tabular-nums ${value != null && value === leaders[key] ? 'font-black' : 'text-ink-soft'}`}>
+                  <td key={entries[index].name} className={`px-1.5 py-1 text-right font-reading tabular-nums ${value != null && value === leaders[key] ? 'font-black' : 'text-ink-soft'}`}>
                     {value ?? '–'}
                   </td>
                 );

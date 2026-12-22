@@ -167,7 +167,7 @@ function GameSpritesModal({ sprites, pokemonId, name, number, shiny = false, onT
     >
       <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-ink/15 px-4 py-3 sm:px-5">
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-xs font-bold text-ink-soft">
+          <p className="font-reading tabular-nums text-xs font-bold text-ink-soft">
             Nº {String(number).padStart(4, '0')} · <span className="capitalize">{name}</span>
           </p>
           <h2 id="sprites-por-geracao" className="font-serif text-xl font-black text-ink sm:text-2xl">Sprites</h2>

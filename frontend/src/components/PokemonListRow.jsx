@@ -35,7 +35,7 @@ function StatSummary({ stats }) {
   if (!stats) {
     return (
       <>
-        <span className="text-right font-mono text-sm text-ink-soft max-sm:hidden">—</span>
+        <span className="text-right font-reading text-sm text-ink-soft max-sm:hidden">—</span>
         <span className="max-lg:hidden" />
       </>
     );
@@ -43,7 +43,7 @@ function StatSummary({ stats }) {
   const detail = STAT_KEYS.map((key) => `${STAT_LABELS[key]} ${stats[key]}`).join(' · ');
   return (
     <>
-      <span className="text-right font-mono text-sm font-bold tabular-nums text-ink max-sm:hidden" title={detail}>
+      <span className="text-right font-reading text-sm font-bold tabular-nums text-ink max-sm:hidden" title={detail}>
         <span className="sr-only">{`Total ${stats.total}: ${detail}`}</span>
         <span aria-hidden="true">{stats.total}</span>
       </span>
@@ -57,7 +57,7 @@ function StatSummary({ stats }) {
               />
               {stats[key] > STAT_SCALE && <span className="absolute inset-x-0 top-0 h-1 bg-ink/70" />}
             </span>
-            <span className="font-mono text-xs leading-none text-ink-soft">{STAT_SHORT[key]}</span>
+            <span className="font-reading text-xs leading-none text-ink-soft">{STAT_SHORT[key]}</span>
           </span>
         ))}
       </span>
@@ -94,7 +94,7 @@ export function PokemonListHeader({ sort, onSortChange, className = '', style })
             } ${column}`}
           >
             {label}
-            <span aria-hidden="true" className={`font-mono text-xs ${active ? '' : 'opacity-0'}`}>{active ? ARROWS[sort] : '↑'}</span>
+            <span aria-hidden="true" className={`font-reading text-xs ${active ? '' : 'opacity-0'}`}>{active ? ARROWS[sort] : '↑'}</span>
           </button>
         );
       })}

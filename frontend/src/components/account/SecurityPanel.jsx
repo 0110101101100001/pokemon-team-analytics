@@ -100,7 +100,7 @@ function PasswordForm() {
             onChange={(event) => setNonce(event.target.value)}
             inputMode="numeric"
             autoComplete="one-time-code"
-            className="paper-field h-10 w-40 px-2 font-mono text-base tracking-widest"
+            className="paper-field h-10 w-40 px-2 tabular-nums text-base tracking-widest"
           />
         </div>
       )}

@@ -17,7 +17,7 @@ function ScaleTile({ label, value, note, mechanic }) {
           {mechanic && <MechanicIcon mechanic={mechanic} className="h-4 w-4 self-center" />}
           {label}
         </span>
-        <span className="font-mono text-sm font-bold tabular-nums text-ink">
+        <span className="font-reading text-sm font-bold tabular-nums text-ink">
           {value}
           <span className="text-xs font-medium text-muted">/{SPECIES_STAT_MAX}</span>
         </span>

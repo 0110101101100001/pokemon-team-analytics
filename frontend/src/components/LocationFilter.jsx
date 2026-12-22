@@ -170,7 +170,7 @@ function LocationFilter({ game, activeFilters, onAddFilter, onRemoveFilter }) {
                 className={`flex cursor-pointer items-center justify-between gap-2 rounded-sm px-2 py-1.5 font-reading text-sm text-ink ${selected ? 'bg-accent/15' : ''}`}
               >
                 <span className="min-w-0 truncate">{location.name}</span>
-                <span className="shrink-0 font-mono text-xs tabular-nums text-ink-soft" title={`${location.ids.length} Pokémon`}>{location.ids.length}</span>
+                <span className="shrink-0 font-reading text-xs tabular-nums text-ink-soft" title={`${location.ids.length} Pokémon`}>{location.ids.length}</span>
               </li>
             );
           })}

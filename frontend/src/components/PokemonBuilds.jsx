@@ -130,7 +130,7 @@ export const BuildCard = memo(function BuildCard({
       <ol className="space-y-1 rounded-md bg-bg/70 p-2.5 text-xs">
         {set.moves.map((slot, index) => (
           <li key={slot.join('|')} className="flex items-baseline gap-2">
-            <span className="w-3 shrink-0 text-right font-mono text-xs text-muted">{index + 1}</span>
+            <span className="w-3 shrink-0 text-right font-reading tabular-nums text-xs text-muted">{index + 1}</span>
             <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
               <Options values={slot} onSelect={onOpenMove} />
             </span>

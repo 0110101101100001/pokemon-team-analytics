@@ -705,7 +705,7 @@
 
 /* Pokémon Day: Pixelify Sans nos títulos (Playfair no resto dos temas). */
 [data-theme="pikachu"] :is(.font-serif, .font-display, .section-title) {
-  font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+  font-family: 'Pixelify Sans', ui-monospace, monospace;
 }
 
 /* Card dentro de card ou de modal perde a sombra (index.css); aqui a sombra é a própria borda, então ela volta. */

@@ -8,7 +8,7 @@ export default function ShowMoreButton({ list, className = 'mt-6' }) {
   return (
     <div className={`flex justify-center [overflow-anchor:none] ${className}`}>
       <button ref={list.sentinelRef} type="button" onClick={list.showMore} className="btn-outline">
-        Mostrar mais · <span className="font-mono text-xs tabular-nums">{list.shown} de {list.total}</span>
+        Mostrar mais · <span className="font-reading text-xs tabular-nums">{list.shown} de {list.total}</span>
       </button>
     </div>
   );

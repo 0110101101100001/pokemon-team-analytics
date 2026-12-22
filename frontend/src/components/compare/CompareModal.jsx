@@ -30,7 +30,7 @@ function UsageLine({ label, entry }) {
   return (
     <p className="truncate font-reading text-[13px] text-ink" title={`${label}: ${name}`}>
       <span className="text-ink-soft">{label}:</span> {name}{' '}
-      <span className="font-mono text-xs font-bold tabular-nums text-ink-soft">{formatPercent(pct)}</span>
+      <span className="font-reading text-xs font-bold tabular-nums text-ink-soft">{formatPercent(pct)}</span>
     </p>
   );
 }
@@ -74,7 +74,7 @@ function PokemonColumn({ entry, index, detail, usage, onSelect, onRemove }) {
           <img src={thumbnailSpriteUrl(entry.id)} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-14 w-14 shrink-0 object-contain [image-rendering:pixelated]" />
           <span className="min-w-0">
             <span className="block truncate font-serif text-base font-bold text-ink" title={name}>{name}</span>
-            <span className="font-mono text-xs font-bold tabular-nums text-ink-soft">{dexNumber(entry.number)}</span>
+            <span className="font-reading text-xs font-bold tabular-nums text-ink-soft">{dexNumber(entry.number)}</span>
           </span>
         </button>
         <button
@@ -117,7 +117,7 @@ function StatBars({ label, values, leader, max }) {
                 <div className="brush-bar" style={{ width: `${Math.min(value / max, 1) * 100}%`, backgroundColor: SERIES[index] }} />
               )}
             </div>
-            <span className={`w-9 text-right font-mono text-xs tabular-nums ${value === leader ? 'font-black text-ink' : 'font-medium text-ink-soft'}`}>
+            <span className={`w-9 text-right font-reading text-xs tabular-nums ${value === leader ? 'font-black text-ink' : 'font-medium text-ink-soft'}`}>
               {value ?? '–'}
             </span>
           </div>

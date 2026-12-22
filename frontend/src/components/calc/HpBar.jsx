@@ -15,7 +15,7 @@ function HpBar({ current, max, preview, onChange }) {
     <div>
       <div className="flex items-center gap-2">
         <span className="font-hand text-lg leading-none text-ink-soft">HP</span>
-        <label className="flex items-center gap-1 font-mono text-[13px] tabular-nums text-ink">
+        <label className="flex items-center gap-1 font-reading text-[13px] tabular-nums text-ink">
           <span className="sr-only">HP atual</span>
           <input
             type="number"
@@ -24,11 +24,11 @@ function HpBar({ current, max, preview, onChange }) {
             max={max}
             value={current}
             onChange={(e) => onChange(Math.min(max, Math.max(0, Math.round(Number(e.target.value) || 0))))}
-            className="paper-field h-8 w-[4.5rem] px-1.5 text-right font-mono text-[13px] tabular-nums"
+            className="paper-field h-8 w-[4.5rem] px-1.5 text-right text-[13px] tabular-nums"
           />
           <span className="text-muted">/ {max}</span>
         </label>
-        <span className="ml-auto font-mono text-xs font-bold tabular-nums text-muted">{percent}%</span>
+        <span className="ml-auto font-reading text-xs font-bold tabular-nums text-muted">{percent}%</span>
         <button
           type="button"
           onClick={() => onChange(max)}

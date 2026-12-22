@@ -39,7 +39,7 @@ function ThreatSprites({ threats, statusOf = (threat) => threat.status }) {
         </li>
       ))}
       {threats.length > SPRITES_SHOWN && (
-        <li className="font-mono text-xs text-muted">+{threats.length - SPRITES_SHOWN}</li>
+        <li className="font-reading tabular-nums text-xs text-muted">+{threats.length - SPRITES_SHOWN}</li>
       )}
     </ul>
   );
@@ -90,7 +90,7 @@ function CandidateColumn({ option, best, showBest, onRemove, onPlace }) {
         <>
           <div className="flex items-end justify-between gap-2">
             <div>
-              <p className="font-mono text-3xl font-bold leading-none tabular-nums text-ink">{option.evaluation.gauntlet.score}</p>
+              <p className="font-reading text-3xl font-bold leading-none tabular-nums text-ink">{option.evaluation.gauntlet.score}</p>
               <p className="mt-0.5 text-xs text-muted">teste do meta</p>
             </div>
             <div className="flex flex-col items-end gap-1 text-xs">

@@ -85,7 +85,7 @@ function BoostStepper({ stat, value, onChange }) {
         <button type="button" onClick={() => onChange(value - 1)} disabled={value <= -MAX_STAGE} aria-label={`Diminuir ${label}`} className={STEP_BUTTON}>
           <Minus className="h-3 w-3" aria-hidden="true" />
         </button>
-        <span className="flex min-w-0 flex-1 items-center justify-center font-mono text-xs font-bold tabular-nums" aria-live="polite">
+        <span className="flex min-w-0 flex-1 items-center justify-center font-reading text-xs font-bold tabular-nums" aria-live="polite">
           {stageLabel(value)}
         </span>
         <button type="button" onClick={() => onChange(value + 1)} disabled={value >= MAX_STAGE} aria-label={`Aumentar ${label}`} className={STEP_BUTTON}>
@@ -123,7 +123,7 @@ function LevelInput({ level, onChange }) {
           if (e.target.value !== '') onChange(clampLevel(e.target.value));
         }}
         onBlur={() => setDraft(null)}
-        className="paper-field h-9 w-14 px-1 text-center font-mono tabular-nums"
+        className="paper-field h-9 w-14 px-1 text-center tabular-nums"
       />
     </label>
   );
@@ -226,7 +226,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                   )}
                 </div>
                 {speed != null && (
-                  <p className={`mt-1.5 font-mono text-xs font-bold tabular-nums ${faster ? 'text-good' : 'text-muted'}`}>
+                  <p className={`mt-1.5 font-reading text-xs font-bold tabular-nums ${faster ? 'text-good' : 'text-muted'}`}>
                     Vel. {speed}
                     {faster && <span className="font-reading font-semibold"> · age primeiro</span>}
                   </p>
@@ -375,7 +375,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
             <details className="group">
               <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
                 <span id={stagesId} className="shrink-0 font-hand text-lg leading-none text-ink-soft">Estágios</span>
-                <span className="ml-auto min-w-0 truncate font-mono text-xs tabular-nums text-muted">{boostSummary(boosts)}</span>
+                <span className="ml-auto min-w-0 truncate font-reading text-xs tabular-nums text-muted">{boostSummary(boosts)}</span>
                 <ChevronDown className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
               </summary>
               <div className="pb-3 pt-1" role="group" aria-labelledby={stagesId}>
@@ -402,7 +402,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                 <span className="shrink-0 font-hand text-lg leading-none text-ink-soft">
                   {set.statPoints ? 'Natureza e pontos' : 'Natureza, EVs e IVs'}
                 </span>
-                <span className="ml-auto min-w-0 truncate font-mono text-xs tabular-nums text-muted">
+                <span className="ml-auto min-w-0 truncate font-reading text-xs tabular-nums text-muted">
                   {formatSlug(set.nature)} · {set.statPoints
                     ? `${pointsTotal(set.statPoints)}/${MAX_POINTS_TOTAL} pontos`
                     : `${evTotal(set.evs)}/${MAX_EV_TOTAL} EVs`}

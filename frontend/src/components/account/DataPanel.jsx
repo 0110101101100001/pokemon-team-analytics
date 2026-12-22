@@ -92,7 +92,7 @@ function DeleteAccount({ onDeleted }) {
             times e builds, baixe seus dados antes.
           </p>
           <label htmlFor={inputId} className="mt-3 block text-sm font-semibold text-ink">
-            Digite <span className="font-mono">{CONFIRM_WORD}</span> para confirmar
+            Digite {CONFIRM_WORD} para confirmar
           </label>
           <input
             ref={inputRef}

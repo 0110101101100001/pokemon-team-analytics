@@ -37,7 +37,7 @@ function ResultsList({ directions, selected, onSelect }) {
                     <span className="truncate font-reading text-sm font-semibold text-ink">
                       {move.name ?? moveName(move.slug)}{move.poweredFrom ? ` (${moveName(move.poweredFrom)})` : ''}{move.crit ? ' (crít.)' : ''}
                     </span>
-                    <span className="font-mono text-xs font-bold tabular-nums text-muted">
+                    <span className="font-reading text-xs font-bold tabular-nums text-muted">
                       {result.reason ? '—' : inPoints ? `${result.min}–${result.max} HP` : `${damagePercent(result.min, result.hp)}–${damagePercent(result.max, result.hp)}%`}
                     </span>
                     <span className="col-span-2 truncate font-reading text-xs text-muted">{ko.text}</span>

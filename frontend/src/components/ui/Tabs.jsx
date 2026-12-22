@@ -57,7 +57,7 @@ export function UnderlineTabs({ items, value, onChange, label, size = 'md', clas
             }`}
           >
             {item.label}
-            {item.count > 0 && <span className="font-mono text-xs tabular-nums text-ink-soft">{item.count}</span>}
+            {item.count > 0 && <span className="font-reading text-xs tabular-nums text-ink-soft">{item.count}</span>}
             <BrushUnderline color="var(--accent)" active={selected} className={`inset-x-2 h-[5px] w-[calc(100%-1rem)] ${sizes.mark}`} />
           </Tab>
         );

@@ -108,7 +108,7 @@ function TypeMatrix({ selected, onSelectType }) {
         do lg a matriz não cabe e rola para os lados dentro da caixa, com a coluna dos atacantes presa à esquerda.
       */}
       <div className="relative w-fit max-w-full rounded-md border border-line bg-surface max-lg:overflow-x-auto max-lg:[scrollbar-width:thin]">
-        <table className="border-separate border-spacing-0 font-mono text-sm" onMouseLeave={() => setSpot(null)} onBlur={leaveTable}>
+        <table className="border-separate border-spacing-0 font-reading tabular-nums text-sm" onMouseLeave={() => setSpot(null)} onBlur={leaveTable}>
           <caption className="caption-top border-b border-line px-2 py-1.5 text-left font-reading text-sm font-semibold text-ink">
             Dano causado (atacante)
             <span className="sr-only">

@@ -71,7 +71,7 @@ function PartnerGroup({ group, partners, onSelectPokemon }) {
   return (
     <div className="space-y-1.5">
       <p className="text-xs font-bold text-ink">
-        {eggGroupLabel(group)} <span className="font-mono font-medium tabular-nums text-muted">· {partners.length}</span>
+        {eggGroupLabel(group)} <span className="font-reading font-medium tabular-nums text-muted">· {partners.length}</span>
       </p>
       {partners.length > 0 ? (
         // Colunas de no mínimo 4,5rem (cabe um nome de 12 letras) que se ajustam à largura; a altura cabe umas quatro linhas sem passar de metade da tela.

@@ -61,7 +61,7 @@ function Summary({ speed, place, total }) {
   ].filter(Boolean);
   return (
     <p className="font-reading text-[15px] text-ink">
-      Com <strong className="font-mono tabular-nums">{speed}</strong> de Velocidade, {joinPt(parts)} dos {total} mais usados.
+      Com <strong className="font-reading tabular-nums">{speed}</strong> de Velocidade, {joinPt(parts)} dos {total} mais usados.
     </p>
   );
 }
@@ -73,7 +73,7 @@ function MetaRow({ tier, position, onSelect }) {
   const name = formatSlug(tier.entryName);
   return (
     <li className={`${ROW_COLUMNS} py-1`}>
-      <span className="font-mono text-xs tabular-nums text-ink-soft">{position}</span>
+      <span className="font-reading text-xs tabular-nums text-ink-soft">{position}</span>
       <button
         type="button"
         onClick={() => onSelect(tier.entryName)}
@@ -82,16 +82,16 @@ function MetaRow({ tier, position, onSelect }) {
         <img src={thumbnailSpriteUrl(tier.id)} alt="" width={32} height={32} loading="lazy" decoding="async" className="h-8 w-8 shrink-0 object-contain [image-rendering:pixelated]" />
         <span className="truncate font-reading text-sm text-ink" title={name}>{name}</span>
       </button>
-      <span className="hidden text-right font-mono text-xs tabular-nums text-ink-soft sm:block">{formatPercent(tier.usage)}</span>
-      <span className="text-right font-mono text-sm font-bold tabular-nums text-ink">{tier.speed}</span>
+      <span className="hidden text-right font-reading text-xs tabular-nums text-ink-soft sm:block">{formatPercent(tier.usage)}</span>
+      <span className="text-right font-reading text-sm font-bold tabular-nums text-ink">{tier.speed}</span>
       {/* No celular, a fatia de quem leva Scarf fica na dica (toque): a coluna estreita deixa espaço para o nome. */}
       {tier.scarfSpeed ? (
         <Hint content={`Choice Scarf em ${formatPercent(tier.scarfUsage, 0)} dos sets`}>
-          <button type="button" className="cursor-help text-right font-mono text-xs tabular-nums text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt">
+          <button type="button" className="cursor-help text-right font-reading text-xs tabular-nums text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt">
             {tier.scarfSpeed}<span className="opacity-75 max-sm:hidden"> ({formatPercent(tier.scarfUsage, 0)})</span>
           </button>
         </Hint>
-      ) : <span className="text-right font-mono text-xs tabular-nums text-ink-soft">–</span>}
+      ) : <span className="text-right font-reading text-xs tabular-nums text-ink-soft">–</span>}
     </li>
   );
 }
@@ -99,14 +99,14 @@ function MetaRow({ tier, position, onSelect }) {
 // Sem posição nem uso próprios: "—" nas duas colunas, para a velocidade ficar alinhada com as outras linhas.
 const OwnRow = ({ name, id, speed }) => (
   <li className={`${ROW_COLUMNS} rounded-sm border-[1.5px] border-accent-text bg-accent-text/10 py-1`}>
-    <span className="font-mono text-xs tabular-nums text-accent-text" aria-label="Sem posição">—</span>
+    <span className="font-reading text-xs tabular-nums text-accent-text" aria-label="Sem posição">—</span>
     <span className="flex min-w-0 items-center gap-1.5">
       <img src={thumbnailSpriteUrl(id)} alt="" width={32} height={32} className="h-8 w-8 shrink-0 object-contain [image-rendering:pixelated]" />
       <span className="truncate font-reading text-sm font-semibold text-ink">{name}</span>
     </span>
-    <span className="hidden text-right font-mono text-xs tabular-nums text-ink-soft sm:block">—</span>
-    <span className="text-right font-mono text-sm font-black tabular-nums text-accent-text">{speed}</span>
-    <span className="text-right font-mono text-xs tabular-nums text-ink-soft">—</span>
+    <span className="hidden text-right font-reading text-xs tabular-nums text-ink-soft sm:block">—</span>
+    <span className="text-right font-reading text-sm font-black tabular-nums text-accent-text">{speed}</span>
+    <span className="text-right font-reading text-xs tabular-nums text-ink-soft">—</span>
   </li>
 );
 

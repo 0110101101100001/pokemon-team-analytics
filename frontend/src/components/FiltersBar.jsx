@@ -248,7 +248,7 @@ function SlashHint() {
   return (
     <kbd
       aria-hidden="true"
-      className="pointer-events-none absolute right-1.5 top-1/2 hidden h-6 min-w-6 -translate-y-1/2 items-center justify-center rounded-sm border border-[color:var(--kbd-border)] px-1.5 font-mono text-xs leading-none text-[color:var(--kbd-text)] lg:inline-flex lg:peer-focus:hidden"
+      className="pointer-events-none absolute right-1.5 top-1/2 hidden h-6 min-w-6 -translate-y-1/2 items-center justify-center rounded-sm border border-[color:var(--kbd-border)] px-1.5 font-reading text-xs leading-none text-[color:var(--kbd-text)] lg:inline-flex lg:peer-focus:hidden"
     >
       /
     </kbd>
@@ -363,7 +363,7 @@ function FiltersBar({
         <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
         Filtros
         {activeFilters.length > 0 && (
-          <span className="rounded-full bg-[color:var(--header-accent-text,var(--paint-pistachio))] px-1.5 font-mono text-xs font-bold tabular-nums text-header">
+          <span className="rounded-full bg-[color:var(--header-accent-text,var(--paint-pistachio))] px-1.5 font-reading text-xs font-bold tabular-nums text-header">
             {activeFilters.length}
           </span>
         )}
@@ -381,7 +381,7 @@ function FiltersBar({
         Avançados
         {/* Texto pequeno: o tema pode trocar o tom de destaque do header por um com contraste (--header-accent-text). */}
         {advancedCount > 0 && (
-          <span className="font-mono text-xs font-bold tabular-nums text-[color:var(--header-accent-text,var(--paint-pistachio))]">
+          <span className="font-reading text-xs font-bold tabular-nums text-[color:var(--header-accent-text,var(--paint-pistachio))]">
             {advancedCount}
           </span>
         )}

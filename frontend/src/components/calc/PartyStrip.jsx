@@ -75,7 +75,7 @@ function PartyStrip({ bench, pool, planned, inBattle, onBring, onAdd, onRemove, 
                     decoding="async"
                     className={`h-10 w-10 object-contain ${down ? 'opacity-50 [filter:grayscale(1)_sepia(0.7)]' : ''}`}
                   />
-                  <span className={`font-mono text-xs font-bold tabular-nums ${down ? 'text-danger' : 'text-muted'}`}>{memberState(member)}</span>
+                  <span className={`font-reading text-xs font-bold tabular-nums ${down ? 'text-danger' : 'text-muted'}`}>{memberState(member)}</span>
                 </button>
                 {!inBattle && (
                   <button

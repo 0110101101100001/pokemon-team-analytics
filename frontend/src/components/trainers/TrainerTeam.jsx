@@ -51,7 +51,7 @@ function TeamMemberCard({ member, entry, onSelectPokemon, onSelectMove }) {
         </span>
         <span className="min-w-0">
           <span className="block truncate font-serif text-base font-bold text-ink">{member.name}</span>
-          <span className="font-mono text-xs font-bold tabular-nums text-ink-soft">Nv. {member.level}</span>
+          <span className="font-reading text-xs font-bold tabular-nums text-ink-soft">Nv. {member.level}</span>
           {member.isAce && <span className="ml-1.5 font-reading text-xs font-semibold text-accent-text">· Ás</span>}
         </span>
       </button>

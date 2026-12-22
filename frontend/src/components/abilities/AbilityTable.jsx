@@ -43,7 +43,7 @@ const AbilityRow = memo(function AbilityRow({ ability, translated, open, onToggl
         </td>
         <td lang={translated ? 'pt-BR' : 'en'} className={`${CELL} text-muted max-md:hidden`}>{translated?.text || effect || '—'}</td>
         <td className={`${CELL} whitespace-nowrap text-right max-sm:hidden`}>
-          <span className="font-mono tabular-nums">{generation}</span>ª
+          <span className="font-reading tabular-nums">{generation}</span>ª
         </td>
         <td className={`${CELL} text-right`}>
           <LearnersToggle

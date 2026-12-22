@@ -68,7 +68,7 @@ function MoveCoverage({ team }) {
             <li key={type} className={`flex min-h-[3.25rem] flex-col justify-center gap-1 rounded-md border px-2 py-1.5 ${tier.className}`}>
               <div className="flex items-center justify-between gap-1">
                 <PokemonTypeBadge type={type} className="!px-1.5 !text-xs" />
-                <span className={`inline-flex h-5 min-w-6 items-center justify-center rounded-sketch px-1 font-mono text-xs font-bold ${tier.badge}`}>{tier.label}</span>
+                <span className={`inline-flex h-5 min-w-6 items-center justify-center rounded-sketch px-1 font-reading tabular-nums text-xs font-bold ${tier.badge}`}>{tier.label}</span>
               </div>
               {hitters.length > 0 && (
                 <div className="flex flex-wrap gap-0.5">

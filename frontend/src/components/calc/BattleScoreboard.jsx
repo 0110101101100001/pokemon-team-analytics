@@ -60,7 +60,7 @@ function Fighter({ fighter, align }) {
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-serif text-base font-bold leading-tight text-ink">{name}</p>
-          <p className="font-mono text-xs tabular-nums text-muted">
+          <p className="font-reading text-xs tabular-nums text-muted">
             {current}/{max} HP
             {preview && !fainted && <span className="text-danger"> · −{damageRange(preview, current)}</span>}
           </p>

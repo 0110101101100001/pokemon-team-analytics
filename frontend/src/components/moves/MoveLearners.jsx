@@ -98,7 +98,7 @@ const LearnerButton = memo(function LearnerButton({ learner, onSelect }) {
         <span className="min-w-0 flex-1">
           <span className="block truncate font-serif text-sm font-bold leading-tight text-ink">{label}</span>
           <span className="mt-1 flex flex-wrap items-center gap-1">
-            {number && <span className="font-mono text-xs tracking-wide text-muted">{formatDexNumber(number)}</span>}
+            {number && <span className="font-reading tabular-nums text-xs tracking-wide text-muted">{formatDexNumber(number)}</span>}
             {types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1 !py-0.5 !text-xs" />)}
             {hidden && <span className={`${STAMP} text-accent-text`}>oculta</span>}
           </span>

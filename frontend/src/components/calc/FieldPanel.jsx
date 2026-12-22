@@ -80,7 +80,7 @@ function TurnsSelect({ label, turns, pressed = false, onChange }) {
       onChange={(e) => onChange(Number(e.target.value))}
       aria-label={`Turnos restantes de ${label}`}
       title="Turnos que faltam, contando este"
-      className={`shrink-0 cursor-pointer rounded-sm font-mono text-xs font-bold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+      className={`shrink-0 cursor-pointer rounded-sm font-reading text-xs font-bold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
         pressed ? 'h-7 border border-accent-text bg-surface px-0.5 text-danger' : 'h-5 bg-transparent text-muted'
       }`}
     >
@@ -136,7 +136,7 @@ function SideConditions({ index, title, conditions, timed, flash, doubles, onCha
           <select
             value={conditions.spikes}
             onChange={(e) => onChange({ spikes: Number(e.target.value) })}
-            className="h-5 cursor-pointer rounded-sm bg-transparent font-mono text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+            className="h-5 cursor-pointer rounded-sm bg-transparent font-reading tabular-nums text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
           >
             {[0, 1, 2, 3].map((layers) => <option key={layers} value={layers}>{layers}</option>)}
           </select>
@@ -149,7 +149,7 @@ function SideConditions({ index, title, conditions, timed, flash, doubles, onCha
           <select
             value={conditions.toxicSpikes}
             onChange={(e) => onChange({ toxicSpikes: Number(e.target.value) })}
-            className="h-5 cursor-pointer rounded-sm bg-transparent font-mono text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+            className="h-5 cursor-pointer rounded-sm bg-transparent font-reading tabular-nums text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
           >
             {[0, 1, 2].map((layers) => <option key={layers} value={layers}>{layers}</option>)}
           </select>
@@ -276,7 +276,7 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
         <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1.5 font-hand text-base leading-none text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
           <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
           Salas, hazards e telas
-          {activeEffects > 0 && <span className="font-mono text-xs tabular-nums text-ink">({activeEffects} {activeEffects === 1 ? 'ativo' : 'ativos'})</span>}
+          {activeEffects > 0 && <span className="font-reading text-xs tabular-nums text-ink">({activeEffects} {activeEffects === 1 ? 'ativo' : 'ativos'})</span>}
         </summary>
         <div className="mt-2 space-y-4">
           {doubles && (

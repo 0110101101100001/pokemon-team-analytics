@@ -21,7 +21,7 @@ const MachineRow = memo(function MachineRow({
   return (
     <>
       <tr className={`${ROW} ${open ? 'bg-accent/10' : ''}`}>
-        <td className={`${CELL} whitespace-nowrap font-mono text-xs font-bold tracking-wider text-ink-soft`}>{code.toUpperCase()}</td>
+        <td className={`${CELL} whitespace-nowrap font-reading tabular-nums text-xs font-bold tracking-wider text-ink-soft`}>{code.toUpperCase()}</td>
         <td className={CELL}>
           <button type="button" onClick={() => onSelectMove(move)} className={MOVE_NAME_BUTTON}>
             {moveName(move)}
@@ -29,8 +29,8 @@ const MachineRow = memo(function MachineRow({
         </td>
         <td className={CELL}>{type && <PokemonTypeBadge type={type} />}</td>
         <td className={`${CELL} text-muted max-sm:hidden`}>{damageClass ? <CategoryLabel category={damageClass} /> : '—'}</td>
-        <td className={`${CELL} text-right font-mono tabular-nums`}>{power ?? '—'}</td>
-        <td className={`${CELL} text-right font-mono tabular-nums max-sm:hidden`}>{accuracy ? `${accuracy}%` : '—'}</td>
+        <td className={`${CELL} text-right font-reading tabular-nums`}>{power ?? '—'}</td>
+        <td className={`${CELL} text-right font-reading tabular-nums max-sm:hidden`}>{accuracy ? `${accuracy}%` : '—'}</td>
         {withLearners && (
           <td className={`${CELL} text-right`}>
             <LearnersToggle move={move} open={open} panelId={panelId} onToggle={() => onToggle(code)} />

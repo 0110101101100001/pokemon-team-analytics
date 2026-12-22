@@ -25,7 +25,7 @@ function MobileTurnBar({ fighters, sides, picks, trapped, shown, onPass }) {
       <div className="grid grid-cols-2 gap-3">
         {fighters.map((fighter, index) => (
           <div key={index} className="min-w-0">
-            <p className="flex items-baseline justify-between gap-1 font-mono text-xs tabular-nums text-muted">
+            <p className="flex items-baseline justify-between gap-1 font-reading text-xs tabular-nums text-muted">
               <span className="truncate font-reading text-xs font-semibold text-ink">{fighter.name}</span>
               {fighter.current}/{fighter.max}
             </p>

@@ -42,14 +42,14 @@ export default {
         },
       },
       fontFamily: {
-        // Texto corrido e rótulos na serifa de leitura; Playfair (serif/display) só em títulos; mono só em números.
+        // Texto corrido, rótulos e números na serifa de leitura (números com tabular-nums); Playfair (serif/display) só em títulos.
         sans: ['"Newsreader"', 'Georgia', 'serif'],
         serif: ['"Playfair Display"', 'Georgia', 'serif'],
         display: ['"Playfair Display"', 'Georgia', 'serif'],
         // Anotações a nanquim: Newsreader itálico (o estilo e o ajuste de altura ficam em index.css).
         hand: ['"Newsreader"', 'Georgia', 'serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
-        // Serifa de leitura do texto corrido, rótulos e controles; mono fica só para números.
+        // A do sistema, só nas caixas de colar texto do Showdown.
+        mono: ['ui-monospace', 'monospace'],
         reading: ['"Newsreader"', 'Georgia', 'serif'],
       },
       // Dois raios (index.css, :root): --radius-sm para botões, chips e campos; --radius-md para cards, painéis e modais.

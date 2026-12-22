@@ -81,11 +81,11 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
           {isStatus ? (
             <span>{dynamax ? '· vira Max Guard' : '· não causa dano'}</span>
           ) : powered ? (
-            <span className="font-mono tabular-nums">
+            <span className="font-reading tabular-nums">
               · {powered.name}, poder {move.power ?? 'variável'} → <strong className="text-ink">{powered.power}</strong>
             </span>
           ) : (
-            <span className="font-mono tabular-nums">· poder {move.power ?? 'variável'}</span>
+            <span className="font-reading tabular-nums">· poder {move.power ?? 'variável'}</span>
           )}
           {move.maxHits > 1 && !variableHits && !powered && <span>· {move.maxHits} acertos</span>}
           {/* O que se ajusta no golpe fica junto, na ponta direita da linha: modo, sorteio do G-Max e acertos. */}
@@ -130,7 +130,7 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
                     value={slot.hits}
                     onChange={(e) => patch({ hits: Number(e.target.value) })}
                     aria-label={`Acertos do golpe ${index + 1}`}
-                    className="h-7 cursor-pointer rounded-sm border-[1.5px] border-ink bg-surface px-1 font-mono text-xs tabular-nums text-ink"
+                    className="h-7 cursor-pointer rounded-sm border-[1.5px] border-ink bg-surface px-1 font-reading text-xs tabular-nums text-ink"
                   >
                     {hitRange(move).map((hits) => <option key={hits} value={hits}>{hits}×</option>)}
                   </select>

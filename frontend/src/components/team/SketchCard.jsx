@@ -65,7 +65,7 @@ function fitLines(fit) {
 function ScoreBadge({ value, caption, title }) {
   return (
     <span className="flex flex-col items-center rounded-sketch bg-muted px-2.5 py-1 text-surface" title={title}>
-      <span className="font-mono text-xl font-bold leading-none tabular-nums">{value}</span>
+      <span className="font-reading text-xl font-bold leading-none tabular-nums">{value}</span>
       <span className="text-xs">{caption}</span>
     </span>
   );

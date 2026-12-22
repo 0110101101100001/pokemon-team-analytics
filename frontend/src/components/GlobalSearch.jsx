@@ -180,7 +180,7 @@ function GlobalSearch({ pool, onSelectPokemon, onClose }) {
                   >
                     {Icon && <Icon className="h-4 w-4 shrink-0 text-ink-soft" aria-hidden="true" />}
                     <span className="min-w-0 flex-1 truncate">{result.label}</span>
-                    {result.number && <span className="font-mono text-xs tabular-nums text-ink-soft">#{result.number}</span>}
+                    {result.number && <span className="font-reading text-xs tabular-nums text-ink-soft">#{result.number}</span>}
                   </div>
                 );
               })}

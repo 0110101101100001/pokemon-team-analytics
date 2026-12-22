@@ -45,12 +45,12 @@ const MoveRow = memo(function MoveRow({ move, description, open, onToggle, onSel
         </td>
         <td className={CELL}>{type && <PokemonTypeBadge type={type} />}</td>
         <td className={`${CELL} text-muted max-sm:hidden`}>{damageClass ? <CategoryLabel category={damageClass} iconOnly /> : '—'}</td>
-        <td className={`${CELL} text-right font-mono tabular-nums`}>{power ?? '—'}</td>
-        <td className={`${CELL} text-right font-mono tabular-nums max-sm:hidden`}>{accuracy ? `${accuracy}%` : '—'}</td>
-        <td className={`${CELL} text-right font-mono tabular-nums max-md:hidden`}>{pp ?? '—'}</td>
-        <td className={`${CELL} text-right font-mono tabular-nums max-md:hidden ${priority ? 'font-semibold' : 'text-muted'}`}>{formatPriority(priority)}</td>
+        <td className={`${CELL} text-right font-reading tabular-nums`}>{power ?? '—'}</td>
+        <td className={`${CELL} text-right font-reading tabular-nums max-sm:hidden`}>{accuracy ? `${accuracy}%` : '—'}</td>
+        <td className={`${CELL} text-right font-reading tabular-nums max-md:hidden`}>{pp ?? '—'}</td>
+        <td className={`${CELL} text-right font-reading tabular-nums max-md:hidden ${priority ? 'font-semibold' : 'text-muted'}`}>{formatPriority(priority)}</td>
         <td className={`${CELL} whitespace-nowrap text-muted max-lg:hidden`}>{TARGET_LABELS[target] ?? '—'}</td>
-        <td className={`${CELL} text-right font-mono tabular-nums max-lg:hidden`}>{generation}</td>
+        <td className={`${CELL} text-right font-reading tabular-nums max-lg:hidden`}>{generation}</td>
         <td className={`${CELL} w-px text-right`}>
           <MoveEffectToggle label={moveName(slug)} open={open} panelId={effectId} onToggle={() => onToggle(slug)} />
         </td>

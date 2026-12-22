@@ -103,7 +103,7 @@ function TeamMemberEditor({ member, onChange, champions = false }) {
         {champions ? (
           <p className="w-16 shrink-0 text-center">
             <span className="paper-label">Nível</span>
-            <span className="block font-mono text-base tabular-nums text-ink">{CHAMPIONS_LEVEL}</span>
+            <span className="block font-reading text-base tabular-nums text-ink">{CHAMPIONS_LEVEL}</span>
           </p>
         ) : (
         <label className="w-16 shrink-0">
@@ -115,7 +115,7 @@ function TeamMemberEditor({ member, onChange, champions = false }) {
             max={100}
             value={set.level}
             onChange={(e) => patch({ level: clampLevel(e.target.value) })}
-            className="paper-field px-1.5 text-center font-mono tabular-nums"
+            className="paper-field px-1.5 text-center tabular-nums"
           />
         </label>
         )}

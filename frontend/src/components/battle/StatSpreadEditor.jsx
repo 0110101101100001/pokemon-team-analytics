@@ -7,7 +7,7 @@ import { formatSlug } from '../../utils/filters';
 import Hint from '../ui/Hint';
 
 const NUMBER_CLASS =
-  'h-8 w-full rounded-sm border-[1.5px] border-ink bg-surface px-1.5 text-center font-mono text-sm tabular-nums text-ink';
+  'h-8 w-full rounded-sm border-[1.5px] border-ink bg-surface px-1.5 text-center font-reading text-sm tabular-nums text-ink';
 const HEAD_CLASS = 'pb-1 text-xs font-bold text-muted';
 
 const natureLabel = ({ name, plus, minus }) =>
@@ -16,7 +16,7 @@ const natureLabel = ({ name, plus, minus }) =>
 // Atalhos de EV ao lado do slider: zerar ou investir o máximo em um atributo.
 const EV_SHORTCUTS = [0, MAX_EV];
 const SHORTCUT_CLASS =
-  'h-7 min-w-9 cursor-pointer rounded-sm border border-ink/30 px-1.5 font-mono text-xs tabular-nums text-ink transition-colors hover:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-default disabled:opacity-40';
+  'h-7 min-w-9 cursor-pointer rounded-sm border border-ink/30 px-1.5 font-reading text-xs tabular-nums text-ink transition-colors hover:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-default disabled:opacity-40';
 
 // ↑ verde no atributo que a natureza sobe, ↓ vermelho no que ela baixa; tocar mostra o que a seta quer dizer.
 export function NatureArrow({ up = false }) {
@@ -82,7 +82,7 @@ function StatSpreadEditor({ baseStats, set, onChange }) {
                 {STAT_LABELS[key]}
                 <NatureMark nature={nature} stat={key} />
               </th>
-              <td className="text-center font-mono text-sm tabular-nums text-muted">{baseStats?.[key] ?? '—'}</td>
+              <td className="text-center font-reading text-sm tabular-nums text-muted">{baseStats?.[key] ?? '—'}</td>
               <td>
                 <input
                   type="number"
@@ -108,7 +108,7 @@ function StatSpreadEditor({ baseStats, set, onChange }) {
                   className={NUMBER_CLASS}
                 />
               </td>
-              <td className={`text-right font-mono text-base font-bold tabular-nums ${totalClass(nature, key)}`}>{stats?.[key] ?? '—'}</td>
+              <td className={`text-right font-reading text-base font-bold tabular-nums ${totalClass(nature, key)}`}>{stats?.[key] ?? '—'}</td>
             </tr>
             <tr>
               <td colSpan={5} className="pb-1.5">
@@ -149,7 +149,7 @@ function StatSpreadEditor({ baseStats, set, onChange }) {
             style={{ width: `${(used / MAX_EV_TOTAL) * 100}%` }}
           />
         </div>
-        <p className="shrink-0 font-mono text-xs font-bold tabular-nums text-muted" aria-live="polite">
+        <p className="shrink-0 font-reading text-xs font-bold tabular-nums text-muted" aria-live="polite">
           {used}/{MAX_EV_TOTAL} EVs
           <span className="font-reading font-semibold">{remaining > 0 ? ` · faltam ${remaining}` : ' · completo'}</span>
         </p>

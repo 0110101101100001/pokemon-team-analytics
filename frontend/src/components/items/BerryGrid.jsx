@@ -37,7 +37,7 @@ function BerryCard({ berry, onSelect }) {
                   <span className="brush-bar-track !h-1.5 flex-1">
                     <span className="brush-bar block bg-accent" style={{ width: `${Math.min(flavor.value / FLAVOR_MAX, 1) * 100}%` }} />
                   </span>
-                  <span className="w-5 text-right font-mono tabular-nums text-muted">{flavor.value}</span>
+                  <span className="w-5 text-right font-reading tabular-nums text-muted">{flavor.value}</span>
                 </span>
               ))}
             </span>
@@ -51,7 +51,7 @@ function BerryCard({ berry, onSelect }) {
             <span className="paper-label-sm">Natural Gift</span>
             <span className="mt-0.5 flex items-center gap-1.5">
               {berry.naturalGift.type && <PokemonTypeBadge type={berry.naturalGift.type} className="!px-1.5 !text-xs" />}
-              <span className="font-mono text-xs font-bold tabular-nums text-ink">{berry.naturalGift.power}</span>
+              <span className="font-reading text-xs font-bold tabular-nums text-ink">{berry.naturalGift.power}</span>
             </span>
           </span>
           <span className="block">

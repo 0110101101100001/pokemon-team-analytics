@@ -27,7 +27,7 @@ function Count({ label, part }) {
     <div>
       <p className="flex items-baseline justify-between gap-2 text-sm">
         <span className="text-ink-soft">{label}</span>
-        <span className="font-mono tabular-nums text-ink"><span className="font-bold">{part.done}</span> de {part.total}</span>
+        <span className="tabular-nums text-ink"><span className="font-bold">{part.done}</span> de {part.total}</span>
       </p>
       <ProgressBar value={percent(part)} />
     </div>

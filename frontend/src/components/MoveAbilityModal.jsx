@@ -132,7 +132,7 @@ function HeldByGame({ group, open, onToggle, onSelect }) {
                 {exclusiveTo && <span className="block font-reading text-xs text-ink-soft">Só em {exclusiveTo.join(', ')}</span>}
               </span>
               <span className={`shrink-0 rounded-sketch border px-1.5 py-0.5 text-xs font-semibold ${RARITY_STYLES[rarity.tone]}`}>
-                {rarity.label} <span className="font-mono tabular-nums">{chance}%</span>
+                {rarity.label} <span className="font-reading tabular-nums">{chance}%</span>
               </span>
               </>
             );

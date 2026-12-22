@@ -140,7 +140,7 @@ const BuildCard = memo(function BuildCard({ row, spriteId, onOpen, onChanged }) 
                     Tera <PokemonTypeBadge type={toPokeApiSlug(build.teraType)} className="!px-1 !py-0.5 !text-xs" />
                   </span>
                 )}
-                {evSummary(build.evs) && <span className="font-mono">{evSummary(build.evs)}</span>}
+                {evSummary(build.evs) && <span className="font-reading tabular-nums">{evSummary(build.evs)}</span>}
               </div>
               {build.moves?.length > 0 && (
                 <ul className="mt-1.5 flex flex-wrap gap-1" aria-label="Golpes">

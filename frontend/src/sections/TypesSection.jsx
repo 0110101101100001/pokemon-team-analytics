@@ -66,9 +66,9 @@ export default function TypesSection({ onShowPokemon }) {
         <div className="flex flex-wrap items-end gap-x-8 gap-y-2">
           <h2 id="tipos-matriz" className="section-title !mb-0">Matriz de efetividade</h2>
           <ul className="flex flex-wrap gap-x-3 gap-y-1 font-reading text-xs text-ink-soft" aria-label="Legenda da matriz">
-            <li className="flex items-center gap-1.5"><span className="type-cell inline-flex h-5 w-6 items-center justify-center rounded-sm font-mono font-bold" data-value="2">2</span>super efetivo</li>
-            <li className="flex items-center gap-1.5"><span className="type-cell inline-flex h-5 w-6 items-center justify-center rounded-sm font-mono font-bold" data-value="0.5">½</span>pouco efetivo</li>
-            <li className="flex items-center gap-1.5"><span className="type-cell inline-flex h-5 w-6 items-center justify-center rounded-sm font-mono font-bold" data-value="0">0</span>sem efeito</li>
+            <li className="flex items-center gap-1.5"><span className="type-cell inline-flex h-5 w-6 items-center justify-center rounded-sm font-reading tabular-nums font-bold" data-value="2">2</span>super efetivo</li>
+            <li className="flex items-center gap-1.5"><span className="type-cell inline-flex h-5 w-6 items-center justify-center rounded-sm font-reading tabular-nums font-bold" data-value="0.5">½</span>pouco efetivo</li>
+            <li className="flex items-center gap-1.5"><span className="type-cell inline-flex h-5 w-6 items-center justify-center rounded-sm font-reading tabular-nums font-bold" data-value="0">0</span>sem efeito</li>
             <li className="flex items-center gap-1.5"><span className="inline-flex h-5 w-6 rounded-sm border border-line" />vazio: normal (1×)</li>
           </ul>
         </div>

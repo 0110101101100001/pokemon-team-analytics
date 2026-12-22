@@ -126,7 +126,7 @@ const SpeciesNode = memo(function SpeciesNode({ node, current, shiny = false, on
       >
         {name}
       </span>
-      <span className="text-xs font-mono tracking-wide text-muted">
+      <span className="text-xs font-reading tabular-nums tracking-wide text-muted">
         #{String(node.speciesId).padStart(3, '0')}
       </span>
     </Tag>

@@ -31,7 +31,7 @@ function ThemePreview({ theme }) {
       <span className="block p-2">
         <span className="flex items-center gap-2 rounded-sm border border-ink bg-surface py-1 pl-2 pr-1 shadow-hard-sm">
           <span className="min-w-0 flex-1">
-            <span className="block font-mono text-xs text-ink-soft">
+            <span className="block font-reading tabular-nums text-xs text-ink-soft">
               Nº {pokemon.number ? String(pokemon.number).padStart(4, '0') : '????'}{pokemon.shiny ? ' · shiny' : ''}
             </span>
             <span className="block truncate font-serif text-sm font-bold leading-tight text-ink">{pokemon.label ?? formatSlug(pokemon.species ?? theme.id)}</span>

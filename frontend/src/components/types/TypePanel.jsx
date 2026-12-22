@@ -30,7 +30,7 @@ function Group({ label, multiplier, types, onSelect }) {
     <div className="space-y-1.5">
       <p className="flex items-baseline gap-2 font-reading text-sm font-semibold text-ink">
         {label}
-        <span className="font-mono text-xs font-bold text-muted">{multiplier}</span>
+        <span className="font-reading tabular-nums text-xs font-bold text-muted">{multiplier}</span>
       </p>
       <TypeChips types={types} onSelect={onSelect} />
     </div>

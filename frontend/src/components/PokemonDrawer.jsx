@@ -402,7 +402,7 @@ const StatBar = memo(function StatBar({ name, value }) {
       <div className="brush-bar-track flex-1">
         <div className="brush-bar" style={{ width: `max(${(value / 255) * 100}%, 4px)`, backgroundColor: `var(--stat-${name}, var(--stat-hp))` }} />
       </div>
-      <span className="w-8 text-right font-mono font-bold tabular-nums text-ink">{value}</span>
+      <span className="w-8 text-right font-reading font-bold tabular-nums text-ink">{value}</span>
     </div>
   );
 });
@@ -447,7 +447,7 @@ const SpreadCard = memo(function SpreadCard({ index, nature, evs, pct }) {
         </span>
         <span className="font-reading text-xs font-semibold text-ink-soft">{nature}</span>
       </div>
-      <p className="text-xs font-mono text-muted bg-bg p-1.5 rounded-md">
+      <p className="text-xs font-reading tabular-nums text-muted bg-bg p-1.5 rounded-md">
         {formatEvSpread(Object.fromEntries(STAT_KEYS.map((key, i) => [key, evs[i]])))}
       </p>
     </div>
@@ -1287,7 +1287,7 @@ export default function PokemonDrawer({
             ) : smogon ? (
               <div className="space-y-4">
                 <p className="font-reading text-sm text-ink-soft">
-                  <strong className="font-mono tabular-nums text-ink">{formatPercent(smogon.usage_percent, 2)}</strong> dos times de{' '}
+                  <strong className="font-reading tabular-nums text-ink">{formatPercent(smogon.usage_percent, 2)}</strong> dos times de{' '}
                   <span className="uppercase">{smogon.tier || selectedSmogonTier}</span> usam {smogon.name}, nos dados de {smogon.date} no corte de rating 1500.
                 </p>
 

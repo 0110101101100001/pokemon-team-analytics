@@ -17,7 +17,7 @@ const combosPanelId = (slug) => `combos-${slug}`;
 function Hearts({ count, tone, label }) {
   if (!count) return null;
   return (
-    <span aria-label={`${label}: ${count}`} title={`${label}: ${count}`} className={`font-mono text-xs tracking-tight ${tone}`}>
+    <span aria-label={`${label}: ${count}`} title={`${label}: ${count}`} className={`font-reading text-xs tracking-tight ${tone}`}>
       {'♥'.repeat(count)}
     </span>
   );
@@ -86,7 +86,7 @@ const ContestRow = memo(function ContestRow({ move, open, onToggle, onSelectMove
               aria-controls={panelId}
               className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm border-[1.5px] border-ink/50 px-2 py-0.5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
             >
-              Combos <span className="font-mono tabular-nums text-muted">{comboCount}</span>
+              Combos <span className="font-reading tabular-nums text-muted">{comboCount}</span>
               <ChevronDown className={`h-3.5 w-3.5 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
           )}
