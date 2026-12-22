@@ -18,6 +18,7 @@ Problema: `limitless`, `pikalytics_weekly`, `showdown_roster` e `pikalytics` imp
 
 - [x] Tire a checagem do `SUPABASE_JWT_SECRET` do `config.py` e ponha no `app/core/security.py`, logo depois do import do config. Só a API usa esse secret.
 - [x] Teste novo: importe cada módulo de `app/scrapers` em um subprocesso com `env={**os.environ, "SUPABASE_JWT_SECRET": ""}`. A variável vai vazia, e não ausente, para o `.env` local não esconder o erro.
+- [x] Acrescentado em 22/12: o Showdown tirou a Reg M-C de `config/formats.ts`, e o `showdown_roster` exigia regra para todo formato da tabela. Agora uma regulation encerrada fica com o roster já gravado; a falta da regulation atual continua sendo erro.
 - [ ] Push na main e `gh workflow run champions-sync.yml --ref main`. Acompanhe até terminar.
 - [ ] Aceite: os dois jobs verdes. Em `champions_tournaments`, torneios depois de 19/12, se houver. Em `champions_usage_snapshots`, uma segunda `snapshot_date`, ou o motivo de o Pikalytics não ter mudado de data.
 

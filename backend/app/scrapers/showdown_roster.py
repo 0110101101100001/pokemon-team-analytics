@@ -14,7 +14,7 @@ from typing import Dict, List, Optional, Set
 
 import requests
 
-from app.scrapers.update_champions import REQUEST_TIMEOUT_S, USER_AGENT, SyncError, supabase
+from app.scrapers.update_champions import REQUEST_TIMEOUT_S, USER_AGENT, SyncError, describe_format, supabase
 from app.services.champions_repository import FORMATS_TABLE, ROSTER_TABLE, to_id
 
 logger = logging.getLogger(__name__)
@@ -66,6 +66,13 @@ def parse_format_rules(source: str) -> Dict[str, dict]:
             lists[found["key"]] = [a or b for a, b in _STRING.findall(found["items"])]
         rules[to_id(match["name"])] = lists
     return rules
+
+
+def is_retired(format_id: str, rules: Dict[str, dict]) -> bool:
+    """True se o Showdown já tem uma regulation mais nova no mesmo modo: a antiga acaba saindo de config/formats.ts."""
+    fmt = describe_format(format_id)
+    listed = filter(None, map(describe_format, rules))
+    return any(other["mode"] == fmt["mode"] and other["regulation"] > fmt["regulation"] for other in listed)
 
 
 def build_roster(format_id: str, formats_data: Dict[str, dict], pokedex: Dict[str, dict], rules: dict) -> List[dict]:
@@ -120,7 +127,8 @@ def _get(session: requests.Session, url: str) -> str:
 
 
 def run_sync(session: Optional[requests.Session] = None) -> Dict[str, int]:
-    """Roster de todos os formatos em champions_formats. Nada é gravado se algum formato não validar."""
+    """Roster dos formatos de champions_formats. O de uma regulation encerrada não muda mais: fica o já gravado. Nada é
+    gravado se algum formato não validar."""
     session = session or requests.Session()
     session.headers["User-Agent"] = USER_AGENT
     texts = {key: _get(session, url) for key, url in SOURCES.items()}
@@ -131,9 +139,15 @@ def run_sync(session: Optional[requests.Session] = None) -> Dict[str, int]:
     if not format_ids:
         raise SyncError("champions_formats está vazia: rode update_champions antes.")
     missing = [format_id for format_id in format_ids if format_id not in rules]
+    unexpected = [format_id for format_id in missing if not is_retired(format_id, rules)]
+    if unexpected:
+        raise SyncError(f"Formatos sem regra no Showdown: {', '.join(unexpected)}")
     if missing:
-        raise SyncError(f"Formatos sem regra no Showdown: {', '.join(missing)}")
-    rosters = {format_id: build_roster(format_id, formats_data, pokedex, rules[format_id]) for format_id in format_ids}
+        logger.info("Regulations encerradas, com o roster já gravado: %s", ", ".join(missing))
+    rosters = {
+        format_id: build_roster(format_id, formats_data, pokedex, rules[format_id])
+        for format_id in format_ids if format_id in rules
+    }
 
     for format_id, rows in rosters.items():
         supabase.table(ROSTER_TABLE).upsert(rows, on_conflict="format_id,pokemon").execute()

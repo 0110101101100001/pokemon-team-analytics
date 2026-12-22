@@ -9,6 +9,8 @@ from app.scrapers.update_champions import SyncError
 
 FIXTURES = Path(__file__).parent / "fixtures" / "champions"
 VGC = "gen9championsvgc2026regmc"
+VGC_MD = "gen9championsvgc2026regmd"
+BSS = "gen9championsbssregmc"
 PAGE = (FIXTURES / "pikalytics-vgc-regmc.md").read_text(encoding="utf-8")
 
 # Recortes do formato real dos arquivos do Showdown.
@@ -126,6 +128,67 @@ def test_roster_too_small_fails():
         showdown_roster.build_roster(
             VGC, showdown_roster.parse_entries(FORMATS_DATA), showdown_roster.parse_entries(POKEDEX), rules[VGC],
         )
+
+
+class RosterStore:
+    """Cliente e query em um só: lista champions_formats e anota de quais formatos o roster foi alterado."""
+
+    def __init__(self, format_ids):
+        self.data, self.changed = [{"id": format_id} for format_id in format_ids], set()
+
+    def table(self, _name):
+        return self
+
+    def select(self, _columns):
+        return self
+
+    def upsert(self, rows, on_conflict):
+        self.changed |= {row["format_id"] for row in rows}
+        return self
+
+    def delete(self):
+        return self
+
+    def eq(self, _column, format_id):
+        self.changed.add(format_id)
+        return self
+
+    @property
+    def not_(self):
+        return self
+
+    def in_(self, _column, _names):
+        return self
+
+    def execute(self):
+        return self
+
+
+def sync_roster(monkeypatch, store, regulation):
+    """run_sync com um config/formats.ts em que a única regulation do VGC é a indicada."""
+    sources = {"formats_data": FORMATS_DATA, "pokedex": POKEDEX, "formats": FORMATS.replace("Reg M-C", regulation)}
+    texts = {url: sources[key] for key, url in showdown_roster.SOURCES.items()}
+    monkeypatch.setattr(showdown_roster, "MIN_ROSTER", 1)
+    monkeypatch.setattr(showdown_roster, "supabase", store)
+    monkeypatch.setattr(showdown_roster, "_get", lambda _session, url: texts[url])
+    return showdown_roster.run_sync()
+
+
+def test_roster_of_a_retired_regulation_stays_as_it_was(monkeypatch):
+    store = RosterStore([VGC, VGC_MD])
+    assert sync_roster(monkeypatch, store, "Reg M-D") == {VGC_MD: 5}
+    assert store.changed == {VGC_MD}
+
+
+@pytest.mark.parametrize("stored, regulation, missing", [
+    ([VGC, VGC_MD], "Reg M-C", VGC_MD),  # some a regulation atual
+    ([BSS, VGC_MD], "Reg M-D", BSS),  # uma regulation nova de duplas não encerra a de simples
+])
+def test_roster_fails_without_writing_when_a_current_format_is_missing(monkeypatch, stored, regulation, missing):
+    store = RosterStore(stored)
+    with pytest.raises(SyncError, match=f"sem regra no Showdown: {missing}$"):
+        sync_roster(monkeypatch, store, regulation)
+    assert not store.changed
 
 
 def test_parse_pikalytics_page():
