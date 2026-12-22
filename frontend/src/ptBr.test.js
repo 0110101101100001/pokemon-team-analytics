@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 
 // O lint (regra no-pt-pt) cobre JS e JSX; este teste usa a mesma lista nos textos que o ESLint não lê: as traduções
-// em JSON, o CSS (comentários e content) e os README.
+// em JSON, o CSS (comentários e content) e a documentação.
 const { findPtPt } = createRequire(import.meta.url)('../eslint-rules/pt-pt-words.cjs');
 
 const ROOT = new URL('../', import.meta.url);
@@ -25,8 +25,9 @@ const FILES = [
   ...listDir('src/', /\.css$/),
   ...listDir('src/theme/', /\.css$/),
   ...listDir('src/styles/', /\.css$/),
-  'README.md',
   '../README.md',
+  '../AGENTS.md',
+  '../docs/convencoes.md',
   'index.html',
 ];
 

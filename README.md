@@ -10,18 +10,21 @@ Produção: [smearglepediaa.netlify.app](https://smearglepediaa.netlify.app). AP
 
 | Camada | Tecnologia | Hospedagem |
 |---|---|---|
-| Frontend | SPA em React 18 + Vite + Tailwind | Netlify |
-| Backend | FastAPI (Python 3.13) | Render |
+| Frontend | SPA em React 18 + Vite + Tailwind, com TanStack Query | Netlify |
+| Backend | FastAPI (Python 3.13), só com a recomendação de times | Render |
+| Importação dos dados e backup | scrapers em Python e scripts em Node | GitHub Actions |
 | Banco de dados e autenticação | Supabase (Postgres + Auth) | Supabase |
 | Dados de Pokémon | PokéAPI, consultada pelo navegador, e índices estáticos gerados a partir dela | — |
 | Dados competitivos | Estatísticas mensais da Smogon na tabela `smogon_stats` | — |
-| Dados do Pokémon Champions | Uso do Smogon/Showdown, tier list e win rate do Pikalytics e times de torneio do Limitless, nas tabelas `champions_*` | — |
+| Dados do Pokémon Champions | Uso da Smogon/Showdown, tier list e win rate do Pikalytics e times de torneio do Limitless, nas tabelas `champions_*` | — |
 | Cálculo de dano | @smogon/calc (MIT), no navegador | — |
 | App instalável | vite-plugin-pwa (Workbox): instala no celular e abre sem internet | — |
 
-O navegador lê da PokéAPI os detalhes de espécies, golpes e habilidades e guarda as respostas por 24 horas no IndexedDB. A lista da Pokédex, os tipos e os grupos de ovos vêm de um índice estático (`frontend/src/data/pokedex-index.json`), e os dados maiores (builds, quem aprende cada golpe, efeitos de itens) ficam em `frontend/public/data/`, baixados por arquivo quando a tela precisa.
+O navegador lê da PokéAPI os detalhes de espécies, golpes e habilidades e guarda as respostas por 14 dias no IndexedDB. A lista da Pokédex, os tipos e os grupos de ovos vêm de um índice estático (`frontend/src/data/pokedex-index.json`), e os dados maiores (builds, quem aprende cada golpe, efeitos de itens) ficam em `frontend/public/data/`, baixados por arquivo quando a tela precisa.
 
-O login, as preferências e os times salvos usam o Supabase direto, com a chave pública. O cliente é montado só com `@supabase/auth-js` e `@supabase/postgrest-js` (`services/supabase.js`), e o `auth-js` só é baixado quando há sessão salva ou alguém vai entrar. O backend valida o JWT do Supabase nas rotas protegidas (só sessões de usuário, com `aud`/`role` = `authenticated`; HS256 ou as chaves novas pelo JWKS) e é o único que usa a service role. A sincronização aceita só o token do workflow, com `role` = `smogon-sync`.
+As estatísticas da Smogon, os dados do Champions e os treinadores são públicos, e o navegador os lê direto do Supabase. As estatísticas e o Champions ficam guardados por 1 dia. As telas pedem os dados pelo TanStack Query (`services/queryClient.js`): a mesma consulta em duas telas sai uma vez só, a que falha é tentada de novo e, sem internet, o que já foi visitado abre do que está guardado.
+
+O login, as preferências e os times salvos também usam o Supabase direto, com a chave pública e o RLS de cada tabela. O cliente é montado só com `@supabase/auth-js` e `@supabase/postgrest-js` (`services/supabase.js`), e o `auth-js` só é baixado quando há sessão salva ou alguém vai entrar. O backend valida o JWT do Supabase na rota da recomendação (só sessões de usuário, com `aud`/`role` = `authenticated`; HS256 ou as chaves novas pelo JWKS). A chave secreta fica só no Render e no GitHub Actions.
 
 ## O que o site faz
 
@@ -37,7 +40,7 @@ A ficha tem quatro abas:
 
 - Resumo: atributos base, habilidades, criação, altura e peso, dados da espécie, fraquezas e resistências, evolução e onde encontrar.
 - Golpes: golpes por geração e por forma de aprender. Na lista de ovo, o botão Pais mostra quem pode passar cada golpe; as evoluções herdam os golpes de ovo das pré-evoluções.
-- Builds: as builds da Smogon, com cópia no formato do Showdown. No modo Champions, as 3 builds mais usadas nos times de torneio do Limitless, com os pontos de atributo do Smogon.
+- Builds: as builds da Smogon, com cópia no formato do Showdown. No modo Champions, as 3 builds mais usadas nos times de torneio do Limitless, com os pontos de atributo da Smogon.
 - Competitivo: uso na Smogon por tier (spreads, habilidades, itens e golpes mais usados) e a tabela de velocidade do tier. No modo Champions, o tier e o rank do Pikalytics, o uso no formato e a velocidade no meta dele.
 
 A escala de altura põe o Pokémon ao lado de uma pessoa (Red ou Leaf, ou a altura cadastrada no perfil). Ela tem dois modos: Accurate, o padrão, com as medidas do [PokéSprites](https://pokesprites.com) (`public/data/accurate-heights.json`), e Pokédex, com a altura oficial.
@@ -68,7 +71,7 @@ A página `#/champions` (no menu Referência) mostra o meta de cada formato do P
 - Velocidade: a velocidade de cada Pokémon liberado no nível 50 (neutra, positiva, com Choice Scarf, com Tailwind e no Trick Room), com os 20 mais usados marcados e uma busca que rola até a linha.
 - Tendências: quem mais subiu e mais caiu no tier list de uma semana para a outra.
 
-Os dados vêm de três fontes: o uso das partidas do Showdown publicado pelo Smogon (mensal), o tier list e o win rate do [Pikalytics](https://www.pikalytics.com) (semanal) e as listas de times de torneio do [Limitless](https://play.limitlesstcg.com) (semanal). O Limitless só tem torneios de duplas, então o Battle Stadium Singles fica sem times e sem builds de torneio. O Team Builder monta times com as regras do formato: nível 50, até 32 pontos por atributo e 66 no total.
+Os dados vêm de três fontes: o uso das partidas do Showdown publicado pela Smogon (mensal), o tier list e o win rate do [Pikalytics](https://www.pikalytics.com) (semanal) e as listas de times de torneio do [Limitless](https://play.limitlesstcg.com) (semanal). O Limitless só tem torneios de duplas, então o Battle Stadium Singles fica sem times e sem builds de torneio. O Team Builder monta times com as regras do formato: nível 50, até 32 pontos por atributo e 66 no total.
 
 ### Liga
 
@@ -162,7 +165,17 @@ Frontend (`frontend/.env`, ou Environment variables no Netlify):
 
 As `VITE_*` entram no bundle durante o build: depois de alterá-las no Netlify, é preciso um novo deploy.
 
-Os nomes antigos das chaves ainda valem enquanto as variáveis não forem trocadas: `SUPABASE_SERVICE_ROLE_KEY` no Render, `VITE_SUPABASE_ANON_KEY` no Netlify, `SUPABASE_KEY` e `SUPABASE_ANON_KEY` no GitHub.
+GitHub Actions (Settings > Secrets and variables > Actions):
+
+| Secret | Obrigatório | Usado em |
+|---|---|---|
+| `SUPABASE_URL` | sim | todos os workflows que leem ou gravam no banco |
+| `SUPABASE_SECRET_KEY` | sim | sincronizações e backup |
+| `SUPABASE_PUBLISHABLE_KEY` | sim | teste de dados da Liga (no CI e no `trainer-data-check.yml`) e `supabase-keepalive.yml` |
+| `LIMITLESS_API_KEY` | não | `champions-sync.yml` |
+| `RENDER_DEPLOY_HOOK_URL` | não | deploy do backend pelo CI |
+
+Os nomes antigos das chaves ainda valem enquanto as variáveis não forem trocadas: `SUPABASE_SERVICE_ROLE_KEY` no Render, `VITE_SUPABASE_ANON_KEY` no Netlify, `SUPABASE_KEY` (secreta) e `SUPABASE_ANON_KEY` (pública) no GitHub.
 
 ## Deploy
 
@@ -176,7 +189,7 @@ Backend (Render): Web Service com Root Directory `backend`.
 
 `ALLOWED_ORIGINS` precisa incluir `https://smearglepediaa.netlify.app`, sem barra no final.
 
-No plano gratuito, o Render suspende o serviço após 15 minutos sem tráfego e a primeira requisição seguinte demora. Por isso as leituras da Smogon (ficha, meta do Team Builder) vão direto ao Supabase, liberadas pela política `smogon_stats_public_read`, e as dos treinadores pela `pokemon_trainers_public_read`. O backend fica com a recomendação. O Supabase gratuito também pausa projetos inativos; veja as tarefas agendadas abaixo.
+No plano gratuito, o Render suspende o serviço após 15 minutos sem tráfego e a primeira requisição seguinte demora. Por isso o navegador lê os dados públicos direto do Supabase, liberados pela política `*_public_read` de cada tabela, e o backend fica só com a recomendação. O Supabase gratuito também pausa projetos inativos; veja as tarefas agendadas abaixo.
 
 ### CI
 
@@ -211,10 +224,10 @@ ruff check . && pytest
 | `backup.yml` | segunda, 06:17 | cópia de `PokemonTrainers` e `smogon_stats` em `backups/` pela API REST, com commit só quando os dados mudam | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` |
 | `trainer-data-check.yml` | segunda, 12:43 | o mesmo teste de dados da `PokemonTrainers`, porque a tabela muda direto no Supabase, sem push | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` |
 | `keep-active.yml` | dia 1, 05:13 | commit vazio na `main`, para o GitHub não desativar os agendamentos | nenhum |
-| `champions-monthly.yml` | dia 2, 08:41 | uso do Champions no Smogon, roster legal pelo Showdown e win rate do Pikalytics do mês anterior | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` |
+| `champions-monthly.yml` | dia 2, 08:41 | uso do Champions na Smogon, roster legal pelo Showdown e win rate do Pikalytics do mês anterior | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` |
 | `champions-sync.yml` | terça, 09:17 | times de torneio do Limitless (com o top 200, os arquétipos e as builds) e o tier list semanal do Pikalytics, em dois jobs independentes | `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `LIMITLESS_API_KEY` (opcional) |
 
-Os secrets ficam em Settings > Secrets and variables > Actions, e todos os workflows também podem ser disparados na aba Actions. Nenhum roda no minuto 0, quando a fila do GitHub mais atrasa. As sincronizações rodam os scrapers no próprio runner e começam pela ação `.github/actions/scrapers`, que confere os secrets e instala o Python e as dependências.
+Todos os workflows também podem ser disparados na aba Actions. Nenhum roda no minuto 0, quando a fila do GitHub mais atrasa. As sincronizações rodam os scrapers no próprio runner e começam pela ação `.github/actions/scrapers`, que confere os secrets e instala o Python e as dependências.
 
 O GitHub desativa workflows agendados após 60 dias sem atividade no repositório. O `keep-active.yml` evita isso com um commit vazio por mês, marcado com `[skip ci]` para não disparar deploy no Netlify.
 
@@ -236,7 +249,9 @@ SUPABASE_URL=https://<project-ref>.supabase.co SUPABASE_SECRET_KEY=<chave-secret
   node scripts/restore-supabase.mjs PokemonTrainers backups/PokemonTrainers.json.gz
 ```
 
-Versões anteriores ficam no histórico do git (`git log -- backups/`).
+Versões anteriores ficam no histórico do git (`git log -- backups/`). As da `smogon_stats` de antes de 22/12/2026 têm colunas que saíram da tabela (`date`, `avg_weight` e `viability_ceiling`) e não restauram direto: tire essas colunas do arquivo antes.
+
+Ficam de fora as tabelas `champions_*` e os dados das contas (este repositório é público).
 
 ## Migrations
 
@@ -252,6 +267,8 @@ npx supabase db reset                        # recria o banco local e testa a se
 npx supabase db push --remote                # aplica no projeto hospedado
 npx supabase db diff --remote                # sai vazio se o hospedado bate com as migrations
 ```
+
+O histórico de migrations do projeto hospedado foi montado por SQL em 22/12/2026 e guarda só um comentário no lugar da base. No primeiro uso do CLI, rode `npx supabase migration repair 20261222140132 --status applied --remote`, que grava lá o conteúdo do arquivo; sem isso, um `migration fetch` troca o arquivo da base por esse comentário.
 
 Tabela nova no `public` já nasce com RLS (event trigger `ensure_rls`), mas sem `select`, `insert`, `update` e `delete` para `anon`, `authenticated` e `service_role`: dê os grants na mesma migration.
 
@@ -277,13 +294,13 @@ Os importadores ficam em `backend/app/scrapers/` e gravam com a chave secreta:
 
 | Comando | Fonte | Tabelas |
 |---|---|---|
-| `python -m app.scrapers.update_champions [AAAA-MM]` | uso do Champions nas partidas do Showdown, publicado pelo Smogon | `smogon_stats`, `champions_formats` |
+| `python -m app.scrapers.update_champions [AAAA-MM]` | uso do Champions nas partidas do Showdown, publicado pela Smogon | `smogon_stats`, `champions_formats` |
 | `python -m app.scrapers.showdown_roster` | Pokémon legais em cada formato, pelos dados do Showdown; uma regulation encerrada sai de lá e fica com o roster já gravado | `champions_roster` |
 | `python -m app.scrapers.pikalytics [AAAA-MM]` | win rate mensal do Pikalytics | `champions_win_rates` |
 | `python -m app.scrapers.pikalytics_weekly` | tier list semanal do Pikalytics (rank, letra, uso, win rate, brought e lead) | `champions_usage_snapshots` |
 | `python -m app.scrapers.limitless [--dry-run saida.json]` | listas de times de torneio do Limitless | `champions_tournaments`, `champions_teams`, `champions_builds`, `champions_team_summary` |
 
-O Limitless marca o formato do torneio com IDs próprios (M-A, M-B, M-C), ligados à regulation pela coluna `champions_formats.limitless_format_id`, que o importador preenche quando o Limitless passa a ter a regulation; as consultas usam sempre o ID do Smogon. Uma regulation que o Limitless ainda não tem fica com os torneios de VGC do Champions desde o começo dela. O importador fica com os torneios desde o começo da regulation (no máximo 28 dias atrás) que têm 16 jogadores ou mais, listas públicas e 90% dos times dentro do roster; um torneio que cita outra regulation no nome fica de fora. Uma regulation encerrada é importada uma vez, com os 28 dias antes do fim. Cada torneio é gravado assim que chega, e rodar de novo não duplica nada: um torneio importado até 2 dias depois de começar é baixado outra vez, porque podia estar em andamento. No fim, o importador recalcula o top 200 (taxa de vitória × log2(jogadores) × bônus de colocação), os arquétipos, os pares, os núcleos e as builds com 5 times ou mais. O Limitless não publica pontos de atributo: as builds levam os do spread mais usado no Smogon com a mesma natureza, do formato ou, enquanto ele não tem dados, da regulation anterior. Sem `LIMITLESS_API_KEY`, a primeira importação leva cerca de 30 minutos.
+O Limitless marca o formato do torneio com IDs próprios (M-A, M-B, M-C), ligados à regulation pela coluna `champions_formats.limitless_format_id`, que o importador preenche quando o Limitless passa a ter a regulation; as consultas usam sempre o ID da Smogon. Uma regulation que o Limitless ainda não tem fica com os torneios de VGC do Champions desde o começo dela. O importador fica com os torneios desde o começo da regulation (no máximo 28 dias atrás) que têm 16 jogadores ou mais, listas públicas e 90% dos times dentro do roster; um torneio que cita outra regulation no nome fica de fora. Uma regulation encerrada é importada uma vez, com os 28 dias antes do fim. Cada torneio é gravado assim que chega, e rodar de novo não duplica nada: um torneio importado até 2 dias depois de começar é baixado outra vez, porque podia estar em andamento. No fim, o importador recalcula o top 200 (taxa de vitória × log2(jogadores) × bônus de colocação), os arquétipos, os pares, os núcleos e as builds com 5 times ou mais. O Limitless não publica pontos de atributo: as builds levam os do spread mais usado na Smogon com a mesma natureza, do formato ou, enquanto ele não tem dados, da regulation anterior. Sem `LIMITLESS_API_KEY`, a primeira importação leva cerca de 30 minutos.
 
 ## API
 
@@ -292,7 +309,11 @@ O Limitless marca o formato do torneio com IDs próprios (M-A, M-B, M-C), ligado
 | GET | `/health` | não | |
 | POST | `/api/recommend` | sim | recomendação para o time (Smogon ou Pokémon Champions) |
 
-A recomendação espera `Authorization: Bearer <access token do Supabase>`.
+A recomendação espera `Authorization: Bearer <access token do Supabase>` e aceita 20 chamadas por minuto por conta. No corpo vão de 1 a 5 nomes no formato da Smogon (`team`) e as regras do time: o `tier`, ou `ruleset` igual a `champions` com o ID do formato em `format`. A resposta traz o melhor Pokémon para a vaga, as alternativas, a cobertura do time e os tipos que faltam; os campos estão em `/docs`.
+
+## Convenções
+
+As regras do código, do banco e dos workflows (nomes, migrations, scrapers, cores, campos, números e consultas) estão em [docs/convencoes.md](docs/convencoes.md).
 
 ## Estrutura
 
@@ -300,32 +321,35 @@ A recomendação espera `Authorization: Bearer <access token do Supabase>`.
 backend/
   app/
     main.py          rotas /health e /api/recommend
-    core/            configuração, cliente do Supabase e validação do JWT
-    schemas/         modelos Pydantic
-    scrapers/        importação da Smogon, do Pikalytics e do Limitless; o common.py tem o cliente HTTP e a gravação em lotes
+    core/            configuração, cliente do Supabase, validação do JWT e limite de chamadas por conta
+    schemas/         modelos Pydantic da recomendação
+    scrapers/        importação da Smogon, do Showdown, do Pikalytics e do Limitless; o common.py tem o cliente HTTP, a gravação em lotes e a linha de comando
     services/        recomendação, PokéAPI, consultas à smogon_stats e os cálculos dos times e builds do Champions
   tests/             pytest com Supabase falso em memória
 frontend/
   src/
-    sections/        uma tela por aba: Pokédex, Golpes, Habilidades, Itens, Tipos, Roleta, Quadro de favoritos, Liga, Times, Calculadora, 404
-    components/      grade, ficha, modais; layout/ (header, abas, filtros), team/, calc/, items/, trainers/, account/, favorites/ (quadro e a imagem PNG)
+    sections/        uma tela por aba: Pokédex, Golpes, Habilidades, Itens, Tipos, Champions, Roleta, Quadro de favoritos, Liga, Times, Calculadora, 404
+    components/      grade, ficha e janelas, com uma pasta por área: layout/ (header, abas, filtros), sheet/, moves/, items/, types/, champions/, team/, calc/, compare/, trainers/, account/, favorites/ (quadro e a imagem PNG) e ui/ (abas, janela e dica)
     copy/            textos editáveis dos estados vazios, do rodapé e das placas de geração
     navigation/      lista das abas e endereços por hash (#/pokedex, #/treinadores/giovanni, ?pokemon=…)
-    data/            jogos e dexes regionais, tabela de tipos, índice da Pokédex, golpes, itens, builds (gen9.json)
-    hooks/           filtros da Pokédex, sessão, dados de batalha, pontuação do Team Builder
+    i18n/            nomes dos tipos em português ou inglês
+    data/            jogos e dexes regionais, tiers, tabela de tipos, índice da Pokédex, golpes, itens, builds (gen9.json)
+    hooks/           consultas do TanStack Query (*Queries.js), filtros da Pokédex, sessão, dados de batalha, pontuação do Team Builder
     preferences/     preferências da conta
     theme/           temas de cor e o teste de contraste
-    services/        PokéAPI (com cache no IndexedDB), backend, Supabase e sprites
+    services/        PokéAPI (com cache no IndexedDB), Supabase, backend, sprites e o cliente do TanStack Query
     utils/           filtros, escala de altura, atributos (EVs/IVs/natureza), cálculo de dano, esboço
-  public/data/       arquivos baixados sob demanda (builds por Pokémon e por tier, quem aprende cada golpe, efeitos de itens)
+  public/data/       arquivos baixados sob demanda (builds por Pokémon e por tier, quem aprende cada golpe, efeitos de itens, traduções)
   scripts/
     build-accurate-heights.mjs alturas do PokéSprites (public/data/accurate-heights.json)
     build-default-avatar.mjs   avatar padrão do visitante em 112 px (public/avatar-default.webp)
     build-grid-sprites.mjs     miniaturas locais da arte oficial e do HOME para a grade
     build-logos.mjs            logos de cada tema em WebP
     build-move-descriptions.mjs descrição de cada golpe nos jogos (public/data/move-descriptions.json)
+    build-pwa-icons.mjs        ícones do app instalável
     generate-blobs.mjs         formas das manchas atrás dos sprites (src/data/blobShapes.js, prévia em docs/blobs.png)
     sprite-dominant-colors.mjs cor de cada mancha a partir do sprite
+    theme-fx-check.mjs         conferência dos temas especiais em um Chrome sem janela
     contrast-audit/            auditoria de contraste dos temas
 scripts/
   lib/csv.mjs              leitura dos CSVs da PokéAPI, usada pelos scripts que geram dados a partir deles
@@ -341,8 +365,12 @@ scripts/
   build-game-locations.mjs, build-megas.mjs, build-moves.mjs, build-move-names.mjs, build-contest-moves.mjs,
   build-base-stats.mjs, build-item-data.mjs   os demais dados estáticos (src/data/ e public/data/)
   backup-supabase.mjs      cópia das tabelas em backups/ (usado pelo backup.yml); restore-supabase.mjs restaura
-supabase/            migrations/ (schema do banco), migrations_arquivo/ (histórico antigo) e config.jsonc (banco local)
-.github/workflows/   CI, keep-alive do Supabase, sincronizações da Smogon e do Champions, backup e commit de atividade
+  supabase-keepalive.mjs   leitura diária que mantém o projeto do Supabase ativo
+backups/             cópias da PokemonTrainers e da smogon_stats, gravadas pelo backup.yml
+docs/                convencoes.md (regras do projeto), calc-parity.md (comparação da calculadora com o motor antigo) e relatórios das manchas e do contraste
+supabase/            migrations/ (schema do banco), pendentes/ (SQL que espera uma data), migrations_arquivo/ (histórico antigo) e config.jsonc (banco local)
+.github/             workflows/ (CI, keep-alive do Supabase, sincronizações, backup e commit de atividade) e actions/scrapers/ (preparo dos scrapers)
+AGENTS.md            instruções para agentes de código
 netlify.toml         build e headers do frontend
 docker-compose.yml   backend local
 ```
