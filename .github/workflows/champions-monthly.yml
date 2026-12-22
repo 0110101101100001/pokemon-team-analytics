@@ -2,8 +2,8 @@ name: Sincronização mensal do Pokémon Champions
 
 on:
   schedule:
-    # Dia 2 às 08:00 UTC, depois da sincronização da Smogon (06:00): o Smogon publica o mês anterior nesse período.
-    - cron: '0 8 2 * *'
+    # Dia 2 às 08:41 UTC, depois da sincronização da Smogon (06:23): o Smogon publica o mês anterior nesse período.
+    - cron: '41 8 2 * *'
   workflow_dispatch:
     inputs:
       month:

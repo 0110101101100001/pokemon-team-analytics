@@ -204,15 +204,15 @@ ruff check . && pytest
 
 | Workflow | Quando (UTC) | O que faz | Secrets |
 |---|---|---|---|
-| `smogon-sync.yml` | dia 2, 06:00 | uso dos tiers da Geração 9 no mês anterior (ou no mês do input `month`) | `SUPABASE_URL`, `SUPABASE_KEY` |
-| `supabase-keepalive.yml` | todo dia, 09:00 | lê uma linha da `PokemonTrainers` com a chave anon, para o projeto gratuito não pausar | `SUPABASE_URL`, `SUPABASE_ANON_KEY` |
-| `backup.yml` | segunda, 06:00 | cópia de `PokemonTrainers` e `smogon_stats` em `backups/` pela API REST, com commit só quando os dados mudam | `SUPABASE_URL`, `SUPABASE_KEY` |
-| `trainer-data-check.yml` | segunda, 12:00 | o mesmo teste de dados da `PokemonTrainers`, porque a tabela muda direto no Supabase, sem push | `SUPABASE_URL`, `SUPABASE_ANON_KEY` |
-| `keep-active.yml` | dia 1, 05:00 | commit vazio na `main`, para o GitHub não desativar os agendamentos | nenhum |
-| `champions-monthly.yml` | dia 2, 08:00 | uso do Champions no Smogon, roster legal pelo Showdown e win rate do Pikalytics do mês anterior | `SUPABASE_URL`, `SUPABASE_KEY` |
-| `champions-sync.yml` | terça, 09:00 | times de torneio do Limitless (com o top 200, os arquétipos e as builds) e o tier list semanal do Pikalytics, em dois jobs independentes | `SUPABASE_URL`, `SUPABASE_KEY`, `LIMITLESS_API_KEY` (opcional) |
+| `smogon-sync.yml` | dia 2, 06:23 | uso dos tiers da Geração 9 no mês anterior (ou no mês do input `month`) | `SUPABASE_URL`, `SUPABASE_KEY` |
+| `supabase-keepalive.yml` | todo dia, 09:37 | lê uma linha da `PokemonTrainers` com a chave anon, para o projeto gratuito não pausar | `SUPABASE_URL`, `SUPABASE_ANON_KEY` |
+| `backup.yml` | segunda, 06:17 | cópia de `PokemonTrainers` e `smogon_stats` em `backups/` pela API REST, com commit só quando os dados mudam | `SUPABASE_URL`, `SUPABASE_KEY` |
+| `trainer-data-check.yml` | segunda, 12:43 | o mesmo teste de dados da `PokemonTrainers`, porque a tabela muda direto no Supabase, sem push | `SUPABASE_URL`, `SUPABASE_ANON_KEY` |
+| `keep-active.yml` | dia 1, 05:13 | commit vazio na `main`, para o GitHub não desativar os agendamentos | nenhum |
+| `champions-monthly.yml` | dia 2, 08:41 | uso do Champions no Smogon, roster legal pelo Showdown e win rate do Pikalytics do mês anterior | `SUPABASE_URL`, `SUPABASE_KEY` |
+| `champions-sync.yml` | terça, 09:17 | times de torneio do Limitless (com o top 200, os arquétipos e as builds) e o tier list semanal do Pikalytics, em dois jobs independentes | `SUPABASE_URL`, `SUPABASE_KEY`, `LIMITLESS_API_KEY` (opcional) |
 
-Os secrets ficam em Settings > Secrets and variables > Actions, e todos os workflows também podem ser disparados na aba Actions. As sincronizações rodam os scrapers no próprio runner e começam pela ação `.github/actions/scrapers`, que confere os secrets e instala o Python e as dependências.
+Os secrets ficam em Settings > Secrets and variables > Actions, e todos os workflows também podem ser disparados na aba Actions. Nenhum roda no minuto 0, quando a fila do GitHub mais atrasa. As sincronizações rodam os scrapers no próprio runner e começam pela ação `.github/actions/scrapers`, que confere os secrets e instala o Python e as dependências.
 
 O GitHub desativa workflows agendados após 60 dias sem atividade no repositório. O `keep-active.yml` evita isso com um commit vazio por mês, marcado com `[skip ci]` para não disparar deploy no Netlify.
 

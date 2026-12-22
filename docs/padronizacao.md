@@ -115,13 +115,13 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 5B. Cron fora do minuto 0
 
-- [ ] backup `'17 6 * * 1'`
-- [ ] smogon-sync `'23 6 2 * *'`
-- [ ] champions-monthly `'41 8 2 * *'`
-- [ ] champions-sync `'17 9 * * 2'`
-- [ ] supabase-keepalive `'37 9 * * *'`
-- [ ] trainer-data-check `'43 12 * * 1'`
-- [ ] keep-active `'13 5 1 * *'`
+- [x] backup `'17 6 * * 1'`
+- [x] smogon-sync `'23 6 2 * *'`
+- [x] champions-monthly `'41 8 2 * *'`
+- [x] champions-sync `'17 9 * * 2'`
+- [x] supabase-keepalive `'37 9 * * *'`
+- [x] trainer-data-check `'43 12 * * 1'`
+- [x] keep-active `'13 5 1 * *'`
 
 ### 5C. Dependabot
 

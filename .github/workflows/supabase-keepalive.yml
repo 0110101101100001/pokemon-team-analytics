@@ -4,7 +4,7 @@ name: Supabase keep-alive
 # da PokemonTrainers com a chave anon (a mesma do site) basta para mantê-lo ativo.
 on:
   schedule:
-    - cron: '0 9 * * *'
+    - cron: '37 9 * * *'
   workflow_dispatch:
 
 permissions: {}

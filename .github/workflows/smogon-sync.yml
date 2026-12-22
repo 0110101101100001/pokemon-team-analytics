@@ -2,8 +2,8 @@ name: Sincronização mensal da Smogon
 
 on:
   schedule:
-    # Dia 2 às 06:00 UTC: a Smogon nem sempre publica o mês anterior logo no dia 1.
-    - cron: '0 6 2 * *'
+    # Dia 2 às 06:23 UTC: a Smogon nem sempre publica o mês anterior logo no dia 1.
+    - cron: '23 6 2 * *'
   workflow_dispatch:
     inputs:
       month:

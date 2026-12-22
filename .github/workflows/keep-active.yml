@@ -5,7 +5,7 @@ name: Manter o repositório ativo
 # Mensal, e não bimestral: entre 1º de julho e 1º de setembro passam 62 dias.
 on:
   schedule:
-    - cron: '0 5 1 * *'
+    - cron: '13 5 1 * *'
   workflow_dispatch:
 
 permissions:

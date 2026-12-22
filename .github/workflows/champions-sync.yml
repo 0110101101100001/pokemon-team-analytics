@@ -2,9 +2,9 @@ name: Sincronização semanal do Pokémon Champions
 
 on:
   schedule:
-    # Terça às 09:00 UTC: o Pikalytics vira a semana na quarta, então a terça grava a semana fechada; os torneios do
+    # Terça às 09:17 UTC: o Pikalytics vira a semana na quarta, então a terça grava a semana fechada; os torneios do
     # fim de semana já estão no Limitless.
-    - cron: '0 9 * * 2'
+    - cron: '17 9 * * 2'
   workflow_dispatch:
 
 permissions:
