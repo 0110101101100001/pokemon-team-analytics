@@ -1,82 +1,27 @@
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
 from app.scrapers import update_champions
-from app.scrapers.common import NotFound, SyncError
+from app.scrapers.common import SyncError
 from app.services.champions_names import describe_format, split_mega
+from tests.fake_http import FakePages
+from tests.memory_db import MemoryDB
 
 FIXTURES = Path(__file__).parent / "fixtures" / "champions"
 BASE = "https://www.smogon.com/stats/2026-11"
-FILES = {
+BSS_MOVESET = f"{BASE}/moveset/gen9championsbssregmc-1500.txt"
+# Só o BSS tem arquivo: o VGC do índice dá 404.
+PAGES = {url: (FIXTURES / name).read_text(encoding="utf-8") for url, name in {
     f"{BASE}/chaos/": "chaos-index.html",
-    f"{BASE}/moveset/gen9championsbssregmc-1500.txt": "bss-moveset.txt",
+    BSS_MOVESET: "bss-moveset.txt",
     f"{BASE}/gen9championsbssregmc-1500.txt": "bss-general.txt",
-}
-
-
-class Store:
-    """Tabelas em memória com o pedaço do query builder que o scraper usa: upsert por chave, delete e select."""
-
-    KEYS = {"smogon_stats": ("name", "tier", "date_month"), "champions_formats": ("id",)}
-
-    def __init__(self):
-        self.tables = {name: {} for name in self.KEYS}
-
-    def table(self, name):
-        return Query(self, name)
-
-
-class Query:
-    def __init__(self, store, name):
-        self.store, self.name, self.filters, self.action = store, name, [], None
-
-    def select(self, _columns):
-        self.action = ("select",)
-        return self
-
-    def delete(self):
-        self.action = ("delete",)
-        return self
-
-    def upsert(self, rows, on_conflict):
-        assert tuple(on_conflict.split(",")) == Store.KEYS[self.name]
-        self.action = ("upsert", rows)
-        return self
-
-    def eq(self, column, value):
-        self.filters.append((column, value))
-        return self
-
-    def execute(self):
-        table = self.store.tables[self.name]
-        key_of = lambda row: tuple(row[column] for column in Store.KEYS[self.name])  # noqa: E731
-        matches = [key for key, row in table.items() if all(row.get(c) == v for c, v in self.filters)]
-        if self.action[0] == "delete":
-            return SimpleNamespace(data=[table.pop(key) for key in matches])
-        if self.action[0] == "upsert":
-            for row in self.action[1]:
-                table[key_of(row)] = {**table.get(key_of(row), {}), **row}
-            return SimpleNamespace(data=self.action[1])
-        return SimpleNamespace(data=[table[key] for key in matches])
-
-
-class Files:
-    """Cliente HTTP com os arquivos das fixtures; o resto dá 404."""
-
-    def __init__(self, missing=()):
-        self.missing = set(missing)
-
-    def get(self, url):
-        if url in self.missing or url not in FILES:
-            raise NotFound(f"{url} respondeu HTTP 404")
-        return SimpleNamespace(text=(FIXTURES / FILES[url]).read_text(encoding="utf-8"))
+}.items()}
 
 
 @pytest.fixture
-def store(use_db):
-    return use_db(Store())
+def db(use_db):
+    return use_db(MemoryDB())
 
 
 def test_discover_formats_keeps_only_vgc_and_bss_without_bo3():
@@ -100,41 +45,35 @@ def test_split_mega():
     assert split_mega("Meganium") == ("Meganium", False, None)
 
 
-def test_sync_writes_stats_and_formats_and_is_idempotent(store):
-    # Só o BSS tem fixture: o VGC falha, mas o BSS é gravado e a execução termina com erro.
+def test_sync_writes_stats_and_formats_and_is_idempotent(db):
+    # O VGC falha, mas o BSS é gravado e a execução termina com erro.
     with pytest.raises(SyncError, match="gen9championsvgc2026regmc"):
-        update_champions.run_sync("2026-11", client=Files())
-    first = dict(store.tables["smogon_stats"])
-
+        update_champions.run_sync("2026-11", client=FakePages(PAGES))
+    first = [dict(row) for row in db.tables["smogon_stats"]]
     with pytest.raises(SyncError):
-        update_champions.run_sync("2026-11", client=Files())
-    assert store.tables["smogon_stats"] == first
+        update_champions.run_sync("2026-11", client=FakePages(PAGES))
+    assert db.tables["smogon_stats"] == first
 
-    rows = sorted(store.tables["smogon_stats"].values(), key=lambda row: row["name"])
-    assert [row["name"] for row in rows] == ["Golisopod-Mega", "Primarina"]
-    assert {row["game"] for row in rows} == {"champions"}
-    assert {row["tier"] for row in rows} == {"gen9championsbssregmc"}
-    primarina = rows[1]
+    golisopod, primarina = sorted(first, key=lambda row: row["name"])
+    assert (golisopod["name"], primarina["name"]) == ("Golisopod-Mega", "Primarina")
+    assert {(row["game"], row["tier"], row["date_month"]) for row in first} == {
+        ("champions", "gen9championsbssregmc", "2026-11-01"),
+    }
     assert primarina["usage_percent"] == pytest.approx(27.63739)
     assert primarina["raw_count"] == 24423
     assert primarina["moves"] and primarina["items"] and primarina["teammates"]
 
-    formats = store.tables["champions_formats"]
-    assert list(formats) == [("gen9championsbssregmc",)]
-    assert formats[("gen9championsbssregmc",)] == {
+    assert db.tables["champions_formats"] == [{
         "id": "gen9championsbssregmc", "label": "BSS Reg M-C", "regulation": "M-C", "mode": "singles",
         "active": True, "start_date": "2026-11-01", "end_date": None,
-    }
+    }]
 
 
-def test_failed_format_keeps_previous_rows(store):
-    store.tables["smogon_stats"][("Old", "gen9championsbssregmc", "2026-11-01")] = {
-        "name": "Old", "tier": "gen9championsbssregmc", "date_month": "2026-11-01",
-    }
-    client = Files(missing={f"{BASE}/moveset/gen9championsbssregmc-1500.txt"})
-    with pytest.raises(SyncError):
-        update_champions.run_sync("2026-11", client=client)
-    assert list(store.tables["smogon_stats"]) == [("Old", "gen9championsbssregmc", "2026-11-01")]
+def test_sync_without_any_format_leaves_the_formats_alone(db):
+    pages = {url: page for url, page in PAGES.items() if url != BSS_MOVESET}
+    with pytest.raises(SyncError, match="gen9championsbssregmc"):
+        update_champions.run_sync("2026-11", client=FakePages(pages))
+    assert not db.writes
 
 
 def test_format_rows_marks_newest_regulation_active_per_mode():

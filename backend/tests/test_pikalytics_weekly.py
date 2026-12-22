@@ -1,5 +1,4 @@
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -11,6 +10,8 @@ from app.scrapers.pikalytics_parser import (
     parse_tier_list,
     parse_tier_table,
 )
+from tests.fake_http import FakePages
+from tests.memory_db import MemoryDB
 
 FIXTURES = Path(__file__).parent / "fixtures" / "champions"
 TIER_MD = (FIXTURES / "pikalytics-tier-list.md").read_text(encoding="utf-8")
@@ -39,68 +40,47 @@ def test_tier_list_refuses_mismatched_sources():
         parse_tier_list(TIER_MD.replace("| Bring Rate |", "| Brought |"))
 
 
-class Pages:
-    def __init__(self, tier_md=TIER_MD):
-        self.tier_md = tier_md
-
-    def get(self, url):
-        pages = {
-            pikalytics_weekly.DEFAULT_FORMAT_URL: DEFAULT,
-            pikalytics_weekly.TIER_LIST_URL: self.tier_md,
-            pikalytics_weekly.TIER_TABLE_URL: TIER_HTML,
-        }
-        return SimpleNamespace(text=pages[url])
+FORMATS = [
+    {"id": "gen9championsvgc2026regmc", "regulation": "M-C", "mode": "doubles", "active": True,
+     "start_date": "2026-11-01", "end_date": None},
+    {"id": "gen9championsbssregmc", "regulation": "M-C", "mode": "singles", "active": True,
+     "start_date": "2026-11-01", "end_date": None},
+]
 
 
-class Store:
-    def __init__(self):
-        self.writes, self.updates = [], []
-
-    def table(self, name):
-        store = self
-
-        class Query:
-            def select(self, _columns):
-                return self
-
-            def upsert(self, rows, on_conflict, ignore_duplicates=False):
-                store.writes.append((name, rows, on_conflict, ignore_duplicates))
-                return self
-
-            def update(self, values):
-                store.updates.append((name, values))
-                return self
-
-            def eq(self, _column, _value):
-                return self
-
-            def execute(self):
-                return SimpleNamespace(data=[
-                    {"id": f"gen9champions{kind}regmc", "regulation": "M-C", "mode": mode, "start_date": "2026-11-01"}
-                    for kind, mode in (("vgc2026", "doubles"), ("bss", "singles"))
-                ])
-
-        return Query()
+def pages(tier_md=TIER_MD):
+    return FakePages({
+        pikalytics_weekly.DEFAULT_FORMAT_URL: DEFAULT,
+        pikalytics_weekly.TIER_LIST_URL: tier_md,
+        pikalytics_weekly.TIER_TABLE_URL: TIER_HTML,
+    })
 
 
-def test_weekly_sync_writes_snapshot_without_overwriting(use_db):
-    store = use_db(Store())
-    summary = pikalytics_weekly.run_sync(client=Pages())
+@pytest.fixture
+def db(use_db):
+    return use_db(MemoryDB({"champions_formats": [dict(row) for row in FORMATS]}))
+
+
+def test_weekly_sync_registers_the_format_and_never_overwrites_a_snapshot(db):
+    summary = pikalytics_weekly.run_sync(client=pages())
     assert summary == {"format": MD, "snapshot_date": "2026-12-18", "pokemon": 56}
-    written = {name: (rows, ignore) for name, rows, _conflict, ignore in store.writes}
-    assert written["champions_usage_snapshots"][1] is True
-    assert set(written) == {"champions_formats", "champions_usage_snapshots"}
-    snapshot = written["champions_usage_snapshots"][0]
-    assert {row["format_id"] for row in snapshot} == {MD}
-    assert snapshot[0]["snapshot_date"] == "2026-12-18"
-    assert written["champions_formats"][0]["active"] is True
+    snapshot = db.tables["champions_usage_snapshots"]
+    assert {(row["format_id"], row["snapshot_date"]) for row in snapshot} == {(MD, "2026-12-18")}
+
+    formats = {row["id"]: row for row in db.tables["champions_formats"]}
+    assert (formats[MD]["active"], formats[MD]["start_date"]) == (True, "2026-12-01")
     # O M-C de duplas sai de ativo; o BSS (outro modo) fica como está.
-    assert store.updates == [("champions_formats", {"active": False, "end_date": "2026-12-01"})]
+    old = formats["gen9championsvgc2026regmc"]
+    assert (old["active"], old["end_date"]) == (False, "2026-12-01")
+    assert formats["gen9championsbssregmc"] == FORMATS[1]
+
+    snapshot[0]["usage_pct"] = 1.0
+    pikalytics_weekly.run_sync(client=pages())
+    assert len(snapshot) == 56 and snapshot[0]["usage_pct"] == 1.0
 
 
-def test_weekly_sync_writes_nothing_when_a_page_breaks(use_db):
-    store = use_db(Store())
+def test_weekly_sync_writes_nothing_when_a_page_breaks(db):
+    broken = TIER_MD.replace("| Format | Reg M-D |", "| Format | Reg M-C |")
     with pytest.raises(SyncError, match="Reg M-D"):
-        broken = TIER_MD.replace("| Format | Reg M-D |", "| Format | Reg M-C |")
-        pikalytics_weekly.run_sync(client=Pages(tier_md=broken))
-    assert store.writes == [] and store.updates == []
+        pikalytics_weekly.run_sync(client=pages(tier_md=broken))
+    assert not db.writes

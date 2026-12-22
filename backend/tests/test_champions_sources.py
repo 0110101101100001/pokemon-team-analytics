@@ -1,11 +1,12 @@
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
 from app.scrapers import pikalytics, showdown_roster
 from app.scrapers.common import SyncError
 from app.scrapers.pikalytics_parser import PikalyticsFormatError, parse_updated, parse_win_rates
+from tests.fake_http import FakePages
+from tests.memory_db import MemoryDB
 
 FIXTURES = Path(__file__).parent / "fixtures" / "champions"
 VGC = "gen9championsvgc2026regmc"
@@ -130,65 +131,30 @@ def test_roster_too_small_fails():
         )
 
 
-class RosterStore:
-    """Cliente e query em um só: lista champions_formats e anota de quais formatos o roster foi alterado."""
-
-    def __init__(self, format_ids):
-        self.data, self.changed = [{"id": format_id} for format_id in format_ids], set()
-
-    def table(self, _name):
-        return self
-
-    def select(self, _columns):
-        return self
-
-    def upsert(self, rows, on_conflict):
-        self.changed |= {row["format_id"] for row in rows}
-        return self
-
-    def delete(self):
-        return self
-
-    def eq(self, _column, format_id):
-        self.changed.add(format_id)
-        return self
-
-    @property
-    def not_(self):
-        return self
-
-    def in_(self, _column, _names):
-        return self
-
-    def execute(self):
-        return self
-
-
-class Pages:
-    """Cliente HTTP com páginas prontas, por URL."""
-
-    def __init__(self, pages):
-        self.pages = pages
-
-    def get(self, url):
-        return SimpleNamespace(text=self.pages[url])
-
-
 @pytest.fixture
 def sync_roster(use_db, monkeypatch):
-    """run_sync com um config/formats.ts em que a única regulation do VGC é a indicada."""
-    def sync(store, regulation):
-        sources = {"formats_data": FORMATS_DATA, "pokedex": POKEDEX, "formats": FORMATS.replace("Reg M-C", regulation)}
+    """run_sync com os formatos dados no banco e, no config/formats.ts, uma regulation só no VGC. O roster gravado de
+    cada formato começa com um Pokémon que não é mais legal."""
+    def sync(format_ids, regulation):
+        db = use_db(MemoryDB({
+            "champions_formats": [{"id": format_id} for format_id in format_ids],
+            "champions_roster": [{"format_id": format_id, "pokemon": "Heatran"} for format_id in format_ids],
+        }))
         monkeypatch.setattr(showdown_roster, "MIN_ROSTER", 1)
-        use_db(store)
-        return showdown_roster.run_sync(Pages({url: sources[key] for key, url in showdown_roster.SOURCES.items()}))
+        sources = {"formats_data": FORMATS_DATA, "pokedex": POKEDEX, "formats": FORMATS.replace("Reg M-C", regulation)}
+        client = FakePages({url: sources[key] for key, url in showdown_roster.SOURCES.items()})
+        return db, lambda: showdown_roster.run_sync(client)
     return sync
 
 
 def test_roster_of_a_retired_regulation_stays_as_it_was(sync_roster):
-    store = RosterStore([VGC, VGC_MD])
-    assert sync_roster(store, "Reg M-D") == {VGC_MD: 5}
-    assert store.changed == {VGC_MD}
+    db, run = sync_roster([VGC, VGC_MD], "Reg M-D")
+    assert run() == {VGC_MD: 5}
+    rosters = {}
+    for row in db.tables["champions_roster"]:
+        rosters.setdefault(row["format_id"], set()).add(row["pokemon"])
+    assert rosters[VGC] == {"Heatran"}
+    assert len(rosters[VGC_MD]) == 5 and "Heatran" not in rosters[VGC_MD]
 
 
 @pytest.mark.parametrize("stored, regulation, missing", [
@@ -196,10 +162,10 @@ def test_roster_of_a_retired_regulation_stays_as_it_was(sync_roster):
     ([BSS, VGC_MD], "Reg M-D", BSS),  # uma regulation nova de duplas não encerra a de simples
 ])
 def test_roster_fails_without_writing_when_a_current_format_is_missing(sync_roster, stored, regulation, missing):
-    store = RosterStore(stored)
+    db, run = sync_roster(stored, regulation)
     with pytest.raises(SyncError, match=f"sem regra no Showdown: {missing}$"):
-        sync_roster(store, regulation)
-    assert not store.changed
+        run()
+    assert not db.writes
 
 
 def test_parse_pikalytics_page():
@@ -224,25 +190,11 @@ def test_format_rows_refuses_a_page_of_another_format():
 
 
 def test_sync_writes_valid_formats_and_fails_on_broken_page(use_db):
-    writes = []
-
-    class Table:
-        def __init__(self, name):
-            self.name = name
-
-        def select(self, _columns):
-            return self
-
-        def upsert(self, rows, on_conflict):
-            writes.append((self.name, len(rows)))
-            return self
-
-        def execute(self):
-            return SimpleNamespace(data=[{"id": VGC}, {"id": BSS}])
-
-    use_db(SimpleNamespace(table=Table))
-    pages = {VGC: PAGE, BSS: "# página nova"}
-    client = Pages({pikalytics.PAGE_URL.format(format_id=format_id): page for format_id, page in pages.items()})
-    with pytest.raises(SyncError, match=BSS):
-        pikalytics.run_sync("2026-11", client=client)
-    assert writes == [("champions_win_rates", 4)]
+    db = use_db(MemoryDB({"champions_formats": [{"id": VGC}, {"id": BSS}, {"id": VGC_MD}]}))
+    # Sem página da M-D: o Pikalytics não cobre o formato, e isso não é erro.
+    pages = {pikalytics.PAGE_URL.format(format_id=VGC): PAGE, pikalytics.PAGE_URL.format(format_id=BSS): "# nova"}
+    with pytest.raises(SyncError) as error:
+        pikalytics.run_sync("2026-11", client=FakePages(pages))
+    assert BSS in str(error.value) and VGC_MD not in str(error.value)
+    assert {row["format_id"] for row in db.tables["champions_win_rates"]} == {VGC}
+    assert len(db.tables["champions_win_rates"]) == 4

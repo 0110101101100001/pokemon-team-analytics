@@ -48,10 +48,10 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 2B. update_smogon no padrão do update_champions
 
-- [ ] Valida o arquivo novo antes de apagar o mês. Um tier que falha mantém os dados antigos, os outros continuam e a execução termina com erro.
-- [ ] Uma função só monta as linhas de `smogon_stats`, com `game` como parâmetro.
-- [ ] Corte de rating 1500 no lugar do 0, na mesma constante do `update_champions`. Os arquivos -1500 existem para os 8 tiers.
-- [ ] Tire `avg_weight` e `viability_ceiling` do parser: ninguém grava.
+- [x] Valida o arquivo novo antes de apagar o mês. Um tier que falha mantém os dados antigos, os outros continuam e a execução termina com erro.
+- [x] Uma função só monta as linhas de `smogon_stats`, com `game` como parâmetro.
+- [x] Corte de rating 1500 no lugar do 0, na mesma constante do `update_champions`. Os arquivos -1500 existem para os 8 tiers.
+- [x] Tire `avg_weight` e `viability_ceiling` do parser: ninguém grava.
 
 ### 2C. smogon-sync.yml direto no runner
 
