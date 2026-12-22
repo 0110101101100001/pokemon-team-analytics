@@ -268,8 +268,6 @@ npx supabase db push --remote                # aplica no projeto hospedado
 npx supabase db diff --remote                # sai vazio se o hospedado bate com as migrations
 ```
 
-O histórico de migrations do projeto hospedado foi montado por SQL em 22/12/2026 e guarda só um comentário no lugar da base. No primeiro uso do CLI, rode `npx supabase migration repair 20261222140132 --status applied --remote`, que grava lá o conteúdo do arquivo; sem isso, um `migration fetch` troca o arquivo da base por esse comentário.
-
 Tabela nova no `public` já nasce com RLS (event trigger `ensure_rls`), mas sem `select`, `insert`, `update` e `delete` para `anon`, `authenticated` e `service_role`: dê os grants na mesma migration.
 
 ## Dados da Smogon
