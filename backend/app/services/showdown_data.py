@@ -7,11 +7,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
-import requests
-
 POKEDEX_URL = "https://play.pokemonshowdown.com/data/pokedex.json"
 MOVES_URL = "https://play.pokemonshowdown.com/data/moves.json"
-TIMEOUT_S = 60
 
 
 def to_id(name: str) -> str:
@@ -48,13 +45,6 @@ class ShowdownData:
         return (self.species(name) or {}).get("types", [])
 
 
-def load_showdown_data(session: Optional[requests.Session] = None) -> ShowdownData:
-    from app.scrapers.update_champions import USER_AGENT
-
-    session = session or requests.Session()
-    session.headers["User-Agent"] = USER_AGENT
-    pokedex = session.get(POKEDEX_URL, timeout=TIMEOUT_S)
-    moves = session.get(MOVES_URL, timeout=TIMEOUT_S)
-    pokedex.raise_for_status()
-    moves.raise_for_status()
-    return ShowdownData(pokedex=pokedex.json(), moves=moves.json())
+def load_showdown_data(client) -> ShowdownData:
+    """`client` faz os GETs: o HttpClient dos scrapers."""
+    return ShowdownData(pokedex=client.get(POKEDEX_URL).json(), moves=client.get(MOVES_URL).json())

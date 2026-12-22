@@ -3,16 +3,11 @@ import threading
 
 from fastapi import FastAPI, Depends, HTTPException, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
-from supabase import create_client, Client
 
-from app.core.config import (
-    ALLOWED_ORIGINS,
-    DEFAULT_TIER,
-    SUPABASE_SERVICE_ROLE_KEY,
-    SUPABASE_URL,
-)
+from app.core.config import ALLOWED_ORIGINS, DEFAULT_TIER
 from app.core.rate_limit import limit_recommend
 from app.core.security import verify_sync_token
+from app.core.supabase import get_supabase
 from app.schemas.recommendation import RecommendRequest, RecommendResponse
 from app.scrapers.update_smogon import run_sync
 from app.services.pokeapi_service import PokeAPIUnavailable
@@ -39,8 +34,6 @@ app.add_middleware(
     max_age=600,
 )
 
-supabase: Client = create_client(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
-
 app.include_router(pokemon_stats_router)
 app.include_router(champions_router)
 
@@ -58,7 +51,7 @@ async def health():
 )
 async def recommend(request: RecommendRequest):
     try:
-        return await build_recommendation(request, supabase)
+        return await build_recommendation(request, get_supabase())
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     except PokeAPIUnavailable as exc:

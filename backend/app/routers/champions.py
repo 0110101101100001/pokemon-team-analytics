@@ -11,7 +11,8 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query
 
 from app.core.config import SMOGON_STATS_TABLE
 from app.core.rate_limit import limit_public
-from app.routers.pokemon_stats import _STATS_COLUMNS, _get_supabase
+from app.core.supabase import get_supabase
+from app.routers.pokemon_stats import _STATS_COLUMNS
 from app.schemas.champions import (
     ChampionsBuildsResponse,
     ChampionsFormatsResponse,
@@ -41,19 +42,19 @@ _FORMAT_QUERY = Query(None, description="ID do formato (ex: 'gen9championsvgc202
 
 def _format_or_404(format_id: Optional[str]) -> str:
     try:
-        return repo.resolve_format(_get_supabase(), format_id)
+        return repo.resolve_format(get_supabase(), format_id)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @router.get("/formats", response_model=ChampionsFormatsResponse, summary="Formatos do Champions")
 async def get_formats():
-    return ChampionsFormatsResponse(formats=repo.list_formats(_get_supabase()))
+    return ChampionsFormatsResponse(formats=repo.list_formats(get_supabase()))
 
 
 @router.get("/usage", response_model=ChampionsUsageResponse, summary="Uso, pares, itens e habilidades de um formato")
 async def get_usage(format: Optional[str] = _FORMAT_QUERY):
-    sb = _get_supabase()
+    sb = get_supabase()
     format_id = _format_or_404(format)
     try:
         date, rows = repo.usage_rows(sb, format_id, "name, raw_count, usage_percent, items, abilities, teammates")
@@ -90,7 +91,7 @@ async def get_pokemon(
 ):
     """Builds dos times do Limitless, distribuição e parceiros do chaos e velocidade no nível 50. O que faltar vem
     vazio; só um Pokémon fora do roster do formato dá 404."""
-    sb = _get_supabase()
+    sb = get_supabase()
     format_id = _format_or_404(format)
     roster = {repo.to_id(row["pokemon"]): row["pokemon"] for row in repo.roster_of(sb, format_id)}
     name = name.strip()
@@ -136,7 +137,7 @@ async def get_pokemon(
 @router.get("/roster", response_model=ChampionsRosterResponse, summary="Pokémon legais em um formato")
 async def get_roster(format: Optional[str] = _FORMAT_QUERY):
     format_id = _format_or_404(format)
-    roster = sorted(repo.roster_of(_get_supabase(), format_id), key=lambda row: row["pokemon"])
+    roster = sorted(repo.roster_of(get_supabase(), format_id), key=lambda row: row["pokemon"])
     return ChampionsRosterResponse(format=format_id, roster=roster)
 
 
@@ -165,7 +166,7 @@ def _ranked_teams(sb, format_id: str) -> list:
 
 @router.get("/teams/summary", response_model=ChampionsTeamsSummary, summary="Arquétipos, pares e núcleos dos times")
 async def get_teams_summary(format: Optional[str] = _FORMAT_QUERY):
-    sb = _get_supabase()
+    sb = get_supabase()
     format_id = _format_or_404(format)
     rows = sb.table(repo.SUMMARY_TABLE).select("payload").eq("format_id", format_id).execute().data or []
     if not rows:
@@ -191,7 +192,7 @@ async def get_teams(
     page: int = Query(1, ge=1),
 ):
     format_id = _format_or_404(format)
-    teams = filter_teams(_ranked_teams(_get_supabase(), format_id), archetype, pokemon)
+    teams = filter_teams(_ranked_teams(get_supabase(), format_id), archetype, pokemon)
     paged = _page(teams, page, _TEAMS_PAGE)
     return ChampionsTeamsResponse(format=format_id, page=page, pages=paged["pages"], total=paged["total"],
                                   teams=paged["rows"])
@@ -199,7 +200,7 @@ async def get_teams(
 
 @router.get("/teams/{tournament_id}/{player_id}", response_model=ChampionsTeam, summary="Um time de torneio")
 async def get_team(tournament_id: str, player_id: str):
-    sb = _get_supabase()
+    sb = get_supabase()
     rows = sb.table(repo.TEAMS_TABLE).select("*").eq("tournament_id", tournament_id).eq("player_id", player_id) \
         .execute().data or []
     if not rows:
@@ -220,7 +221,7 @@ async def get_builds(
     page: int = Query(1, ge=1),
 ):
     format_id = _format_or_404(format)
-    rows = _get_supabase().table(repo.BUILDS_TABLE).select("*").eq("format_id", format_id).execute().data or []
+    rows = get_supabase().table(repo.BUILDS_TABLE).select("*").eq("format_id", format_id).execute().data or []
     builds = filter_builds(rows, tier=tier, move_type=type, query=q, mega=mega, sort=sort)
     paged = _page(builds, page, _BUILDS_PAGE)
     return ChampionsBuildsResponse(format=format_id, page=page, pages=paged["pages"], total=paged["total"],

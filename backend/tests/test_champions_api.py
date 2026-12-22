@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from app import main
 from app.core import rate_limit
-from app.routers import champions, pokemon_stats
+from app.routers import champions
 from app.services import champions_repository as repo
 from app.services import tier_model
 from tests.fake_supabase import FakeSupabase, stats_row
@@ -93,10 +93,8 @@ TABLES = {
 
 
 @pytest.fixture
-def db(monkeypatch):
-    fake = FakeSupabase(ROWS, tables=copy.deepcopy(TABLES))
-    monkeypatch.setattr(main, "supabase", fake)
-    monkeypatch.setattr(pokemon_stats, "_supabase", fake)
+def db(use_db, monkeypatch):
+    fake = use_db(FakeSupabase(ROWS, tables=copy.deepcopy(TABLES)))
     monkeypatch.setattr(tier_model, "_cache", {})
     rate_limit.recommend_limiter.reset()
     rate_limit.public_limiter.reset()

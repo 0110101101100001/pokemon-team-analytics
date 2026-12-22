@@ -1,28 +1,14 @@
-import datetime
 import logging
-import os
 import re
-import sys
-from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional
 
-import requests
-from dotenv import load_dotenv
-from supabase import Client, create_client
+from app.core.config import SMOGON_STATS_TABLE
+from app.core.supabase import get_supabase
+from app.scrapers.common import HttpClient, SyncError, month_argument, resolve_month, run_cli, write_rows
 
 logger = logging.getLogger(__name__)
 
-# Roda também fora do servidor (python -m app.scrapers.update_smogon), então lê o .env do backend por conta própria.
-env_path = Path(__file__).resolve().parents[2] / ".env"
-load_dotenv(dotenv_path=env_path)
-
-SUPABASE_URL = os.getenv("SUPABASE_URL")
-SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
-
-if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
-    raise ValueError(f"As variáveis não foram encontradas em: {env_path}")
-
-supabase: Client = create_client(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+STATS_URL = "https://www.smogon.com/stats/{month}"
 
 SECTIONS = ["Abilities", "Items", "Spreads", "Moves", "Tera Types", "Teammates", "Checks and Counters"]
 # Metadados que sempre vêm logo após o nome do Pokémon: campo e conversão de cada um.
@@ -53,10 +39,6 @@ DEFAULT_TIERS_GEN9: List[str] = [
     "gen9lc",
     "gen9doublesou",
 ]
-
-# Linhas enviadas ao Supabase por requisição de upsert.
-UPSERT_BATCH_SIZE = 200
-REQUEST_TIMEOUT_S = 60
 
 
 def _is_border(line: str) -> bool:
@@ -210,72 +192,37 @@ def parse_general_stats(file_content: str) -> dict:
     return general_data
 
 
-def previous_month(today: Optional[datetime.date] = None) -> str:
-    """Mês mais recente publicado pela Smogon (AAAA-MM): o anterior ao corrente."""
-    today = today or datetime.date.today()
-    return (today.replace(day=1) - datetime.timedelta(days=1)).strftime("%Y-%m")
+def run_sync(month: Optional[str] = None, tiers: Optional[List[str]] = None,
+             client: Optional[HttpClient] = None) -> Dict[str, int]:
+    """Troca as linhas do mês em cada tier. Devolve quantos Pokémon foram gravados por tier; SyncError se algum tier
+    falhou, depois de tentar os outros."""
+    month = resolve_month(month)
+    sb, client = get_supabase(), client or HttpClient()
+    base = STATS_URL.format(month=month)
 
-
-def run_sync(
-    date: Optional[str] = None,
-    tiers: Optional[List[str]] = None,
-) -> dict:
-    """Executa a sincronização completa de estatísticas da Smogon no Supabase.
-
-    Para cada tier, baixa o arquivo de moveset e o de estatísticas gerais,
-    faz o parsing, limpa as linhas antigas do tier/mês e faz upsert dos dados.
-    Sem ``date``, sincroniza o mês anterior ao corrente.
-
-    Retorna um resumo com os tiers processados e a quantidade de Pokémons.
-    """
-    date = date or previous_month()
-    if tiers is None:
-        tiers = DEFAULT_TIERS_GEN9
-
-    results = {
-        "date": date,
-        "tiers_processados": [],
-        "total_pokemons": 0,
-        "errors": [],
-    }
-
-    for tier_base in tiers:
-        # O arquivo da Smogon segue o padrão: <tier>-0.txt
-        tier_file = f"{tier_base}-0"
-
-        url_general = f"https://www.smogon.com/stats/{date}/{tier_file}.txt"
-        url_moveset = f"https://www.smogon.com/stats/{date}/moveset/{tier_file}.txt"
-
-        logger.info("Smogon %s: baixando %s e %s", tier_base, url_general, url_moveset)
-        resp_general = requests.get(url_general, timeout=REQUEST_TIMEOUT_S)
-        resp_moveset = requests.get(url_moveset, timeout=REQUEST_TIMEOUT_S)
-
-        if resp_moveset.status_code != 200:
-            msg = f"Moveset de {tier_base} indisponível (HTTP {resp_moveset.status_code}); tier pulado."
-            logger.warning(msg)
-            results["errors"].append({tier_base: msg})
+    written, errors = {}, []
+    for tier in tiers or DEFAULT_TIERS_GEN9:
+        try:
+            moveset = parse_moveset_stats(client.get(f"{base}/moveset/{tier}-0.txt").text)
+        except SyncError as error:
+            logger.error("Smogon %s: %s", tier, error)
+            errors.append(f"{tier}: {error}")
             continue
-
-        moveset_data = parse_moveset_stats(resp_moveset.text)
-        if resp_general.status_code == 200:
-            general_data = parse_general_stats(resp_general.text)
-        else:
-            logger.warning(
-                "Uso geral de %s indisponível (HTTP %s); usage_percent fica vazio.",
-                tier_base, resp_general.status_code,
-            )
-            general_data = {}
+        try:
+            general = parse_general_stats(client.get(f"{base}/{tier}-0.txt").text)
+        except SyncError as error:
+            logger.warning("Smogon %s: %s; usage_percent fica vazio.", tier, error)
+            general = {}
 
         # Apaga o tier/mês antes do upsert para não sobrar Pokémon que saiu do arquivo da Smogon.
-        supabase.table("smogon_stats").delete().eq("tier", tier_base).eq("date_month", f"{date}-01").execute()
-
-        payloads = [
+        sb.table(SMOGON_STATS_TABLE).delete().eq("tier", tier).eq("date_month", f"{month}-01").execute()
+        rows = [
             {
                 "name": poke["name"],
-                "tier": tier_base,
-                "date_month": f"{date}-01",
+                "tier": tier,
+                "date_month": f"{month}-01",
                 "raw_count": poke["raw_count"],
-                "usage_percent": general_data.get(poke["name"], {}).get("usage_percentage"),
+                "usage_percent": general.get(poke["name"], {}).get("usage_percentage"),
                 "abilities": poke["abilities"],
                 "items": poke["items"],
                 "spreads": poke["spreads"],
@@ -284,32 +231,17 @@ def run_sync(
                 "teammates": poke["teammates"],
                 "checks_and_counters": poke["checks_and_counters"],
             }
-            for poke in moveset_data
+            for poke in moveset
         ]
+        write_rows(sb, SMOGON_STATS_TABLE, rows, on_conflict="name,tier,date_month")
+        written[tier] = len(rows)
+        logger.info("Smogon %s: %d Pokémon gravados", tier, len(rows))
 
-        for start in range(0, len(payloads), UPSERT_BATCH_SIZE):
-            supabase.table("smogon_stats").upsert(
-                payloads[start:start + UPSERT_BATCH_SIZE], on_conflict="name,tier,date_month"
-            ).execute()
-        count = len(payloads)
-
-        results["tiers_processados"].append({
-            "tier": tier_base,
-            "pokemons": count,
-        })
-        results["total_pokemons"] += count
-        logger.info("Smogon %s: %d Pokémon gravados", tier_base, count)
-
-    logger.info(
-        "Sincronização da Smogon (%s): %d tiers, %d Pokémon, %d erros",
-        date, len(results["tiers_processados"]), results["total_pokemons"], len(results["errors"]),
-    )
-    return results
+    if errors:
+        raise SyncError("; ".join(errors))
+    return written
 
 
 if __name__ == "__main__":
     # Uso: python -m app.scrapers.update_smogon [AAAA-MM]
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    summary = run_sync(date=sys.argv[1] if len(sys.argv) > 1 else None)
-    # Código de saída != 0 para quem agendou a execução marcá-la como falhada.
-    sys.exit(1 if summary["errors"] or not summary["tiers_processados"] else 0)
+    run_cli("Sincronização da Smogon", lambda: run_sync(month_argument()))

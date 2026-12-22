@@ -41,10 +41,10 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 2A. Código comum
 
-- [ ] `app/core/supabase.py` com `get_supabase()`, um cliente só, criado no primeiro uso. Substitui os `create_client` de `main.py`, `routers/pokemon_stats.py` e `scrapers/update_smogon.py`.
-- [ ] `app/scrapers/common.py` com `USER_AGENT`, `REQUEST_TIMEOUT_S`, `SyncError`, `MONTH`, `previous_month`, a gravação em lotes, a execução pela linha de comando (log e código de saída) e um `HttpClient`: intervalo mínimo e 3 tentativas com espera crescente em 429, 5xx e falha de rede.
-- [ ] Usam o `HttpClient`: `pikalytics`, `pikalytics_weekly`, `showdown_roster`, `update_champions`, `update_smogon` e `load_showdown_data`. O `LimitlessClient` herda dele e mantém a lógica do header RateLimit.
-- [ ] `services/` não importa de `scrapers/`, e nenhum scraper importa constante de outro.
+- [x] `app/core/supabase.py` com `get_supabase()`, um cliente só, criado no primeiro uso. Substitui os `create_client` de `main.py`, `routers/pokemon_stats.py` e `scrapers/update_smogon.py`.
+- [x] `app/scrapers/common.py` com `USER_AGENT`, `REQUEST_TIMEOUT_S`, `SyncError`, `MONTH`, `previous_month`, a gravação em lotes, a execução pela linha de comando (log e código de saída) e um `HttpClient`: intervalo mínimo e 3 tentativas com espera crescente em 429, 5xx e falha de rede.
+- [x] Usam o `HttpClient`: `pikalytics`, `pikalytics_weekly`, `showdown_roster`, `update_champions`, `update_smogon` e `load_showdown_data`. O `LimitlessClient` herda dele e mantém a lógica do header RateLimit.
+- [x] `services/` não importa de `scrapers/`, e nenhum scraper importa constante de outro.
 
 ### 2B. update_smogon no padrão do update_champions
 

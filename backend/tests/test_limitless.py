@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.scrapers import limitless
-from app.scrapers.update_champions import SyncError
+from app.scrapers.common import SyncError
 from tests.champions_fixtures import showdown_data
 
 NOW = datetime(2026, 12, 19, 12, tzinfo=timezone.utc)
@@ -172,9 +172,9 @@ def tournament(tournament_id, days_ago, team, players=32, decklists=True, fmt="C
 
 
 @pytest.fixture
-def run(monkeypatch):
+def run(use_db):
     def go(db, client):
-        monkeypatch.setattr(limitless, "_db", lambda: db)
+        use_db(db)
         return limitless.run_sync(client=client, data=showdown_data(), now=NOW)
     return go
 

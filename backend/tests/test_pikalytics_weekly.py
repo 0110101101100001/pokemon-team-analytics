@@ -4,13 +4,13 @@ from types import SimpleNamespace
 import pytest
 
 from app.scrapers import pikalytics_weekly
+from app.scrapers.common import SyncError
 from app.scrapers.pikalytics_parser import (
     PikalyticsFormatError,
     merge_tier_list,
     parse_tier_list,
     parse_tier_table,
 )
-from app.scrapers.update_champions import SyncError
 
 FIXTURES = Path(__file__).parent / "fixtures" / "champions"
 TIER_MD = (FIXTURES / "pikalytics-tier-list.md").read_text(encoding="utf-8")
@@ -41,17 +41,15 @@ def test_tier_list_refuses_mismatched_sources():
 
 class Pages:
     def __init__(self, tier_md=TIER_MD):
-        self.tier_md, self.urls = tier_md, []
+        self.tier_md = tier_md
 
     def get(self, url):
-        self.urls.append(url)
-        if url.endswith("/ai/pokedex"):
-            return DEFAULT
-        if url.endswith("/ai/tier-list"):
-            return self.tier_md
-        if url.endswith("/tier-list"):
-            return TIER_HTML
-        raise AssertionError(f"URL inesperada: {url}")
+        pages = {
+            pikalytics_weekly.DEFAULT_FORMAT_URL: DEFAULT,
+            pikalytics_weekly.TIER_LIST_URL: self.tier_md,
+            pikalytics_weekly.TIER_TABLE_URL: TIER_HTML,
+        }
+        return SimpleNamespace(text=pages[url])
 
 
 class Store:
@@ -85,12 +83,10 @@ class Store:
         return Query()
 
 
-def test_weekly_sync_writes_snapshot_without_overwriting(monkeypatch):
-    store = Store()
-    monkeypatch.setattr(pikalytics_weekly, "supabase", store)
-    pages = Pages()
-    summary = pikalytics_weekly.run_sync(client=pages)
-    assert summary == {"snapshot": 56}
+def test_weekly_sync_writes_snapshot_without_overwriting(use_db):
+    store = use_db(Store())
+    summary = pikalytics_weekly.run_sync(client=Pages())
+    assert summary == {"format": MD, "snapshot_date": "2026-12-18", "pokemon": 56}
     written = {name: (rows, ignore) for name, rows, _conflict, ignore in store.writes}
     assert written["champions_usage_snapshots"][1] is True
     assert set(written) == {"champions_formats", "champions_usage_snapshots"}
@@ -102,9 +98,8 @@ def test_weekly_sync_writes_snapshot_without_overwriting(monkeypatch):
     assert store.updates == [("champions_formats", {"active": False, "end_date": "2026-12-01"})]
 
 
-def test_weekly_sync_writes_nothing_when_a_page_breaks(monkeypatch):
-    store = Store()
-    monkeypatch.setattr(pikalytics_weekly, "supabase", store)
+def test_weekly_sync_writes_nothing_when_a_page_breaks(use_db):
+    store = use_db(Store())
     with pytest.raises(SyncError, match="Reg M-D"):
         broken = TIER_MD.replace("| Format | Reg M-D |", "| Format | Reg M-C |")
         pikalytics_weekly.run_sync(client=Pages(tier_md=broken))

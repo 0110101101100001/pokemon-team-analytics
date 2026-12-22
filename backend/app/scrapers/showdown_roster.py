@@ -8,13 +8,11 @@ forma de onde sai (Floette-Eternal).
 
 import logging
 import re
-import sys
-import time
 from typing import Dict, List, Optional, Set
 
-import requests
-
-from app.scrapers.update_champions import REQUEST_TIMEOUT_S, USER_AGENT, SyncError, describe_format, supabase
+from app.core.supabase import get_supabase
+from app.scrapers.common import HttpClient, SyncError, run_cli, write_rows
+from app.services.champions_names import describe_format
 from app.services.champions_repository import FORMATS_TABLE, ROSTER_TABLE, to_id
 
 logger = logging.getLogger(__name__)
@@ -111,31 +109,15 @@ def build_roster(format_id: str, formats_data: Dict[str, dict], pokedex: Dict[st
     return [{"format_id": format_id, "pokemon": name, "mega_capable": mega} for name, mega in sorted(roster.items())]
 
 
-def _get(session: requests.Session, url: str) -> str:
-    for attempt in range(3):
-        try:
-            response = session.get(url, timeout=REQUEST_TIMEOUT_S)
-            if response.status_code == 200:
-                return response.text
-            if response.status_code < 500:
-                raise SyncError(f"{url} respondeu HTTP {response.status_code}")
-        except requests.RequestException as error:
-            if attempt == 2:
-                raise SyncError(f"{url}: {error}") from error
-        time.sleep(2 ** (attempt + 1))
-    raise SyncError(f"{url} falhou depois de 3 tentativas")
-
-
-def run_sync(session: Optional[requests.Session] = None) -> Dict[str, int]:
+def run_sync(client: Optional[HttpClient] = None) -> Dict[str, int]:
     """Roster dos formatos de champions_formats. O de uma regulation encerrada não muda mais: fica o já gravado. Nada é
     gravado se algum formato não validar."""
-    session = session or requests.Session()
-    session.headers["User-Agent"] = USER_AGENT
-    texts = {key: _get(session, url) for key, url in SOURCES.items()}
+    sb, client = get_supabase(), client or HttpClient()
+    texts = {key: client.get(url).text for key, url in SOURCES.items()}
     formats_data, pokedex = parse_entries(texts["formats_data"]), parse_entries(texts["pokedex"])
     rules = parse_format_rules(texts["formats"])
 
-    format_ids = [row["id"] for row in supabase.table(FORMATS_TABLE).select("id").execute().data or []]
+    format_ids = [row["id"] for row in sb.table(FORMATS_TABLE).select("id").execute().data or []]
     if not format_ids:
         raise SyncError("champions_formats está vazia: rode update_champions antes.")
     missing = [format_id for format_id in format_ids if format_id not in rules]
@@ -150,18 +132,13 @@ def run_sync(session: Optional[requests.Session] = None) -> Dict[str, int]:
     }
 
     for format_id, rows in rosters.items():
-        supabase.table(ROSTER_TABLE).upsert(rows, on_conflict="format_id,pokemon").execute()
+        write_rows(sb, ROSTER_TABLE, rows, on_conflict="format_id,pokemon")
         names = [row["pokemon"] for row in rows]
-        supabase.table(ROSTER_TABLE).delete().eq("format_id", format_id).not_.in_("pokemon", names).execute()
+        sb.table(ROSTER_TABLE).delete().eq("format_id", format_id).not_.in_("pokemon", names).execute()
         logger.info("Roster %s: %d espécies", format_id, len(rows))
     return {format_id: len(rows) for format_id, rows in rosters.items()}
 
 
 if __name__ == "__main__":
     # Uso: python -m app.scrapers.showdown_roster
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    try:
-        run_sync()
-    except SyncError as error:
-        logger.error("Roster do Champions falhou: %s", error)
-        sys.exit(1)
+    run_cli("Roster do Champions", run_sync)

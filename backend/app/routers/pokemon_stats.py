@@ -2,21 +2,14 @@ import time
 from typing import Dict, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Path
-from supabase import Client, create_client
 
 from app.core.rate_limit import limit_public
-from app.core.config import (
-    SMOGON_BADGE_TIERS,
-    SMOGON_STATS_TABLE,
-    SUPABASE_SERVICE_ROLE_KEY,
-    SUPABASE_URL,
-)
+from app.core.config import SMOGON_BADGE_TIERS, SMOGON_STATS_TABLE
+from app.core.supabase import get_supabase
 from app.schemas.pokemon_stats import PokemonStatsResponse, SmogonNamesResponse
 from app.services.smogon_repository import latest_date, month_of, month_start, rows_at
 
 router = APIRouter(tags=["Pokemon Stats"], dependencies=[Depends(limit_public)])
-
-_supabase: Optional[Client] = None
 
 _NAMES_CACHE_TTL_S = 600
 _STATS_COLUMNS = (
@@ -24,13 +17,6 @@ _STATS_COLUMNS = (
     "spreads, tera_types, teammates, checks_and_counters"
 )
 _names_cache: Dict[str, object] = {"expires": 0.0, "value": None}
-
-
-def _get_supabase() -> Client:
-    global _supabase
-    if _supabase is None:
-        _supabase = create_client(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
-    return _supabase
 
 
 @router.get(
@@ -49,7 +35,7 @@ def get_smogon_names():
     if cached is not None and now < _names_cache["expires"]:
         return cached
 
-    sb = _get_supabase()
+    sb = get_supabase()
     tiers: Dict[str, str] = {}
     names = set()
     for tier in SMOGON_BADGE_TIERS:
@@ -85,7 +71,7 @@ async def get_pokemon_stats(
         description="Mês de referência (ex: '2026-10'). Se omitido, busca o mais recente.",
     ),
 ):
-    sb = _get_supabase()
+    sb = get_supabase()
     name_key = name.strip().lower()
 
     if date is None:

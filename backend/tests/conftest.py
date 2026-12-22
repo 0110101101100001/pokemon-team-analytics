@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app import main  # noqa: E402
 from app.core import rate_limit  # noqa: E402
+from app.core import supabase as core_supabase  # noqa: E402
 from app.routers import pokemon_stats  # noqa: E402
 from app.services import tier_model  # noqa: E402
 from tests.fake_supabase import FakeSupabase, stats_row  # noqa: E402
@@ -28,10 +29,17 @@ ROWS = [
 
 
 @pytest.fixture
-def fake_db(monkeypatch):
-    db = FakeSupabase(ROWS)
-    monkeypatch.setattr(main, "supabase", db)
-    monkeypatch.setattr(pokemon_stats, "_supabase", db)
+def use_db(monkeypatch):
+    """Faz o get_supabase() devolver um banco falso."""
+    def use(db):
+        monkeypatch.setattr(core_supabase, "_client", db)
+        return db
+    return use
+
+
+@pytest.fixture
+def fake_db(use_db, monkeypatch):
+    db = use_db(FakeSupabase(ROWS))
     monkeypatch.setitem(pokemon_stats._names_cache, "value", None)
     monkeypatch.setattr(tier_model, "_cache", {})
     rate_limit.recommend_limiter.reset()

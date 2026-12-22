@@ -311,10 +311,10 @@ As rotas autenticadas esperam `Authorization: Bearer <access token do Supabase>`
 backend/
   app/
     main.py          rotas /health, /api/recommend, /api/admin/sync-smogon
-    core/            configuração e validação do JWT
+    core/            configuração, cliente do Supabase e validação do JWT
     routers/         estatísticas da Smogon e do Pokémon Champions
     schemas/         modelos Pydantic
-    scrapers/        importação da Smogon, do Pikalytics e do Limitless
+    scrapers/        importação da Smogon, do Pikalytics e do Limitless; o common.py tem o cliente HTTP e a gravação em lotes
     services/        recomendação, PokéAPI, consultas à smogon_stats e os cálculos dos times e builds do Champions
   tests/             pytest com Supabase falso em memória
 frontend/

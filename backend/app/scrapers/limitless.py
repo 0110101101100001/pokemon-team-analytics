@@ -26,15 +26,14 @@ import json
 import logging
 import os
 import re
-import sys
-import time
 from datetime import datetime, timedelta, timezone
 from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
 import requests
 
 from app.core.config import SMOGON_STATS_TABLE
-from app.scrapers.update_champions import REQUEST_TIMEOUT_S, USER_AGENT, SyncError
+from app.core.supabase import get_supabase
+from app.scrapers.common import HttpClient, SyncError, run_cli, write_rows
 from app.services.champions_builds import MIN_STORED, compute_builds
 from app.services.champions_repository import (
     BUILDS_TABLE,
@@ -59,9 +58,9 @@ logger = logging.getLogger(__name__)
 
 API = "https://play.limitlesstcg.com/api"
 SITE = "https://play.limitlesstcg.com"
-MIN_INTERVAL_S = 1.0
 PAGE_SIZE = 100
-RETRIES = 3
+# Espera depois de um 429 sem Retry-After: a janela da cota do Limitless.
+QUOTA_WINDOW_S = 300
 # Formatos de VGC do Limitless que são regulations do Champions ("M-C"); SVx e os outros são do Scarlet & Violet.
 _CHAMPIONS_FORMAT = re.compile(r"^M-[A-Z]$")
 # Torneios sem formato próprio: podem ser de qualquer regulation e passam pelo roster e pelo nome.
@@ -77,55 +76,24 @@ _CHAMPIONS_REG = re.compile(r"\bM\s?-?\s?([A-Z])\b")
 _SV_REG = re.compile(r"\bReg(?:ulation)?\.?\s*([A-I])\b", re.IGNORECASE)
 
 
-class LimitlessClient:
-    """GET na API com o limite do header RateLimit ("50-in-5min"; r=restantes; t=segundos até renovar)."""
+class LimitlessClient(HttpClient):
+    """Cliente da API do Limitless: segue o header RateLimit ("50-in-5min"; r=restantes; t=segundos até renovar)."""
 
-    def __init__(self, session: Optional[requests.Session] = None, sleep=time.sleep, clock=time.monotonic,
-                 api_key: Optional[str] = None):
-        self.session = session or requests.Session()
-        self.session.headers["User-Agent"] = USER_AGENT
+    def __init__(self, session: Optional[requests.Session] = None, api_key: Optional[str] = None, **timing):
+        super().__init__(session, **timing)
         key = api_key if api_key is not None else os.getenv("LIMITLESS_API_KEY")
         if key:
             self.session.headers["X-Access-Key"] = key
-        self.sleep, self.clock = sleep, clock
-        self.last: Optional[float] = None
-        self.wait_until: Optional[float] = None
 
-    def _pace(self) -> None:
-        now = self.clock()
-        if self.wait_until is not None and now < self.wait_until:
-            self.sleep(self.wait_until - now)
-        elif self.last is not None:
-            self.sleep(max(0.0, MIN_INTERVAL_S - (now - self.last)))
-        self.wait_until = None
-        self.last = self.clock()
-
-    def _read_limit(self, response) -> None:
+    def server_wait(self, response: requests.Response) -> float:
+        if response.status_code == 429:
+            retry = response.headers.get("Retry-After") or ""
+            return (int(retry) if retry.isdigit() else QUOTA_WINDOW_S) + 1
         match = _RATE.search(response.headers.get("RateLimit", ""))
-        if match and int(match[1]) == 0:
-            self.wait_until = self.clock() + int(match[2]) + 1
+        return int(match[2]) + 1 if match and int(match[1]) == 0 else 0.0
 
     def get(self, path: str, params: Optional[dict] = None):
-        failure = ""
-        for attempt in range(RETRIES):
-            self._pace()
-            try:
-                response = self.session.get(f"{API}{path}", params=params, timeout=REQUEST_TIMEOUT_S)
-            except requests.RequestException as error:
-                failure = str(error)
-            else:
-                self._read_limit(response)
-                if response.status_code == 200:
-                    return response.json()
-                failure = f"HTTP {response.status_code}"
-                if response.status_code == 429:
-                    retry = response.headers.get("Retry-After")
-                    self.wait_until = self.clock() + (int(retry) if retry and retry.isdigit() else 300) + 1
-                elif response.status_code < 500:
-                    raise SyncError(f"Limitless {path}: {failure}")
-            if self.wait_until is None:
-                self.sleep(2 ** (attempt + 1))
-        raise SyncError(f"Limitless {path}: {failure} depois de {RETRIES} tentativas")
+        return super().get(f"{API}{path}", params).json()
 
 
 def other_regulation(name: str, regulation: str) -> bool:
@@ -371,12 +339,6 @@ def recompute(teams: List[dict], tournaments: Dict[str, dict], data: ShowdownDat
     return {"summary": summary, "rank": rank, "builds": builds}
 
 
-def _db():
-    from app.scrapers.update_champions import supabase
-
-    return supabase
-
-
 def doubles_formats(sb) -> List[dict]:
     """Formatos de duplas (o Limitless só tem torneios de VGC), o ativo primeiro e depois a regulation mais nova."""
     rows = sb.table(FORMATS_TABLE).select("*").execute().data or []
@@ -394,11 +356,6 @@ def _all(query_factory, page: int = 1000) -> List[dict]:
         if len(batch) < page:
             return rows
         start += page
-
-
-def _batches(rows: List[dict], size: int = 500):
-    for index in range(0, len(rows), size):
-        yield rows[index:index + size]
 
 
 def points_source(sb, fmt: dict) -> Tuple[Optional[dict], List[dict]]:
@@ -437,8 +394,7 @@ def sync_format(sb, client: LimitlessClient, data: ShowdownData, plan: dict, sto
             fetched.extend(teams)
             return
         sb.table(TOURNAMENTS_TABLE).upsert(tournament, on_conflict="id").execute()
-        for batch in _batches(teams):
-            sb.table(TEAMS_TABLE).upsert(batch, on_conflict="tournament_id,player_id").execute()
+        write_rows(sb, TEAMS_TABLE, teams, on_conflict="tournament_id,player_id")
 
     counts = import_tournaments(client, plan, listed, data, roster_ids, save, clock=lambda: now)
 
@@ -466,19 +422,16 @@ def sync_format(sb, client: LimitlessClient, data: ShowdownData, plan: dict, sto
     ]
 
     if not dry_run:
-        for batch in _batches(changed):
-            sb.table(TEAMS_TABLE).upsert(batch, on_conflict="tournament_id,player_id").execute()
+        write_rows(sb, TEAMS_TABLE, changed, on_conflict="tournament_id,player_id")
         ranked = []
         by_key = {(team["tournament_id"], team["player_id"]): team for team in teams}
         for key, (position, score) in result["rank"].items():
             ranked.append({**by_key[key], "top_rank": position, "score": score})
         sb.table(TEAMS_TABLE).update({"score": None, "top_rank": None}).eq("format_id", fmt["id"]) \
             .not_.is_("top_rank", "null").execute()
-        for batch in _batches(ranked):
-            sb.table(TEAMS_TABLE).upsert(batch, on_conflict="tournament_id,player_id").execute()
+        write_rows(sb, TEAMS_TABLE, ranked, on_conflict="tournament_id,player_id")
         sb.table(BUILDS_TABLE).delete().eq("format_id", fmt["id"]).execute()
-        for batch in _batches(builds):
-            sb.table(BUILDS_TABLE).insert(batch).execute()
+        write_rows(sb, BUILDS_TABLE, builds)
         sb.table(SUMMARY_TABLE).upsert({"format_id": fmt["id"], "computed_at": computed_at, "payload": summary},
                                        on_conflict="format_id").execute()
 
@@ -492,10 +445,10 @@ def run_sync(client: Optional[LimitlessClient] = None, data: Optional[ShowdownDa
              dry_run: Optional[str] = None, now: Optional[datetime] = None) -> Dict[str, Dict[str, int]]:
     """Importa o formato de duplas ativo e o último encerrado (até fechar a janela dele). Devolve as contagens por
     formato, pelo ID do Smogon."""
-    sb = _db()
+    sb = get_supabase()
     now = now or datetime.now(timezone.utc)
     client = client or LimitlessClient()
-    data = data or load_showdown_data()
+    data = data or load_showdown_data(HttpClient())
     formats = doubles_formats(sb)
     on_limitless = limitless_formats(client)
     for fmt in map_formats(formats, on_limitless):
@@ -533,10 +486,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", metavar="SAIDA.json", help="não grava no banco; escreve o resultado no arquivo")
     args = parser.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    logging.getLogger("httpx").setLevel(logging.WARNING)
-    try:
-        run_sync(dry_run=args.dry_run)
-    except SyncError as error:
-        logger.error("Importação do Limitless falhou: %s", error)
-        sys.exit(1)
+    run_cli("Importação do Limitless", lambda: run_sync(dry_run=args.dry_run))

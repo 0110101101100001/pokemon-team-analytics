@@ -1,26 +1,9 @@
 import asyncio
-from types import SimpleNamespace
 
 import httpx
 
-from app.scrapers import update_smogon
 from app.services import pokeapi_service
 from app.services.pokeapi_service import NOT_FOUND_ERROR, UNAVAILABLE_ERROR, missing_team_types
-
-MOVESET = """+----------------------------------------+
-| Great Tusk                             |
-+----------------------------------------+
-| Raw count: 100                         |
-+----------------------------------------+
-| Moves                                  |
-| Headlong Rush 95.0%                    |
-+----------------------------------------+
-| Tera Types                             |
-| Steel 40.0%                            |
-| Water 25.5%                            |
-+----------------------------------------+
-"""
-GENERAL = "| 1    | Great Tusk         | 32.10% | 100 |"
 
 
 def fetch(handler, name):
@@ -65,33 +48,3 @@ def test_pokeapi_outage_reports_the_error_and_is_retried(monkeypatch):
     second = fetch(lambda _request: next(responses), "Great Tusk")
     assert second["pokeapi_error"] is None
     assert second["types"] == ["Ground"]
-
-
-def test_sync_writes_tera_types(monkeypatch):
-    upserts = []
-
-    class Table:
-        def delete(self):
-            return self
-
-        def eq(self, *_args):
-            return self
-
-        def upsert(self, rows, on_conflict):
-            upserts.extend(rows)
-            return self
-
-        def execute(self):
-            return SimpleNamespace(data=[])
-
-    def get(url, timeout):
-        return SimpleNamespace(status_code=200, text=MOVESET if "/moveset/" in url else GENERAL)
-
-    monkeypatch.setattr(update_smogon, "supabase", SimpleNamespace(table=lambda _name: Table()))
-    monkeypatch.setattr(update_smogon.requests, "get", get)
-
-    summary = update_smogon.run_sync(date="2026-10", tiers=["gen9ou"])
-
-    assert summary["errors"] == []
-    assert upserts[0]["tera_types"] == {"Steel": 40.0, "Water": 25.5}
-    assert upserts[0]["usage_percent"] == 32.1

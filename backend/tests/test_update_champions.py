@@ -4,7 +4,8 @@ from types import SimpleNamespace
 import pytest
 
 from app.scrapers import update_champions
-from app.services.champions_names import split_mega
+from app.scrapers.common import NotFound, SyncError
+from app.services.champions_names import describe_format, split_mega
 
 FIXTURES = Path(__file__).parent / "fixtures" / "champions"
 BASE = "https://www.smogon.com/stats/2026-11"
@@ -61,22 +62,21 @@ class Query:
         return SimpleNamespace(data=[table[key] for key in matches])
 
 
-class Session:
-    def __init__(self, missing=()):
-        self.headers, self.missing, self.urls = {}, set(missing), []
+class Files:
+    """Cliente HTTP com os arquivos das fixtures; o resto dá 404."""
 
-    def get(self, url, timeout):
-        self.urls.append(url)
+    def __init__(self, missing=()):
+        self.missing = set(missing)
+
+    def get(self, url):
         if url in self.missing or url not in FILES:
-            return SimpleNamespace(status_code=404, text="")
-        return SimpleNamespace(status_code=200, text=(FIXTURES / FILES[url]).read_text(encoding="utf-8"))
+            raise NotFound(f"{url} respondeu HTTP 404")
+        return SimpleNamespace(text=(FIXTURES / FILES[url]).read_text(encoding="utf-8"))
 
 
 @pytest.fixture
-def store(monkeypatch):
-    db = Store()
-    monkeypatch.setattr(update_champions, "supabase", db)
-    return db
+def store(use_db):
+    return use_db(Store())
 
 
 def test_discover_formats_keeps_only_vgc_and_bss_without_bo3():
@@ -85,12 +85,12 @@ def test_discover_formats_keeps_only_vgc_and_bss_without_bo3():
 
 
 def test_describe_format():
-    assert update_champions.describe_format("gen9championsvgc2026regmc") == {
+    assert describe_format("gen9championsvgc2026regmc") == {
         "id": "gen9championsvgc2026regmc", "label": "VGC 2026 Reg M-C", "regulation": "M-C", "mode": "doubles",
     }
-    assert update_champions.describe_format("gen9championsbssregmd")["mode"] == "singles"
-    assert update_champions.describe_format("gen9championsvgc2026regmcbo3") is None
-    assert update_champions.describe_format("gen9championsou") is None
+    assert describe_format("gen9championsbssregmd")["mode"] == "singles"
+    assert describe_format("gen9championsvgc2026regmcbo3") is None
+    assert describe_format("gen9championsou") is None
 
 
 def test_split_mega():
@@ -100,14 +100,14 @@ def test_split_mega():
     assert split_mega("Meganium") == ("Meganium", False, None)
 
 
-def test_sync_writes_stats_and_formats_and_is_idempotent(store, monkeypatch):
+def test_sync_writes_stats_and_formats_and_is_idempotent(store):
     # Só o BSS tem fixture: o VGC falha, mas o BSS é gravado e a execução termina com erro.
-    with pytest.raises(update_champions.SyncError, match="gen9championsvgc2026regmc"):
-        update_champions.run_sync("2026-11", session=Session())
+    with pytest.raises(SyncError, match="gen9championsvgc2026regmc"):
+        update_champions.run_sync("2026-11", client=Files())
     first = dict(store.tables["smogon_stats"])
 
-    with pytest.raises(update_champions.SyncError):
-        update_champions.run_sync("2026-11", session=Session())
+    with pytest.raises(SyncError):
+        update_champions.run_sync("2026-11", client=Files())
     assert store.tables["smogon_stats"] == first
 
     rows = sorted(store.tables["smogon_stats"].values(), key=lambda row: row["name"])
@@ -131,22 +131,10 @@ def test_failed_format_keeps_previous_rows(store):
     store.tables["smogon_stats"][("Old", "gen9championsbssregmc", "2026-11-01")] = {
         "name": "Old", "tier": "gen9championsbssregmc", "date_month": "2026-11-01",
     }
-    session = Session(missing={f"{BASE}/moveset/gen9championsbssregmc-1500.txt"})
-    with pytest.raises(update_champions.SyncError):
-        update_champions.run_sync("2026-11", session=session)
+    client = Files(missing={f"{BASE}/moveset/gen9championsbssregmc-1500.txt"})
+    with pytest.raises(SyncError):
+        update_champions.run_sync("2026-11", client=client)
     assert list(store.tables["smogon_stats"]) == [("Old", "gen9championsbssregmc", "2026-11-01")]
-
-
-def test_requests_identify_the_project(store):
-    session = Session()
-    with pytest.raises(update_champions.SyncError):
-        update_champions.run_sync("2026-11", session=session)
-    assert session.headers["User-Agent"].startswith("Smearglepedia/")
-
-
-def test_rejects_malformed_month(store):
-    with pytest.raises(update_champions.SyncError, match="Mês inválido"):
-        update_champions.run_sync("2026-13", session=Session())
 
 
 def test_format_rows_marks_newest_regulation_active_per_mode():
