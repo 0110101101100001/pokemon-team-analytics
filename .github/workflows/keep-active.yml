@@ -1,7 +1,7 @@
 name: Manter o repositório ativo
 
 # O GitHub desativa workflows agendados após 60 dias sem atividade no repositório.
-# Um commit vazio por mês mantém os agendamentos (keep-alive, sincronização da Smogon) ligados.
+# Um commit vazio por mês mantém os agendamentos (sincronizações, backup, keep-alive do Supabase) ligados.
 # Mensal, e não bimestral: entre 1º de julho e 1º de setembro passam 62 dias.
 on:
   schedule:

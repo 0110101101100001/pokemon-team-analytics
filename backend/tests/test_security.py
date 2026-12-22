@@ -68,12 +68,3 @@ def test_recommend_returns_429_with_retry_after(client, auth_header, monkeypatch
     responses = [client.post("/api/recommend", json=RECOMMEND, headers=auth_header) for _ in range(3)]
     assert [response.status_code for response in responses] == [404, 404, 429]
     assert responses[-1].headers["retry-after"].isdigit()
-
-
-def test_client_ip_uses_the_last_forwarded_hop():
-    from starlette.requests import Request
-
-    from app.core.rate_limit import client_ip
-
-    scope = {"type": "http", "headers": [(b"x-forwarded-for", b"1.1.1.1, 9.9.9.9")], "client": ("10.0.0.1", 1)}
-    assert client_ip(Request(scope)) == "9.9.9.9"

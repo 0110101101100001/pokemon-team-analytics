@@ -41,7 +41,6 @@ def fake_db(use_db, monkeypatch):
     db = use_db(FakeSupabase(ROWS))
     monkeypatch.setattr(tier_model, "_cache", {})
     rate_limit.recommend_limiter.reset()
-    rate_limit.public_limiter.reset()
     return db
 
 

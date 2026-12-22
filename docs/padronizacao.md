@@ -67,12 +67,12 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 3A. Apagar o que repete a leitura direta do Supabase
 
-- [ ] `routers/champions.py`, `routers/pokemon_stats.py`, `schemas/champions.py`, `schemas/pokemon_stats.py` e `services/champions_stats.py`.
-- [ ] `champions_repository`: `win_rates`, `usage_rows`, `weighted_shares`, `top_cores` e `builds_of`. `champions_builds`: `filter_builds`. `champions_teams`: `filter_teams`. `rate_limit`: `public_limiter` e `limit_public`. `config`: `SMOGON_BADGE_TIERS`.
-- [ ] Os testes deles. Antes, passe os casos de `/api/recommend` que estão em `test_champions_api.py` para `test_recommendation.py`.
-- [ ] `to_id` fica em um lugar só (hoje em `champions_repository.py` e `showdown_data.py`).
-- [ ] `keep-alive.yml`: está configurado para 10 minutos, roda a cada 7 horas, e o Render dorme em 15 minutos.
-- [ ] Ficam `/health`, `/api/recommend` e as dependências dele.
+- [x] `routers/champions.py`, `routers/pokemon_stats.py`, `schemas/champions.py`, `schemas/pokemon_stats.py` e `services/champions_stats.py`.
+- [x] `champions_repository`: `win_rates`, `usage_rows`, `weighted_shares`, `top_cores` e `builds_of`. `champions_builds`: `filter_builds`. `champions_teams`: `filter_teams`. `rate_limit`: `public_limiter` e `limit_public`. `config`: `SMOGON_BADGE_TIERS`.
+- [x] Os testes deles. Antes, passe os casos de `/api/recommend` que estão em `test_champions_api.py` para `test_recommendation.py`.
+- [x] `to_id` fica em um lugar só (hoje em `champions_repository.py` e `showdown_data.py`).
+- [x] `keep-alive.yml`: está configurado para 10 minutos, roda a cada 7 horas, e o Render dorme em 15 minutos.
+- [x] Ficam `/health`, `/api/recommend` e as dependências dele.
 
 ### 3B. Ligar o /api/recommend na aba Sugestões
 

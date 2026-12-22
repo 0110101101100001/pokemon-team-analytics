@@ -1,7 +1,27 @@
 import pytest
 
 from app.services import recommendation_service, tier_model
-from tests.fake_supabase import stats_row
+from app.services.champions_repository import in_roster
+from tests.fake_supabase import FakeSupabase, stats_row
+
+VGC = "gen9championsvgc2026regmc"
+BSS = "gen9championsbssregmc"
+CHAMPIONS_ROWS = [
+    stats_row("Great Tusk", "gen9ou", "2026-10", 30.0, {"Kingambit": 40.0}),
+    stats_row("Kingambit", "gen9ou", "2026-10", 28.0, {"Great Tusk": 50.0}),
+    stats_row("Sneasler", VGC, "2026-11", 34.0, {"Kingambit": 50.0, "Charizard-Mega-Y": 20.0}),
+    stats_row("Kingambit", VGC, "2026-11", 25.0, {"Sneasler": 60.0}),
+    stats_row("Charizard-Mega-Y", VGC, "2026-11", 20.0, {"Sneasler": 30.0}),
+    stats_row("Heatran", VGC, "2026-11", 10.0, {"Sneasler": 10.0}),
+]
+CHAMPIONS_TABLES = {
+    "champions_formats": [
+        {"id": BSS, "regulation": "M-C", "mode": "singles", "active": True},
+        {"id": VGC, "regulation": "M-C", "mode": "doubles", "active": True},
+    ],
+    # Heatran é banido na M-C: tem uso registrado, mas não está no roster.
+    "champions_roster": [{"format_id": VGC, "pokemon": name} for name in ("Sneasler", "Kingambit", "Charizard")],
+}
 
 
 @pytest.fixture
@@ -87,3 +107,42 @@ def test_recommend_returns_502_when_pokeapi_types_are_unavailable(client, auth_h
     monkeypatch.setattr(recommendation_service, "initialize_type_system", no_types)
     response = client.post("/api/recommend", json={"team": ["Great Tusk"], "tier": "gen9ou"}, headers=auth_header)
     assert response.status_code == 502
+
+
+@pytest.fixture
+def champions(client, use_db):
+    """A API com os dois jogos no banco: o OU da Smogon e a M-C do Champions."""
+    use_db(FakeSupabase(CHAMPIONS_ROWS, tables=CHAMPIONS_TABLES))
+    return client
+
+
+@pytest.mark.parametrize("extra", [{"format": VGC}, {}])  # sem formato, o VGC ativo
+def test_recommend_champions_only_suggests_the_roster(champions, auth_header, offline_pokeapi, extra):
+    response = champions.post(
+        "/api/recommend",
+        json={"team": ["Kingambit"], "ruleset": "champions", "limit": 5, **extra},
+        headers=auth_header,
+    )
+    assert response.status_code == 200
+    body = response.json()
+    names = [body["recommended"]["name"], *[row["name"] for row in body["alternatives"]]]
+    assert set(names) <= {"Sneasler", "Charizard-Mega-Y"}
+    assert body["recommended"]["tier"] == VGC
+
+
+def test_recommend_unknown_champions_format_returns_404(champions, auth_header, offline_pokeapi):
+    request = {"team": ["Kingambit"], "ruleset": "champions", "format": "gen9championsvgc2026regzz"}
+    assert champions.post("/api/recommend", json=request, headers=auth_header).status_code == 404
+
+
+def test_recommend_without_ruleset_stays_on_smogon(champions, auth_header, offline_pokeapi):
+    response = champions.post("/api/recommend", json={"team": ["Kingambit"], "tier": "gen9ou"}, headers=auth_header)
+    assert response.status_code == 200
+    assert response.json()["recommended"]["name"] == "Great Tusk"
+
+
+def test_in_roster_accepts_megas_of_legal_species():
+    ids = {"charizard", "ninetalesalola"}
+    assert in_roster("Charizard-Mega-Y", ids)
+    assert in_roster("Ninetales-Alola", ids)
+    assert not in_roster("Heatran", ids)

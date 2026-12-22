@@ -204,7 +204,6 @@ ruff check . && pytest
 
 | Workflow | Quando (UTC) | O que faz | Secrets |
 |---|---|---|---|
-| `keep-alive.yml` | a cada 10 minutos | `GET /health` no Render, para o serviço não dormir | nenhum |
 | `smogon-sync.yml` | dia 2, 06:00 | uso dos tiers da Geração 9 no mês anterior (ou no mês do input `month`) | `SUPABASE_URL`, `SUPABASE_KEY` |
 | `supabase-keepalive.yml` | todo dia, 09:00 | lê uma linha da `PokemonTrainers` com a chave anon, para o projeto gratuito não pausar | `SUPABASE_URL`, `SUPABASE_ANON_KEY` |
 | `backup.yml` | segunda, 06:00 | cópia de `PokemonTrainers` e `smogon_stats` em `backups/` pela API REST, com commit só quando os dados mudam | `SUPABASE_URL`, `SUPABASE_KEY` |
@@ -289,18 +288,9 @@ O Limitless marca o formato do torneio com IDs próprios (M-A, M-B, M-C), ligado
 | Método | Caminho | Auth | |
 |---|---|---|---|
 | GET | `/health` | não | |
-| GET | `/api/pokemon/{name}/stats` | não | estatísticas de um Pokémon (`?tier=`, `?date=`) |
-| POST | `/api/recommend` | sim | recomendação para o time |
-| GET | `/api/champions/formats` | não | formatos do Pokémon Champions |
-| GET | `/api/champions/usage` | não | uso de um formato (`?format=`) |
-| GET | `/api/champions/pokemon/{name}` | não | ficha competitiva de um Pokémon no formato |
-| GET | `/api/champions/roster` | não | Pokémon legais no formato |
-| GET | `/api/champions/teams` | não | melhores times de torneio (`?archetype=`, `?pokemon=`, `?page=`) |
-| GET | `/api/champions/teams/summary` | não | arquétipos, pares, núcleos e destaques |
-| GET | `/api/champions/teams/{tournament_id}/{player_id}` | não | um time de torneio |
-| GET | `/api/champions/builds` | não | builds dos times de torneio (`?tier=`, `?type=`, `?q=`, `?mega=`, `?sort=`, `?page=`) |
+| POST | `/api/recommend` | sim | recomendação para o time (Smogon ou Pokémon Champions) |
 
-As rotas autenticadas esperam `Authorization: Bearer <access token do Supabase>`.
+A recomendação espera `Authorization: Bearer <access token do Supabase>`.
 
 ## Estrutura
 
@@ -309,7 +299,6 @@ backend/
   app/
     main.py          rotas /health e /api/recommend
     core/            configuração, cliente do Supabase e validação do JWT
-    routers/         estatísticas da Smogon e do Pokémon Champions
     schemas/         modelos Pydantic
     scrapers/        importação da Smogon, do Pikalytics e do Limitless; o common.py tem o cliente HTTP e a gravação em lotes
     services/        recomendação, PokéAPI, consultas à smogon_stats e os cálculos dos times e builds do Champions
@@ -350,7 +339,7 @@ scripts/
   build-base-stats.mjs, build-item-data.mjs   os demais dados estáticos (src/data/ e public/data/)
   backup-supabase.mjs      cópia das tabelas em backups/ (usado pelo backup.yml); restore-supabase.mjs restaura
 supabase/            migrations/ (schema do banco), migrations_arquivo/ (histórico antigo) e config.jsonc (banco local)
-.github/workflows/   CI, keep-alives, sincronizações da Smogon e do Champions, backup e commit de atividade
+.github/workflows/   CI, keep-alive do Supabase, sincronizações da Smogon e do Champions, backup e commit de atividade
 netlify.toml         build e headers do frontend
 docker-compose.yml   backend local
 ```

@@ -34,7 +34,7 @@ import requests
 from app.core.config import SMOGON_STATS_TABLE
 from app.core.supabase import get_supabase
 from app.scrapers.common import HttpClient, SyncError, run_cli, write_rows
-from app.services.champions_builds import MIN_STORED, compute_builds
+from app.services.champions_builds import compute_builds
 from app.services.champions_repository import (
     BUILDS_TABLE,
     FORMATS_TABLE,
@@ -334,8 +334,7 @@ def recompute(teams: List[dict], tournaments: Dict[str, dict], data: ShowdownDat
         (row["tournament_id"], row["player_id"]): (index + 1, row["score"])
         for index, row in enumerate(summary["top"])
     }
-    builds = compute_builds(window_teams(teams, tournaments, now), data, tier_of=tier_of, points_of=points_of,
-                            min_teams=MIN_STORED)
+    builds = compute_builds(window_teams(teams, tournaments, now), data, tier_of=tier_of, points_of=points_of)
     return {"summary": summary, "rank": rank, "builds": builds}
 
 

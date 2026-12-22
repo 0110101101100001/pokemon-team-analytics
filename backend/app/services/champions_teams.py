@@ -231,18 +231,3 @@ def summarize(teams: List[dict], tournaments: Dict[str, dict], now: datetime) ->
         "top_size": len(top),
         "tournaments": len({team["tournament_id"] for team in period}),
     }
-
-
-def filter_teams(teams: List[dict], archetype: Optional[str] = None, pokemon: Optional[str] = None) -> List[dict]:
-    """Os times com o arquétipo e com o Pokémon. O nome vale em parte e pela espécie ou pela forma: "rilla" acha a
-    Rillaboom e "Charizard" acha as Megas."""
-    wanted = to_id(pokemon or "")
-
-    def keep(team: dict) -> bool:
-        if archetype and archetype not in team.get("archetypes", []):
-            return False
-        if wanted:
-            return any(wanted in to_id(m["species"]) or wanted in to_id(m["form"]) for m in team["pokemon"])
-        return True
-
-    return [team for team in teams if keep(team)]

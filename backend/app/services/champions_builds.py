@@ -11,10 +11,9 @@ from typing import Callable, Dict, List, Optional
 from app.services.showdown_data import ShowdownData, to_id
 from app.services.type_chart import effectiveness
 
-# A aba Uso mostra as builds com 30+ times; a ficha mostra as 3 mais usadas de cada forma, e por isso o banco guarda
-# todas com 5+ times (com 30, só 58 formas teriam alguma build).
-MIN_TEAMS = 30
-MIN_STORED = 5
+# A aba Uso do site mostra as builds com 30+ times; a ficha mostra as 3 mais usadas de cada forma, e por isso o banco
+# guarda todas com 5+ times (com 30, só 58 formas teriam alguma build).
+MIN_TEAMS = 5
 TARGETS = 30
 PARTNERS = 5
 # Golpes de dano que não contam na cobertura: o Fake Out (e o Feint) servem para atrapalhar, não para causar dano.
@@ -124,33 +123,3 @@ def compute_builds(
             "tier": tier_of(species),
         })
     return sorted(builds, key=lambda build: (-build["teams"], build["form"]))
-
-
-SORTS = {
-    "teams": lambda build: (-build["teams"], build["form"]),
-    "win_rate": lambda build: (-(build["win_rate"] or 0), -build["teams"]),
-    "coverage": lambda build: (-len(build["super_effective"]), len(build["resisted"]), -build["teams"]),
-}
-
-
-def filter_builds(builds: List[dict], tier: Optional[str] = None, move_type: Optional[str] = None,
-                  query: Optional[str] = None, mega: bool = False, sort: str = "teams") -> List[dict]:
-    """Filtros da aba Uso (só builds com 30+ times): tier, tipo da forma, busca em Pokémon, golpe ou item, só Megas;
-    e a ordenação."""
-    needle = to_id(query or "")
-
-    def keep(build: dict) -> bool:
-        if build["teams"] < MIN_TEAMS:
-            return False
-        if tier and build.get("tier") != tier:
-            return False
-        if move_type and move_type.lower() not in {kind.lower() for kind in build.get("types") or []}:
-            return False
-        if mega and not build["mega"]:
-            return False
-        if needle:
-            haystack = [build["form"], build["species"], build.get("item") or "", *build["moves"]]
-            return any(needle in to_id(text) for text in haystack)
-        return True
-
-    return sorted(filter(keep, builds), key=SORTS.get(sort, SORTS["teams"]))

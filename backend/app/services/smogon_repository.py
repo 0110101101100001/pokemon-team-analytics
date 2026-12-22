@@ -1,4 +1,4 @@
-"""Consultas à tabela smogon_stats compartilhadas pelos endpoints e pela recomendação."""
+"""Consultas da recomendação à tabela smogon_stats."""
 
 from typing import Any, Dict, List, Optional
 
@@ -16,7 +16,7 @@ def month_start(month: str) -> str:
 
 
 def month_of(date_month: str) -> str:
-    """'2026-10-01' → '2026-10': a API continua respondendo o mês no formato da Smogon."""
+    """'2026-10-01' → '2026-10', o mês como a Smogon escreve."""
     return date_month[:7]
 
 

@@ -75,8 +75,9 @@ def test_win_delta_is_against_the_species_average():
 
 
 def test_builds_below_the_minimum_sample_are_dropped():
-    builds = compute_builds(_teams()[:35], showdown_data())
-    assert sorted((build["form"], build["teams"]) for build in builds) == [("Incineroar", 35), ("Rillaboom", 35)]
+    # Os 4 times de U-turn e da Heatran ficam abaixo dos 5.
+    builds = compute_builds(_teams()[:44], showdown_data())
+    assert sorted((build["form"], build["teams"]) for build in builds) == [("Incineroar", 40), ("Rillaboom", 40)]
 
 
 def test_mega_build_uses_the_mega_form_and_the_stone_as_item():

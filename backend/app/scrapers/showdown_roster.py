@@ -13,7 +13,8 @@ from typing import Dict, List, Optional, Set
 from app.core.supabase import get_supabase
 from app.scrapers.common import HttpClient, SyncError, run_cli, write_rows
 from app.services.champions_names import describe_format
-from app.services.champions_repository import FORMATS_TABLE, ROSTER_TABLE, to_id
+from app.services.champions_repository import FORMATS_TABLE, ROSTER_TABLE
+from app.services.showdown_data import to_id
 
 logger = logging.getLogger(__name__)
 

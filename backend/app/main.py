@@ -9,8 +9,6 @@ from app.core.supabase import get_supabase
 from app.schemas.recommendation import RecommendRequest, RecommendResponse
 from app.services.pokeapi_service import PokeAPIUnavailable
 from app.services.recommendation_service import build_recommendation
-from app.routers.champions import router as champions_router
-from app.routers.pokemon_stats import router as pokemon_stats_router
 
 logger = logging.getLogger(__name__)
 
@@ -30,9 +28,6 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type", "Accept"],
     max_age=600,
 )
-
-app.include_router(pokemon_stats_router)
-app.include_router(champions_router)
 
 
 @app.get("/health", tags=["Health"])

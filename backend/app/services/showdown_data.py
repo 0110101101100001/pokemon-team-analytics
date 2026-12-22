@@ -12,6 +12,7 @@ MOVES_URL = "https://play.pokemonshowdown.com/data/moves.json"
 
 
 def to_id(name: str) -> str:
+    """Nome → ID do Showdown: 'Ninetales-Alola' → 'ninetalesalola'."""
     return re.sub(r"[^a-z0-9]", "", (name or "").lower())
 
 
