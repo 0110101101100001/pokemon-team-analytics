@@ -1,7 +1,9 @@
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo, useCallback, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Check, ClipboardCopy, Loader2, Package, TriangleAlert } from 'lucide-react';
 import PokemonTypeBadge from './PokemonTypeBadge';
 import { itemSpriteUrl } from '../services/api';
+import { queryClient } from '../services/queryClient';
 import { fetchSmogonSets, toShowdownText } from '../utils/smogonSets';
 import { formatEvSpread, formatStatLine } from '../i18n/labels';
 import { usePreferences } from '../preferences/usePreferences';
@@ -149,22 +151,11 @@ export const BuildCard = memo(function BuildCard({
  * `variety`: { name, species, isForm }, como em `resolveSmogonName`.
  */
 function PokemonBuilds({ variety, pokemonLabel, onOpenItem, onOpenAbility, onOpenMove }) {
-  const [state, setState] = useState({ status: 'loading', data: null });
+  const { data, isPending } = useQuery({ queryKey: ['smogon-sets', variety], queryFn: () => fetchSmogonSets(variety) }, queryClient);
   const [tier, setTier] = useState(null);
   const { values: preferences } = usePreferences();
-  const { name, species, isForm } = variety;
 
-  useEffect(() => {
-    let active = true;
-    setState({ status: 'loading', data: null });
-    setTier(null);
-    fetchSmogonSets({ name, species, isForm })
-      .then((data) => active && setState({ status: 'ready', data }))
-      .catch(() => active && setState({ status: 'error', data: null }));
-    return () => { active = false; };
-  }, [name, species, isForm]);
-
-  if (state.status === 'loading') {
+  if (isPending) {
     return (
       <p className="flex items-center justify-center gap-2 py-8 text-xs font-medium text-umber">
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -172,15 +163,15 @@ function PokemonBuilds({ variety, pokemonLabel, onOpenItem, onOpenAbility, onOpe
       </p>
     );
   }
-  if (state.status === 'error') {
+  if (!data) {
     return <p className="py-8 text-center text-xs text-vermilion-deep">Não foi possível carregar as builds.</p>;
   }
 
-  const { smogonName, tiers } = state.data;
+  const { smogonName, tiers } = data;
   if (tiers.length === 0) {
     return (
       <p className="rounded-md border border-ink/10 bg-paper/80 p-4 text-center text-xs text-umber">
-        {isForm
+        {variety.isForm
           ? `A Smogon não tem builds para ${pokemonLabel}. As da forma base não valem para esta forma.`
           : `A Smogon não tem builds de Geração 9 para ${pokemonLabel}.`}
       </p>

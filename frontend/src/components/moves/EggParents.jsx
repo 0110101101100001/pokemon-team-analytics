@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { staticJsonQuery } from '../../hooks/sharedQueries';
 import { useGenderless } from '../../hooks/useGenderless';
 import { thumbnailSpriteUrl } from '../../services/api';
-import { fetchStaticJson } from '../../services/staticData';
+import { queryClient } from '../../services/queryClient';
 import { breedingPartners, eggGroupsOf } from '../../utils/breeding';
 import { eggMoveParents, knownBy, wayLabel } from '../../utils/eggParents';
 import { formatSlug } from '../../utils/filters';
@@ -10,25 +12,12 @@ const NOTE = 'font-reading text-sm text-ink-soft';
 // Até a 5ª geração, só o pai passava os golpes ao filhote.
 const LAST_FATHER_ONLY_GENERATION = 5;
 
-/** O arquivo do golpe em public/data/egg-parents; undefined enquanto carrega, null se faltar. */
-function useEggParentData(move) {
-  const [state, setState] = useState({ move: null, data: undefined });
-  useEffect(() => {
-    let active = true;
-    fetchStaticJson(`egg-parents/${move}.json`)
-      .then((data) => active && setState({ move, data }))
-      .catch(() => active && setState({ move, data: null }));
-    return () => { active = false; };
-  }, [move]);
-  return state.move === move ? state.data : undefined;
-}
-
 /**
  * Quem pode passar o golpe de ovo ao Pokémon no jogo: as espécies que cruzam com ele e conhecem o golpe, com o jeito
  * como o conhecem. Um clique abre a ficha do pai.
  */
 export default function EggParents({ move, species, entries, game, onSelectPokemon }) {
-  const data = useEggParentData(move);
+  const { data = null, isPending } = useQuery(staticJsonQuery(`egg-parents/${move}.json`), queryClient);
   const genderless = useGenderless();
 
   const breeding = useMemo(() => (species && genderless && entries ? breedingPartners({
@@ -41,11 +30,11 @@ export default function EggParents({ move, species, entries, game, onSelectPokem
 
   // Quem também só aprende por ovo precisa receber o golpe de outro pai: fica de fora, a não ser que seja o único jeito.
   const { parents, chainOnly } = useMemo(() => {
-    if (!breeding || breeding.kind !== 'groups' || data === undefined) return { parents: null, chainOnly: false };
+    if (!breeding || breeding.kind !== 'groups' || isPending) return { parents: null, chainOnly: false };
     const all = eggMoveParents(breeding.groups.flatMap((group) => group.partners), knownBy(data, game?.groups ?? []));
     const direct = all.filter(({ way }) => way !== 'e');
     return direct.length > 0 || all.length === 0 ? { parents: direct, chainOnly: false } : { parents: all, chainOnly: true };
-  }, [breeding, data, game]);
+  }, [breeding, data, isPending, game]);
 
   if (breeding?.kind === 'none') {
     return (

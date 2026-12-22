@@ -1,9 +1,11 @@
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Gauge, Wind } from 'lucide-react';
 import BrushLoader from './BrushLoader';
 import { thumbnailSpriteUrl } from '../services/api';
-import { fetchSmogonNames, fetchTopUsage } from '../services/smogonMeta';
-import { baseStatsOf, loadBattleData } from '../utils/battleData';
+import { queryClient } from '../services/queryClient';
+import { fetchTopUsage } from '../services/smogonMeta';
+import { baseStatsOf, battleDataQuery } from '../utils/battleData';
 import { formatSlug } from '../utils/filters';
 import { buildSmogonNameIndex } from '../utils/smogon';
 import {
@@ -18,29 +20,27 @@ const TOGGLE = 'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-sm b
 const TOGGLE_ON = 'border-vermilion font-semibold text-vermilion';
 const TOGGLE_OFF = 'border-ink/40 font-medium text-ink hover:border-ink';
 
-/** Os mais usados do tier com a velocidade do spread mais popular de cada um; carrega a cada troca de tier. */
-function useSpeedTiers(tier, entries) {
-  const [state, setState] = useState({ tier: null, status: 'loading', tiers: [] });
+const NO_TIERS = [];
 
-  useEffect(() => {
-    let active = true;
-    Promise.all([fetchTopUsage(tier), fetchSmogonNames(), loadBattleData()])
-      .then(([rows, names, battleData]) => {
-        // Nome na Smogon → entrada da Pokédex.
-        const index = buildSmogonNameIndex([...entries.values()], names);
-        const bySmogonName = new Map([...index].map(([entryName, smogonName]) => [smogonName, entries.get(entryName)]));
-        const resolve = (name) => {
-          const entry = bySmogonName.get(name);
-          const stats = entry && baseStatsOf(battleData, entry.id);
-          return stats ? { entryName: entry.name, id: entry.id, baseSpeed: stats.spe } : null;
-        };
-        if (active) setState({ tier, status: 'ready', tiers: buildSpeedTiers(rows, resolve, tierLevel(tier)) });
-      })
-      .catch(() => active && setState({ tier, status: 'error', tiers: [] }));
-    return () => { active = false; };
-  }, [tier, entries]);
+/** Os mais usados do tier com a velocidade do spread mais popular de cada um. */
+function useSpeedTiers(tier, entries, smogonNames) {
+  const usage = useQuery({ queryKey: ['smogon-top', tier], queryFn: () => fetchTopUsage(tier), retry: false }, queryClient);
+  const battle = useQuery(battleDataQuery, queryClient);
+  const tiers = useMemo(() => {
+    if (!usage.data || !smogonNames || !battle.data) return null;
+    // Nome na Smogon → entrada da Pokédex.
+    const index = buildSmogonNameIndex([...entries.values()], smogonNames);
+    const bySmogonName = new Map([...index].map(([entryName, smogonName]) => [smogonName, entries.get(entryName)]));
+    const resolve = (name) => {
+      const entry = bySmogonName.get(name);
+      const stats = entry && baseStatsOf(battle.data, entry.id);
+      return stats ? { entryName: entry.name, id: entry.id, baseSpeed: stats.spe } : null;
+    };
+    return buildSpeedTiers(usage.data, resolve, tierLevel(tier));
+  }, [usage.data, smogonNames, battle.data, entries, tier]);
 
-  return state.tier === tier ? state : { status: 'loading', tiers: [] };
+  if (tiers) return { status: 'ready', tiers };
+  return { status: usage.isError || battle.isError || !smogonNames ? 'error' : 'loading', tiers: NO_TIERS };
 }
 
 function Toggle({ pressed, onClick, icon: Icon, children }) {
@@ -187,9 +187,11 @@ export function SpeedTierView({
 /**
  * Onde o Pokémon da ficha fica entre os 50 mais usados do tier da Smogon. Os outros usam o spread mais popular de
  * cada um, sem Tailwind; a coluna Scarf aparece para quem leva Choice Scarf em pelo menos 5% dos sets.
+ * `smogonNames`: os nomes que a ficha já buscou (sem eles, a tabela mostra o erro). Uma consulta própria aqui, feita ao
+ * montar, poria a ficha de novo em "carregando" e desmontaria a tabela, em laço.
  */
-function SpeedTierTable({ tier, pokemonName, pokemonId, baseSpeed, ownSpreads, entries, onSelectPokemon }) {
-  const { status, tiers } = useSpeedTiers(tier, entries);
+function SpeedTierTable({ tier, pokemonName, pokemonId, baseSpeed, ownSpreads, entries, smogonNames, onSelectPokemon }) {
+  const { status, tiers } = useSpeedTiers(tier, entries, smogonNames);
   const ownSpread = topSpread(ownSpreads);
   const investments = Object.entries(INVESTMENTS)
     .filter(([value]) => value !== 'common' || ownSpread)

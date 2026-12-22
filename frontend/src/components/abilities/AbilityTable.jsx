@@ -22,7 +22,7 @@ const HOLDER_COPY = {
 const holdersPanelId = (ability) => `tem-${ability}`;
 
 // `translated`: o efeito traduzido por IA, ou null para o texto em inglês da PokéAPI.
-const AbilityRow = memo(function AbilityRow({ ability, translated, open, onToggle, onSelectAbility, loadHolders, entryByName, onSelectPokemon }) {
+const AbilityRow = memo(function AbilityRow({ ability, translated, open, onToggle, onSelectAbility, holdersQuery, entryByName, onSelectPokemon }) {
   const { slug, generation, effect, holders, categories, matchedPokemon } = ability;
   const panelId = holdersPanelId(slug);
   return (
@@ -61,7 +61,7 @@ const AbilityRow = memo(function AbilityRow({ ability, translated, open, onToggl
           columns={COLUMN_COUNT}
           id={panelId}
           move={slug}
-          load={loadHolders}
+          query={holdersQuery(slug)}
           copy={HOLDER_COPY}
           entryByName={entryByName}
           onSelectPokemon={onSelectPokemon}
@@ -76,7 +76,7 @@ const AbilityRow = memo(function AbilityRow({ ability, translated, open, onToggl
  * abre, logo abaixo da linha, quem a tem (a oculta vem marcada).
  * `abilities`: [{ slug, generation, effect, holders }].
  */
-function AbilityTable({ abilities, openAbility, onToggleAbility, onSelectAbility, loadHolders, entryByName, onSelectPokemon }) {
+function AbilityTable({ abilities, openAbility, onToggleAbility, onSelectAbility, holdersQuery, entryByName, onSelectPokemon }) {
   const batch = useIncrementalList(abilities, BATCH_SIZE);
   const translation = useEffectTranslation('ability');
 
@@ -107,7 +107,7 @@ function AbilityTable({ abilities, openAbility, onToggleAbility, onSelectAbility
                 open={ability.slug === openAbility}
                 onToggle={onToggleAbility}
                 onSelectAbility={onSelectAbility}
-                loadHolders={loadHolders}
+                holdersQuery={holdersQuery}
                 entryByName={entryByName}
                 onSelectPokemon={onSelectPokemon}
               />

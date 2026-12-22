@@ -1,6 +1,8 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import { fetchPokemonEncounters, itemSpriteUrl } from '../services/api';
+import { queryClient } from '../services/queryClient';
 import { RARITY_STYLES, groupEncountersByVersion, withHeldItems } from '../utils/encounters';
 import { itemName } from '../utils/itemNames';
 import BrushLoader from './BrushLoader';
@@ -106,63 +108,50 @@ const EncounterGroup = memo(function EncounterGroup({ group, open, onToggle, onO
  * `heldItems`: o `held_items` do /pokemon, os itens que ele segura em cada jogo; `onOpenItem` abre um deles.
  */
 function PokemonEncounters({ pokemonId, heldItems = null, onOpenItem = null, focusKey = null }) {
-  const [state, setState] = useState({ status: 'loading', groups: [] });
+  const { data: encounters, isPending } = useQuery(
+    { queryKey: ['encounters', pokemonId], queryFn: () => fetchPokemonEncounters(pokemonId) },
+    queryClient,
+  );
+  const groups = useMemo(
+    () => encounters && withHeldItems(groupEncountersByVersion(encounters), heldItems),
+    [encounters, heldItems],
+  );
   const [openKey, setOpenKey] = useState(null);
   const rootRef = useRef(null);
-
-  useEffect(() => {
-    if (!pokemonId) return;
-    let active = true;
-    setState({ status: 'loading', groups: [] });
-    // Todas as rotas começam fechadas, também ao trocar de Pokémon.
-    setOpenKey(null);
-
-    fetchPokemonEncounters(pokemonId)
-      .then((data) => {
-        if (!active) return;
-        setState({ status: 'ready', groups: withHeldItems(groupEncountersByVersion(data), heldItems) });
-      })
-      .catch(() => { if (active) setState({ status: 'error', groups: [] }); });
-
-    return () => { active = false; };
-  }, [pokemonId, heldItems]);
-
   const toggle = useCallback((key) => setOpenKey((current) => (current === key ? null : key)), []);
-
-  const { status, groups } = state;
 
   // Com os jogos carregados, abre o pedido e rola até ele (ou até a seção, se o Pokémon não aparece nesse jogo).
   useEffect(() => {
-    if (!focusKey || status !== 'ready') return;
+    if (!focusKey || !groups) return;
     const found = groups.some((group) => group.key === focusKey);
     if (found) setOpenKey(focusKey);
     requestAnimationFrame(() => {
       const target = (found && rootRef.current?.querySelector(`[data-encounter-group="${focusKey}"]`)) || rootRef.current;
       target?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
     });
-  }, [focusKey, status, groups]);
+  }, [focusKey, groups]);
 
   return (
     <div ref={rootRef} className="paper-card paper-card-quiet scroll-mt-28 space-y-3 p-4 sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-serif text-base font-bold tracking-tight text-ink">Onde encontrar</h3>
-        {status === 'ready' && groups.length > 0 && (
+        {groups?.length > 0 && (
           <span className="font-reading text-sm text-ink-soft">
             {groups.length} {groups.length === 1 ? 'jogo' : 'jogos'}
           </span>
         )}
       </div>
 
-      {status === 'loading' && (
+      {isPending && (
         <BrushLoader label="Carregando os locais de encontro..." className="items-start" />
       )}
-      {status === 'error' && (
+      {!isPending && !groups && (
         <p className="text-xs text-umber">Não foi possível carregar os locais de encontro.</p>
       )}
-      {status === 'ready' && groups.length === 0 && (
+      {groups?.length === 0 && (
         <p className="text-xs text-umber">Sem registros de encontro selvagem na PokéAPI.</p>
       )}
-      {status === 'ready' && groups.length > 0 && (
+      {groups?.length > 0 && (
         <div className="space-y-2">
           {groups.map((group) => (
             <EncounterGroup key={group.key} group={group} open={openKey === group.key} onToggle={toggle} onOpenItem={onOpenItem} />

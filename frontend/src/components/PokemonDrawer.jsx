@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { queryClient } from '../services/queryClient';
 import {
   Check, ChevronDown, Egg, Images, Scale, Search, Sparkles, Swords,
@@ -15,7 +15,8 @@ import { capitalize } from '../utils/typeColors';
 import {
   fetchEvolutionChain, fetchMove, fetchPokemonDetail, moveShortEffect, fetchPokemonSpecies, movePowerOf, thumbnailSpriteUrl,
 } from '../services/api';
-import { fetchSmogonNames, fetchSmogonStats } from '../services/smogonMeta';
+import { fetchSmogonStats } from '../services/smogonMeta';
+import { pokemonDetailQuery, smogonNamesQuery, staleUnless } from '../hooks/sharedQueries';
 import { useChampionsFormats } from '../hooks/useChampionsFormats';
 import RulesetToggle from './champions/RulesetToggle';
 import { FormatOptions } from './champions/championsUi';
@@ -185,16 +186,22 @@ function collectLearnset(moves, versionGroups) {
   return learnset.filter((entry) => !entry.reminder || !byLevel.has(entry.name));
 }
 
+// Megas e Gigantamax vêm da PokéAPI sem golpes: valem os da forma de origem ("toxtricity-low-key-gmax" →
+// "toxtricity-low-key") ou, sem ela, os da forma padrão. null para quem tem os próprios.
+function moveSourceOf(detail, baseFormName) {
+  if (!detail || detail.moves.length) return null;
+  const origin = detail.name.replace(/-gmax$/, '');
+  return origin === detail.name ? baseFormName : origin;
+}
+
 // Os golpes (campo `moves`) de cada pré-evolução da espécie, da anterior à primeira: os golpes de ovo só estão nela.
-// Uma falha em uma delas só deixa de fora os golpes herdados.
 async function ancestorMovesOf(species) {
   const ancestors = [];
   let parent = species?.evolves_from_species?.name;
   while (parent) {
     const parentSpecies = await fetchPokemonSpecies(parent);
     const variety = parentSpecies?.varieties?.find((v) => v.is_default)?.pokemon.name ?? parent;
-    const moves = await fetchPokemonDetail(variety).then((d) => d.moves).catch(() => []);
-    ancestors.push(moves);
+    ancestors.push((await fetchPokemonDetail(variety)).moves);
     parent = parentSpecies?.evolves_from_species?.name;
   }
   return ancestors;
@@ -638,18 +645,58 @@ async function loadSheet(name) {
   return { name, detail, species, chain: chain?.chain ?? null };
 }
 
+const sheetQuery = (name) => ({
+  queryKey: ['sheet', name],
+  queryFn: () => loadSheet(name),
+  staleTime: staleUnless(({ species, chain }) => species && chain),
+});
+
+/** As formas do seletor. As totem (Mimikyu, Lurantis...) são só a versão maior do chefe de Sun/Moon: ficam de fora. */
+function formsOf(sheet) {
+  const varieties = sheet?.species?.varieties ?? [];
+  return {
+    forms: varieties.filter((v) => !v.is_default && !TOTEM_FORM.test(v.pokemon.name)).map((v) => v.pokemon.name),
+    baseFormName: varieties.find((v) => v.is_default)?.pokemon.name ?? sheet?.name ?? null,
+  };
+}
+
+// O que a tabela mostra de um golpe que a PokéAPI não devolveu.
+const UNKNOWN_MOVE = {
+  damage_class: 'status', type: 'normal', power: null, accuracy: null, pp: null, effect: null, effectChance: null,
+};
+
+/** { [url do golpe]: tipo, categoria, poder... }, ou null no que a PokéAPI não devolveu. */
+const moveDataQuery = (urls) => ({
+  queryKey: ['move-data', urls],
+  queryFn: async () => Object.fromEntries(await Promise.all(urls.map(async (url) => {
+    const data = await fetchMove(url);
+    return [url, data && {
+      damage_class: data.damage_class?.name ?? UNKNOWN_MOVE.damage_class,
+      type: data.type?.name ?? UNKNOWN_MOVE.type,
+      power: movePowerOf(data),
+      accuracy: data.accuracy ?? null,
+      pp: data.pp ?? null,
+      effect: moveShortEffect(data),
+      effectChance: data.effect_chance ?? null,
+    }];
+  }))),
+  staleTime: staleUnless((moves) => Object.values(moves).every(Boolean)),
+});
+
 export default function PokemonDrawer({
-  pokemonName, onClose, onSmogonDataFound, favorites, gridEntries, onToggleFavorite, team, onToggleTeam, compared, onToggleCompare, onSelectPokemon,
+  pokemonName, onClose, favorites, gridEntries, onToggleFavorite, team, onToggleTeam, compared, onToggleCompare, onSelectPokemon,
   encounterGame = null, navProps = {},
 }) {
-  const [detail, setDetail] = useState(null);
-  const [species, setSpecies] = useState(null);
-  const [forms, setForms] = useState([]);
-  const [baseFormName, setBaseFormName] = useState(null);
-  const [currentFormName, setCurrentFormName] = useState(null);
-  const [evolutionChain, setEvolutionChain] = useState(null);
-  const [typeEffectiveness, setTypeEffectiveness] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // A ficha é montada de novo a cada Pokémon (key em PokemonSheet): o estado daqui não passa de um para o outro.
+  const { data: sheet, isPending: loading } = useQuery(sheetQuery(getCleanPokemonName(pokemonName)), queryClient);
+  // A forma escolhida aqui; enquanto ela não chega, fica a anterior.
+  const [chosenForm, setChosenForm] = useState(null);
+  const { data: formDetail } = useQuery({ ...pokemonDetailQuery(chosenForm), placeholderData: keepPreviousData }, queryClient);
+  const detail = formDetail ?? sheet?.detail ?? null;
+  const species = sheet?.species ?? null;
+  const { forms, baseFormName } = useMemo(() => formsOf(sheet), [sheet]);
+  const currentFormName = chosenForm ?? sheet?.name ?? null;
+  const typeEffectiveness = useMemo(() => detail && typeEffectivenessOf(detail.types), [detail]);
 
   const { values: preferences } = usePreferences();
   const accurateMode = useHeightMode() === 'accurate';
@@ -664,12 +711,9 @@ export default function PokemonDrawer({
   const [genderChoice, setGenderChoice] = useState(null);
   // Sprites por geração: o modal só monta (e só baixa imagens) depois do clique.
   const [spritesOpen, setSpritesOpen] = useState(false);
-  // Aba de abertura (Preferências): lida em cada troca de Pokémon, sem refazer o carregamento quando muda.
-  const startTab = useRef(preferences.sheet_tab);
   // Vindo do "Onde encontrar" de um item, a ficha abre no Resumo, onde ficam os locais de encontro.
   const linkedTab = SHEET_TABS_BY_PARAM[useHashRoute().params.get(SHEET_TAB_PARAM)];
-  startTab.current = encounterGame ? 'overview' : linkedTab ?? preferences.sheet_tab;
-  const [activeTab, setActiveTab] = useState(() => startTab.current);
+  const [activeTab, setActiveTab] = useState(encounterGame ? 'overview' : linkedTab ?? preferences.sheet_tab);
   // Golpes com a linha do efeito aberta (aba Golpes).
   const [expandedMoves, setExpandedMoves] = useState(() => new Set());
   const toggleMoveEffect = useCallback((id) => setExpandedMoves((current) => {
@@ -687,11 +731,6 @@ export default function PokemonDrawer({
   // O contêiner que rola a ficha (preenchido por useStickyHeaderHeight).
   const scrollRootRef = useRef(null);
 
-  const [smogon, setSmogon] = useState(null);
-  const [smogonLoading, setSmogonLoading] = useState(false);
-  // false: o Pokémon (ou a forma) não tem nome na Smogon, logo nenhuma estatística de uso; null enquanto não se sabe.
-  const [smogonListed, setSmogonListed] = useState(null);
-  const [smogonError, setSmogonError] = useState(false);
   const [selectedSmogonTier, setSelectedSmogonTier] = useState(FORMAT_STATS_TIER[preferences.default_format] ?? 'gen9ou');
   // Aba Competitivo: Smogon (tiers) ou Pokémon Champions (formatos do jogo, com o uso do Showdown).
   const [ruleset, setRuleset] = useHashParamState(SHEET_MODE_PARAM, 'smogon', RULESET_VALUES);
@@ -700,64 +739,13 @@ export default function PokemonDrawer({
   const [chosenFormat, setChosenFormat] = useHashParamState(SHEET_FORMAT_PARAM, null);
   const championsFormat = championsFormats.formats?.find((format) => format.id === chosenFormat) ?? championsFormats.formats?.[0] ?? null;
 
-  const [moveset, setMoveset] = useState([]);
-  const [movesetLoading, setMovesetLoading] = useState(false);
-  const [movesVisited, setMovesVisited] = useState(false);
   const [movesetSearch, setMovesetSearch] = useState('');
   const [learnMethod, setLearnMethod] = useState('level-up');
-  // Golpes da forma (o campo `moves` da PokéAPI): dizem em quais jogos o Pokémon está. null até carregar.
-  const [learnMoves, setLearnMoves] = useState(null);
   // Jogo escolhido no filtro; vale enquanto o Pokémon estiver nele (senão, o mais novo em que ele está).
   const [chosenGame, setChosenGame] = useState(null);
-  const moveGames = useMemo(() => gamesWithMoves(learnMoves, COLLECTED_METHODS), [learnMoves]);
-  // O jogo escolhido aqui vence o das Preferências; sem nenhum dos dois (ou fora dos jogos do Pokémon), o mais recente.
-  const activeGame = activeMoveGame(moveGames, chosenGame ?? preferences.moves_game);
-  const moveGameGroups = useMemo(() => groupByGeneration(moveGames), [moveGames]);
 
   // Golpe, habilidade ou item aberto no modal de detalhes: { kind, name } | null
   const [infoEntry, setInfoEntry] = useState(null);
-
-  // Invalida respostas de troca de forma pendentes (troca rápida, mudança de Pokémon ou unmount).
-  const formRequestRef = useRef(0);
-
-  const cleanName = getCleanPokemonName(pokemonName);
-  // TanStack Query: nova tentativa se a rede falhar e nenhuma resposta de um Pokémon anterior por cima do atual.
-  const { data: sheetData, status: sheetStatus, error: sheetError } = useQuery(
-    { queryKey: ['sheet', cleanName], queryFn: () => loadSheet(cleanName) },
-    queryClient,
-  );
-
-  useEffect(() => {
-    // Um contador, não um nó: a limpeza invalida as trocas de forma pendentes deste Pokémon.
-    const formRequests = formRequestRef;
-    formRequests.current++;
-    setLoading(true);
-    setActiveTab(startTab.current);
-    // Outro Pokémon: o learnset só volta a ser baixado se a aba Golpes for aberta (ou for a de abertura).
-    setMovesVisited(startTab.current === 'moves');
-    return () => { formRequests.current++; };
-  }, [pokemonName]);
-
-  useEffect(() => {
-    if (sheetStatus === 'error') {
-      console.error('Erro ao carregar Pokémon:', sheetError);
-      setDetail(null);
-      setLoading(false);
-      return;
-    }
-    if (!sheetData) return;
-    const { detail: d, species: s, chain } = sheetData;
-    const varieties = s?.varieties ?? [];
-    setDetail(d);
-    setSpecies(s);
-    // Os totem (Mimikyu, Raticate de Alola, Lurantis...) são só a versão maior do chefe de Sun/Moon: ficam fora do seletor.
-    setForms(varieties.filter((v) => !v.is_default && !TOTEM_FORM.test(v.pokemon.name)).map((v) => v.pokemon.name));
-    setBaseFormName(varieties.find((v) => v.is_default)?.pokemon.name ?? sheetData.name);
-    setCurrentFormName(sheetData.name);
-    setTypeEffectiveness(typeEffectivenessOf(d.types));
-    setEvolutionChain(chain);
-    setLoading(false);
-  }, [sheetData, sheetStatus, sheetError]);
 
   // As estatísticas são buscadas pelo nome exato da variedade na Smogon ("Urshifu-Rapid-Strike").
   // Uma forma sem nome próprio na Smogon fica sem dados; nunca recebe os da espécie base.
@@ -770,99 +758,58 @@ export default function PokemonDrawer({
     () => ({ name: currentFormName, species: speciesName, isForm: currentFormName !== baseFormName }),
     [currentFormName, speciesName, baseFormName],
   );
-  useEffect(() => {
-    if (!currentFormName || !speciesName) return;
-    const controller = new AbortController();
-    setSmogonLoading(true);
-    setSmogonError(false);
-    setSmogonListed(null);
+  const { data: smogonNames, isPending: namesPending, isError: namesFailed } = useQuery(smogonNamesQuery, queryClient);
+  const smogonName = useMemo(
+    () => (smogonNames && speciesName ? resolveSmogonName(variety, smogonNames) : null),
+    [variety, speciesName, smogonNames],
+  );
+  const smogonStats = useQuery({
+    queryKey: ['smogon-stats', selectedSmogonTier, smogonName],
+    queryFn: ({ signal }) => fetchSmogonStats(smogonName, selectedSmogonTier, { signal }),
+    enabled: Boolean(smogonName),
+    retry: false,
+  }, queryClient);
+  const smogon = smogonStats.data ?? null;
+  const smogonLoading = namesPending || (Boolean(smogonName) && smogonStats.isPending);
 
-    fetchSmogonNames()
-      .then((names) => {
-        const smogonName = resolveSmogonName(variety, names);
-        if (!controller.signal.aborted) setSmogonListed(Boolean(smogonName));
-        return smogonName && !controller.signal.aborted
-          ? fetchSmogonStats(smogonName, selectedSmogonTier, { signal: controller.signal })
-          : null;
-      })
-      .then((stats) => {
-        if (controller.signal.aborted) return;
-        setSmogon(stats);
-        if (stats) onSmogonDataFound?.(pokemonName);
-      })
-      .catch((err) => {
-        if (err.name === 'AbortError' || controller.signal.aborted) return;
-        setSmogonListed(null);
-        setSmogon(null);
-        setSmogonError(true);
-      })
-      .finally(() => { if (!controller.signal.aborted) setSmogonLoading(false); });
-
-    return () => controller.abort();
-  }, [variety, currentFormName, speciesName, selectedSmogonTier, pokemonName, onSmogonDataFound]);
-
-  // A lista de golpes da forma (e com ela os jogos do filtro) só é buscada quando a aba Golpes é aberta.
-  useEffect(() => {
-    if (!detail || !movesVisited) return undefined;
-    let active = true;
-    setLearnMoves(null);
-    // Megas e Gigantamax vêm da PokéAPI sem golpes: valem os da forma de origem
-    // ("toxtricity-low-key-gmax" → "toxtricity-low-key") ou, sem ela, os da forma padrão.
-    const sourceName = detail.moves.length ? null : detail.name.replace(/-gmax$/, '');
-    const learnSource = sourceName && sourceName !== detail.name ? sourceName : baseFormName;
-    const movesOf = detail.moves.length || !learnSource
-      ? Promise.resolve(detail.moves)
-      : fetchPokemonDetail(learnSource).then((source) => source.moves).catch(() => []);
-    Promise.all([movesOf, ancestorMovesOf(species)])
-      .then(([pokemonMoves, ancestorMoves]) => { if (active) setLearnMoves(withInheritedEggMoves(pokemonMoves, ancestorMoves)); });
-    return () => { active = false; };
-  }, [detail, movesVisited, baseFormName, species]);
+  // Os golpes só são baixados com a aba aberta: os da forma (ou da forma de origem) e os de ovo das pré-evoluções.
+  const movesOpen = activeTab === 'moves' && Boolean(detail);
+  const moveSource = moveSourceOf(detail, baseFormName);
+  const { data: sourceDetail, isError: sourceFailed } = useQuery(
+    { ...pokemonDetailQuery(moveSource), enabled: movesOpen && Boolean(moveSource) },
+    queryClient,
+  );
+  const { data: ancestorMoves, isError: ancestorsFailed } = useQuery(
+    { queryKey: ['ancestor-moves', speciesName], queryFn: () => ancestorMovesOf(species), enabled: movesOpen && Boolean(species) },
+    queryClient,
+  );
+  // Dizem em quais jogos o Pokémon está. null até chegarem; o que falhar fica de fora.
+  const learnMoves = useMemo(() => {
+    const own = moveSource ? sourceDetail?.moves ?? (sourceFailed ? [] : null) : detail?.moves;
+    const inherited = ancestorMoves ?? (ancestorsFailed || !species ? [] : null);
+    return own && inherited ? withInheritedEggMoves(own, inherited) : null;
+  }, [detail, species, moveSource, sourceDetail, sourceFailed, ancestorMoves, ancestorsFailed]);
+  const moveGames = useMemo(() => gamesWithMoves(learnMoves, COLLECTED_METHODS), [learnMoves]);
+  // O jogo escolhido aqui vence o das Preferências; sem nenhum dos dois (ou fora dos jogos do Pokémon), o mais recente.
+  const activeGame = activeMoveGame(moveGames, chosenGame ?? preferences.moves_game);
+  const moveGameGroups = useMemo(() => groupByGeneration(moveGames), [moveGames]);
 
   // O learnset do jogo ativo (100–200 requisições, com cache): só os golpes do Pokémon naquele jogo.
-  useEffect(() => {
-    if (!movesVisited) return undefined;
-    if (!learnMoves) {
-      setMovesetLoading(true);
-      return undefined;
-    }
-    let active = true;
-    setMovesetLoading(true);
-    const learnset = activeGame ? collectLearnset(learnMoves, versionGroupsOf(activeGame)) : [];
-    Promise.all(learnset.map((entry) => fetchMove(entry.url).then((data) => ({
-      ...entry,
-      damage_class: data?.damage_class?.name ?? 'status',
-      type: data?.type?.name ?? 'normal',
-      power: movePowerOf(data),
-      accuracy: data?.accuracy ?? null,
-      pp: data?.pp ?? null,
-      effect: moveShortEffect(data),
-      effectChance: data?.effect_chance ?? null,
-    })))).then((rows) => {
-      if (!active) return;
-      setMoveset(rows);
-      setMovesetLoading(false);
-    });
-
-    return () => { active = false; };
-  }, [learnMoves, activeGame, movesVisited]);
-
-  const handleFormChange = useCallback(async (formName) => {
-    const requestId = ++formRequestRef.current;
-    setCurrentFormName(formName);
-    try {
-      const formDetail = await fetchPokemonDetail(getCleanPokemonName(formName));
-      const effectiveness = typeEffectivenessOf(formDetail.types);
-      if (requestId !== formRequestRef.current) return;
-      setDetail(formDetail);
-      setTypeEffectiveness(effectiveness);
-    } catch (err) {
-      console.error('Erro ao trocar forma:', err);
-    }
-  }, []);
+  const learnset = useMemo(
+    () => (learnMoves && activeGame ? collectLearnset(learnMoves, versionGroupsOf(activeGame)) : []),
+    [learnMoves, activeGame],
+  );
+  const { data: moveData } = useQuery(
+    { ...moveDataQuery(learnset.map((entry) => entry.url)), enabled: movesOpen && Boolean(learnMoves) },
+    queryClient,
+  );
+  const moveset = useMemo(
+    () => (learnMoves && moveData ? learnset.map((entry) => ({ ...entry, ...(moveData[entry.url] ?? UNKNOWN_MOVE) })) : null),
+    [learnMoves, learnset, moveData],
+  );
 
   const handleTabChange = useCallback((tab) => {
     setActiveTab(tab);
-    if (tab === 'moves') setMovesVisited(true);
     // A subaba nova começa do topo da ficha, não no meio do conteúdo da anterior.
     scrollRootRef.current?.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
@@ -919,7 +866,7 @@ export default function PokemonDrawer({
   const zMoves = useMemo(() => zMovesFor(currentFormName), [currentFormName]);
   const learnMethods = [
     ...LEARN_METHODS,
-    ...OPTIONAL_METHODS.filter((method) => moveset.some((move) => move.learn_method === method.value)),
+    ...OPTIONAL_METHODS.filter((method) => learnset.some((move) => move.learn_method === method.value)),
     ...(zMoves.length ? [Z_METHOD] : []),
     ...(gmaxMove ? [GMAX_METHOD] : []),
   ];
@@ -927,7 +874,7 @@ export default function PokemonDrawer({
 
   const visibleMoves = useMemo(() => {
     const term = movesetSearch.trim().toLowerCase();
-    return moveset
+    return (moveset ?? [])
       .filter((m) => m.learn_method === activeLearnMethod && (!term || m.name.includes(term)))
       .sort((a, b) => levelOrder(a.level) - levelOrder(b.level) || a.name.localeCompare(b.name));
   }, [moveset, activeLearnMethod, movesetSearch]);
@@ -1153,7 +1100,7 @@ export default function PokemonDrawer({
                   <span className={LABEL}>Forma</span>
                   <select
                     value={currentFormName}
-                    onChange={(event) => handleFormChange(event.target.value)}
+                    onChange={(event) => setChosenForm(event.target.value)}
                     className={`${FIELD} h-8 max-w-[14rem] px-2 text-xs`}
                   >
                     {[baseFormName, ...forms].map((form, index) => (
@@ -1166,11 +1113,11 @@ export default function PokemonDrawer({
             {/* Celular: as formas em uma linha própria, abaixo dos tipos. */}
             {forms.length > 0 && (
               <div className="mt-2 sm:hidden">
-                <MobileFormPicker baseFormName={baseFormName} forms={forms} current={currentFormName} onChange={handleFormChange} />
+                <MobileFormPicker baseFormName={baseFormName} forms={forms} current={currentFormName} onChange={setChosenForm} />
               </div>
             )}
             {/* O indicador saiu dos cards da Pokédex: aqui fica a nota, só quando não há estatísticas. */}
-            {smogonListed === false && <p className="mt-1.5 font-reading text-xs text-umber">Sem estatísticas de uso na Smogon</p>}
+            {smogonNames && !smogonName && <p className="mt-1.5 font-reading text-xs text-umber">Sem estatísticas de uso na Smogon</p>}
             {sheetQuote && <SheetQuote quote={sheetQuote} />}
             {birthdayStar && (
               <div className="mt-2 flex max-w-xl items-center gap-2.5">
@@ -1273,27 +1220,25 @@ export default function PokemonDrawer({
               </SectionCard>
             )}
 
-            {typeEffectiveness && (
-              <SectionCard title="Fraquezas e resistências">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div className="space-y-3">
-                    {EFFECTIVENESS_ROWS.weak.map((row) => (
-                      <EffectivenessRow key={row.key} types={typeEffectiveness[row.key]} multiplier={row.multiplier} label={row.label} tone={row.tone} />
-                    ))}
-                  </div>
-                  <div className="space-y-3">
-                    {EFFECTIVENESS_ROWS.resist.map((row) => (
-                      <EffectivenessRow key={row.key} types={typeEffectiveness[row.key]} multiplier={row.multiplier} label={row.label} tone={row.tone} />
-                    ))}
-                  </div>
+            <SectionCard title="Fraquezas e resistências">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="space-y-3">
+                  {EFFECTIVENESS_ROWS.weak.map((row) => (
+                    <EffectivenessRow key={row.key} types={typeEffectiveness[row.key]} multiplier={row.multiplier} label={row.label} tone={row.tone} />
+                  ))}
                 </div>
-              </SectionCard>
-            )}
+                <div className="space-y-3">
+                  {EFFECTIVENESS_ROWS.resist.map((row) => (
+                    <EffectivenessRow key={row.key} types={typeEffectiveness[row.key]} multiplier={row.multiplier} label={row.label} tone={row.tone} />
+                  ))}
+                </div>
+              </div>
+            </SectionCard>
 
             <SectionCard title="Evolução">
-              {evolutionChain ? (
+              {sheet.chain ? (
                 <EvolutionTree
-                  chain={evolutionChain}
+                  chain={sheet.chain}
                   currentSpecies={species?.name}
                   currentForm={detail.name}
                   currentFormId={detail.id}
@@ -1305,7 +1250,7 @@ export default function PokemonDrawer({
               )}
             </SectionCard>
 
-            <PokemonEncounters pokemonId={detail.id} heldItems={detail.held_items} onOpenItem={openItem} focusKey={encounterGame} />
+            <PokemonEncounters key={detail.id} pokemonId={detail.id} heldItems={detail.held_items} onOpenItem={openItem} focusKey={encounterGame} />
           </>
         )}
 
@@ -1401,7 +1346,7 @@ export default function PokemonDrawer({
               </div>
             ) : (
               <p className="p-4 text-center text-xs text-brown rounded-md border border-ink/12 bg-paper">
-                {smogonError
+                {namesFailed || smogonStats.isError
                     ? 'Não foi possível consultar a Smogon agora. Tente de novo em instantes.'
                     : isAlternateForm
                       ? `Sem dados da Smogon para ${displayName} neste tier. As estatísticas da forma base não valem para esta forma.`
@@ -1418,6 +1363,7 @@ export default function PokemonDrawer({
                 baseSpeed={baseSpeed}
                 ownSpreads={smogon?.spreads}
                 entries={gridEntries}
+                smogonNames={smogonNames}
                 onSelectPokemon={onSelectPokemon}
               />
             )}
@@ -1512,7 +1458,7 @@ export default function PokemonDrawer({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-ink/10">
-                    {movesetLoading ? (
+                    {!moveset ? (
                       <tr><td colSpan={moveColumns}><BrushLoader label="Carregando os golpes..." className="py-8" /></td></tr>
                     ) : visibleMoves.length === 0 ? (
                       <tr><td colSpan={moveColumns} className="py-8 text-center text-xs text-umber">Nenhum golpe para este filtro.</td></tr>
@@ -1570,6 +1516,7 @@ export default function PokemonDrawer({
           <SectionCard title={champions ? 'Builds do Champions' : 'Builds da Smogon'} action={rulesetControls(false)}>
             {!champions ? (
               <PokemonBuilds
+                key={variety.name}
                 variety={variety}
                 pokemonLabel={displayName}
                 onOpenItem={openItem}

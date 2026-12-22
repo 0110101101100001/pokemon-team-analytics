@@ -1,9 +1,12 @@
-import { memo, useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { memo, useCallback, useId, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeftRight, Castle, CloudRain, Dumbbell, Gem, Heart, MapPin, Moon, Package,
   RotateCcw, Sparkles, Sun, Sunset, Swords, TrendingUp, User, Users, Zap,
 } from 'lucide-react';
+import { staleUnless } from '../hooks/sharedQueries';
 import { fetchPokemonSpecies, thumbnailSpriteUrl } from '../services/api';
+import { queryClient } from '../services/queryClient';
 import {
   REGIONS, applyRegionalLine, detectRegion, inferredRegion, layoutEvolutionChain, withEvolutionConditions,
 } from '../utils/evolution';
@@ -130,23 +133,16 @@ const SpeciesNode = memo(function SpeciesNode({ node, current, shiny = false, on
   );
 });
 
-/** Espécies de cada nó (em cache), para adaptar a árvore à forma aberta. */
-function useChainSpecies(baseLayout) {
-  const [state, setState] = useState({ key: null, speciesByName: null });
-  const key = baseLayout.edges.length > 0 ? baseLayout.nodes.map((n) => n.id).join(',') : null;
-
-  useEffect(() => {
-    if (!key) return;
-    let active = true;
-    Promise.all(baseLayout.nodes.map((n) => fetchPokemonSpecies(n.id)))
-      .then((list) => {
-        if (active) setState({ key, speciesByName: new Map(baseLayout.nodes.map((n, i) => [n.id, list[i]])) });
-      })
-      .catch(() => { if (active) setState({ key, speciesByName: new Map() }); });
-    return () => { active = false; };
-  }, [key, baseLayout]);
-
-  return state.key === key ? state.speciesByName : null;
+/** Mapa nome → espécie de cada nó, para adaptar a árvore à forma aberta; null enquanto carrega ou sem evolução. */
+function useChainSpecies({ nodes, edges }) {
+  const names = nodes.map((node) => node.id);
+  const { data = null } = useQuery({
+    queryKey: ['chain-species', names],
+    queryFn: async () => new Map(await Promise.all(names.map(async (name) => [name, await fetchPokemonSpecies(name)]))),
+    enabled: edges.length > 0,
+    staleTime: staleUnless((speciesByName) => [...speciesByName.values()].every(Boolean)),
+  }, queryClient);
+  return data;
 }
 
 // `shiny`: com o shiny ligado na ficha, a árvore inteira aparece shiny.

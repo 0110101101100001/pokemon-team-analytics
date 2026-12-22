@@ -1,11 +1,13 @@
-import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useDeferredValue, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Loader2, Search, TriangleAlert } from 'lucide-react';
 import * as RadioGroup from '@radix-ui/react-radio-group';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import ShowMoreButton from '../ShowMoreButton';
+import { staticJsonQuery } from '../../hooks/sharedQueries';
 import { useIncrementalList } from '../../hooks/useIncrementalList';
 import { fetchMoveLearners, thumbnailSpriteUrl } from '../../services/api';
-import { fetchLearnMethods } from '../../services/moveLearnMethods';
+import { queryClient } from '../../services/queryClient';
 import { GAMES } from '../../data/games';
 import { DEX_SIZE } from '../../utils/pokedex';
 import { formatSlug } from '../../utils/filters';
@@ -54,29 +56,25 @@ function toLearners(list, entryByName, methods) {
     .sort((a, b) => (a.number ?? Infinity) - (b.number ?? Infinity) || a.id - b.id);
 }
 
-// `load(move)` resolve [{ name, id, hidden? }]: por padrão, todos os que aprendem o golpe em algum jogo.
-// Com `withMethods`, o índice do golpe (public/data/move-learners) é baixado junto, só agora que a lista abriu.
-function useMoveLearners(move, load, entryByName, withMethods) {
-  const [state, setState] = useState({ move: null, load: null, status: 'loading', list: [], methods: null });
+// Todos os que aprendem o golpe em algum jogo.
+const moveLearnersQuery = (move) => ({ queryKey: ['move-learners', move], queryFn: () => fetchMoveLearners(move) });
 
-  useEffect(() => {
-    let active = true;
-    // Sem o índice, a lista sai mesmo assim, só sem as etiquetas.
-    const methods = withMethods ? fetchLearnMethods(move).catch(() => null) : Promise.resolve(null);
-    Promise.all([load(move), methods])
-      .then(([list, byId]) => active && setState({ move, load, status: 'ready', list, methods: byId }))
-      .catch(() => active && setState({ move, load, status: 'error', list: [], methods: null }));
-    return () => { active = false; };
-  }, [move, load, withMethods]);
+const NO_LEARNERS = [];
 
-  const learners = useMemo(
-    () => toLearners(state.list, entryByName, state.methods),
-    [state.list, entryByName, state.methods],
+// Com `withMethods`, o índice do golpe (scripts/build-move-learners.mjs) é baixado junto, só agora que a lista abriu.
+// Sem ele, a lista sai mesmo assim, só sem as etiquetas.
+function useMoveLearners(move, query, entryByName, withMethods) {
+  const list = useQuery(query, queryClient);
+  const methods = useQuery(
+    { ...staticJsonQuery(`move-learners/${move}.json`), enabled: withMethods, retry: false },
+    queryClient,
   );
-  const current = state.move === move && state.load === load;
-  return current
-    ? { status: state.status, learners, hasMethods: Boolean(state.methods) }
-    : { status: 'loading', learners: [], hasMethods: false };
+  const learners = useMemo(
+    () => (list.data ? toLearners(list.data, entryByName, methods.data) : NO_LEARNERS),
+    [list.data, entryByName, methods.data],
+  );
+  const loading = list.isPending || (withMethods && methods.isPending);
+  return { status: loading ? 'loading' : list.data ? 'ready' : 'error', learners, hasMethods: methods.isSuccess };
 }
 
 const LearnerButton = memo(function LearnerButton({ learner, onSelect }) {
@@ -146,12 +144,13 @@ function MethodFilter({ value, onChange }) {
 
 /**
  * Quem aprende o golpe: uma busca por nome ou número e a lista; o clique abre a ficha do Pokémon.
+ * `query`: a consulta que devolve [{ name, id, hidden? }]; sem ela, todos os que aprendem o golpe em algum jogo.
  * `context` completa a contagem ("por TM em Scarlet / Violet").
  */
 function MoveLearners({
-  id, move, load = fetchMoveLearners, context = '', copy = LEARNER_COPY, withMethods = false, entryByName, onSelectPokemon,
+  id, move, query: learnersQuery = moveLearnersQuery(move), context = '', copy = LEARNER_COPY, withMethods = false, entryByName, onSelectPokemon,
 }) {
-  const { status, learners, hasMethods } = useMoveLearners(move, load, entryByName, withMethods);
+  const { status, learners, hasMethods } = useMoveLearners(move, learnersQuery, entryByName, withMethods);
   const [query, setQuery] = useState('');
   const [method, setMethod] = useState('all');
   const deferredQuery = useDeferredValue(query);

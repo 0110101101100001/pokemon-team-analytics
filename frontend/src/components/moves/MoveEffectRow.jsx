@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import { fetchMoveInfo } from '../../services/api';
+import { queryClient } from '../../services/queryClient';
 import { useEffectTranslation } from '../../hooks/useEffectTranslation';
 import EffectTranslationToggle from '../EffectTranslationToggle';
 
@@ -29,27 +30,19 @@ export function MoveEffectToggle({ label, open, panelId, onToggle }) {
  * do idioma. `flags`: as marcas do golpe (Contato, Som...), em uma linha embaixo, quando ele tem alguma.
  */
 export function MoveEffectRow({ id, slug, columns, flags = '' }) {
-  const [state, setState] = useState({ status: 'loading', effect: null, chance: null });
+  const { data: info, isPending } = useQuery({ queryKey: ['move-info', slug], queryFn: () => fetchMoveInfo(slug) }, queryClient);
   const translation = useEffectTranslation('move');
-  useEffect(() => {
-    let active = true;
-    fetchMoveInfo(slug)
-      .then((info) => active && setState({ status: 'ready', effect: info.shortEffect ?? info.effect ?? null, chance: info.effectChance }))
-      .catch(() => active && setState({ status: 'error', effect: null, chance: null }));
-    return () => { active = false; };
-  }, [slug]);
-
-  const { status, chance } = state;
-  const translated = state.effect?.lang === 'en' ? translation.translate(slug, { chance }) : null;
-  const effect = translated ?? state.effect;
-  const canTranslate = state.effect?.lang === 'en' && (translated || !translation.on);
+  const original = info?.shortEffect ?? info?.effect ?? null;
+  const translated = original?.lang === 'en' ? translation.translate(slug, { chance: info.effectChance }) : null;
+  const effect = translated ?? original;
+  const canTranslate = original?.lang === 'en' && (translated || !translation.on);
   return (
     <tr id={id} className="bg-olive/10">
       <td colSpan={columns} className="px-3 pb-3 pt-0 font-reading text-[13px] leading-snug text-ink-soft" aria-live="polite">
-        {status === 'loading' && 'Carregando o efeito...'}
-        {status === 'error' && 'Não foi possível carregar o efeito agora.'}
-        {status === 'ready' && !effect && 'Sem descrição do efeito na PokéAPI.'}
-        {status === 'ready' && effect && (
+        {isPending && 'Carregando o efeito...'}
+        {!isPending && !info && 'Não foi possível carregar o efeito agora.'}
+        {info && !effect && 'Sem descrição do efeito na PokéAPI.'}
+        {effect && (
           <>
             <span lang={effect.lang}>{effect.text}</span>
             {canTranslate ? (

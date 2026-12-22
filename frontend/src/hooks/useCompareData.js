@@ -1,10 +1,10 @@
 import { useQueries } from '@tanstack/react-query';
-import { fetchPokemonDetail } from '../services/api';
 import { queryClient } from '../services/queryClient';
 import { fetchSmogonNames, fetchSmogonStats } from '../services/smogonMeta';
 import { topUsage } from '../utils/compare';
 import { resolveSmogonName } from '../utils/smogon';
 import { toBaseStats } from '../utils/stats';
+import { pokemonDetailQuery } from './sharedQueries';
 
 const ERROR = 'error';
 
@@ -31,11 +31,7 @@ function byName(names, results) {
 export function usePokemonDetails(names) {
   return useQueries(
     {
-      queries: names.map((name) => ({
-        queryKey: ['pokemon-detail', name],
-        queryFn: () => fetchPokemonDetail(name),
-        select: detailsFrom,
-      })),
+      queries: names.map((name) => ({ ...pokemonDetailQuery(name), select: detailsFrom })),
       combine: (results) => byName(names, results),
     },
     queryClient,

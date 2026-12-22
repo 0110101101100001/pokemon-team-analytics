@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchBattleForms, fetchPokemonDetail } from '../services/api';
 import { queryClient } from '../services/queryClient';
 import { toBaseStats } from '../utils/stats';
+import { pokemonDetailQuery } from './sharedQueries';
 
 const EMPTY = { status: 'idle', id: null, types: [], baseStats: null, weight: null, learnset: [], abilities: [], hiddenAbility: null };
 const LOADING = { ...EMPTY, status: 'loading' };
@@ -29,10 +30,7 @@ export const fetchCombatData = (name, form) => fetchPokemonDetail(form || name).
  * `name` nulo desliga o hook. As respostas ficam no cache do serviço: voltar a um Pokémon não refaz a requisição.
  */
 export function usePokemonBattleData(name) {
-  const { data, status } = useQuery(
-    { queryKey: ['pokemon-detail', name], queryFn: () => fetchPokemonDetail(name), enabled: Boolean(name), select: battleDataFrom },
-    queryClient,
-  );
+  const { data, status } = useQuery({ ...pokemonDetailQuery(name), select: battleDataFrom }, queryClient);
   if (!name) return EMPTY;
   if (status === 'success') return data;
   return status === 'error' ? ERROR : LOADING;

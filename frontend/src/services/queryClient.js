@@ -27,3 +27,6 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+// Quem faria isto é o QueryClientProvider: sem mount, o cliente não ouve a volta da rede (refetchOnReconnect).
+queryClient.mount();

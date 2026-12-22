@@ -1,4 +1,4 @@
-import { memo, useCallback } from 'react';
+import { memo } from 'react';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import { LearnersRow, LearnersToggle } from '../moves/LearnersToggle';
 import { fetchMachineLearners, hasMachineLearners } from '../../services/machineLearners';
@@ -8,9 +8,13 @@ import EmptyState from '../EmptyState';
 import { moveName } from '../../utils/moveNames';
 
 const learnersPanelId = (code) => `aprendem-${code}`;
+const machineLearnersQuery = (gameId, move) => ({
+  queryKey: ['machine-learners', gameId, move],
+  queryFn: () => fetchMachineLearners(gameId, move),
+});
 
 const MachineRow = memo(function MachineRow({
-  machine, columns, open, onToggle, onSelectMove, loadLearners, context, entryByName, onSelectPokemon,
+  machine, gameId, withLearners, columns, open, onToggle, onSelectMove, context, entryByName, onSelectPokemon,
 }) {
   const { code, move, type, damageClass, power, accuracy } = machine;
   const panelId = learnersPanelId(code);
@@ -27,18 +31,18 @@ const MachineRow = memo(function MachineRow({
         <td className={`${CELL} text-smeargle-textDim max-sm:hidden`}>{damageClass ? <CategoryLabel category={damageClass} /> : '—'}</td>
         <td className={`${CELL} text-right font-mono tabular-nums`}>{power ?? '—'}</td>
         <td className={`${CELL} text-right font-mono tabular-nums max-sm:hidden`}>{accuracy ? `${accuracy}%` : '—'}</td>
-        {loadLearners && (
+        {withLearners && (
           <td className={`${CELL} text-right`}>
             <LearnersToggle move={move} open={open} panelId={panelId} onToggle={() => onToggle(code)} />
           </td>
         )}
       </tr>
-      {open && loadLearners && (
+      {open && withLearners && (
         <LearnersRow
           columns={columns}
           id={panelId}
           move={move}
-          load={loadLearners}
+          query={machineLearnersQuery(gameId, move)}
           context={`por ${code.slice(0, 2).toUpperCase()} em ${context}`}
           entryByName={entryByName}
           onSelectPokemon={onSelectPokemon}
@@ -54,7 +58,6 @@ const MachineRow = memo(function MachineRow({
  */
 function MachineTable({ machines, gameId, gameLabel, openCode, onToggle, onSelectMove, entryByName, onSelectPokemon, onClearFilters }) {
   const withLearners = hasMachineLearners(gameId);
-  const loadLearners = useCallback((move) => fetchMachineLearners(gameId, move), [gameId]);
   const columns = withLearners ? 7 : 6;
 
   if (machines.length === 0) {
@@ -84,7 +87,8 @@ function MachineTable({ machines, gameId, gameLabel, openCode, onToggle, onSelec
               open={machine.code === openCode}
               onToggle={onToggle}
               onSelectMove={onSelectMove}
-              loadLearners={withLearners ? loadLearners : null}
+              gameId={gameId}
+              withLearners={withLearners}
               context={gameLabel}
               entryByName={entryByName}
               onSelectPokemon={onSelectPokemon}

@@ -1,7 +1,9 @@
-import { memo, useEffect, useState } from 'react';
+import { memo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import EffectTranslationToggle from '../EffectTranslationToggle';
+import { staticJsonQuery } from '../../hooks/sharedQueries';
 import { useEffectTranslation } from '../../hooks/useEffectTranslation';
-import { fetchStaticJson } from '../../services/staticData';
+import { queryClient } from '../../services/queryClient';
 import CategoryLabel from './CategoryLabel';
 import { MoveEffectRow, MoveEffectToggle } from './MoveEffectRow';
 import { LearnersRow } from './LearnersToggle';
@@ -23,22 +25,6 @@ const formatPriority = (priority) => (priority > 0 ? `+${priority}` : priority <
 const BATCH_SIZE = 60;
 
 const learnersPanelId = (move) => `aprendem-${move}`;
-
-/**
- * Descrição dos jogos de cada golpe ({ slug: texto em inglês }, public/data/move-descriptions.json, gerado por
- * scripts/build-move-descriptions.mjs), baixada uma vez para a coluna Descrição.
- */
-function useMoveDescriptions() {
-  const [descriptions, setDescriptions] = useState(null);
-  useEffect(() => {
-    let active = true;
-    fetchStaticJson('move-descriptions.json')
-      .then((data) => active && data && setDescriptions(data))
-      .catch((error) => console.warn('Descrições dos golpes indisponíveis:', error));
-    return () => { active = false; };
-  }, []);
-  return descriptions;
-}
 
 const MoveRow = memo(function MoveRow({ move, description, open, onToggle, onSelectMove, entryByName, onSelectPokemon }) {
   const { slug, type, damageClass, power, accuracy, pp, priority, target, flags, generation } = move;
@@ -91,7 +77,8 @@ const MoveRow = memo(function MoveRow({ move, description, open, onToggle, onSel
  */
 function MoveTable({ moves, openMove, onToggleMove, onSelectMove, entryByName, onSelectPokemon, onClearFilters }) {
   const batch = useIncrementalList(moves, BATCH_SIZE);
-  const descriptions = useMoveDescriptions();
+  // { slug: texto em inglês }, gerado por scripts/build-move-descriptions.mjs, para a coluna Descrição.
+  const { data: descriptions } = useQuery(staticJsonQuery('move-descriptions.json'), queryClient);
   // Com a tradução ligada, a descrição traduzida por IA entra no lugar do inglês.
   const translation = useEffectTranslation('move', 'flavor');
   const descriptionOf = (slug) => {

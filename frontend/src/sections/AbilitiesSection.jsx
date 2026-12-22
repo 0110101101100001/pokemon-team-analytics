@@ -26,24 +26,18 @@ const ABILITIES = ABILITY_LIST.map(([slug, generation, effect, holders]) => ({
 const POKEMON_SEARCH_MIN = 3;
 const HOLDERS_BY_SLUG = new Map(ABILITIES.map((ability) => [ability.slug, ability.holders]));
 
-// Nome de cada id pelo índice completo da Pokédex: as Megas e outras formas fora da grade também têm habilidade.
-let nameByIdRequest = null;
-const loadNameById = () => {
-  nameByIdRequest ??= fetchPokemonList()
-    .then((list) => new Map(list.map(({ name, url }) => [Number(url.split('/').at(-2)), name])))
-    .catch((error) => {
-      nameByIdRequest = null;
-      throw error;
+// Quem tem a habilidade, com a oculta marcada. O nome de cada id vem do índice completo da Pokédex: as Megas e outras
+// formas fora da grade também têm habilidade.
+const holdersQuery = (slug) => ({
+  queryKey: ['ability-holders', slug],
+  queryFn: async () => {
+    const nameById = new Map((await fetchPokemonList()).map(({ name, url }) => [Number(url.split('/').at(-2)), name]));
+    return (HOLDERS_BY_SLUG.get(slug) ?? []).flatMap(([id, hidden]) => {
+      const name = nameById.get(id);
+      return name ? [{ name, id, hidden: hidden === 1 }] : [];
     });
-  return nameByIdRequest;
-};
-
-// Quem tem a habilidade, com a oculta marcada.
-const loadHolders = (slug) => loadNameById().then((nameById) =>
-  (HOLDERS_BY_SLUG.get(slug) ?? []).flatMap(([id, hidden]) => {
-    const name = nameById.get(id);
-    return name ? [{ name, id, hidden: hidden === 1 }] : [];
-  }));
+  },
+});
 
 
 export default function AbilitiesSection({ entryByName, onSelectPokemon }) {
@@ -128,7 +122,7 @@ export default function AbilitiesSection({ entryByName, onSelectPokemon }) {
         openAbility={openAbility}
         onToggleAbility={toggleAbility}
         onSelectAbility={setDetail}
-        loadHolders={loadHolders}
+        holdersQuery={holdersQuery}
         entryByName={entryByName}
         onSelectPokemon={onSelectPokemon}
       />
