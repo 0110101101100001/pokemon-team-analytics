@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BookmarkPlus, Check, ClipboardCopy, ExternalLink, Loader2 } from 'lucide-react';
 import { useAppActions } from '../builds/appActions';
 import { insertSavedTeam } from '../../services/userData';
+import { refreshTeams } from '../../hooks/accountQueries';
 import { describeSavedTeamError, toStoredTeam } from '../../utils/savedTeams';
 import { championsTeamMembers, showdownPaste, tournamentTeamName } from '../../utils/championsTeam';
 
@@ -52,6 +53,7 @@ function useSave(team, entryOf, formatId) {
     try {
       const members = await championsTeamMembers(team, entryOf, formatId);
       await insertSavedTeam(session.user.id, tournamentTeamName(team), toStoredTeam(members), { ruleset: 'champions', formatId });
+      refreshTeams(session.user.id);
       setState('saved');
       notify('Time salvo no seu perfil');
     } catch (error) {

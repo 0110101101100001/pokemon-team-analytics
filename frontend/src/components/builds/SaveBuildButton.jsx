@@ -2,6 +2,7 @@ import { memo, useCallback, useId, useRef, useState } from 'react';
 import { BookmarkPlus, Loader2, TriangleAlert, X } from 'lucide-react';
 import { useAppActions } from './appActions';
 import Modal from '../ui/Modal';
+import { refreshBuilds } from '../../hooks/accountQueries';
 import { insertBuild, isBuildLimitError } from '../../services/userBuilds';
 import { BUILD_NAME_MAX, defaultBuildName, validateBuild } from '../../utils/builds';
 import { COMMIT_MESSAGE, isBirthdayTheme } from '../../theme/birthday';
@@ -23,6 +24,7 @@ function SaveBuildDialog({ build, userId, onClose, notify }) {
     setError(null);
     try {
       await insertBuild(userId, trimmed, build);
+      refreshBuilds(userId);
       // No aniversário, a build sai como um commit.
       if (isBirthdayTheme()) notify(COMMIT_MESSAGE, { flavor: 'commit' });
       else notify('Build salva');

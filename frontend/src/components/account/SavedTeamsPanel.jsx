@@ -1,9 +1,12 @@
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo, useCallback, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import BrushLoader from '../BrushLoader';
 import EmptyState from '../EmptyState';
 import { Loader2, PenLine, Trash2, TriangleAlert } from 'lucide-react';
 import TeamSprites from '../team/TeamSprites';
-import { deleteSavedTeam, fetchSavedTeams } from '../../services/userData';
+import { refreshTeams, savedTeamsQuery } from '../../hooks/accountQueries';
+import { queryClient } from '../../services/queryClient';
+import { deleteSavedTeam } from '../../services/userData';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
 const SMALL_BUTTON =
@@ -15,11 +18,9 @@ const SavedTeam = memo(function SavedTeam({ team, onOpen, onDelete }) {
 
   const handleDelete = useCallback(async () => {
     setDeleting(true);
-    const removed = await onDelete(team.id);
-    if (!removed) {
-      setDeleting(false);
-      setConfirming(false);
-    }
+    await onDelete(team.id);
+    setDeleting(false);
+    setConfirming(false);
   }, [onDelete, team.id]);
 
   return (
@@ -70,50 +71,36 @@ const SavedTeam = memo(function SavedTeam({ team, onOpen, onDelete }) {
 
 /** Times salvos da conta, do mais recente para o mais antigo: abrir no Team Builder ou excluir. */
 function SavedTeamsPanel({ userId, onOpenTeam, onCreateTeam }) {
-  const [state, setState] = useState({ status: 'loading', teams: [], error: null });
-
-  useEffect(() => {
-    let active = true;
-    fetchSavedTeams(userId)
-      .then((teams) => active && setState({ status: 'ready', teams, error: null }))
-      .catch((error) => {
-        console.warn('Times salvos indisponíveis:', error);
-        if (active) setState({ status: 'error', teams: [], error: 'Não foi possível carregar seus times agora.' });
-      });
-    return () => { active = false; };
-  }, [userId]);
+  const { data: teams, isError, isPending } = useQuery(savedTeamsQuery(userId), queryClient);
+  const [deleteFailed, setDeleteFailed] = useState(false);
 
   const handleDelete = useCallback(async (id) => {
+    setDeleteFailed(false);
     try {
       await deleteSavedTeam(id);
-      setState((current) => ({ ...current, teams: current.teams.filter((team) => team.id !== id), error: null }));
-      return true;
+      await refreshTeams(userId);
     } catch (error) {
       console.warn('Time não excluído:', error);
-      setState((current) => ({ ...current, error: 'Não foi possível excluir o time. Tente de novo.' }));
-      return false;
+      setDeleteFailed(true);
     }
-  }, []);
+  }, [userId]);
 
-  if (state.status === 'loading') {
+  if (isPending) {
     return <BrushLoader label="Carregando..." className="py-10" />;
   }
 
   return (
     <div>
-      {state.error && (
+      {(deleteFailed || isError) && (
         <p role="alert" className="mb-3 flex items-start gap-2 rounded-sketch border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          {state.error}
+          {deleteFailed ? 'Não foi possível excluir o time. Tente de novo.' : 'Não foi possível carregar seus times agora.'}
         </p>
       )}
-      {state.teams.length === 0 ? (
-        state.status === 'ready' && (
-          <EmptyState copy="teams" className="py-10" action={{ onClick: onCreateTeam }} />
-        )
-      ) : (
+      {teams?.length === 0 && <EmptyState copy="teams" className="py-10" action={{ onClick: onCreateTeam }} />}
+      {teams?.length > 0 && (
         <ul className="space-y-2.5">
-          {state.teams.map((team) => (
+          {teams.map((team) => (
             <SavedTeam key={team.id} team={team} onOpen={onOpenTeam} onDelete={handleDelete} />
           ))}
         </ul>

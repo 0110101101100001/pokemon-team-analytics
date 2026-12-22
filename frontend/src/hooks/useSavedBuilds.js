@@ -1,27 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import { fetchBuilds } from '../services/userBuilds';
+import { useQuery } from '@tanstack/react-query';
+import { queryClient } from '../services/queryClient';
+import { savedBuildsQuery } from './accountQueries';
 
-/**
- * As builds da conta (a página mais recente, até 50), só quando a aba é aberta. Cada conta é buscada uma vez; a busca
- * não depende do próprio estado, senão marcar "carregando" a cancelaria.
- */
+const NO_ROWS = [];
+
+/** As builds mais recentes da conta (até 50), buscadas só quando `active`. `status`: 'loading', 'ready' ou 'error'. */
 export function useSavedBuilds(userId, active) {
-  const [state, setState] = useState({ userId: null, status: 'idle', rows: [] });
-  const requested = useRef(null);
-  useEffect(() => {
-    if (!active || !userId || requested.current === userId) return;
-    requested.current = userId;
-    setState({ userId, status: 'loading', rows: [] });
-    fetchBuilds(userId)
-      .then(({ rows }) => {
-        if (requested.current === userId) setState({ userId, status: 'ready', rows });
-      })
-      .catch(() => {
-        if (requested.current !== userId) return;
-        // Erro: a próxima abertura da aba tenta de novo.
-        requested.current = null;
-        setState({ userId, status: 'error', rows: [] });
-      });
-  }, [active, userId]);
-  return userId && state.userId === userId ? state : { userId, status: 'idle', rows: [] };
+  const { data, isError, refetch } = useQuery({ ...savedBuildsQuery(userId), enabled: Boolean(userId && active) }, queryClient);
+  return { status: data ? 'ready' : isError ? 'error' : 'loading', rows: data?.rows ?? NO_ROWS, refetch };
 }

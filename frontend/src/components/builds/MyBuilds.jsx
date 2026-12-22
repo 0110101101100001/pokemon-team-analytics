@@ -1,4 +1,5 @@
-import { memo, useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { memo, useCallback, useId, useMemo, useState } from 'react';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import {
   Calculator, Check, ClipboardCopy, FileInput, Loader2, Pencil, Search, Trash2, TriangleAlert, X,
 } from 'lucide-react';
@@ -7,11 +8,11 @@ import EmptyState from '../EmptyState';
 import { CALCULATOR_HREF } from '../../navigation/sections';
 import PokemonTypeBadge from '../PokemonTypeBadge';
 import { useAppActions } from './appActions';
+import { buildPagesQuery, buildSpeciesQuery, refreshBuilds } from '../../hooks/accountQueries';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { thumbnailSpriteUrl } from '../../services/api';
-import {
-  deleteBuild, fetchBuildSpecies, fetchBuilds, insertBuild, isBuildLimitError, renameBuild,
-} from '../../services/userBuilds';
+import { queryClient } from '../../services/queryClient';
+import { deleteBuild, insertBuild, isBuildLimitError, renameBuild } from '../../services/userBuilds';
 import {
   BUILD_NAME_MAX, buildToShowdown, defaultBuildName, evSummary, isFutureBuild, parseShowdown,
 } from '../../utils/builds';
@@ -39,7 +40,7 @@ function MoveChip({ name }) {
   );
 }
 
-const BuildCard = memo(function BuildCard({ row, spriteId, onOpen, onRenamed, onDeleted }) {
+const BuildCard = memo(function BuildCard({ row, spriteId, onOpen, onChanged }) {
   const { notify } = useAppActions();
   const { build } = row;
   const future = isFutureBuild(build);
@@ -66,7 +67,7 @@ const BuildCard = memo(function BuildCard({ row, spriteId, onOpen, onRenamed, on
     setBusy(true);
     try {
       await renameBuild(row.id, trimmed);
-      onRenamed(row.id, trimmed);
+      await onChanged();
       setMode('view');
     } catch (error) {
       console.warn('Build não renomeada:', error);
@@ -79,13 +80,13 @@ const BuildCard = memo(function BuildCard({ row, spriteId, onOpen, onRenamed, on
     setBusy(true);
     try {
       await deleteBuild(row.id);
-      onDeleted(row.id);
+      await onChanged();
     } catch (error) {
       console.warn('Build não excluída:', error);
       notify('Não foi possível excluir a build.', { tone: 'info' });
-      setBusy(false);
-      setMode('view');
     }
+    setBusy(false);
+    setMode('view');
   };
 
   return (
@@ -260,52 +261,20 @@ function MyBuilds({ userId, pool }) {
   const ids = useId();
   const [query, setQuery] = useState('');
   const [species, setSpecies] = useState('');
-  const [speciesOptions, setSpeciesOptions] = useState([]);
-  const [state, setState] = useState({ status: 'loading', rows: [], hasMore: false });
   const [importing, setImporting] = useState(false);
-  const [reload, setReload] = useState(0);
   const search = useDebouncedValue(query, SEARCH_DELAY_MS);
+  const builds = useInfiniteQuery(buildPagesQuery(userId, { query: search, species }), queryClient);
+  const { data: speciesOptions } = useQuery(buildSpeciesQuery(userId), queryClient);
 
   const spriteBySlug = useMemo(() => new Map(pool.map((entry) => [entry.name, entry.id])), [pool]);
 
-  useEffect(() => {
-    let active = true;
-    fetchBuildSpecies(userId).then((list) => active && setSpeciesOptions(list)).catch(() => {});
-    return () => { active = false; };
-  }, [userId, reload]);
+  const rows = builds.data?.pages.flatMap((page) => page.rows);
 
-  useEffect(() => {
-    let active = true;
-    setState((current) => ({ ...current, status: 'loading' }));
-    fetchBuilds(userId, { query: search, species })
-      .then(({ rows, hasMore }) => active && setState({ status: 'ready', rows, hasMore }))
-      .catch((error) => {
-        console.warn('Builds indisponíveis:', error);
-        if (active) setState({ status: 'error', rows: [], hasMore: false });
-      });
-    return () => { active = false; };
-  }, [userId, search, species, reload]);
-
-  const loadMore = async () => {
-    setState((current) => ({ ...current, status: 'more' }));
-    try {
-      const { rows, hasMore } = await fetchBuilds(userId, { offset: state.rows.length, query: search, species });
-      setState((current) => ({ status: 'ready', rows: [...current.rows, ...rows], hasMore }));
-    } catch {
-      setState((current) => ({ ...current, status: 'ready' }));
-    }
-  };
-
-  const renamed = useCallback((id, name) => {
-    setState((current) => ({ ...current, rows: current.rows.map((row) => (row.id === id ? { ...row, name } : row)) }));
-  }, []);
-  const deleted = useCallback((id) => {
-    setState((current) => ({ ...current, rows: current.rows.filter((row) => row.id !== id) }));
-  }, []);
+  const refresh = useCallback(() => refreshBuilds(userId), [userId]);
   const imported = useCallback(() => {
     setImporting(false);
-    setReload((value) => value + 1);
-  }, []);
+    refresh();
+  }, [refresh]);
 
   const filtering = Boolean(search.trim() || species);
 
@@ -331,38 +300,37 @@ function MyBuilds({ userId, pool }) {
           <span className="sr-only">Filtrar por espécie</span>
           <select value={species} onChange={(event) => setSpecies(event.target.value)} className="paper-field !h-9">
             <option value="">Todos os Pokémon</option>
-            {speciesOptions.map((name) => <option key={name} value={name}>{name}</option>)}
+            {speciesOptions?.map((name) => <option key={name} value={name}>{name}</option>)}
           </select>
         </label>
       </div>
 
       <div className="mt-3">
-        {state.status === 'loading' ? (
+        {builds.isPending ? (
           <BrushLoader label="Carregando builds..." className="py-8" />
-        ) : state.status === 'error' ? (
-          <EmptyState copy="networkError" role="alert" className="py-8" action={{ onClick: () => setReload((value) => value + 1) }} />
-        ) : state.rows.length === 0 ? (
+        ) : !rows ? (
+          <EmptyState copy="networkError" role="alert" className="py-8" action={{ onClick: refresh }} />
+        ) : rows.length === 0 ? (
           filtering
             ? <EmptyState copy="buildsFiltered" className="py-8" />
             : <EmptyState copy="builds" className="py-8" action={{ href: CALCULATOR_HREF }} />
         ) : (
           <>
             <ul className="grid gap-2.5">
-              {state.rows.map((row) => (
+              {rows.map((row) => (
                 <BuildCard
                   key={row.id}
                   row={row}
                   spriteId={spriteBySlug.get(toPokeApiSlug(row.pokemon_name)) ?? null}
                   onOpen={openBuildInCalculator}
-                  onRenamed={renamed}
-                  onDeleted={deleted}
+                  onChanged={refresh}
                 />
               ))}
             </ul>
-            {state.hasMore && (
+            {builds.hasNextPage && (
               <div className="mt-3 flex justify-center">
-                <button type="button" onClick={loadMore} disabled={state.status === 'more'} className="btn-outline !min-h-9 !py-1 text-sm">
-                  {state.status === 'more' && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                <button type="button" onClick={() => builds.fetchNextPage()} disabled={builds.isFetchingNextPage} className="btn-outline !min-h-9 !py-1 text-sm">
+                  {builds.isFetchingNextPage && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                   Carregar mais
                 </button>
               </div>

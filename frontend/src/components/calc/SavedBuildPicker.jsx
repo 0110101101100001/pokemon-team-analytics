@@ -71,7 +71,7 @@ function SavedBuildPicker({ pool, userId, onLoad, onLogin }) {
   }
 
   return (
-    <SourcePanel title="Suas builds" onOpen={() => setOpened(true)}>
+    <SourcePanel title="Suas builds" onOpen={() => (opened ? builds.refetch() : setOpened(true))}>
       {content}
     </SourcePanel>
   );

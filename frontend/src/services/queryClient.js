@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryCache, QueryClient } from '@tanstack/react-query';
 
 /*
   Cliente do TanStack Query: um estado de carregamento só para as telas que leem dados. Os serviços continuam com o
@@ -12,6 +12,9 @@ import { QueryClient } from '@tanstack/react-query';
   Os hooks passam este cliente direto (useQuery(opções, queryClient)), então funcionam sem provider, como nos testes.
 */
 export const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (error, query) => console.warn('Consulta sem resposta:', query.queryKey, error),
+  }),
   defaultOptions: {
     queries: {
       staleTime: Infinity,

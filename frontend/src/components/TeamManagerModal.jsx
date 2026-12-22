@@ -1,6 +1,9 @@
-import { memo, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { memo, useCallback, useId, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { BookOpen, Download, Loader2, Save, Trash2, TriangleAlert, X } from 'lucide-react';
-import { deleteSavedTeam, fetchSavedTeams, insertSavedTeam } from '../services/userData';
+import { refreshTeams, savedTeamsQuery } from '../hooks/accountQueries';
+import { queryClient } from '../services/queryClient';
+import { deleteSavedTeam, insertSavedTeam } from '../services/userData';
 import { SAVED_TEAM_NAME_MAX, describeSavedTeamError as describeError, toStoredTeam } from '../utils/savedTeams';
 import { TEAM_SIZE } from '../utils/teamScore';
 import TeamSprites from './team/TeamSprites';
@@ -19,11 +22,9 @@ const SavedTeamRow = memo(function SavedTeamRow({ team, onLoad, onDelete }) {
 
   const handleDelete = useCallback(async () => {
     setDeleting(true);
-    const removed = await onDelete(team.id);
-    if (!removed) {
-      setDeleting(false);
-      setConfirming(false);
-    }
+    await onDelete(team.id);
+    setDeleting(false);
+    setConfirming(false);
   }, [onDelete, team.id]);
 
   return (
@@ -87,38 +88,21 @@ const SavedTeamRow = memo(function SavedTeamRow({ team, onLoad, onDelete }) {
 });
 
 export default function TeamManagerModal({ open, onClose, session, team = [], rules, onLoadTeam, onSaved }) {
-  const [teams, setTeams] = useState([]);
-  const [status, setStatus] = useState('idle');
+  const userId = session?.user?.id ?? null;
+  const { data: teams, error: loadError, isPending } = useQuery(
+    { ...savedTeamsQuery(userId), enabled: Boolean(open && userId) },
+    queryClient,
+  );
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState('');
-  const [error, setError] = useState(null);
+  const [actionError, setActionError] = useState(null); // de salvar ou apagar
+  const error = actionError ?? loadError;
   const ids = useId();
 
-  const userId = session?.user?.id ?? null;
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-
-  useEffect(() => {
-    if (!open || !userId) return undefined;
-    let active = true;
-    setStatus('loading');
-    setError(null);
-
-    fetchSavedTeams(userId)
-      .then((data) => active && setTeams(data))
-      .catch((fetchError) => {
-        if (!active) return;
-        setError(describeError(fetchError));
-        setTeams([]);
-      })
-      .finally(() => active && setStatus('idle'));
-
-    return () => { active = false; };
-  }, [open, userId]);
-
-  useEffect(() => {
-    if (!userId) setTeams([]);
-  }, [userId]);
+  const close = useCallback(() => {
+    setActionError(null);
+    onClose?.();
+  }, [onClose]);
 
   const handleSave = useCallback(async (e) => {
     e.preventDefault();
@@ -126,37 +110,34 @@ export default function TeamManagerModal({ open, onClose, session, team = [], ru
     if (!trimmed || !team.length || !userId) return;
 
     setSaving(true);
-    setError(null);
-    let data;
+    setActionError(null);
     try {
-      data = await insertSavedTeam(userId, trimmed, toStoredTeam(team), rules);
+      await insertSavedTeam(userId, trimmed, toStoredTeam(team), rules);
+      await refreshTeams(userId);
     } catch (saveError) {
-      setError(describeError(saveError));
+      setActionError(saveError);
       return;
     } finally {
       setSaving(false);
     }
-    setTeams((current) => [data, ...current]);
     setName('');
     onSaved?.(trimmed);
   }, [name, team, rules, userId, onSaved]);
 
   const handleDelete = useCallback(async (id) => {
-    setError(null);
+    setActionError(null);
     try {
       await deleteSavedTeam(id);
+      await refreshTeams(userId);
     } catch (deleteError) {
-      setError(describeError(deleteError));
-      return false;
+      setActionError(deleteError);
     }
-    setTeams((current) => current.filter((saved) => saved.id !== id));
-    return true;
-  }, []);
+  }, [userId]);
 
   const handleLoad = useCallback((saved) => {
     onLoadTeam?.(saved.pokemons, saved);
-    onCloseRef.current?.();
-  }, [onLoadTeam]);
+    close();
+  }, [onLoadTeam, close]);
 
   if (!open) return null;
 
@@ -164,14 +145,14 @@ export default function TeamManagerModal({ open, onClose, session, team = [], ru
 
   return (
     <Modal
-      onClose={() => onClose?.()}
+      onClose={close}
       labelledBy={`${ids}-title`}
       overlayClassName="fixed inset-0 z-[60] flex items-center justify-center bg-scrim p-4 animate-fade-in motion-reduce:animate-none md:bg-scrim/80"
       className="relative flex max-h-[85vh] w-full max-w-md flex-col paper-card p-7 shadow-panel animate-bubble-pop motion-reduce:animate-none"
     >
       <button
         type="button"
-        onClick={onClose}
+        onClick={close}
         aria-label="Fechar"
         className="absolute right-4 top-4 rounded-full p-1.5 text-umber/70 transition-colors hover:bg-umber/10 hover:text-umber focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
       >
@@ -218,22 +199,22 @@ export default function TeamManagerModal({ open, onClose, session, team = [], ru
           {error && (
             <p role="alert" className="mb-4 flex items-start gap-2 rounded-sketch border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
               <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              {error}
+              {describeError(error)}
             </p>
           )}
 
           <div className="-mr-2 min-h-0 flex-1 overflow-y-auto pr-2">
-            {status === 'loading' ? (
+            {isPending ? (
               <p className="flex items-center justify-center gap-2 py-8 font-hand text-xl text-umber">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 Carregando...
               </p>
-            ) : teams.length === 0 ? (
+            ) : teams?.length === 0 ? (
               <p className="flex flex-col items-center gap-2 py-8 text-center font-serif text-sm text-smeargle-textDim/70">
                 <BookOpen className="h-6 w-6 text-umber/50" aria-hidden="true" />
                 Você ainda não salvou nenhum time.
               </p>
-            ) : (
+            ) : teams && (
               <ul className="space-y-2.5">
                 {teams.map((saved) => (
                   <SavedTeamRow key={saved.id} team={saved} onLoad={handleLoad} onDelete={handleDelete} />

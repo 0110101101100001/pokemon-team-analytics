@@ -159,7 +159,7 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 - [ ] Dados da conta: queryKey com o userId, invalidateQueries depois de salvar ou apagar e removeQueries no logout.
 - Um commit por lote:
   1. [x] Champions: `useChampionsFormats`, `useChampionsRoster`, `useChampionsPokemon`, `ChampionsRankLine`, `ChampionsSpeedTable`, `SpeedTab`, `ChampionsSection`.
-  2. [ ] Conta: `useSavedTeams`, `useSavedBuilds`, `useProfilePokemon`, `TeamManagerModal`, `SavedTeamsPanel`, `MyBuilds`.
+  2. [x] Conta: `useSavedTeams`, `useSavedBuilds`, `useProfilePokemon`, `TeamManagerModal`, `SavedTeamsPanel`, `MyBuilds`.
   3. [ ] Ficha: `PokemonDrawer`, `PokemonBuilds`, `PokemonEncounters`, `EvolutionTree`, `SpeedTierTable`, `MoveLearners`, `EggParents`, `MoveTable`, `MoveEffectRow`, `useGenderless`.
   4. [ ] Resto: `GlobalSearch`, `LocationFilter`, `PreferencesPanel`, `ItemGrid`, `ItemsSection`, `Colophon`, `ProfilePanel`, `TrainerModal`, `TrainersSection`, `TrainerTeamPicker`, `usePokedexFilters`, `usePokedexView`, `useRegionalDex`, `FavoritesBoardSection`, `RouletteSection`.
 - Ficam como estão, porque sincronizam ou guardam estado global: `App`, `useAccountBoard`, `useUserCollections`, `useSketchData`, `useEffectTranslation`, `useHeightMode`.

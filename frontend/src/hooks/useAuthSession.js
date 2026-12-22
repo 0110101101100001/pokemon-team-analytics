@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../services/supabase';
+import { forgetAccount } from './accountQueries';
 
 /**
  * Sessão da conta e o estado do modal de login, fora do modal: assim ele só é baixado quando abre, e a sessão
@@ -18,6 +19,7 @@ export function useAuthSession() {
     const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
       setReady(true);
+      if (!nextSession) forgetAccount();
       // O auth-js avisa com PASSWORD_RECOVERY; consumeRecoveryLink cobre o aviso que sai antes da inscrição.
       if (nextSession && (event === 'PASSWORD_RECOVERY' || supabase.auth.consumeRecoveryLink())) {
         recovering.current = true;

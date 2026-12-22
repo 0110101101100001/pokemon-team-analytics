@@ -6,6 +6,7 @@ import BrushLoader from '../BrushLoader';
 import { useSketchData } from '../../hooks/useSketchData';
 import { useSmogonMeta } from '../../hooks/useSmogonMeta';
 import { insertSavedTeam } from '../../services/userData';
+import { refreshTeams } from '../../hooks/accountQueries';
 import { ARCHETYPES, archetypeByKey, checklistOf } from '../../utils/archetypes';
 import { commitMembers, createCardState, regenerateCard, reseedCard, toggleLock, undo } from '../../utils/sketchEdit';
 import { readSketchState, restoreCards, writeSketchState } from '../../utils/sketchStore';
@@ -196,6 +197,7 @@ function SketchPanel({ team, pool, session, onLoadTeam }) {
   const save = useCallback(async (card, name) => {
     if (!userId) throw new Error('Entre na conta para salvar times.');
     await insertSavedTeam(userId, name, toStoredTeam(await buildTeam(card)));
+    refreshTeams(userId);
   }, [userId, buildTeam]);
 
   const stale = result.status === 'done' && result.teamKey !== teamKey(team);
