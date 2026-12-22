@@ -30,7 +30,7 @@ jobs:
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_KEY }}
       LIMITLESS_API_KEY: ${{ secrets.LIMITLESS_API_KEY }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/scrapers
       # Torneios desde a última importação; depois recalcula top 200, arquétipos, pares, núcleos e builds.
       - name: Times de torneio (Limitless)
@@ -46,7 +46,7 @@ jobs:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_KEY }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/scrapers
       # Uso, win rate, brought e lead do formato padrão do Pikalytics.
       - name: Snapshot do Pikalytics
