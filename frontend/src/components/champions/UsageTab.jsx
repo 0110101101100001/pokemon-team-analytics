@@ -8,7 +8,7 @@ import { createTextMatcher } from '../../utils/textMatch';
 import { filterBuilds, speciesMatching } from '../../utils/championsBuilds';
 import { megasByName } from '../../utils/champions';
 import { MEGAS } from '../../utils/megas';
-import { EmptyState, FIELD, FormToggle, NUM, SEARCH, SourceLine, Sprite, TEXT_BUTTON, TYPE_CHIP, pct, toggleClass } from './championsUi';
+import { EmptyState, FormToggle, NUM, SourceLine, Sprite, TEXT_BUTTON, TYPE_CHIP, pct, toggleClass } from './championsUi';
 import { TierBadge } from './TierBadge';
 import UsageBuilds from './UsageBuilds';
 import Hint from '../ui/Hint';
@@ -116,15 +116,15 @@ export default function UsageTab({ board, builds, source, entryOf, onOpen, forma
           onChange={(e) => setTerm(e.target.value)}
           placeholder="Buscar Pokémon, golpe ou item"
           aria-label="Buscar Pokémon, golpe ou item na aba Uso"
-          className={`${SEARCH} sm:w-64 sm:flex-none`}
+          className="paper-field-sm w-full min-w-0 sm:w-64 sm:flex-none"
         />
         {(pikalytics || byBuild) && (
-          <select value={tier} onChange={(e) => setTier(e.target.value)} aria-label="Filtrar por tier" className={`${FIELD} cursor-pointer`}>
+          <select value={tier} onChange={(e) => setTier(e.target.value)} aria-label="Filtrar por tier" className="paper-field-sm cursor-pointer">
             <option value="">Todos os tiers</option>
             {TIERS.map((letter) => <option key={letter} value={letter}>Tier {letter}</option>)}
           </select>
         )}
-        <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Filtrar por tipo" className={`${FIELD} cursor-pointer`}>
+        <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Filtrar por tipo" className="paper-field-sm cursor-pointer">
           <option value="">Todos os tipos</option>
           {TYPES.map((value) => <option key={value} value={value}>{typeLabel(value)}</option>)}
         </select>

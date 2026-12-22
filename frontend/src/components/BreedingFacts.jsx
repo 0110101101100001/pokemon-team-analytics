@@ -7,7 +7,6 @@ import { breedingPartners, eggGroupsOf, genderRatio, hatchInfo } from '../utils/
 import { eggGroupLabel, formatSlug } from '../utils/filters';
 import { searchKey } from '../utils/textMatch';
 
-const LABEL = 'block text-xs font-semibold text-muted';
 // Sem caixa própria: os dados já ficam dentro do card da seção.
 const TILE = 'min-w-0 py-0.5';
 const NOTE = 'font-reading text-sm text-ink-soft';
@@ -27,7 +26,7 @@ function GenderTile({ rate }) {
   const ratio = genderRatio(rate);
   return (
     <div className={TILE}>
-      <span className={LABEL}>Gênero</span>
+      <span className="paper-label-sm">Gênero</span>
       {ratio ? (
         <>
           <div className="mt-1 flex justify-between text-xs font-bold">
@@ -55,13 +54,13 @@ export const BreedingBasics = memo(function BreedingBasics({ species }) {
       <GenderTile rate={species.gender_rate} />
       {hatch && (
         <div className={TILE}>
-          <span className={LABEL}>Ovo</span>
+          <span className="paper-label-sm">Ovo</span>
           <span className="block text-xs font-bold text-ink">{hatch.cycles} ciclos</span>
           <span className="text-xs text-ink-soft">cerca de {hatch.steps.toLocaleString('pt-BR')} passos</span>
         </div>
       )}
       <div className={`${TILE} col-span-2`}>
-        <span className={LABEL}>Grupos de ovo</span>
+        <span className="paper-label-sm">Grupos de ovo</span>
         <span className="text-xs font-bold text-ink">{eggGroups.map(eggGroupLabel).join(' · ') || '—'}</span>
       </div>
     </div>

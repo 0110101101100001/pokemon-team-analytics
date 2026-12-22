@@ -14,7 +14,6 @@ import { MOVE_NAME_BUTTON } from './moves/moveTableStyles';
 import { searchKey } from '../utils/textMatch';
 import TeraIcon from './types/TeraIcon';
 
-const FIELD = 'h-9 cursor-pointer rounded-sm border-[1.5px] border-ink bg-surface px-3 font-reading text-sm font-medium text-ink';
 const LINK = `${MOVE_NAME_BUTTON} text-left text-ink`;
 const COPY_FEEDBACK_MS = 1800;
 
@@ -192,7 +191,7 @@ function PokemonBuilds({ variety, pokemonLabel, onOpenItem, onOpenAbility, onOpe
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="flex items-center gap-2 text-xs font-bold text-muted">
           Formato
-          <select value={current.tier} onChange={(e) => setTier(e.target.value)} className={FIELD}>
+          <select value={current.tier} onChange={(e) => setTier(e.target.value)} className="paper-field-sm cursor-pointer font-normal">
             {tiers.map((entry) => (
               <option key={entry.tier} value={entry.tier}>{entry.label} ({entry.sets.length})</option>
             ))}

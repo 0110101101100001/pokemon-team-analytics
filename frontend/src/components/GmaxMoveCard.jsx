@@ -2,8 +2,6 @@ import { memo } from 'react';
 import PokemonTypeBadge from './PokemonTypeBadge';
 import { useTypeNames } from '../i18n/typeLanguage';
 
-const LABEL = 'block text-xs font-semibold text-muted';
-
 /** O golpe exclusivo da forma Gigantamax: tipo, quando entra em jogo, poder e efeito. */
 function GmaxMoveCard({ move, formLabel }) {
   const { typeLabel } = useTypeNames();
@@ -19,13 +17,13 @@ function GmaxMoveCard({ move, formLabel }) {
 
       <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div className="min-w-0">
-          <dt className={LABEL}>Quando entra</dt>
+          <dt className="paper-label-sm">Quando entra</dt>
           <dd className="text-xs font-bold text-ink">
             {formLabel} usa um golpe de dano do tipo {typeLabel(move.type)}: ele vira {move.name} no lugar do golpe Max.
           </dd>
         </div>
         <div className="min-w-0">
-          <dt className={LABEL}>Poder</dt>
+          <dt className="paper-label-sm">Poder</dt>
           <dd className="text-xs font-bold text-ink">
             {move.power ? `${move.power}, fixo` : 'O mesmo do golpe Max: depende do poder do golpe base'}
           </dd>

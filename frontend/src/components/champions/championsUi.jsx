@@ -3,13 +3,11 @@ import { useChampionsFormats } from '../../hooks/useChampionsFormats';
 import { formatPercent } from '../../utils/formatPercent';
 import { Tab, TabBar } from '../ui/Tabs';
 
-// Peças da página Champions e do modo Champions da ficha: bordas de 1px na cor neutra, sem sombra, números na fonte
-// do corpo com algarismos tabulares.
+// Peças da página Champions e do modo Champions da ficha: botões com borda de 1px na cor neutra, sem sombra, e números
+// na fonte do corpo com algarismos tabulares. Os campos são os do site (paper-field-sm).
 
 export const NUM = 'font-reading tabular-nums';
 export const HEADING = 'font-reading text-sm font-semibold text-ink';
-export const FIELD = 'h-9 rounded-sm border border-line bg-surface px-3 font-reading text-sm text-ink focus:border-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt/40';
-export const SEARCH = `${FIELD} w-full min-w-0 placeholder:text-muted`;
 export const TEXT_BUTTON = 'h-9 cursor-pointer rounded-sm border border-line px-3 font-reading text-sm text-ink transition-colors hover:border-ink-soft disabled:cursor-default disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
 // Botão liga/desliga ("Só Megas"): o botão do site, com o destaque do FormToggle quando ligado.
 export const toggleClass = (active) => `${TEXT_BUTTON} shrink-0 ${active ? 'border-accent bg-accent/10 font-semibold text-accent-text hover:border-accent' : ''}`;

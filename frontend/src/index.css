@@ -316,12 +316,31 @@
     clip-path: polygon(0 22%, 2% 4%, 30% 0, 70% 6%, 98% 0, 100% 26%, 99.5% 78%, 97% 100%, 62% 94%, 25% 100%, 2.5% 96%, 0 74%);
   }
 
+  /* Campos e rótulos no papel. As variações -sm são as compactas (barras de filtro, ficha): 36px e largura automática. */
+  .paper-field,
+  .paper-field-sm {
+    @apply rounded-sm border-[1.5px] border-ink bg-surface px-3 font-reading text-ink transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
   .paper-field {
-    @apply h-10 w-full rounded-sm border-[1.5px] border-ink bg-surface px-3 font-reading text-[15px] text-ink transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply h-10 w-full text-[15px];
+  }
+
+  .paper-field-sm {
+    @apply h-9 w-auto text-sm;
+  }
+
+  .paper-label,
+  .paper-label-sm {
+    @apply mb-1 block font-reading font-semibold text-ink-soft;
   }
 
   .paper-label {
-    @apply mb-1 block font-reading text-sm font-semibold leading-none text-ink-soft;
+    @apply text-sm leading-none;
+  }
+
+  .paper-label-sm {
+    @apply text-xs leading-none;
   }
 
   /* Abas de seção: o nome na serifa de leitura e uma pincelada vermelhão sublinhando a ativa, sem fundo. */

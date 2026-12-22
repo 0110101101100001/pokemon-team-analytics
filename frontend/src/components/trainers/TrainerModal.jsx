@@ -15,7 +15,6 @@ import {
   battleEntriesOf, battleKey, gameGroupsOf, gameListOf, hasTeamVariants, positionLabel, resolveTrainerPokemon, roleLabel,
 } from '../../utils/trainers';
 
-const LABEL = 'font-reading text-xs font-semibold text-ink-soft';
 const PILL = 'cursor-pointer rounded-sm border-[1.5px] px-3 py-1.5 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt max-sm:min-h-11';
 const PILL_ON = 'border-accent bg-accent/10 font-semibold text-ink';
 const PILL_OFF = 'border-ink/35 font-medium text-ink hover:border-ink';
@@ -53,7 +52,7 @@ function FactCards({ facts }) {
       {facts.map(({ label, value, note, badge }) => (
         <div key={label} className="flex h-[4.75rem] min-w-0 items-center gap-2.5 rounded-sm border border-ink/20 bg-surface-2/60 px-3">
           <div className="flex min-w-0 flex-1 flex-col justify-center">
-            <dt className={LABEL}>{label}</dt>
+            <dt className="paper-label-sm">{label}</dt>
             <dd className="truncate font-reading text-[15px] text-ink" title={value}>{value}</dd>
             <dd className="truncate font-reading text-xs text-ink-soft" title={note || undefined}>{note || NBSP}</dd>
           </div>
@@ -68,7 +67,7 @@ function FactCards({ facts }) {
 function ChoiceGroup({ title, label, scroll = false, children }) {
   return (
     <section className="space-y-2">
-      <h3 className={LABEL}>{title}</h3>
+      <h3 className="paper-label-sm">{title}</h3>
       <div
         role="group"
         aria-label={label}
@@ -208,7 +207,7 @@ function TrainerSheet({ trainer, initialBattleId, entryByName, onSelectPokemon, 
 
         <section className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className={LABEL}>Time · {team?.length ?? battle.teamSize} Pokémon</h3>
+            <h3 className="paper-label-sm mb-0">Time · {team?.length ?? battle.teamSize} Pokémon</h3>
             <a href={calculatorTrainerHref(battle.id)} className="btn-action h-10 px-4 text-sm max-sm:h-11">
               <Calculator className="h-4 w-4" aria-hidden="true" />
               Abrir na Calculadora

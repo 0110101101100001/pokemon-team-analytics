@@ -14,8 +14,6 @@ import { usePreferences } from '../../preferences/usePreferences';
 import StatRadar from './StatRadar';
 import { SERIES } from './compareSeries';
 
-const LABEL = 'font-reading text-xs font-semibold text-ink-soft';
-
 const STAT_NAMES = { hp: 'HP', atk: 'Ataque', def: 'Defesa', spa: 'Atq. Esp.', spd: 'Def. Esp.', spe: 'Velocidade' };
 const STAT_MAX = 255;
 const TOTAL_MAX = 780;
@@ -94,12 +92,12 @@ function PokemonColumn({ entry, index, detail, usage, onSelect, onRemove }) {
       </div>
 
       <section className="space-y-1">
-        <h4 className={LABEL}>Habilidades</h4>
+        <h4 className="paper-label-sm">Habilidades</h4>
         <Abilities detail={detail} />
       </section>
 
       <section className="space-y-1">
-        <h4 className={LABEL}>Uso na Smogon</h4>
+        <h4 className="paper-label-sm">Uso na Smogon</h4>
         <SmogonUsage usage={usage} />
       </section>
     </li>
@@ -177,7 +175,7 @@ export default function CompareModal({ names, entryByName, pool, onAdd, onRemove
       <div className="space-y-6 overflow-y-auto overscroll-contain px-5 pb-6 pt-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <label className="block w-full sm:w-44">
-            <span className={`mb-1 block ${LABEL}`}>Tier da Smogon</span>
+            <span className="paper-label-sm">Tier da Smogon</span>
             <span className="relative block">
               <select value={tier} onChange={(e) => setTier(e.target.value)} className="paper-field h-9 w-full cursor-pointer appearance-none pl-2.5 pr-7 font-reading text-sm">
                 {SINGLES_TIERS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -187,7 +185,7 @@ export default function CompareModal({ names, entryByName, pool, onAdd, onRemove
           </label>
           {entries.length < COMPARE_LIMIT && (
             <div className="w-full sm:w-80">
-              <span className={`mb-1 block ${LABEL}`}>Adicionar Pokémon</span>
+              <span className="paper-label-sm">Adicionar Pokémon</span>
               <PokemonPicker
                 pool={pool}
                 onPick={(entry) => onAdd(entry.name)}
@@ -215,7 +213,7 @@ export default function CompareModal({ names, entryByName, pool, onAdd, onRemove
         {entries.length > 0 && (
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className={LABEL}>Atributos base</h3>
+              <h3 className="paper-label-sm mb-0">Atributos base</h3>
               {!hexagon && <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label="Legenda das barras">
                 {entries.map((entry, index) => (
                   <li key={entry.name} className="flex items-center gap-1.5 font-reading text-[13px] text-ink">

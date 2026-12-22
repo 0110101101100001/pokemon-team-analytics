@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, X } from 'lucide-react';
-import { EmptyState, HEADING, Moves, NUM, SEARCH, Sprite, TEXT_BUTTON, pct } from './championsUi';
+import { EmptyState, HEADING, Moves, NUM, Sprite, TEXT_BUTTON, pct } from './championsUi';
 import TeamActions from './TeamActions';
 import { itemSpriteUrl } from '../../services/api';
 import { daysAgo, filterTeams, placingLabel } from '../../utils/championsTeam';
@@ -199,7 +199,7 @@ function BestTeams({ teams, archetype, archetypeLabel, onClearArchetype, entryOf
             onChange={(e) => { setTerm(e.target.value); setPage(0); }}
             placeholder="Filtrar por Pokémon"
             aria-label="Filtrar os times por Pokémon"
-            className={`${SEARCH} flex-1 sm:w-56 sm:flex-none`}
+            className="paper-field-sm w-full min-w-0 flex-1 sm:w-56 sm:flex-none"
           />
           <datalist id="champions-team-species">
             {species.map((name) => <option key={name} value={name} />)}

@@ -8,7 +8,6 @@ import { STAT_LABELS } from '../utils/stats';
 import EmptyState from './EmptyState';
 import FormSprite from './FormSprite';
 
-const LABEL = 'block text-xs font-semibold text-muted';
 const LINK = 'cursor-pointer rounded-sm text-left font-semibold underline-offset-4 transition-colors hover:text-accent-text hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
 
 const signed = (value) => (value > 0 ? `+${value}` : value < 0 ? `−${Math.abs(value)}` : '0');
@@ -78,7 +77,7 @@ function MegaCard({ mega, baseEntry, onSelectPokemon, onSelectItem, onSelectAbil
 
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <span className={LABEL}>{mega.isPrimal ? 'Orbe' : 'Pedra'}</span>
+          <span className="paper-label-sm">{mega.isPrimal ? 'Orbe' : 'Pedra'}</span>
           {mega.stone ? (
             <button type="button" onClick={() => onSelectItem(mega.stone)} className={`${LINK} inline-flex items-center gap-1 text-xs text-ink`}>
               <img src={itemSpriteUrl(mega.stone)} alt="" width={24} height={24} loading="lazy" className="h-6 w-6 [image-rendering:pixelated]" />
@@ -89,7 +88,7 @@ function MegaCard({ mega, baseEntry, onSelectPokemon, onSelectItem, onSelectAbil
           )}
         </div>
         <div>
-          <span className={LABEL}>Habilidade</span>
+          <span className="paper-label-sm">Habilidade</span>
           {mega.ability ? (
             <button type="button" onClick={() => onSelectAbility(mega.ability)} className={`${LINK} text-xs text-ink`}>
               {formatSlug(mega.ability)}
@@ -101,7 +100,7 @@ function MegaCard({ mega, baseEntry, onSelectPokemon, onSelectItem, onSelectAbil
       </div>
 
       <div>
-        <span className={LABEL}>Tipos</span>
+        <span className="paper-label-sm">Tipos</span>
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
           {mega.typesChanged && (
             <>

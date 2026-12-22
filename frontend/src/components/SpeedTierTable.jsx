@@ -14,8 +14,6 @@ import {
 import { formatPercent } from '../utils/formatPercent';
 import Hint from './ui/Hint';
 
-const LABEL = 'font-reading text-xs font-semibold text-ink-soft';
-const FIELD = 'paper-field h-9 cursor-pointer pl-2.5 pr-7 font-reading text-sm';
 const TOGGLE = 'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] px-3 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
 const TOGGLE_ON = 'border-accent-text font-semibold text-accent-text';
 const TOGGLE_OFF = 'border-ink/40 font-medium text-ink hover:border-ink';
@@ -146,8 +144,8 @@ export function SpeedTierView({
 
       <div className="flex flex-wrap items-end gap-2">
         <label className="block min-w-0 grow basis-56">
-          <span className={`mb-1 block ${LABEL}`}>Investimento de {ownName}</span>
-          <select value={investment} onChange={(e) => setChoice(e.target.value)} className={`${FIELD} w-full`}>
+          <span className="paper-label-sm">Investimento de {ownName}</span>
+          <select value={investment} onChange={(e) => setChoice(e.target.value)} className="paper-field-sm w-full cursor-pointer">
             {investments.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
@@ -164,12 +162,12 @@ export function SpeedTierView({
         <>
           <Summary speed={speed} place={place} total={others.length} />
           {/* O cabeçalho gruda sob o topo da ficha; a lista rola com a própria ficha, sem rolagem aninhada. */}
-          <div className={`${ROW_COLUMNS} sticky top-[var(--sheet-sticky-h,0px)] z-10 border-b border-ink/25 bg-surface pb-1 pt-2`}>
-            <span className={LABEL}>#</span>
-            <span className={LABEL}>Pokémon</span>
-            <span className={`hidden text-right sm:block ${LABEL}`}>Uso</span>
-            <span className={`text-right ${LABEL}`}>Vel.</span>
-            <span className={`text-right ${LABEL}`}>Scarf</span>
+          <div className={`${ROW_COLUMNS} sticky top-[var(--sheet-sticky-h,0px)] z-10 border-b border-ink/25 bg-surface pt-2`}>
+            <span className="paper-label-sm">#</span>
+            <span className="paper-label-sm">Pokémon</span>
+            <span className="paper-label-sm hidden text-right sm:block">Uso</span>
+            <span className="paper-label-sm text-right">Vel.</span>
+            <span className="paper-label-sm text-right">Scarf</span>
           </div>
           <ol className="space-y-0.5">
             {others.flatMap((candidate, index) => {

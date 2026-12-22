@@ -44,7 +44,6 @@ const PANELS = [
 ];
 // Comparar e Esboço testam contra o meta de singles da Smogon: em um time do Champions ficam de fora.
 const CHAMPIONS_PANELS = PANELS.filter(({ key }) => key !== 'compare' && key !== 'sketch');
-const FORMAT_FIELD = 'h-9 cursor-pointer rounded-sm border-[1.5px] border-line-strong bg-surface px-3 font-reading text-sm text-ink focus:border-paint-cobalt focus:outline-none focus:ring-2 focus:ring-paint-cobalt/40';
 
 export default function TeamBuilderSection({
   team, onTeamChange, rules = SMOGON_RULES, onRulesChange, legalIds = null, pool, session, collections, entryByName,
@@ -288,7 +287,7 @@ export default function TeamBuilderSection({
               value={rules.formatId ?? ''}
               onChange={(e) => onRulesChange?.(championsRules(e.target.value))}
               aria-label="Formato do Champions"
-              className={FORMAT_FIELD}
+              className="paper-field-sm cursor-pointer"
             >
               <FormatOptions formats={formats} />
             </select>

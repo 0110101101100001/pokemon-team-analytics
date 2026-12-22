@@ -2,7 +2,6 @@ import { memo, useMemo } from 'react';
 import { SPECIES_STAT_MAX, captureDifficulty, formGenerationLabel, speciesFacts } from '../utils/speciesInfo';
 import MechanicIcon from './MechanicIcon';
 
-const LABEL = 'block text-xs font-semibold text-muted';
 // Sem caixa própria: os dados já ficam dentro do card da seção.
 const TILE = 'min-w-0 py-0.5';
 const VALUE = 'text-xs font-bold text-ink';
@@ -34,7 +33,7 @@ function ScaleTile({ label, value, note, mechanic }) {
 function FactTile({ label, children }) {
   return (
     <div className={TILE}>
-      <span className={LABEL}>{label}</span>
+      <span className="paper-label-sm">{label}</span>
       <span className={VALUE}>{children}</span>
     </div>
   );

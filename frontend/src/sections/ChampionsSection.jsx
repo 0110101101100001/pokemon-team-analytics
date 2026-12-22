@@ -6,7 +6,7 @@ import UsageTab from '../components/champions/UsageTab';
 import TeamsTab from '../components/champions/TeamsTab';
 import SpeedTab from '../components/champions/SpeedTab';
 import TrendsTab from '../components/champions/TrendsTab';
-import { EmptyState, FIELD, FormatOptions, PageTabs, SourceLine, formatDate, localDay } from '../components/champions/championsUi';
+import { EmptyState, FormatOptions, PageTabs, SourceLine, formatDate, localDay } from '../components/champions/championsUi';
 import { CHAMPIONS_SOURCE, LIMITLESS_SOURCE, PIKALYTICS_SOURCE, defaultFormat, previousFormat } from '../services/championsMeta';
 import { queryClient } from '../services/queryClient';
 import {
@@ -224,7 +224,7 @@ export default function ChampionsSection({ pokemonList, onSelectPokemon, onOpenT
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <h1 className="font-serif text-[clamp(1.4rem,6.5vw,1.75rem)] font-black leading-tight tracking-tight text-ink sm:text-4xl">Pokémon Champions</h1>
           {formats?.length > 0 && (
-            <select value={format?.id ?? ''} onChange={(e) => setChosen(e.target.value)} aria-label="Formato do Champions" className={`${FIELD} cursor-pointer`}>
+            <select value={format?.id ?? ''} onChange={(e) => setChosen(e.target.value)} aria-label="Formato do Champions" className="paper-field-sm cursor-pointer">
               <FormatOptions formats={formats} />
             </select>
           )}

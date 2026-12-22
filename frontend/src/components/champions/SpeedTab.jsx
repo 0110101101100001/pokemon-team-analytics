@@ -6,7 +6,7 @@ import { baseStatsOf, battleDataQuery } from '../../utils/battleData';
 import { speedRows } from '../../utils/champions';
 import { MEGAS } from '../../utils/megas';
 import { createTextMatcher } from '../../utils/textMatch';
-import { EmptyState, NUM, SEARCH, SourceLine, Sprite } from './championsUi';
+import { EmptyState, NUM, SourceLine, Sprite } from './championsUi';
 
 // Larguras fixas nas colunas de número: no celular as seis cabem em 390px, sem rolar para o lado; o nome quebra no hífen
 // (cortado, "Garchomp-Mega" e "Garchomp-Mega-Z" ficariam iguais).
@@ -64,7 +64,7 @@ export default function SpeedTab({ roster, entryOf, top, onOpen }) {
           onChange={(e) => setTerm(e.target.value)}
           placeholder="Achar Pokémon na tabela"
           aria-label="Achar Pokémon na tabela de velocidade"
-          className={`${SEARCH} sm:w-64`}
+          className="paper-field-sm w-full min-w-0 sm:w-64"
         />
         {term.trim() && !found && <p className="font-reading text-xs text-muted">Nenhum Pokémon liberado com esse nome.</p>}
       </div>

@@ -3,8 +3,6 @@ import PokemonTypeBadge from '../PokemonTypeBadge';
 import { thumbnailSpriteUrl } from '../../services/api';
 import { formatSlug } from '../../utils/filters';
 
-const LABEL = 'block text-xs font-semibold text-muted';
-
 /**
  * Card de um golpe especial (Z, Max ou G-Max): nome, tipo, os dados em `facts` ([rótulo, valor]), efeito e,
  * quando houver, os Pokémon que o usam (`users`: entradas da Pokédex), que abrem a ficha ao toque.
@@ -25,7 +23,7 @@ function SpecialMoveCard({ name, type, badge, facts = [], effect, users = [], on
         <dl className="grid grid-cols-2 gap-1.5">
           {shownFacts.map(([label, value]) => (
             <div key={label} className="min-w-0">
-              <dt className={LABEL}>{label}</dt>
+              <dt className="paper-label-sm">{label}</dt>
               <dd className="truncate text-xs font-bold text-ink" title={typeof value === 'object' ? undefined : String(value)}>{value}</dd>
             </div>
           ))}

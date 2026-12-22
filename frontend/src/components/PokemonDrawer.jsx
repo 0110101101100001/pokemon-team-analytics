@@ -122,8 +122,6 @@ const PAPER_BG = {
 
 // As mesmas peças do resto do site impresso: folha, rótulo, campo, carimbo de opção e botão de contorno.
 const SHEET = 'paper-card';
-const LABEL = 'font-reading text-xs font-semibold text-ink-soft';
-const FIELD = 'h-9 cursor-pointer rounded-sm border-[1.5px] border-ink bg-surface px-3 font-reading text-sm font-medium text-ink transition-colors hover:border-ink focus:border-paint-cobalt focus:outline-none focus:ring-2 focus:ring-paint-cobalt/40';
 // Opções (formas, tiers): carimbos de contorno; a escolhida sai em vermelhão, sem fundo preenchido.
 // Fundo liso: o grão do papel do card passava atrás das letras e derrubava o contraste nos temas escuros.
 const PILL = 'cursor-pointer rounded-sm border-[1.5px] bg-surface px-3 py-1.5 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
@@ -415,7 +413,7 @@ const EffectivenessRow = memo(function EffectivenessRow({ types, multiplier, lab
     <div className="flex items-start gap-3 p-2.5 rounded-md border border-ink/12 bg-surface">
       <span className={`shrink-0 w-11 py-1 rounded-md text-center text-xs font-black ${tone}`}>{multiplier}</span>
       <div className="space-y-1">
-        <span className={`block ${LABEL}`}>{label}</span>
+        <span className="paper-label-sm">{label}</span>
         <div className="flex flex-wrap gap-1.5">
           {types.map((t) => <PokemonTypeBadge key={t} type={t} />)}
         </div>
@@ -518,7 +516,7 @@ function MobileFormPicker({ baseFormName, forms, current, onChange }) {
   const fullName = (form, index) => (index === 0 ? 'Base' : formatFormName(form));
   if (options.length > MAX_FORM_SEGMENTS) {
     return (
-      <select value={current} onChange={(event) => onChange(event.target.value)} aria-label="Forma" className={`${FIELD} h-9 w-full px-2 text-sm`}>
+      <select value={current} onChange={(event) => onChange(event.target.value)} aria-label="Forma" className="paper-field-sm w-full cursor-pointer">
         {options.map((form, index) => (
           <option key={form} value={form}>{index === 0 ? 'Forma: Base' : fullName(form, index)}</option>
         ))}
@@ -896,12 +894,12 @@ export default function PokemonDrawer({
       <RulesetToggle value={ruleset} onChange={setRuleset} />
       {champions ? (
         championsFormats.formats?.length > 0 && (
-          <select value={championsFormat?.id ?? ''} onChange={(e) => setChosenFormat(e.target.value)} aria-label="Formato do Champions" className={FIELD}>
+          <select value={championsFormat?.id ?? ''} onChange={(e) => setChosenFormat(e.target.value)} aria-label="Formato do Champions" className="paper-field-sm cursor-pointer">
             <FormatOptions formats={championsFormats.formats} />
           </select>
         )
       ) : withTier && (
-        <select value={selectedSmogonTier} onChange={(e) => setSelectedSmogonTier(e.target.value)} aria-label="Tier da Smogon" className={FIELD}>
+        <select value={selectedSmogonTier} onChange={(e) => setSelectedSmogonTier(e.target.value)} aria-label="Tier da Smogon" className="paper-field-sm cursor-pointer">
           {TIERS.map((tier) => <option key={tier.value} value={tier.value}>Gen 9 {tier.label}</option>)}
         </select>
       )}
@@ -1097,11 +1095,11 @@ export default function PokemonDrawer({
               {/* Desktop: as formas em um seletor junto aos tipos (em botões, um Pikachu ocupava três linhas da ficha). */}
               {forms.length > 0 && (
                 <label className="ml-1 hidden items-center gap-1.5 sm:flex">
-                  <span className={LABEL}>Forma</span>
+                  <span className="paper-label-sm mb-0">Forma</span>
                   <select
                     value={currentFormName}
                     onChange={(event) => setChosenForm(event.target.value)}
-                    className={`${FIELD} h-8 max-w-[14rem] px-2 text-xs`}
+                    className="paper-field-sm max-w-[14rem] cursor-pointer"
                   >
                     {[baseFormName, ...forms].map((form, index) => (
                       <option key={form} value={form}>{index === 0 ? 'Base' : formatFormName(form)}</option>
@@ -1154,7 +1152,7 @@ export default function PokemonDrawer({
                   {baseStats.map((stat) => <StatBar key={stat.name} {...stat} />)}
                 </div>
                 <div className="border-t border-ink/10 pt-3">
-                  <h4 className={`mb-2 ${LABEL}`}>
+                  <h4 className="paper-label-sm mb-2">
                     Habilidades
                   </h4>
                   <div className="flex flex-wrap gap-1.5">
@@ -1173,7 +1171,7 @@ export default function PokemonDrawer({
                 </div>
                 {species && (
                   <div className="border-t border-ink/10 pt-3">
-                    <h4 className={`mb-2 ${LABEL}`}>
+                    <h4 className="paper-label-sm mb-2">
                       Criação
                     </h4>
                     <BreedingBasics species={species} />
@@ -1295,7 +1293,7 @@ export default function PokemonDrawer({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <h4 className={LABEL}>Spreads de EV</h4>
+                    <h4 className="paper-label-sm">Spreads de EV</h4>
                     {spreads.length > 0 ? (
                       spreads.map(({ key, ...spread }, index) => <SpreadCard key={key} index={index} {...spread} />)
                     ) : (
@@ -1305,7 +1303,7 @@ export default function PokemonDrawer({
 
                   <div className="space-y-4">
                     <div>
-                      <span className={`mb-2 block ${LABEL}`}>Habilidades principais</span>
+                      <span className="paper-label-sm mb-2">Habilidades principais</span>
                       <div className="flex flex-wrap gap-1.5">
                         {topEntries(smogon.abilities, 3).map(([name, pct]) => (
                           <UsageChip key={name} name={name} pct={pct} onSelect={openAbility} />
@@ -1313,7 +1311,7 @@ export default function PokemonDrawer({
                       </div>
                     </div>
                     <div>
-                      <span className={`mb-2 block ${LABEL}`}>Itens mais usados</span>
+                      <span className="paper-label-sm mb-2">Itens mais usados</span>
                       <div className="flex flex-wrap gap-1.5">
                         {topEntries(smogon.items, 3).map(([name, pct]) => <UsageChip key={name} name={name} pct={pct} onSelect={openItem} />)}
                       </div>
@@ -1322,7 +1320,7 @@ export default function PokemonDrawer({
                 </div>
 
                 <div>
-                  <span className={`mb-2 block ${LABEL}`}>Golpes populares</span>
+                  <span className="paper-label-sm mb-2">Golpes populares</span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {topEntries(smogon.moves, 6).map(([name, pct]) => (
                       <button
@@ -1382,7 +1380,7 @@ export default function PokemonDrawer({
                   onChange={(e) => setChosenGame(e.target.value)}
                   disabled={!learnMoves || moveGames.length === 0}
                   aria-label="Jogo dos golpes"
-                  className={`${FIELD} disabled:cursor-not-allowed disabled:opacity-60`}
+                  className="paper-field-sm cursor-pointer"
                 >
                   {!learnMoves && <option value="">Carregando jogos...</option>}
                   {learnMoves && moveGames.length === 0 && <option value="">Sem golpes registrados</option>}
@@ -1400,7 +1398,7 @@ export default function PokemonDrawer({
                     onChange={(e) => setMovesetSearch(e.target.value)}
                     placeholder="Buscar golpe..."
                     aria-label="Buscar golpe"
-                    className={`${FIELD} pl-8 w-full min-w-0 sm:w-44 cursor-text font-medium`}
+                    className="paper-field-sm w-full min-w-0 pl-8 sm:w-44"
                   />
                 </label>
               </div>

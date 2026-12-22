@@ -7,7 +7,6 @@ import { formatHeight } from '../utils/units';
 import { useTypeNames } from '../i18n/typeLanguage';
 import { usePreferences } from '../preferences/usePreferences';
 
-const LABEL = 'block text-xs font-semibold text-muted';
 const LINK = 'cursor-pointer rounded-sm text-left font-semibold underline-offset-4 transition-colors hover:text-accent-text hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
 
 // "toxtricity-low-key-gmax" → "Toxtricity Low Key Gigantamax".
@@ -48,13 +47,13 @@ function GmaxCard({ form, baseEntry, units, onSelectPokemon }) {
 
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <span className={LABEL}>Tipos</span>
+          <span className="paper-label-sm">Tipos</span>
           <div className="mt-1 flex flex-wrap gap-1">
             {(baseEntry?.types ?? []).map((type) => <PokemonTypeBadge key={type} type={type} />)}
           </div>
         </div>
         <div>
-          <span className={LABEL}>Altura</span>
+          <span className="paper-label-sm">Altura</span>
           {/* A altura de uma forma Gigantamax é um mínimo: o jogo mostra "mais de X m". */}
           <span className="text-xs font-bold text-ink">mais de {formatHeight(form.height / 10, units)}</span>
         </div>
@@ -62,7 +61,7 @@ function GmaxCard({ form, baseEntry, units, onSelectPokemon }) {
 
       {move && (
         <div className="rounded-md border border-ink/12 bg-surface p-3">
-          <span className={LABEL}>Golpe exclusivo</span>
+          <span className="paper-label-sm">Golpe exclusivo</span>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <span className="font-serif text-base font-black tracking-tight text-ink">{move.name}</span>
             <PokemonTypeBadge type={move.type} />
@@ -70,11 +69,11 @@ function GmaxCard({ form, baseEntry, units, onSelectPokemon }) {
           <p className="mt-1.5 font-reading text-sm text-ink">{move.effect}</p>
           <dl className="mt-2 grid grid-cols-2 gap-2 text-xs">
             <div>
-              <dt className={LABEL}>Poder</dt>
+              <dt className="paper-label-sm">Poder</dt>
               <dd className="font-bold text-ink">{move.power ? `${move.power}, fixo` : 'O do golpe Max'}</dd>
             </div>
             <div>
-              <dt className={LABEL}>Substitui</dt>
+              <dt className="paper-label-sm">Substitui</dt>
               <dd className="font-bold text-ink">o golpe Max de {typeLabel(move.type)}</dd>
             </div>
           </dl>

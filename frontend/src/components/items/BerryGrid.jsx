@@ -5,7 +5,6 @@ import { formatSlug } from '../../utils/filters';
 import { berryCategoryLabel, berryFlavors, firmnessLabel } from '../../utils/itemData';
 import EmptyState from '../EmptyState';
 
-const LABEL = 'block text-xs font-semibold text-muted';
 // O sabor mais forte de qualquer Berry é 40.
 const FLAVOR_MAX = 40;
 
@@ -29,7 +28,7 @@ function BerryCard({ berry, onSelect }) {
         </span>
 
         <span className="block">
-          <span className={LABEL}>Sabor</span>
+          <span className="paper-label-sm">Sabor</span>
           {flavors.length > 0 ? (
             <span className="mt-1 block space-y-1">
               {flavors.map((flavor) => (
@@ -49,18 +48,18 @@ function BerryCard({ berry, onSelect }) {
 
         <span className="mt-auto grid grid-cols-2 gap-2">
           <span className="block">
-            <span className={LABEL}>Natural Gift</span>
+            <span className="paper-label-sm">Natural Gift</span>
             <span className="mt-0.5 flex items-center gap-1.5">
               {berry.naturalGift.type && <PokemonTypeBadge type={berry.naturalGift.type} className="!px-1.5 !text-xs" />}
               <span className="font-mono text-xs font-bold tabular-nums text-ink">{berry.naturalGift.power}</span>
             </span>
           </span>
           <span className="block">
-            <span className={LABEL}>Firmeza</span>
+            <span className="paper-label-sm">Firmeza</span>
             <span className="text-xs font-bold text-ink">{firmnessLabel(berry.firmness)}</span>
           </span>
           <span className="col-span-2 block">
-            <span className={LABEL}>Crescimento</span>
+            <span className="paper-label-sm">Crescimento</span>
             <span className="text-xs font-bold text-ink">
               {berry.growthTime} h por estágio <span className="font-normal text-ink-soft">· até {berry.maxHarvest} por pé</span>
             </span>

@@ -194,9 +194,9 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 7B. Campos
 
-- [ ] O padrão é `.paper-field` e `.paper-label` (`index.css`). Crie as variações compactas `.paper-field-sm` (h-9, text-sm, largura automática) e `.paper-label-sm` (text-xs).
-- [ ] Troque `FIELD` em `PokemonDrawer`, `PokemonBuilds`, `SpeedTierTable` e `championsUi`, `FORMAT_FIELD` em `TeamBuilderSection` e `LABEL` nos 11 arquivos que o definem. Os campos do header continuam com o estilo deles.
-- [ ] Mantenha a regra que evita o zoom do iPhone nos campos (`index.css`).
+- [x] O padrão é `.paper-field` e `.paper-label` (`index.css`). Crie as variações compactas `.paper-field-sm` (h-9, text-sm, largura automática) e `.paper-label-sm` (text-xs).
+- [x] Troque `FIELD` em `PokemonDrawer`, `PokemonBuilds`, `SpeedTierTable` e `championsUi`, `FORMAT_FIELD` em `TeamBuilderSection` e `LABEL` nos 11 arquivos que o definem. Os campos do header continuam com o estilo deles.
+- [x] Mantenha a regra que evita o zoom do iPhone nos campos (`index.css`).
 
 ### 7C. Números
 
