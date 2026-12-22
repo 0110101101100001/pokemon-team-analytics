@@ -19,20 +19,24 @@ function hashDirectory(dir) {
   return hash.digest('hex').slice(0, 10);
 }
 
-// Preload da fonte do texto corrido (Newsreader, recorte latin): o nome tem hash, então entra no index.html só no
-// build. Sem isso o navegador só descobre o arquivo depois de baixar e ler o CSS.
-const PRELOADED_FONT = /newsreader-latin-wght-normal-[\w-]+\.woff2$/;
-const preloadFont = () => ({
-  name: 'preload-font',
+// Preload do que toda visita usa e o navegador só descobriria tarde: a fonte do texto corrido (Newsreader, recorte
+// latin), citada no CSS, e o índice da Pokédex, pedido pelo App depois que o JS principal baixa e roda. Os nomes têm
+// hash, então as tags entram no index.html só no build.
+const PRELOADS = [
+  { file: /newsreader-latin-wght-normal-[\w-]+\.woff2$/, attrs: { rel: 'preload', as: 'font', type: 'font/woff2' } },
+  { file: /pokedex-index-[\w-]+\.js$/, attrs: { rel: 'modulepreload' } },
+];
+const preloadCritical = () => ({
+  name: 'preload-critical',
   apply: 'build',
   transformIndexHtml: {
     order: 'post',
-    handler: (html, { bundle }) => {
-      const file = Object.keys(bundle ?? {}).find((name) => PRELOADED_FONT.test(name));
-      // Trocar o arquivo da fonte em fonts.css sem atualizar PRELOADED_FONT tirava o preload sem aviso.
-      if (!file) throw new Error(`preload-font: nenhum arquivo do build casa com ${PRELOADED_FONT}`);
-      return [{ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${file}`, crossorigin: '' }, injectTo: 'head' }];
-    },
+    handler: (html, { bundle }) => PRELOADS.map(({ file, attrs }) => {
+      const name = Object.keys(bundle ?? {}).find((candidate) => file.test(candidate));
+      // Um arquivo renomeado tiraria o preload sem aviso.
+      if (!name) throw new Error(`preload-critical: nenhum arquivo do build casa com ${file}`);
+      return { tag: 'link', attrs: { ...attrs, href: `/${name}`, crossorigin: '' }, injectTo: 'head' };
+    }),
   },
 });
 
@@ -107,7 +111,7 @@ const pwa = VitePWA({
 });
 
 export default defineConfig({
-  plugins: [react(), preloadFont(), pwa],
+  plugins: [react(), preloadCritical(), pwa],
   build: {
     // As texturas e pincéis do header (src/assets/header) viram arquivos, nunca data: URI dentro do CSS: os SVG de
     // ~4 KB entrariam no limite padrão e, usados em mask e -webkit-mask, apareceriam duas vezes no CSS inicial.
