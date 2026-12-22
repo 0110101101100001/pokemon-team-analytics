@@ -142,7 +142,7 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 6A. Tiers
 
-- [ ] A lista dos 8 tiers fica em `src/data/tiers.js`, sem imports, para não aumentar o pacote inicial. `utils/tiers.js`, `PokemonDrawer` (`SMOGON_TIERS`) e `smogonMeta.js` (`BADGE_TIERS`) derivam dela. Apague `TIERS` de `services/api.js`, que ninguém usa.
+- [x] A lista dos 8 tiers fica em `src/data/tiers.js`, sem imports, para não aumentar o pacote inicial. `utils/tiers.js`, `PokemonDrawer` (`SMOGON_TIERS`) e `smogonMeta.js` (`BADGE_TIERS`) derivam dela. Apague `TIERS` de `services/api.js`, que ninguém usa.
 
 ### 6B. Nomes
 

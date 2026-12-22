@@ -1,3 +1,4 @@
+import { TIERS } from '../data/tiers';
 import { supabase } from './supabase';
 import { withPersistentCache } from './persistentCache';
 
@@ -7,9 +8,6 @@ const TABLE = 'smogon_stats';
 const PAGE_SIZE = 1000;
 const STATS_COLUMNS =
   'name, tier, date_month, raw_count, usage_percent, abilities, items, moves, spreads, tera_types, teammates, checks_and_counters';
-
-// Tiers considerados para o selo "Smogon" da grade; tiers sem dados são ignorados.
-const BADGE_TIERS = ['gen9ou', 'gen9ubers', 'gen9uu', 'gen9ru', 'gen9nu', 'gen9pu', 'gen9lc', 'gen9doublesou'];
 
 // Os dados mudam uma vez por mês (smogon-sync.yml): as respostas ficam no IndexedDB por 24 h.
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -90,7 +88,7 @@ export const fetchTopUsage = memoize((tier) => cached(`top:${tier}`, async () =>
 }));
 
 const smogonNames = memoize(() => cached('names', async () => {
-  const perTier = await Promise.all(BADGE_TIERS.map((tier) => rowsAtLatest(tier, 'name')));
+  const perTier = await Promise.all(TIERS.map(({ value }) => rowsAtLatest(value, 'name')));
   return [...new Set(perTier.flat().map((row) => row.name))].sort();
 }));
 

@@ -200,16 +200,6 @@ export function thumbnailSpriteUrl(nameOrId, { shiny = false } = {}) {
   return `${SPRITES_BASE}/pokemon/${shiny ? 'shiny/' : ''}${nameOrId}.png`;
 }
 
-export const TIERS = [
-  { value: 'gen9ou', label: 'OU - Overused' },
-  { value: 'gen9uu', label: 'UU - Underused' },
-  { value: 'gen9ubers', label: 'Ubers' },
-  { value: 'gen9ru', label: 'RU - Rarely Used' },
-  { value: 'gen9nu', label: 'NU - Never Used' },
-  { value: 'gen9lc', label: 'LC - Little Cup' },
-  { value: 'gen9doublesou', label: 'DOU - Doubles OU' },
-];
-
 export const fetchEvolutionChain = (url) => cachedJson(url).catch(() => null);
 
 export const fetchPokemonEncounters = (id) =>

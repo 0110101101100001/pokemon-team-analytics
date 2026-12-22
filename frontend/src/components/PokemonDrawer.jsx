@@ -45,6 +45,7 @@ import BreedingPartners, { BreedingBasics } from './BreedingFacts';
 import GmaxMoveCard from './GmaxMoveCard';
 import EggParents from './moves/EggParents';
 import { gmaxMoveFor } from '../data/gmaxMoves';
+import { TIERS } from '../data/tiers';
 import { zMovesFor } from '../data/zMoves';
 import SpecialMoveCard from './moves/SpecialMoveCard';
 import { MOVE_NAME_BUTTON } from './moves/moveTableStyles';
@@ -70,19 +71,6 @@ import { RecordCloseButton, RecordNav } from './layout/RecordModal';
 import { POKEAPI_STAT_KEYS, STAT_KEYS, STAT_NAMES, formatEvSpread } from '../i18n/labels';
 
 /* ---------------------------------------------------------------- dados estáticos */
-
-
-
-const SMOGON_TIERS = [
-  { value: 'gen9ou', label: 'Gen 9 OU' },
-  { value: 'gen9ubers', label: 'Gen 9 Ubers' },
-  { value: 'gen9uu', label: 'Gen 9 UU' },
-  { value: 'gen9ru', label: 'Gen 9 RU' },
-  { value: 'gen9nu', label: 'Gen 9 NU' },
-  { value: 'gen9pu', label: 'Gen 9 PU' },
-  { value: 'gen9lc', label: 'Gen 9 LC' },
-  { value: 'gen9doublesou', label: 'Gen 9 Doubles OU' },
-];
 
 const LEARN_METHODS = [
   { value: 'level-up', label: 'Por nível' },
@@ -967,7 +955,7 @@ export default function PokemonDrawer({
         )
       ) : withTier && (
         <select value={selectedSmogonTier} onChange={(e) => setSelectedSmogonTier(e.target.value)} aria-label="Tier da Smogon" className={FIELD}>
-          {SMOGON_TIERS.map((tier) => <option key={tier.value} value={tier.value}>{tier.label}</option>)}
+          {TIERS.map((tier) => <option key={tier.value} value={tier.value}>Gen 9 {tier.label}</option>)}
         </select>
       )}
     </div>
