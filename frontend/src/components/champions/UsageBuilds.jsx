@@ -137,9 +137,9 @@ const CELL = 'px-2 pb-1 pt-2 sm:px-3 lg:pb-2';
 /**
  * Visão Por build: uma linha por (forma, item, habilidade, 4 golpes), com 30+ times nos últimos 28 dias. Os golpes vão
  * em 2 × 2: na coluna própria a partir de 1024px; antes disso, em uma linha da largura da tabela embaixo da build,
- * para os nomes não serem cortados.
+ * para os nomes não serem cortados. O nome abre a ficha do Pokémon; o resto da linha abre os detalhes da build.
  */
-export default function UsageBuilds({ builds, entryOf, formatId, onOpenTeam }) {
+export default function UsageBuilds({ builds, entryOf, onOpen, formatId, onOpenTeam }) {
   const pointsOrigin = usePointsOrigin(formatId);
   const columns = useColumnCount();
   const [sort, setSort] = useState('teams');
@@ -205,18 +205,22 @@ export default function UsageBuilds({ builds, entryOf, formatId, onOpenTeam }) {
                         <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
                           <button
                             type="button"
-                            aria-expanded={expanded}
-                            onClick={(e) => { e.stopPropagation(); toggle(); }}
+                            onClick={(e) => { e.stopPropagation(); onOpen(entryOf(build.form) ? build.form : build.species); }}
                             className="min-w-0 cursor-pointer break-words text-left text-ink hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
                           >
                             {build.form}
                           </button>
                           <TierBadge tier={build.tier_letter} />
                         </span>
-                        <span className="flex min-w-0 items-center gap-1 text-xs text-ink-soft">
+                        <button
+                          type="button"
+                          aria-expanded={expanded}
+                          onClick={(e) => { e.stopPropagation(); toggle(); }}
+                          className="flex w-full min-w-0 cursor-pointer items-center gap-1 text-left text-xs text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                        >
                           {build.item && <img src={itemSpriteUrl(build.item)} alt="" loading="lazy" className="h-5 w-5 shrink-0 [image-rendering:pixelated]" />}
                           <span className="truncate">{[build.item, build.ability].filter(Boolean).join(' · ')}</span>
-                        </span>
+                        </button>
                       </span>
                     </span>
                   </td>

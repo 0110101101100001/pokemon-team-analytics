@@ -133,7 +133,7 @@ export default function UsageTab({ board, builds, source, entryOf, onOpen, forma
         </button>
       </div>
       {byBuild
-        ? <UsageBuilds builds={shownBuilds} entryOf={entryOf} formatId={formatId} onOpenTeam={onOpenTeam} />
+        ? <UsageBuilds builds={shownBuilds} entryOf={entryOf} onOpen={onOpen} formatId={formatId} onOpenTeam={onOpenTeam} />
         : <SpeciesTable board={board} builds={builds} filters={filters} entryOf={entryOf} onOpen={onOpen} />}
       {byBuild
         ? <BuildsSource />
