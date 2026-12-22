@@ -94,8 +94,8 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 4B. Fechar a fase B de smogon_stats
 
-- [ ] Apague o gatilho e a função `smogon_stats_sync_month`, a constraint `unique_pokemon_format_month`, os índices `idx_smogon_query` e `idx_smogon_stats_tier_name_key` e as colunas `date`, `avg_weight` e `viability_ceiling`. Nenhum código lê essas colunas.
-- [ ] Rode backup.yml de novo: os backups antigos têm a coluna `date` e não restauram mais direto.
+- [x] Apague o gatilho e a função `smogon_stats_sync_month`, a constraint `unique_pokemon_format_month`, os índices `idx_smogon_query` e `idx_smogon_stats_tier_name_key` e as colunas `date`, `avg_weight` e `viability_ceiling`. Nenhum código lê essas colunas.
+- [x] Rode backup.yml de novo: os backups antigos têm a coluna `date` e não restauram mais direto.
 
 ### 4C. Um nome por conceito
 

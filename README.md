@@ -255,7 +255,7 @@ Tabela nova no `public` já nasce com RLS (event trigger `ensure_rls`), mas sem 
 
 ## Dados da Smogon
 
-`backend/app/scrapers/update_smogon.py` baixa os arquivos de uso e de moveset de `smogon.com/stats/<mês>/`, no corte de rating 1500, para os tiers da Geração 9 (OU, Ubers, UU, RU, NU, PU, LC, Doubles OU) e grava na tabela `smogon_stats`, com chave única `(name, tier, date_month)`. Cada tier troca as linhas do mês só depois de o arquivo novo ser validado: um tier que falha fica com os dados que tinha, os outros continuam e a execução termina com erro. `date_month` é o mês como `date` (dia 1). A coluna antiga `date` (texto `AAAA-MM`) ainda existe, preenchida por gatilho, até a fase B da migração `20261125215111_smogon_stats_date_month`.
+`backend/app/scrapers/update_smogon.py` baixa os arquivos de uso e de moveset de `smogon.com/stats/<mês>/`, no corte de rating 1500, para os tiers da Geração 9 (OU, Ubers, UU, RU, NU, PU, LC, Doubles OU) e grava na tabela `smogon_stats`, com chave única `(name, tier, date_month)`. Cada tier troca as linhas do mês só depois de o arquivo novo ser validado: um tier que falha fica com os dados que tinha, os outros continuam e a execução termina com erro. `date_month` é o mês como `date` (dia 1).
 
 ```bash
 cd backend
