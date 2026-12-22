@@ -6,7 +6,7 @@ import pytest
 
 # app.core.config exige estas variáveis já na importação.
 os.environ.setdefault("SUPABASE_URL", "http://localhost:54321")
-os.environ.setdefault("SUPABASE_SERVICE_ROLE_KEY", "test-service-role")
+os.environ.setdefault("SUPABASE_SECRET_KEY", "test-secret-key")
 os.environ.setdefault("SUPABASE_JWT_SECRET", "test-jwt-secret-with-at-least-32-bytes")
 
 from fastapi.testclient import TestClient  # noqa: E402

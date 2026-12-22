@@ -1,7 +1,7 @@
 // Restaura uma tabela a partir de backups/<tabela>.json.gz pela API REST (upsert pela chave primária).
 // Linhas que existem no banco e não no backup não são apagadas.
 //
-// Uso: SUPABASE_URL=... SUPABASE_KEY=<service_role> node scripts/restore-supabase.mjs <tabela> [arquivo]
+// Uso: SUPABASE_URL=... SUPABASE_SECRET_KEY=... node scripts/restore-supabase.mjs <tabela> [arquivo]
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 
@@ -10,9 +10,9 @@ const BATCH_SIZE = 500;
 const GENERATED = { smogon_stats: ['name_key'] };
 
 const [table, file = `backups/${table}.json.gz`] = process.argv.slice(2);
-const { SUPABASE_URL: url, SUPABASE_KEY: key } = process.env;
+const { SUPABASE_URL: url, SUPABASE_SECRET_KEY: key = process.env.SUPABASE_KEY } = process.env;
 if (!table || !url || !key) {
-  console.error('Uso: SUPABASE_URL=... SUPABASE_KEY=... node scripts/restore-supabase.mjs <tabela> [arquivo]');
+  console.error('Uso: SUPABASE_URL=... SUPABASE_SECRET_KEY=... node scripts/restore-supabase.mjs <tabela> [arquivo]');
   process.exit(1);
 }
 

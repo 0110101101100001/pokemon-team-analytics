@@ -23,7 +23,7 @@ jobs:
     env:
       # O cliente do Supabase exige as duas variáveis no build; valores falsos bastam aqui.
       VITE_SUPABASE_URL: https://ci.supabase.co
-      VITE_SUPABASE_ANON_KEY: ci-anon-key
+      VITE_SUPABASE_PUBLISHABLE_KEY: ci-publishable-key
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -37,9 +37,9 @@ jobs:
       - name: Testes
         run: npm test
         env:
-          # Com os secrets, o teste de dados confere a tabela PokemonTrainers com a chave anon; sem eles, é pulado.
+          # Com os secrets, o teste de dados confere a tabela PokemonTrainers com a chave pública; sem eles, é pulado.
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_ANON_KEY }}
       - name: Build
         run: npm run build
 

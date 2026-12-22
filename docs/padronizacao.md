@@ -130,11 +130,11 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 5D. Nomes das chaves do Supabase
 
-- [ ] Hoje `SUPABASE_KEY` é a chave secreta no `backup.yml` e nos workflows do Champions, e a pública no `supabase-keepalive.yml`. As chaves em uso já são `sb_secret_` e `sb_publishable_`, então os nomes passam a ser `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
-- [ ] Primeiro o código aceita o nome novo e cai no antigo: `config.py`, `supabase.js`, scripts e workflows (`${{ secrets.SUPABASE_SECRET_KEY || secrets.SUPABASE_KEY }}`).
+- [x] Hoje `SUPABASE_KEY` é a chave secreta no `backup.yml` e nos workflows do Champions, e a pública no `supabase-keepalive.yml`. As chaves em uso já são `sb_secret_` e `sb_publishable_`, então os nomes passam a ser `SUPABASE_SECRET_KEY`, `SUPABASE_PUBLISHABLE_KEY` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
+- [x] Primeiro o código aceita o nome novo e cai no antigo: `config.py`, `supabase.js`, scripts e workflows (`${{ secrets.SUPABASE_SECRET_KEY || secrets.SUPABASE_KEY }}`).
 - [ ] PARE. Me dê a lista do que criar no GitHub, no Render e no Netlify, só com os nomes.
 - [ ] Depois que eu confirmar, tire os nomes antigos do código em outro commit e me diga quais secrets apagar. `SUPABASE_JWT_SECRET` sai do GitHub e continua no Render.
-- [ ] Complete o `backend/.env.example` com `LIMITLESS_API_KEY`.
+- [x] Complete o `backend/.env.example` com `LIMITLESS_API_KEY`.
 
 - [ ] Aceite: CI verde e uma execução manual verde de cada workflow alterado.
 

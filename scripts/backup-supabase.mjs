@@ -1,4 +1,4 @@
-// Backup das tabelas pela API REST do Supabase, com a chave service_role (secrets SUPABASE_URL e SUPABASE_KEY).
+// Backup das tabelas pela API REST do Supabase, com a chave secreta (SUPABASE_URL e SUPABASE_SECRET_KEY).
 // Grava backups/<tabela>.json.gz (todas as colunas, em ordem fixa) e, quando pedido, backups/<tabela>.csv.
 // A mesma tabela gera sempre os mesmos bytes: sem mudança nos dados, o workflow não comita nada.
 //
@@ -52,8 +52,8 @@ export function toCsv(rows) {
 // Uma linha por registro: o JSON descompactado fica legível e comparável com diff.
 const toJsonLines = (rows) => `[\n${rows.map((row) => JSON.stringify(row)).join(',\n')}\n]\n`;
 
-export async function backup({ url = process.env.SUPABASE_URL, key = process.env.SUPABASE_KEY, dir = 'backups' } = {}) {
-  if (!url || !key) throw new Error('SUPABASE_URL e SUPABASE_KEY são obrigatórios');
+export async function backup({ url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_KEY, dir = 'backups' } = {}) {
+  if (!url || !key) throw new Error('SUPABASE_URL e SUPABASE_SECRET_KEY são obrigatórios');
   const request = client({ url, key });
   mkdirSync(dir, { recursive: true });
   const summary = [];

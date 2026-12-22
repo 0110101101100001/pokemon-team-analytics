@@ -2,10 +2,11 @@ import { PostgrestClient } from '@supabase/postgrest-js';
 import { createAuthStorage, isRecoveryHash } from './authStorage';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// VITE_SUPABASE_ANON_KEY é o nome antigo; sai quando o Netlify e os .env passarem ao novo.
+const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-if (!url || !anonKey) {
-  throw new Error('VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY precisam estar definidos no .env');
+if (!url || !publishableKey) {
+  throw new Error('VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY precisam estar definidos no .env');
 }
 
 // O site só usa login e tabelas. O cliente completo (`@supabase/supabase-js`) traria também storage, realtime e
@@ -31,7 +32,7 @@ let recoveryLink = typeof window !== 'undefined' && isRecoveryHash(window.locati
   O cliente de login (@supabase/auth-js) é a maior peça do pacote, e a maioria das visitas é de quem não entrou.
   Ele só é baixado quando há o que fazer: uma sessão salva neste navegador, o retorno de um link de confirmação
   (#access_token na URL) ou um pedido de login, cadastro ou saída. Sem isso, a sessão é nula e as consultas vão
-  com a chave anônima, como já iam.
+  com a chave pública, como já iam.
 */
 let client = null;
 // Inscrições feitas antes do cliente existir: entram quando ele for baixado.
@@ -41,7 +42,7 @@ function loadClient() {
   client ??= import('@supabase/auth-js')
     .then(({ AuthClient }) => new AuthClient({
       url: new URL('auth/v1', baseUrl).href,
-      headers: { Authorization: `Bearer ${anonKey}`, apikey: anonKey },
+      headers: { Authorization: `Bearer ${publishableKey}`, apikey: publishableKey },
       storageKey: STORAGE_KEY,
       storage: authStorage,
       autoRefreshToken: true,
@@ -149,12 +150,12 @@ const auth = {
   },
 };
 
-// Cada consulta vai com o token da sessão (para as políticas de RLS do usuário) ou, sem login, com a chave anônima.
+// Cada consulta vai com o token da sessão (para as políticas de RLS do usuário) ou, sem login, com a chave pública.
 async function fetchWithSession(input, init) {
   const { data } = await auth.getSession();
   const headers = new Headers(init?.headers);
-  if (!headers.has('apikey')) headers.set('apikey', anonKey);
-  if (!headers.has('Authorization')) headers.set('Authorization', `Bearer ${data.session?.access_token ?? anonKey}`);
+  if (!headers.has('apikey')) headers.set('apikey', publishableKey);
+  if (!headers.has('Authorization')) headers.set('Authorization', `Bearer ${data.session?.access_token ?? publishableKey}`);
   return fetch(input, { ...init, headers });
 }
 

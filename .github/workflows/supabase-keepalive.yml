@@ -1,7 +1,7 @@
 name: Supabase keep-alive
 
 # O plano gratuito pausa o projeto após uma semana sem atividade. Uma leitura diária de uma linha
-# da PokemonTrainers com a chave anon (a mesma do site) basta para mantê-lo ativo.
+# da PokemonTrainers com a chave pública (a mesma do site) basta para mantê-lo ativo.
 on:
   schedule:
     - cron: '37 9 * * *'
@@ -21,5 +21,5 @@ jobs:
       - run: node scripts/supabase-keepalive.mjs
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_ANON_KEY }}
           SUPABASE_PING_TABLE: PokemonTrainers

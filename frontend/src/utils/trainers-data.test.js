@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { unknownTrainerValues } from './trainers';
 
-// Confere a tabela de verdade, com a chave anon, como o site lê: um problema de permissão também aparece aqui.
-// Roda no CI com os secrets SUPABASE_URL e SUPABASE_ANON_KEY e é pulado sem eles.
+// Confere a tabela de verdade, com a chave pública, como o site lê: um problema de permissão também aparece aqui.
+// Roda no CI com os secrets SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY e é pulado sem eles.
 const url = process.env.SUPABASE_URL;
-const key = process.env.SUPABASE_ANON_KEY;
+const key = process.env.SUPABASE_PUBLISHABLE_KEY;
 const COLUMNS = 'card_id,region,role,battle_stage,battle_gimmick,games_label,games_json';
 const PAGE_SIZE = 1000;
 

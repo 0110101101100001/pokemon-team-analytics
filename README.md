@@ -21,7 +21,7 @@ Produção: [smearglepediaa.netlify.app](https://smearglepediaa.netlify.app). AP
 
 O navegador lê da PokéAPI os detalhes de espécies, golpes e habilidades e guarda as respostas por 24 horas no IndexedDB. A lista da Pokédex, os tipos e os grupos de ovos vêm de um índice estático (`frontend/src/data/pokedex-index.json`), e os dados maiores (builds, quem aprende cada golpe, efeitos de itens) ficam em `frontend/public/data/`, baixados por arquivo quando a tela precisa.
 
-O login, as preferências e os times salvos usam o Supabase direto, com a chave anon. O cliente é montado só com `@supabase/auth-js` e `@supabase/postgrest-js` (`services/supabase.js`), e o `auth-js` só é baixado quando há sessão salva ou alguém vai entrar. O backend valida o JWT do Supabase nas rotas protegidas (só sessões de usuário, com `aud`/`role` = `authenticated`; HS256 ou as chaves novas pelo JWKS) e é o único que usa a service role. A sincronização aceita só o token do workflow, com `role` = `smogon-sync`.
+O login, as preferências e os times salvos usam o Supabase direto, com a chave pública. O cliente é montado só com `@supabase/auth-js` e `@supabase/postgrest-js` (`services/supabase.js`), e o `auth-js` só é baixado quando há sessão salva ou alguém vai entrar. O backend valida o JWT do Supabase nas rotas protegidas (só sessões de usuário, com `aud`/`role` = `authenticated`; HS256 ou as chaves novas pelo JWKS) e é o único que usa a service role. A sincronização aceita só o token do workflow, com `role` = `smogon-sync`.
 
 ## O que o site faz
 
@@ -146,7 +146,7 @@ Backend (`backend/.env`, ou Environment no Render):
 | Variável | Obrigatória | Notas |
 |---|---|---|
 | `SUPABASE_URL` | sim | |
-| `SUPABASE_SERVICE_ROLE_KEY` | sim | só no servidor |
+| `SUPABASE_SECRET_KEY` | sim | chave secreta (`sb_secret_`), só no servidor |
 | `SUPABASE_JWT_SECRET` | só para a API | valida os tokens enviados pelo frontend; os scrapers rodam sem ela |
 | `ALLOWED_ORIGINS` | não | origens CORS separadas por vírgula; por padrão `http://localhost:5173` |
 | `DEFAULT_TIER` | não | por padrão `gen9ou` |
@@ -158,9 +158,11 @@ Frontend (`frontend/.env`, ou Environment variables no Netlify):
 |---|---|
 | `VITE_API_URL` | URL do serviço no Render; vazio em desenvolvimento |
 | `VITE_SUPABASE_URL` | |
-| `VITE_SUPABASE_ANON_KEY` | chave anon, nunca a service role |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | chave pública (`sb_publishable_`), nunca a secreta |
 
 As `VITE_*` entram no bundle durante o build: depois de alterá-las no Netlify, é preciso um novo deploy.
+
+Os nomes antigos das chaves ainda valem enquanto as variáveis não forem trocadas: `SUPABASE_SERVICE_ROLE_KEY` no Render, `VITE_SUPABASE_ANON_KEY` no Netlify, `SUPABASE_KEY` e `SUPABASE_ANON_KEY` no GitHub.
 
 ## Deploy
 
@@ -183,14 +185,14 @@ No plano gratuito, o Render suspende o serviço após 15 minutos sem tráfego e 
 - frontend: `npm run lint`, `npm test` e `npm run build`;
 - backend: `ruff check .`, `pytest` (Supabase falso em memória, sem rede) e `pip-audit` nas dependências.
 
-O `npm test` inclui `trainers-data.test.js`, que lê a tabela `PokemonTrainers` e falha se aparecer uma região, papel, etapa, mecânica ou jogo que o frontend não conhece. Ele usa a chave anon, como o site, pelos secrets `SUPABASE_URL` e `SUPABASE_ANON_KEY` (a mesma `VITE_SUPABASE_ANON_KEY` do Netlify). Sem os secrets, como em pull requests de forks, o teste é pulado. Para rodar localmente:
+O `npm test` inclui `trainers-data.test.js`, que lê a tabela `PokemonTrainers` e falha se aparecer uma região, papel, etapa, mecânica ou jogo que o frontend não conhece. Ele usa a chave pública, como o site, pelos secrets `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` (a mesma `VITE_SUPABASE_PUBLISHABLE_KEY` do Netlify). Sem os secrets, como em pull requests de forks, o teste é pulado. Para rodar localmente:
 
 ```bash
 cd frontend
-SUPABASE_URL=... SUPABASE_ANON_KEY=... npx vitest run src/utils/trainers-data.test.js
+SUPABASE_URL=... SUPABASE_PUBLISHABLE_KEY=... npx vitest run src/utils/trainers-data.test.js
 ```
 
-A `SUPABASE_KEY` é a service role, usada pelo backup, que só lê, e pelas sincronizações, que gravam na `smogon_stats` e nas tabelas `champions_*`.
+A `SUPABASE_SECRET_KEY` é a chave secreta, usada pelo backup, que só lê, e pelas sincronizações, que gravam na `smogon_stats` e nas tabelas `champions_*`.
 
 Com tudo verde em um push na `main`, o job `deploy-backend` chama o deploy hook do Render. Para usar, desligue o auto-deploy do serviço no Render e salve a URL do hook no secret `RENDER_DEPLOY_HOOK_URL`; sem o secret, o job não faz nada.
 
@@ -204,13 +206,13 @@ ruff check . && pytest
 
 | Workflow | Quando (UTC) | O que faz | Secrets |
 |---|---|---|---|
-| `smogon-sync.yml` | dia 2, 06:23 | uso dos tiers da Geração 9 no mês anterior (ou no mês do input `month`) | `SUPABASE_URL`, `SUPABASE_KEY` |
-| `supabase-keepalive.yml` | todo dia, 09:37 | lê uma linha da `PokemonTrainers` com a chave anon, para o projeto gratuito não pausar | `SUPABASE_URL`, `SUPABASE_ANON_KEY` |
-| `backup.yml` | segunda, 06:17 | cópia de `PokemonTrainers` e `smogon_stats` em `backups/` pela API REST, com commit só quando os dados mudam | `SUPABASE_URL`, `SUPABASE_KEY` |
-| `trainer-data-check.yml` | segunda, 12:43 | o mesmo teste de dados da `PokemonTrainers`, porque a tabela muda direto no Supabase, sem push | `SUPABASE_URL`, `SUPABASE_ANON_KEY` |
+| `smogon-sync.yml` | dia 2, 06:23 | uso dos tiers da Geração 9 no mês anterior (ou no mês do input `month`) | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` |
+| `supabase-keepalive.yml` | todo dia, 09:37 | lê uma linha da `PokemonTrainers` com a chave pública, para o projeto gratuito não pausar | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` |
+| `backup.yml` | segunda, 06:17 | cópia de `PokemonTrainers` e `smogon_stats` em `backups/` pela API REST, com commit só quando os dados mudam | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` |
+| `trainer-data-check.yml` | segunda, 12:43 | o mesmo teste de dados da `PokemonTrainers`, porque a tabela muda direto no Supabase, sem push | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` |
 | `keep-active.yml` | dia 1, 05:13 | commit vazio na `main`, para o GitHub não desativar os agendamentos | nenhum |
-| `champions-monthly.yml` | dia 2, 08:41 | uso do Champions no Smogon, roster legal pelo Showdown e win rate do Pikalytics do mês anterior | `SUPABASE_URL`, `SUPABASE_KEY` |
-| `champions-sync.yml` | terça, 09:17 | times de torneio do Limitless (com o top 200, os arquétipos e as builds) e o tier list semanal do Pikalytics, em dois jobs independentes | `SUPABASE_URL`, `SUPABASE_KEY`, `LIMITLESS_API_KEY` (opcional) |
+| `champions-monthly.yml` | dia 2, 08:41 | uso do Champions no Smogon, roster legal pelo Showdown e win rate do Pikalytics do mês anterior | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` |
+| `champions-sync.yml` | terça, 09:17 | times de torneio do Limitless (com o top 200, os arquétipos e as builds) e o tier list semanal do Pikalytics, em dois jobs independentes | `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `LIMITLESS_API_KEY` (opcional) |
 
 Os secrets ficam em Settings > Secrets and variables > Actions, e todos os workflows também podem ser disparados na aba Actions. Nenhum roda no minuto 0, quando a fila do GitHub mais atrasa. As sincronizações rodam os scrapers no próprio runner e começam pela ação `.github/actions/scrapers`, que confere os secrets e instala o Python e as dependências.
 
@@ -218,7 +220,7 @@ O GitHub desativa workflows agendados após 60 dias sem atividade no repositóri
 
 ### Backup e restauração
 
-O `backup.yml` lê as tabelas pela API REST com a chave service_role (secrets `SUPABASE_URL` e `SUPABASE_KEY`) e grava em `backups/`:
+O `backup.yml` lê as tabelas pela API REST com a chave secreta (secrets `SUPABASE_URL` e `SUPABASE_SECRET_KEY`) e grava em `backups/`:
 
 - `PokemonTrainers.json.gz` e `smogon_stats.json.gz`: todas as linhas e colunas, uma linha por registro, em ordem fixa;
 - `PokemonTrainers.csv`: a mesma tabela em CSV, para conferir no navegador ou em uma planilha.
@@ -230,7 +232,7 @@ Para restaurar uma tabela (upsert pela chave primária; linhas que não estão n
 ```bash
 # Na PokemonTrainers, a service_role precisa de escrita durante a restauração:
 #   grant insert, update on public."PokemonTrainers" to service_role;   (e revoke depois)
-SUPABASE_URL=https://<project-ref>.supabase.co SUPABASE_KEY=<service_role> \
+SUPABASE_URL=https://<project-ref>.supabase.co SUPABASE_SECRET_KEY=<chave-secreta> \
   node scripts/restore-supabase.mjs PokemonTrainers backups/PokemonTrainers.json.gz
 ```
 
@@ -271,7 +273,7 @@ A `name_key` (nome em minúsculas, coluna gerada) e o índice `(tier, name_key, 
 
 ## Dados do Pokémon Champions
 
-Os importadores ficam em `backend/app/scrapers/` e gravam com a service role:
+Os importadores ficam em `backend/app/scrapers/` e gravam com a chave secreta:
 
 | Comando | Fonte | Tabelas |
 |---|---|---|

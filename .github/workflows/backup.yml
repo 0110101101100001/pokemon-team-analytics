@@ -1,6 +1,6 @@
 name: Backup semanal do banco de dados
 
-# Cópia de PokemonTrainers e smogon_stats em backups/, pela API REST com a chave service_role,
+# Cópia de PokemonTrainers e smogon_stats em backups/, pela API REST com a chave secreta,
 # com commit só quando os dados mudam. Como restaurar: ver "Backup e restauração" no README.
 on:
   schedule:
@@ -27,7 +27,7 @@ jobs:
       - name: Exportar as tabelas
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY || secrets.SUPABASE_KEY }}
         run: node scripts/backup-supabase.mjs backups
 
       # O script grava sempre os mesmos bytes para os mesmos dados: sem mudança, não há commit.

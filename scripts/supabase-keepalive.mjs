@@ -4,11 +4,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 export async function pingSupabase({
   url = process.env.SUPABASE_URL,
-  key = process.env.SUPABASE_KEY,
+  key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_KEY,
   table = process.env.SUPABASE_PING_TABLE ?? 'smogon_stats',
   timeoutMs = 10_000,
 } = {}) {
-  if (!url || !key) throw new Error('SUPABASE_URL e SUPABASE_KEY são obrigatórios');
+  if (!url || !key) throw new Error('SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY são obrigatórios');
 
   const res = await fetch(`${url}/rest/v1/${table}?select=*&limit=1`, {
     method: 'HEAD',
