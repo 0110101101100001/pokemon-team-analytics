@@ -151,7 +151,6 @@ Backend (`backend/.env`, ou Environment no Render):
 | `ALLOWED_ORIGINS` | não | origens CORS separadas por vírgula; por padrão `http://localhost:5173` |
 | `DEFAULT_TIER` | não | por padrão `gen9ou` |
 | `LIMITLESS_API_KEY` | não | chave da API do Limitless, usada pela importação dos times de torneio; sem ela, a importação respeita o limite de 50 requisições a cada 5 minutos |
-| `SMOGON_BADGE_TIERS` | não | tiers que entram em `/api/smogon/names` |
 
 Frontend (`frontend/.env`, ou Environment variables no Netlify):
 
@@ -175,7 +174,7 @@ Backend (Render): Web Service com Root Directory `backend`.
 
 `ALLOWED_ORIGINS` precisa incluir `https://smearglepediaa.netlify.app`, sem barra no final.
 
-No plano gratuito, o Render suspende o serviço após 15 minutos sem tráfego e a primeira requisição seguinte demora. Por isso as leituras da Smogon (ficha, meta do Team Builder) vão direto ao Supabase, liberadas pela política `smogon_stats_public_read`, e as dos treinadores pela `pokemon_trainers_public_read`. O backend fica com a recomendação e a sincronização. O Supabase gratuito também pausa projetos inativos; veja as tarefas agendadas abaixo.
+No plano gratuito, o Render suspende o serviço após 15 minutos sem tráfego e a primeira requisição seguinte demora. Por isso as leituras da Smogon (ficha, meta do Team Builder) vão direto ao Supabase, liberadas pela política `smogon_stats_public_read`, e as dos treinadores pela `pokemon_trainers_public_read`. O backend fica com a recomendação. O Supabase gratuito também pausa projetos inativos; veja as tarefas agendadas abaixo.
 
 ### CI
 
@@ -191,7 +190,7 @@ cd frontend
 SUPABASE_URL=... SUPABASE_ANON_KEY=... npx vitest run src/utils/trainers-data.test.js
 ```
 
-A `SUPABASE_KEY` é a service role, usada pelo backup, que só lê, e pelas sincronizações do Champions, que gravam nas tabelas `champions_*`.
+A `SUPABASE_KEY` é a service role, usada pelo backup, que só lê, e pelas sincronizações, que gravam na `smogon_stats` e nas tabelas `champions_*`.
 
 Com tudo verde em um push na `main`, o job `deploy-backend` chama o deploy hook do Render. Para usar, desligue o auto-deploy do serviço no Render e salve a URL do hook no secret `RENDER_DEPLOY_HOOK_URL`; sem o secret, o job não faz nada.
 
@@ -206,7 +205,7 @@ ruff check . && pytest
 | Workflow | Quando (UTC) | O que faz | Secrets |
 |---|---|---|---|
 | `keep-alive.yml` | a cada 10 minutos | `GET /health` no Render, para o serviço não dormir | nenhum |
-| `smogon-sync.yml` | dia 2, 06:00 | `POST /api/admin/sync-smogon` e espera todos os tiers chegarem ao mês anterior | `SUPABASE_JWT_SECRET` |
+| `smogon-sync.yml` | dia 2, 06:00 | uso dos tiers da Geração 9 no mês anterior (ou no mês do input `month`) | `SUPABASE_URL`, `SUPABASE_KEY` |
 | `supabase-keepalive.yml` | todo dia, 09:00 | lê uma linha da `PokemonTrainers` com a chave anon, para o projeto gratuito não pausar | `SUPABASE_URL`, `SUPABASE_ANON_KEY` |
 | `backup.yml` | segunda, 06:00 | cópia de `PokemonTrainers` e `smogon_stats` em `backups/` pela API REST, com commit só quando os dados mudam | `SUPABASE_URL`, `SUPABASE_KEY` |
 | `trainer-data-check.yml` | segunda, 12:00 | o mesmo teste de dados da `PokemonTrainers`, porque a tabela muda direto no Supabase, sem push | `SUPABASE_URL`, `SUPABASE_ANON_KEY` |
@@ -214,7 +213,7 @@ ruff check . && pytest
 | `champions-monthly.yml` | dia 2, 08:00 | uso do Champions no Smogon, roster legal pelo Showdown e win rate do Pikalytics do mês anterior | `SUPABASE_URL`, `SUPABASE_KEY` |
 | `champions-sync.yml` | terça, 09:00 | times de torneio do Limitless (com o top 200, os arquétipos e as builds) e o tier list semanal do Pikalytics, em dois jobs independentes | `SUPABASE_URL`, `SUPABASE_KEY`, `LIMITLESS_API_KEY` (opcional) |
 
-Os secrets ficam em Settings > Secrets and variables > Actions, e todos os workflows também podem ser disparados na aba Actions.
+Os secrets ficam em Settings > Secrets and variables > Actions, e todos os workflows também podem ser disparados na aba Actions. As sincronizações rodam os scrapers no próprio runner e começam pela ação `.github/actions/scrapers`, que confere os secrets e instala o Python e as dependências.
 
 O GitHub desativa workflows agendados após 60 dias sem atividade no repositório. O `keep-active.yml` evita isso com um commit vazio por mês, marcado com `[skip ci]` para não disparar deploy no Netlify.
 
@@ -290,10 +289,8 @@ O Limitless marca o formato do torneio com IDs próprios (M-A, M-B, M-C), ligado
 | Método | Caminho | Auth | |
 |---|---|---|---|
 | GET | `/health` | não | |
-| GET | `/api/smogon/names` | não | Pokémon com dados na Smogon, por tier |
 | GET | `/api/pokemon/{name}/stats` | não | estatísticas de um Pokémon (`?tier=`, `?date=`) |
 | POST | `/api/recommend` | sim | recomendação para o time |
-| POST | `/api/admin/sync-smogon` | sim | sincronização com a Smogon |
 | GET | `/api/champions/formats` | não | formatos do Pokémon Champions |
 | GET | `/api/champions/usage` | não | uso de um formato (`?format=`) |
 | GET | `/api/champions/pokemon/{name}` | não | ficha competitiva de um Pokémon no formato |
@@ -310,7 +307,7 @@ As rotas autenticadas esperam `Authorization: Bearer <access token do Supabase>`
 ```
 backend/
   app/
-    main.py          rotas /health, /api/recommend, /api/admin/sync-smogon
+    main.py          rotas /health e /api/recommend
     core/            configuração, cliente do Supabase e validação do JWT
     routers/         estatísticas da Smogon e do Pokémon Champions
     schemas/         modelos Pydantic

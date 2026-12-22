@@ -55,11 +55,11 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 2C. smogon-sync.yml direto no runner
 
-- [ ] Mesmo formato do `champions-monthly.yml`: `python -m app.scrapers.update_smogon`, com o input `month`. Sem Render, sem JWT e sem espera.
-- [ ] Ação composta em `.github/actions/scrapers`, usada pelos 4 jobs de sincronização: confere os secrets primeiro, depois instala Python e dependências.
-- [ ] Apague `/api/admin/sync-smogon`, `/api/smogon/names`, `verify_sync_token`, `SYNC_ROLE`, `_sync_lock` e os testes deles.
+- [x] Mesmo formato do `champions-monthly.yml`: `python -m app.scrapers.update_smogon`, com o input `month`. Sem Render, sem JWT e sem espera.
+- [x] Ação composta em `.github/actions/scrapers`, usada pelos 4 jobs de sincronização: confere os secrets primeiro, depois instala Python e dependências.
+- [x] Apague `/api/admin/sync-smogon`, `/api/smogon/names`, `verify_sync_token`, `SYNC_ROLE`, `_sync_lock` e os testes deles.
 - [ ] Depois do push, rode o workflow para 2026-10 e 2026-11, para regravar os dois meses no corte 1500. Suba a chave do cache em `services/smogonMeta.js` de v2 para v3.
-- [ ] A linha de fonte do uso da Smogon na ficha passa a dizer o corte.
+- [x] A linha de fonte do uso da Smogon na ficha passa a dizer o corte.
 
 - [ ] Aceite: `create_client` só aparece em `core/supabase.py`. `smogon-sync` verde nos dois meses, com linhas nos 8 tiers. Os números da ficha, do teste do meta e do modelo mudam por causa do corte; isso é esperado.
 

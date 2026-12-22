@@ -31,18 +31,7 @@ jobs:
       LIMITLESS_API_KEY: ${{ secrets.LIMITLESS_API_KEY }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version-file: backend/.python-version
-          cache: pip
-          cache-dependency-path: backend/requirements.txt
-      - run: pip install -r requirements.txt
-      - name: Conferir os secrets
-        run: |
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
-            echo "::error::Defina os secrets SUPABASE_URL e SUPABASE_KEY (service_role) no repositório."
-            exit 1
-          fi
+      - uses: ./.github/actions/scrapers
       # Torneios desde a última importação; depois recalcula top 200, arquétipos, pares, núcleos e builds.
       - name: Times de torneio (Limitless)
         run: python -m app.scrapers.limitless
@@ -58,18 +47,7 @@ jobs:
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_KEY }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version-file: backend/.python-version
-          cache: pip
-          cache-dependency-path: backend/requirements.txt
-      - run: pip install -r requirements.txt
-      - name: Conferir os secrets
-        run: |
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
-            echo "::error::Defina os secrets SUPABASE_URL e SUPABASE_KEY (service_role) no repositório."
-            exit 1
-          fi
+      - uses: ./.github/actions/scrapers
       # Uso, win rate, brought e lead do formato padrão do Pikalytics.
       - name: Snapshot do Pikalytics
         run: python -m app.scrapers.pikalytics_weekly

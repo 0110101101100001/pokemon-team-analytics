@@ -1357,7 +1357,7 @@ export default function PokemonDrawer({
               <div className="space-y-4">
                 <p className="font-reading text-sm text-ink-soft">
                   <strong className="font-mono tabular-nums text-ink">{formatPercent(smogon.usage_percent, 2)}</strong> dos times de{' '}
-                  <span className="uppercase">{smogon.tier || selectedSmogonTier}</span> usam {smogon.name}, nos dados de {smogon.date}.
+                  <span className="uppercase">{smogon.tier || selectedSmogonTier}</span> usam {smogon.name}, nos dados de {smogon.date} no corte de rating 1500.
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -15,15 +15,6 @@ ALLOWED_ORIGINS = [
     for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",")
     if o.strip()
 ]
-# Tiers considerados para o selo "Smogon" da grade; tiers sem dados são ignorados.
-SMOGON_BADGE_TIERS = [
-    t.strip()
-    for t in os.getenv(
-        "SMOGON_BADGE_TIERS",
-        "gen9ou,gen9ubers,gen9uu,gen9ru,gen9nu,gen9pu,gen9lc,gen9doublesou",
-    ).split(",")
-    if t.strip()
-]
 
 if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
     raise ValueError("SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY devem estar definidas no .env")

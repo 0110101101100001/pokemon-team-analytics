@@ -1,53 +1,19 @@
-import time
-from typing import Dict, Optional
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Path
 
 from app.core.rate_limit import limit_public
-from app.core.config import SMOGON_BADGE_TIERS, SMOGON_STATS_TABLE
+from app.core.config import SMOGON_STATS_TABLE
 from app.core.supabase import get_supabase
-from app.schemas.pokemon_stats import PokemonStatsResponse, SmogonNamesResponse
-from app.services.smogon_repository import latest_date, month_of, month_start, rows_at
+from app.schemas.pokemon_stats import PokemonStatsResponse
+from app.services.smogon_repository import month_of, month_start
 
 router = APIRouter(tags=["Pokemon Stats"], dependencies=[Depends(limit_public)])
 
-_NAMES_CACHE_TTL_S = 600
 _STATS_COLUMNS = (
     "name, tier, date_month, raw_count, usage_percent, abilities, items, moves, "
     "spreads, tera_types, teammates, checks_and_counters"
 )
-_names_cache: Dict[str, object] = {"expires": 0.0, "value": None}
-
-
-@router.get(
-    "/api/smogon/names",
-    response_model=SmogonNamesResponse,
-    summary="Pokémon com estatísticas da Smogon",
-    description=(
-        "Nomes (no formato da Smogon) de todos os Pokémon presentes em pelo menos um tier, "
-        "no mês mais recente de cada tier. Usado para o selo 'Smogon' da grade. "
-        "Resposta em cache durante 10 minutos."
-    ),
-)
-def get_smogon_names():
-    now = time.monotonic()
-    cached = _names_cache["value"]
-    if cached is not None and now < _names_cache["expires"]:
-        return cached
-
-    sb = get_supabase()
-    tiers: Dict[str, str] = {}
-    names = set()
-    for tier in SMOGON_BADGE_TIERS:
-        date = latest_date(sb, tier)
-        if date is None:
-            continue
-        tiers[tier] = date
-        names.update(row["name"] for row in rows_at(sb, tier, date, "name"))
-
-    response = SmogonNamesResponse(tiers=tiers, names=sorted(names))
-    _names_cache.update(expires=now + _NAMES_CACHE_TTL_S, value=response)
-    return response
 
 
 @router.get(

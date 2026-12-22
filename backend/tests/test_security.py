@@ -5,7 +5,7 @@ import time
 import pytest
 
 from app import main
-from app.core.rate_limit import RateLimiter
+from app.core.rate_limit import RateLimiter, recommend_limiter
 from tests.conftest import bearer, make_token
 
 RECOMMEND = {"team": ["Great Tusk"], "tier": "gen9ou"}
@@ -14,7 +14,7 @@ RECOMMEND = {"team": ["Great Tusk"], "tier": "gen9ou"}
 @pytest.mark.parametrize(
     "claims",
     [
-        {},  # sem aud nem role (como o token antigo do workflow)
+        {},  # sem aud nem role
         {"aud": "authenticated"},  # sem role
         {"aud": "authenticated", "role": "anon"},  # chave anônima legada
         {"aud": "authenticated", "role": "service_role"},
@@ -38,39 +38,6 @@ def test_recommend_rejects_a_token_signed_with_another_secret(client):
     assert client.post("/api/recommend", json=RECOMMEND, headers=bearer(token)).status_code == 401
 
 
-def test_sync_rejects_user_sessions(client, auth_header, monkeypatch):
-    monkeypatch.setattr(main, "run_sync", lambda: pytest.fail("não deveria sincronizar"))
-    assert client.post("/api/admin/sync-smogon", headers=auth_header).status_code == 403
-    assert client.post("/api/admin/sync-smogon").status_code == 401
-
-
-def test_sync_accepts_the_workflow_token_and_runs_one_at_a_time(client, monkeypatch):
-    calls = []
-    monkeypatch.setattr(main, "run_sync", lambda: calls.append(1))
-    headers = bearer(make_token(sub="github-actions-smogon-sync", role="smogon-sync"))
-
-    # Com a trava presa (sincronização em andamento), a segunda chamada recebe 409.
-    assert main._sync_lock.acquire(blocking=False)
-    try:
-        assert client.post("/api/admin/sync-smogon", headers=headers).status_code == 409
-    finally:
-        main._sync_lock.release()
-
-    assert client.post("/api/admin/sync-smogon", headers=headers).status_code == 200
-    assert calls == [1]
-    assert not main._sync_lock.locked()
-
-
-def test_sync_releases_the_lock_when_the_scraper_fails(client, monkeypatch):
-    def boom():
-        raise RuntimeError("smogon fora do ar")
-
-    monkeypatch.setattr(main, "run_sync", boom)
-    headers = bearer(make_token(sub="github-actions-smogon-sync", role="smogon-sync"))
-    assert client.post("/api/admin/sync-smogon", headers=headers).status_code == 200
-    assert not main._sync_lock.locked()
-
-
 def test_recommend_hides_internal_errors(client, auth_header, monkeypatch):
     async def broken(*_args):
         raise RuntimeError("senha=segredo em /etc/app")
@@ -92,14 +59,15 @@ def test_rate_limiter_window():
     assert limiter.hit("a") is None
 
 
-def test_public_routes_return_429_with_retry_after(client, monkeypatch):
-    from app.core import rate_limit
+def test_recommend_returns_429_with_retry_after(client, auth_header, monkeypatch):
+    async def no_data(*_args):
+        raise ValueError("sem dados do tier")
 
-    monkeypatch.setattr(rate_limit.public_limiter, "limit", 2)
-    statuses = [client.get("/api/smogon/names").status_code for _ in range(3)]
-    assert statuses == [200, 200, 429]
-    response = client.get("/api/smogon/names")
-    assert response.headers["retry-after"].isdigit()
+    monkeypatch.setattr(main, "build_recommendation", no_data)
+    monkeypatch.setattr(recommend_limiter, "limit", 2)
+    responses = [client.post("/api/recommend", json=RECOMMEND, headers=auth_header) for _ in range(3)]
+    assert [response.status_code for response in responses] == [404, 404, 429]
+    assert responses[-1].headers["retry-after"].isdigit()
 
 
 def test_client_ip_uses_the_last_forwarded_hop():

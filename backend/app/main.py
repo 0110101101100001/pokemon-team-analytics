@@ -1,15 +1,12 @@
 import logging
-import threading
 
-from fastapi import FastAPI, Depends, HTTPException, BackgroundTasks
+from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import ALLOWED_ORIGINS, DEFAULT_TIER
 from app.core.rate_limit import limit_recommend
-from app.core.security import verify_sync_token
 from app.core.supabase import get_supabase
 from app.schemas.recommendation import RecommendRequest, RecommendResponse
-from app.scrapers.update_smogon import run_sync
 from app.services.pokeapi_service import PokeAPIUnavailable
 from app.services.recommendation_service import build_recommendation
 from app.routers.champions import router as champions_router
@@ -62,39 +59,3 @@ async def recommend(request: RecommendRequest):
         # O detalhe fica no log do servidor; o cliente não recebe mensagens internas (caminhos, SQL, chaves).
         logger.exception("Falha inesperada em /api/recommend")
         raise HTTPException(status_code=500, detail="Erro inesperado ao gerar a recomendação.")
-
-
-# Uma sincronização por vez: outra chamada durante a execução recebe 409 em vez de abrir um segundo scraper.
-_sync_lock = threading.Lock()
-
-
-def _run_sync_locked() -> None:
-    try:
-        run_sync()
-    except Exception:
-        logger.exception("Falha na sincronização da Smogon")
-    finally:
-        _sync_lock.release()
-
-
-@app.post(
-    "/api/admin/sync-smogon",
-    dependencies=[Depends(verify_sync_token)],
-    tags=["Admin"],
-)
-async def sync_smogon(background_tasks: BackgroundTasks):
-    """Dispara a sincronização sob demanda das estatísticas da Smogon no Supabase.
-
-    Executa o scraper de movesets/estatísticas da Smogon em segundo plano e
-    grava os resultados na tabela ``smogon_stats`` (upsert por ``name, tier, date_month``).
-
-    Requer o token do workflow smogon-sync.yml (role ``smogon-sync``); tokens de usuário recebem 403.
-    """
-    if not _sync_lock.acquire(blocking=False):
-        raise HTTPException(status_code=409, detail="Já existe uma sincronização em andamento.")
-    background_tasks.add_task(_run_sync_locked)
-    return {
-        "status": "accepted",
-        "message": "Sincronização da Smogon iniciada em segundo plano.",
-        "endpoint": "/api/admin/sync-smogon",
-    }

@@ -13,8 +13,8 @@ const BADGE_TIERS = ['gen9ou', 'gen9ubers', 'gen9uu', 'gen9ru', 'gen9nu', 'gen9p
 
 // Os dados mudam uma vez por mês (smogon-sync.yml): as respostas ficam no IndexedDB por 24 h.
 const DAY_MS = 24 * 60 * 60 * 1000;
-// v2: as respostas passaram a vir com date_month no lugar de date.
-const cached = (key, load) => withPersistentCache(`supabase:${TABLE}:v2:${key}`, DAY_MS, load);
+// v3: os números passaram para o corte de rating 1500.
+const cached = (key, load) => withPersistentCache(`supabase:${TABLE}:v3:${key}`, DAY_MS, load);
 
 // O mês da Smogon ('2026-10') e o valor de date_month na tabela (date, dia 1).
 const monthStart = (month) => `${month}-01`;

@@ -42,16 +42,3 @@ class PokemonStatsResponse(BaseModel):
         default_factory=list,
         description="Pokémons que fazem check/counter, com score, KO% e switch out%.",
     )
-
-
-class SmogonNamesResponse(BaseModel):
-    """Pokémon presentes em pelo menos um tier da Smogon (mês mais recente de cada tier)."""
-
-    tiers: Dict[str, str] = Field(
-        default_factory=dict,
-        description="Tiers com dados e o mês usado em cada um (ex: {'gen9ou': '2026-10'}).",
-    )
-    names: List[str] = Field(
-        default_factory=list,
-        description="Nomes no formato da Smogon (ex: 'Landorus-Therian'), sem duplicados.",
-    )
