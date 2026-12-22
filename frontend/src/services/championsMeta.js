@@ -5,7 +5,7 @@ import { fetchSmogonStats } from './smogonMeta';
 import { toShowdownId } from '../utils/showdownNames';
 
 // Pokémon Champions: leituras públicas direto ao Supabase, como as da Smogon. Os números de uso vêm das partidas do
-// Showdown publicadas pelo Smogon (smogon_stats com game = 'champions'; o tier é o ID do formato), não do ranked do
+// Showdown publicadas pela Smogon (smogon_stats com game = 'champions'; o tier é o ID do formato), não do ranked do
 // jogo. O roster legal vem do Showdown; os times de torneio e as builds, do Limitless; o tier list semanal e o win
 // rate, do Pikalytics.
 
@@ -36,7 +36,7 @@ async function rows(query) {
   return data ?? [];
 }
 
-/** O formato tem algum dado de meta: uso do Smogon, tier list do Pikalytics ou times de torneio. */
+/** O formato tem algum dado de meta: uso da Smogon, tier list do Pikalytics ou times de torneio. */
 export const hasMetaData = (format) => Boolean(format.data?.usageMonth || format.data?.snapshots || format.data?.teams);
 
 // O mais novo antes; na mesma data, duplas (VGC) antes de simples.
@@ -50,7 +50,7 @@ async function latestUsageMonth(formatId) {
 }
 
 /**
- * Formatos com o que cada um tem de dados (`data`: mês do uso do Smogon, semanas do tier list, times de torneio e as
+ * Formatos com o que cada um tem de dados (`data`: mês do uso da Smogon, semanas do tier list, times de torneio e as
  * datas mais recentes). Os atuais vêm primeiro, os com dados antes e o mais novo antes; depois os encerrados. O
  * primeiro é o padrão de todas as telas. A lista não fica guardada no navegador: é pequena, e as datas dela entram na
  * chave do cache de cada formato, então uma importação nova vale na hora, sem esperar o cache vencer.
@@ -120,7 +120,7 @@ async function loadUsage(formatId) {
   return { date: latest.date_month.slice(0, 7), rows: usage };
 }
 
-/** Win rate do Pikalytics no mês, por nome do Smogon; só os mais usados têm. */
+/** Win rate do Pikalytics no mês, por nome da Smogon; só os mais usados têm. */
 export const fetchChampionsWinRates = memoize((key) => cached(`winrates:${key}`, async () => {
   const [formatId, date] = key.split('|');
   const data = await rows(supabase.from('champions_win_rates').select('pokemon, win_rate')
@@ -193,15 +193,15 @@ export const fetchSpeciesBuilds = memoize(async (key) => {
     .select('*').eq('format_id', formatId).eq('species', species).order('teams', { ascending: false })));
 });
 
-/** Estatísticas de um Pokémon (nome do Smogon) no formato, no mês mais recente. */
+/** Estatísticas de um Pokémon (nome da Smogon) no formato, no mês mais recente. */
 export const fetchChampionsStats = (name, formatId, options) => fetchSmogonStats(name, formatId, options);
 
 const MEGA = /^(.+?)-mega(?:-[a-z])?$/i;
 
-/** 'Charizard-Mega-Y' → 'Charizard'. Megas contam à parte no Smogon; o roster lista a espécie base. */
+/** 'Charizard-Mega-Y' → 'Charizard'. Megas contam à parte na Smogon; o roster lista a espécie base. */
 export const baseSpecies = (name) => name.match(MEGA)?.[1] ?? name;
 export const isMega = (name) => MEGA.test(name);
 
-/** Conjunto de IDs do roster, para testar nomes da PokéAPI ('ninetales-alola') e do Smogon ('Ninetales-Alola'). */
+/** Conjunto de IDs do roster, para testar nomes da PokéAPI ('ninetales-alola') e da Smogon ('Ninetales-Alola'). */
 export const rosterIds = (roster) => new Set(roster.map((row) => toShowdownId(row.pokemon)));
 export const inRoster = (ids, name) => ids.has(toShowdownId(name)) || ids.has(toShowdownId(baseSpecies(name)));

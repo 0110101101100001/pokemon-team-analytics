@@ -44,7 +44,7 @@ export function Sprite({ entry, size = 'h-8 w-8', title }) {
 
 /**
  * De onde vieram os pontos de uma build quando não são do próprio formato ("VGC 2026 Reg M-C, 11/2026"): uma
- * regulation nova usa os spreads da anterior até o Smogon publicar o primeiro mês dela. Null quando são do formato.
+ * regulation nova usa os spreads da anterior até a Smogon publicar o primeiro mês dela. Null quando são do formato.
  */
 export function usePointsOrigin(formatId) {
   const { formats } = useChampionsFormats();

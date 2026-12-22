@@ -61,7 +61,7 @@ describe('usageBoard', () => {
 });
 
 describe('usageBoard com as Megas dos times de torneio', () => {
-  it('sem Megas no Smogon, as sublinhas vêm do Limitless, inclusive pela forma de onde a Mega sai', () => {
+  it('sem Megas na Smogon, as sublinhas vêm do Limitless, inclusive pela forma de onde a Mega sai', () => {
     const snapshot = [
       { pokemon: 'Charizard', rank: 1, tier_letter: 'A', usage_percent: '30' },
       { pokemon: 'Floette-Eternal', rank: 2, tier_letter: 'B', usage_percent: '12' },
@@ -82,7 +82,7 @@ describe('usageBoard com as Megas dos times de torneio', () => {
     expect(rows[1].megas).toEqual([{ name: 'Floette-Mega', usage: 9, share: null, species: 'Floette-Eternal', win: 49 }]);
   });
 
-  it('com Megas no Smogon, elas mandam e levam o win rate do mês', () => {
+  it('com Megas na Smogon, elas mandam e levam o win rate do mês', () => {
     const smogonRows = [{ name: 'Charizard-Mega-Y', usage_percent: 20 }, { name: 'Charizard', usage_percent: 10 }];
     const teamMegas = [{ form: 'Charizard-Mega-X', species: 'Charizard', percent: 5, win_rate: 50 }];
     const { megaSource, rows } = usageBoard({ smogonRows, teamMegas, winRates: { 'Charizard-Mega-Y': 53 } });

@@ -2,7 +2,7 @@ name: Sincronização mensal do Pokémon Champions
 
 on:
   schedule:
-    # Dia 2 às 08:41 UTC, depois da sincronização da Smogon (06:23): o Smogon publica o mês anterior nesse período.
+    # Dia 2 às 08:41 UTC, depois da sincronização da Smogon (06:23): a Smogon publica o mês anterior nesse período.
     - cron: '41 8 2 * *'
   workflow_dispatch:
     inputs:
@@ -33,13 +33,13 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: ./.github/actions/scrapers
 
-      # Uso do Smogon/Showdown e roster legal do Showdown. Uma falha aqui deixa a execução vermelha.
-      - name: Uso do Smogon
+      # Uso da Smogon/Showdown e roster legal do Showdown. Uma falha aqui deixa a execução vermelha.
+      - name: Uso da Smogon
         run: python -m app.scrapers.update_champions ${MONTH:+"$MONTH"}
       - name: Roster legal (Showdown)
         run: python -m app.scrapers.showdown_roster
 
-      # Etapa separada: se só o Pikalytics falhar, o que o Smogon gravou continua valendo (e a execução fica vermelha).
+      # Etapa separada: se só o Pikalytics falhar, o que a Smogon gravou continua valendo (e a execução fica vermelha).
       - name: Win rate (Pikalytics)
         if: ${{ !cancelled() }}
         run: python -m app.scrapers.pikalytics ${MONTH:+"$MONTH"}

@@ -72,7 +72,7 @@ export function useChampionsPokemon(variety, formatId, baseSpeed, { withStats = 
     if (!identity) return { status: 'loading' };
     if (!identity.species) return { status: 'illegal' };
     if (builds.isPending) return { status: 'loading' };
-    // Sem as builds de torneio, a ficha segue com o uso do Smogon.
+    // Sem as builds de torneio, a ficha segue com o uso da Smogon.
     return readyData(identity, builds.data ?? NO_BUILDS, preferBuilds);
   }, [failed, identity, builds.isPending, builds.data, preferBuilds]);
 

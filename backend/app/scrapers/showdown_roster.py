@@ -2,7 +2,7 @@
 
 Legal = espécie disponível no mod champions (formats-data.ts sem isNonstandard e fora de "Illegal"), menos a banlist
 do formato (config/formats.ts) e, com Flat Rules, menos os Míticos e os Lendários restritos. Uma Mega legal (forma e
-Mega Stone fora da banlist) entra com o próprio nome, como o Smogon a conta (Floette-Mega), e marca mega_capable na
+Mega Stone fora da banlist) entra com o próprio nome, como a Smogon a conta (Floette-Mega), e marca mega_capable na
 forma de onde sai (Floette-Eternal).
 """
 
@@ -38,7 +38,7 @@ _UNICODE_ESCAPE = re.compile(r"\\u([0-9a-fA-F]{4})")
 
 
 def _text(value: str) -> str:
-    """Escapes do TypeScript (Sirfetch\\u2019d) → texto, com o apóstrofo reto que o Smogon usa."""
+    """Escapes do TypeScript (Sirfetch\\u2019d) → texto, com o apóstrofo reto que a Smogon usa."""
     return _UNICODE_ESCAPE.sub(lambda match: chr(int(match[1], 16)), value).replace("\u2019", "'")
 
 

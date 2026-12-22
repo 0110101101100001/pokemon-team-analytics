@@ -3,7 +3,7 @@ import { natureMultiplier, natureOf } from './stats';
 import { CHAMPIONS_LEVEL } from './teamRules';
 
 // Contas do Pokémon Champions: nível 50, IV 31 e pontos de atributo (0 a 32 por atributo, 66 no total) no lugar dos
-// EVs. Os spreads do chaos do Smogon para os formatos do Champions já vêm em pontos ("Adamant:32/32/0/0/2/0").
+// EVs. Os spreads do chaos da Smogon para os formatos do Champions já vêm em pontos ("Adamant:32/32/0/0/2/0").
 
 const SPREAD = /^([A-Za-z]+):(\d+(?:\/\d+){5})$/;
 const PLACEHOLDER = /^(other|nothing)$/i;
@@ -99,7 +99,7 @@ export function usageBuild(stats) {
 
 /**
  * Texto de importação do Showdown para uma build: item, habilidade, nível 50, pontos (no campo de EVs, como o Showdown
- * do Champions espera), natureza e golpes. As de torneio só levam pontos quando o Smogon tem um spread com a natureza
+ * do Champions espera), natureza e golpes. As de torneio só levam pontos quando a Smogon tem um spread com a natureza
  * delas: o Limitless não publica pontos.
  */
 export function showdownBuildText(pokemon, build) {

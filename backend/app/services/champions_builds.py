@@ -1,7 +1,7 @@
 """Builds do Champions calculadas dos times de torneio (Limitless): uso, win rate, natureza e cobertura.
 
 Build = (forma, item, habilidade, os 4 golpes sem ordem). Natureza e pontos ficam fora da chave para as builds não se
-fragmentarem; a natureza mais comum vai junto, e os pontos vêm do spread mais usado no Smogon com aquela natureza
+fragmentarem; a natureza mais comum vai junto, e os pontos vêm do spread mais usado na Smogon com aquela natureza
 (o Limitless não publica pontos).
 """
 

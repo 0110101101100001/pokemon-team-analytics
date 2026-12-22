@@ -1,6 +1,6 @@
 """Parser da página em Markdown de um formato no Pikalytics (/ai/pokedex/<formato>).
 
-Só o que o Smogon não tem: o win rate e o tier list semanal (times e builds vêm do Limitless). Cada tabela tem o
+Só o que a Smogon não tem: o win rate e o tier list semanal (times e builds vêm do Limitless). Cada tabela tem o
 cabeçalho conferido antes de ler as linhas; uma página fora do esperado levanta PikalyticsFormatError e nada é gravado.
 """
 

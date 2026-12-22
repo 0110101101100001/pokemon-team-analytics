@@ -78,7 +78,7 @@ describe('formatos do Champions', () => {
 });
 
 describe('nomes do Champions', () => {
-  it('separa a espécie base das Megas, no nome do Smogon e no da PokéAPI', () => {
+  it('separa a espécie base das Megas, no nome da Smogon e no da PokéAPI', () => {
     expect(baseSpecies('Charizard-Mega-Y')).toBe('Charizard');
     expect(baseSpecies('Golisopod-Mega')).toBe('Golisopod');
     expect(baseSpecies('charizard-mega-x')).toBe('charizard');

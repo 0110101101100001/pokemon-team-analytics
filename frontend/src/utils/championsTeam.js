@@ -53,8 +53,8 @@ export function placingLabel(placing) {
 }
 
 /**
- * Pontos de atributo do membro. O Limitless não publica pontos: uma build da aba Uso já traz os do Smogon; um membro de
- * time usa o spread mais usado no Smogon quando a natureza é a mesma da lista. Sem isso, ficam zerados.
+ * Pontos de atributo do membro. O Limitless não publica pontos: uma build da aba Uso já traz os da Smogon; um membro de
+ * time usa o spread mais usado na Smogon quando a natureza é a mesma da lista. Sem isso, ficam zerados.
  */
 async function pointsOf(member, entry, nature, formatId) {
   if (member.points) return member.points;

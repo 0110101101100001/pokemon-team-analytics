@@ -45,7 +45,7 @@ describe('time de torneio do Limitless', () => {
     ].join('\n'));
   });
 
-  it('vai ao Team Builder com o set da lista e os pontos do Smogon só quando a natureza bate', async () => {
+  it('vai ao Team Builder com o set da lista e os pontos da Smogon só quando a natureza bate', async () => {
     const [gengar, incineroar, ...rest] = await championsTeamMembers(TEAM, entryOf, 'fmt');
     expect(rest).toEqual([]);
     expect(gengar.name).toBe('gengar');

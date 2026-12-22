@@ -99,7 +99,7 @@ function Details({ build, entryOf, pointsOrigin, formatId, onOpenTeam }) {
       <div className="space-y-1">
         <p className="font-semibold text-ink">Natureza e pontos</p>
         <p>{build.nature ? `${build.nature} (${pct(build.nature_share, 0)} da build)` : 'Sem natureza na lista'}</p>
-        <p className="text-ink">{build.points ? formatPoints(build.points) : 'Sem spread do Smogon com essa natureza'}</p>
+        <p className="text-ink">{build.points ? formatPoints(build.points) : 'Sem spread da Smogon com essa natureza'}</p>
         {origin && <p>Pontos de {origin}.</p>}
       </div>
       <div className="space-y-1">

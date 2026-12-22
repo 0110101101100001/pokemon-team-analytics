@@ -5,7 +5,7 @@ API: play.limitlesstcg.com/api (GET /tournaments, /tournaments/{id}/details e /s
 requisições a cada 5 minutos: o cliente segue o header RateLimit, espera quando a cota acaba e nunca passa de uma
 requisição por segundo. Com o secret LIMITLESS_API_KEY, a chave vai no header X-Access-Key.
 
-As tabelas usam o ID do Smogon (champions_formats.id) como chave; champions_formats.limitless_format_id diz qual formato
+As tabelas usam o ID da Smogon (champions_formats.id) como chave; champions_formats.limitless_format_id diz qual formato
 do Limitless (GET /games) corresponde a ele, e o job preenche a coluna quando o Limitless passa a listar a regulation.
 Enquanto ele não tem a regulation (a Reg M-D ainda não tem), os torneios dela vêm como CUSTOM ou com o formato de uma
 regulation anterior. Um torneio entra em um formato de duplas quando o formato dele no Limitless serve (o mapeado; sem
@@ -287,7 +287,7 @@ def import_tournaments(client: LimitlessClient, plan: dict, listed: List[dict], 
 
 
 def points_lookup(stats_rows: Iterable[dict]) -> Callable[[str, str], Optional[dict]]:
-    """Pontos do spread mais usado no Smogon para a forma com a natureza dada ("Timid:2/0/0/32/0/32")."""
+    """Pontos do spread mais usado na Smogon para a forma com a natureza dada ("Timid:2/0/0/32/0/32")."""
     keys = ("hp", "atk", "def", "spa", "spd", "spe")
     spreads = {to_id(row["name"]): row.get("spreads") or {} for row in stats_rows}
 
@@ -358,8 +358,8 @@ def _all(query_factory, page: int = 1000) -> List[dict]:
 
 
 def points_source(sb, fmt: dict) -> Tuple[Optional[dict], List[dict]]:
-    """Spreads do Smogon para os pontos das builds: o mês mais recente do formato; sem dados dele (uma regulation nova
-    antes de o Smogon publicar o primeiro mês), os do VGC do Champions mais recente que tiver. Devolve a origem
+    """Spreads da Smogon para os pontos das builds: o mês mais recente do formato; sem dados dele (uma regulation nova
+    antes de a Smogon publicar o primeiro mês), os do VGC do Champions mais recente que tiver. Devolve a origem
     ({points_format, points_month}) e as linhas, ou (None, [])."""
     formats = sb.table(FORMATS_TABLE).select("id, regulation, mode").execute().data or []
     others = sorted((row for row in formats if row["mode"] == "doubles" and row["id"] != fmt["id"]),
@@ -443,7 +443,7 @@ def sync_format(sb, client: LimitlessClient, data: ShowdownData, plan: dict, sto
 def run_sync(client: Optional[LimitlessClient] = None, data: Optional[ShowdownData] = None,
              dry_run: Optional[str] = None, now: Optional[datetime] = None) -> Dict[str, Dict[str, int]]:
     """Importa o formato de duplas ativo e o último encerrado (até fechar a janela dele). Devolve as contagens por
-    formato, pelo ID do Smogon."""
+    formato, pelo ID da Smogon."""
     sb = get_supabase()
     now = now or datetime.now(timezone.utc)
     client = client or LimitlessClient()

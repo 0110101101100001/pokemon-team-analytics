@@ -28,7 +28,7 @@ def discover_formats(index_html: str) -> List[str]:
 def format_rows(format_ids: List[str], month: str, known: Dict[str, dict]) -> List[dict]:
     """champions_formats do mês: em cada modo, a regulation mais recente é a ativa; as outras ficam com end_date no
     último mês com dados. start_date é o primeiro mês em que o formato apareceu. `known` (linhas já gravadas) entra na
-    escolha da ativa: um formato novo cadastrado pelo Pikalytics antes de o Smogon publicar o mês dele segue ativo."""
+    escolha da ativa: um formato novo cadastrado pelo Pikalytics antes de a Smogon publicar o mês dele segue ativo."""
     described = [describe_format(format_id) for format_id in format_ids]
     newest = {}
     for row in [*described, *(row for row in known.values() if row.get("mode") and row.get("regulation"))]:

@@ -114,7 +114,7 @@ async function queryStats(name, tier, { date, signal }) {
   const { data, error } = await query.maybeSingle();
   if (error) {
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-    throw new Error(`Erro ao buscar estatísticas do Smogon (${error.message})`);
+    throw new Error(`Erro ao buscar estatísticas da Smogon (${error.message})`);
   }
   return data;
 }

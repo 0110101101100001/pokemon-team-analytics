@@ -22,7 +22,7 @@ export function weightedShares(rows, field, limit = 10) {
 
 
 /**
- * Nome do Smogon → entrada da grade. Megas novas do Champions (sem forma na PokéAPI) caem na espécie base, para a
+ * Nome da Smogon → entrada da grade. Megas novas do Champions (sem forma na PokéAPI) caem na espécie base, para a
  * ficha e o sprite ainda abrirem.
  */
 export function entriesBySmogonName(entries, names) {
@@ -37,11 +37,11 @@ export function entriesBySmogonName(entries, names) {
 const titleCase = (slug) => slug.split('-').map((word) => word[0].toUpperCase() + word.slice(1)).join('-');
 const stoneLabel = (slug) => slug.split('-').map((word) => word[0].toUpperCase() + word.slice(1)).join(' ');
 
-/** Mega Stone (nome do jogo, "Charizardite Y") → nome da Mega no Smogon ("Charizard-Mega-Y"), de megas.json. */
+/** Mega Stone (nome do jogo, "Charizardite Y") → nome da Mega na Smogon ("Charizard-Mega-Y"), de megas.json. */
 export const megaByStone = (megas) =>
   new Map(megas.filter((mega) => mega.stone).map((mega) => [stoneLabel(mega.stone), titleCase(mega.name)]));
 
-/** Nome da Mega no Smogon ("Charizard-Mega-Y") → a Mega de megas.json (id do sprite e atributos). */
+/** Nome da Mega na Smogon ("Charizard-Mega-Y") → a Mega de megas.json (id do sprite e atributos). */
 export const megasByName = (megas) => new Map(megas.map((mega) => [titleCase(mega.name), mega]));
 
 /**
@@ -65,10 +65,10 @@ export function speedRows({ roster, entryOf, baseSpeedOf, megas = [], top = new 
 
 /**
  * Linhas da tabela de uso, uma por espécie. Com snapshot do Pikalytics, ele manda (rank, letra, uso, win, brought,
- * lead e a variação contra o snapshot anterior); sem snapshot, vale o uso do Smogon com o win rate mensal do
- * Pikalytics. As Megas, que o Smogon conta à parte, entram na linha da espécie: o uso da espécie é a soma (a cláusula
+ * lead e a variação contra o snapshot anterior); sem snapshot, vale o uso da Smogon com o win rate mensal do
+ * Pikalytics. As Megas, que a Smogon conta à parte, entram na linha da espécie: o uso da espécie é a soma (a cláusula
  * de espécie impede as duas no mesmo time) e cada Mega com uso próprio vira uma sublinha, com o win rate dela. Sem
- * Megas no Smogon (uma regulation nova), cada Mega vem dos times de torneio do Limitless (`teamMegas`, do resumo
+ * Megas na Smogon (uma regulation nova), cada Mega vem dos times de torneio do Limitless (`teamMegas`, do resumo
  * semanal): `share` é a parte dos times com o Pokémon que leva a Mega, porque o uso de outra fonte não se compara
  * com o da espécie. A marca de Mega também vem das builds de torneio que levam a Mega Stone.
  * `megaSource` diz de onde vieram as sublinhas.

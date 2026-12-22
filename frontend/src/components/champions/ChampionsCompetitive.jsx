@@ -75,7 +75,7 @@ export default function ChampionsCompetitive({
         <EmptyState>
           {data.usageNames.size
             ? `Sem uso registrado de ${megaForm ? form : displayName} em ${formatLabel} no mês mais recente.`
-            : `O Smogon ainda não publicou o uso de ${formatLabel}. A distribuição, os parceiros e a velocidade mais comum aparecem quando sair o primeiro mês.`}
+            : `A Smogon ainda não publicou o uso de ${formatLabel}. A distribuição, os parceiros e a velocidade mais comum aparecem quando sair o primeiro mês.`}
         </EmptyState>
       )}
 

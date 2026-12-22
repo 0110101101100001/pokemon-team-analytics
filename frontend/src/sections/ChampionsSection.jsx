@@ -37,7 +37,7 @@ const FORMAT_QUERIES = [
   championsBuildsQuery,
 ];
 
-// O tier list do Pikalytics e os times do Limitless são um acréscimo: se falharem, a página segue com o uso do Smogon.
+// O tier list do Pikalytics e os times do Limitless são um acréscimo: se falharem, a página segue com o uso da Smogon.
 function formatData([usage, roster, winRates, snapshots, teams, builds]) {
   if (usage.isError || roster.isError || winRates.isError) return { status: 'error' };
   if ([usage, roster, winRates, snapshots, teams, builds].some((query) => query.isPending)) return { status: 'loading' };
@@ -52,7 +52,7 @@ function formatData([usage, roster, winRates, snapshots, teams, builds]) {
   };
 }
 
-/** Fonte da tabela Por Pokémon: o tier list semanal do Pikalytics ou, sem ele, o uso mensal do Smogon. */
+/** Fonte da tabela Por Pokémon: o tier list semanal do Pikalytics ou, sem ele, o uso mensal da Smogon. */
 function speciesSource(board, data) {
   if (board.source === 'pikalytics') return `${PIKALYTICS_SOURCE}, tier list de ${formatDate(data.snapshots.date)}`;
   return data.usage.date ? `${CHAMPIONS_SOURCE}, partidas do simulador em ${formatDate(data.usage.date)}` : null;

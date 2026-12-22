@@ -39,7 +39,7 @@ function Card({ species, set, subtitle, onOpenItem, onOpenAbility, onOpenMove })
 
 /**
  * Seção Builds no modo Champions: as builds prontas mais usadas nos times de torneio (Limitless), como as da Smogon.
- * Sem build de torneio (singles, ou menos de 5 times com a mesma build), a build mais usada montada pelo uso do Smogon.
+ * Sem build de torneio (singles, ou menos de 5 times com a mesma build), a build mais usada montada pelo uso da Smogon.
  */
 export default function ChampionsBuilds({ variety, displayName, formatId, formatLabel, onOpenItem, onOpenAbility, onOpenMove }) {
   const { data, form, setForm, stats, megaForm, formOptions, stone } = useChampionsPokemon(
@@ -89,7 +89,7 @@ export default function ChampionsBuilds({ variety, displayName, formatId, format
           {megaForm && `${stone} é obrigatória nas builds da forma Mega. `}
           {LIMITLESS_SOURCE}, listas de times de torneio dos últimos 28 dias, calculado em {formatDate(localDay(builds[0].computed_at))}.
           A natureza é a mais comum na build; os pontos são os do spread mais usado no {CHAMPIONS_SOURCE} com essa natureza
-          {origin ? ` em ${origin}, porque ${formatLabel} ainda não tem dados do Smogon` : ''} (o Limitless não publica
+          {origin ? ` em ${origin}, porque ${formatLabel} ainda não tem dados da Smogon` : ''} (o Limitless não publica
           pontos). O botão Showdown copia no nível 50.
         </SourceLine>
       )}

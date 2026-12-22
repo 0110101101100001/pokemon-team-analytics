@@ -23,7 +23,7 @@ const INVESTMENTS = [
 ];
 
 /**
- * Os mais usados do formato com a velocidade de cada um. Com o uso do Smogon, cada um leva o spread mais comum e a
+ * Os mais usados do formato com a velocidade de cada um. Com o uso da Smogon, cada um leva o spread mais comum e a
  * coluna Scarf vale para quem usa Choice Scarf em pelo menos 5% dos sets; só com o tier list do Pikalytics (que não tem
  * spreads), todos vão com a velocidade máxima. As Megas usam a velocidade da forma Mega.
  */
@@ -60,7 +60,7 @@ export default function ChampionsSpeedTable({ formatId, formatLabel, pokemonName
   const usage = useQuery(championsUsageQuery(formatId), queryClient);
   const snapshots = useQuery(championsSnapshotsQuery(formatId), queryClient);
   const battle = useQuery(battleDataQuery, queryClient);
-  // O tier list é um acréscimo: se ele falhar, a tabela segue com o uso do Smogon.
+  // O tier list é um acréscimo: se ele falhar, a tabela segue com o uso da Smogon.
   const loaded = Boolean(entries && usage.data && battle.data && !snapshots.isPending);
   const meta = useMemo(
     () => (loaded ? metaOf({ usage: usage.data, snapshots: snapshots.data, battleData: battle.data, entries }) : NO_META),

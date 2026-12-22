@@ -51,6 +51,6 @@ jobs:
       # Uso, win rate, brought e lead do formato padrão do Pikalytics.
       - name: Snapshot do Pikalytics
         run: python -m app.scrapers.pikalytics_weekly
-      # O snapshot pode cadastrar uma regulation nova antes de o Smogon publicar o mês dela: o roster vem junto.
+      # O snapshot pode cadastrar uma regulation nova antes de a Smogon publicar o mês dela: o roster vem junto.
       - name: Roster legal (Showdown)
         run: python -m app.scrapers.showdown_roster

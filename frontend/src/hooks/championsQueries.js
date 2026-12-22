@@ -32,7 +32,7 @@ export const championsSpeciesBuildsQuery = (formatId, species) => ({
   retry: false,
 });
 
-/** Uso detalhado de um Pokémon (nome do Smogon), no mês mais recente. */
+/** Uso detalhado de um Pokémon (nome da Smogon), no mês mais recente. */
 export const championsStatsQuery = (formatId, name) => ({
   queryKey: ['champions', 'stats', formatId, name],
   queryFn: ({ signal }) => fetchChampionsStats(name, formatId, { signal }),
