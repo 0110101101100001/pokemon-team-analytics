@@ -301,7 +301,7 @@ export default function TeamBuilderSection({
 
       <TeamSlots team={team} selectedId={selected?.id} onSelect={setSelectedId} onRemove={removePokemon} onAdd={focusPicker} />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="space-y-4">
           <div ref={pickerRef}>
           <PokemonPicker
@@ -373,7 +373,7 @@ export default function TeamBuilderSection({
               team={team}
               pool={legalPool}
               onAdd={addPokemon}
-              {...(champions && { tier: rules.formatId, metaLabel: `do ${format?.label ?? 'formato'}`, sketchHint: false })}
+              {...(champions && { tier: rules.formatId, champions, metaLabel: `do ${format?.label ?? 'formato'}` })}
             />
           ) : activePanel === 'compare' ? (
             <CandidateCompare team={team} pool={pool} onPlace={placeCandidate} />

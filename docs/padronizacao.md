@@ -19,8 +19,8 @@ Problema: `limitless`, `pikalytics_weekly`, `showdown_roster` e `pikalytics` imp
 - [x] Tire a checagem do `SUPABASE_JWT_SECRET` do `config.py` e ponha no `app/core/security.py`, logo depois do import do config. Só a API usa esse secret.
 - [x] Teste novo: importe cada módulo de `app/scrapers` em um subprocesso com `env={**os.environ, "SUPABASE_JWT_SECRET": ""}`. A variável vai vazia, e não ausente, para o `.env` local não esconder o erro.
 - [x] Acrescentado em 22/12: o Showdown tirou a Reg M-C de `config/formats.ts`, e o `showdown_roster` exigia regra para todo formato da tabela. Agora uma regulation encerrada fica com o roster já gravado; a falta da regulation atual continua sendo erro.
-- [ ] Push na main e `gh workflow run champions-sync.yml --ref main`. Acompanhe até terminar.
-- [ ] Aceite: os dois jobs verdes. Em `champions_tournaments`, torneios depois de 19/12, se houver. Em `champions_usage_snapshots`, uma segunda `snapshot_date`, ou o motivo de o Pikalytics não ter mudado de data.
+- [x] Push na main e `gh workflow run champions-sync.yml --ref main`. Acompanhe até terminar.
+- [x] Aceite: os dois jobs verdes. Em `champions_tournaments`, torneios depois de 19/12, se houver. Em `champions_usage_snapshots`, uma segunda `snapshot_date`, ou o motivo de o Pikalytics não ter mudado de data. (Em 22/12: 144 torneios da Reg M-D, até 22/12. O Pikalytics continua na data 2026-12-18, a do último retrato gravado: a tabela só ganha outra `snapshot_date` quando ele atualizar.)
 
 ## Fase 1. Migrations que recriam o banco
 
@@ -58,10 +58,10 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 - [x] Mesmo formato do `champions-monthly.yml`: `python -m app.scrapers.update_smogon`, com o input `month`. Sem Render, sem JWT e sem espera.
 - [x] Ação composta em `.github/actions/scrapers`, usada pelos 4 jobs de sincronização: confere os secrets primeiro, depois instala Python e dependências.
 - [x] Apague `/api/admin/sync-smogon`, `/api/smogon/names`, `verify_sync_token`, `SYNC_ROLE`, `_sync_lock` e os testes deles.
-- [ ] Depois do push, rode o workflow para 2026-10 e 2026-11, para regravar os dois meses no corte 1500. Suba a chave do cache em `services/smogonMeta.js` de v2 para v3.
+- [x] Depois do push, rode o workflow para 2026-10 e 2026-11, para regravar os dois meses no corte 1500. Suba a chave do cache em `services/smogonMeta.js` de v2 para v3.
 - [x] A linha de fonte do uso da Smogon na ficha passa a dizer o corte.
 
-- [ ] Aceite: `create_client` só aparece em `core/supabase.py`. `smogon-sync` verde nos dois meses, com linhas nos 8 tiers. Os números da ficha, do teste do meta e do modelo mudam por causa do corte; isso é esperado.
+- [x] Aceite: `create_client` só aparece em `core/supabase.py`. `smogon-sync` verde nos dois meses, com linhas nos 8 tiers. Os números da ficha, do teste do meta e do modelo mudam por causa do corte; isso é esperado.
 
 ## Fase 3. Backend só com o que o site usa
 
@@ -76,14 +76,14 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 3B. Ligar o /api/recommend na aba Sugestões
 
-- [ ] `fetchTeamRecommendation` (`services/api.js`) já existe, e nenhuma tela chama.
-- [ ] Em `TeamSuggestions.jsx`, abaixo da lista atual, uma seção "Pelo modelo de afinidade" com o botão "Ver sugestões do modelo". A consulta sai só no clique, com useQuery: o servidor gratuito dorme, e a rota aceita 20 chamadas por minuto por conta.
-- [ ] Mande de 1 a 5 nomes no formato da Smogon (`resolveSmogonName`). No Champions, mande `ruleset` "champions" e o ID do formato em `format`.
-- [ ] Ligue a resposta às entradas da pool por `toShowdownId` e reaproveite `SuggestionRow`. Monte o texto com `describeReasons`, a partir de `synergy_with`, `usage_percent` e dos `types` que estão em `missing_types`. Não mostre o campo `reason`: ele vem com ponto decimal e tipos em inglês.
-- [ ] Estados: sem login, time vazio, carregando (depois de 5 s, "O servidor estava dormindo. A primeira resposta leva até 1 minuto."), erro com "Tentar de novo" e sem resultado. Limite de 90 s na requisição.
-- [ ] Confira `VITE_API_URL` no Netlify e `ALLOWED_ORIGINS` no Render. Se não conseguir ver, PARE e me pergunte.
+- [x] `fetchTeamRecommendation` (`services/api.js`) já existe, e nenhuma tela chama.
+- [x] Em `TeamSuggestions.jsx`, abaixo da lista atual, uma seção "Pelo modelo de afinidade" com o botão "Ver sugestões do modelo". A consulta sai só no clique, com useQuery: o servidor gratuito dorme, e a rota aceita 20 chamadas por minuto por conta.
+- [x] Mande de 1 a 5 nomes no formato da Smogon (`resolveSmogonName`). No Champions, mande `ruleset` "champions" e o ID do formato em `format`.
+- [x] Ligue a resposta às entradas da pool por `toShowdownId` (ficou `entriesBySmogonName`, que também resolve Landorus, Ogerpon e Megas) e reaproveite `SuggestionRow`. Monte o texto com `describeReasons`, a partir de `synergy_with`, `usage_percent` e dos `types` que estão em `missing_types`. Não mostre o campo `reason`: ele vem com ponto decimal e tipos em inglês.
+- [x] Estados: sem login, time vazio, carregando (depois de 5 s, "O servidor estava dormindo. A primeira resposta leva até 1 minuto."), erro com "Tentar de novo" e sem resultado. Limite de 90 s na requisição.
+- [x] Confira `VITE_API_URL` no Netlify e `ALLOWED_ORIGINS` no Render. Se não conseguir ver, PARE e me pergunte.
 
-- [ ] Aceite: com um time de 3, o botão traz até 5 sugestões, e clicar em uma põe o Pokémon no time. Funciona em um time da Smogon e em um do Champions.
+- [x] Aceite: com um time de 3, o botão traz até 5 sugestões, e clicar em uma põe o Pokémon no time. Funciona em um time da Smogon e em um do Champions.
 
 ## Fase 4. Banco (antes, rode backup.yml; aplique cada migration antes do push do código que depende dela)
 

@@ -4,6 +4,9 @@ import { queryClient } from '../services/queryClient';
 import { fetchSmogonMeta } from '../services/smogonMeta';
 import { buildMeta } from '../utils/metaScore';
 
+/** Linhas de uso do `tier` no mês mais recente, para o useQuery. */
+export const smogonMetaQuery = (tier) => ({ queryKey: ['smogon-meta', tier], queryFn: () => fetchSmogonMeta(tier) });
+
 /**
  * Dados da Smogon do `tier` ligados às entradas da `pool`.
  * `status`: 'loading' enquanto a consulta não volta, 'ready' com `meta` montado,
@@ -11,10 +14,7 @@ import { buildMeta } from '../utils/metaScore';
  */
 export function useSmogonMeta(pool, tier = 'gen9ou') {
   const deferredPool = useDeferredValue(pool);
-  const { data: rows = null, isError: failed } = useQuery(
-    { queryKey: ['smogon-meta', tier], queryFn: () => fetchSmogonMeta(tier) },
-    queryClient,
-  );
+  const { data: rows = null, isError: failed } = useQuery(smogonMetaQuery(tier), queryClient);
 
   const meta = useMemo(
     () => (rows?.length ? buildMeta(rows, deferredPool) : null),

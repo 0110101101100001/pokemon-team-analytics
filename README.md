@@ -82,7 +82,7 @@ Time de até 6 Pokémon, com set completo (item, habilidade, natureza, EVs, IVs,
 
 - Fraquezas: a tabela de fraquezas do time.
 - Cobertura: a cobertura dos golpes.
-- Sugestões: o melhor próximo Pokémon para a vaga seguinte, por cobertura de tipos, sinergia e o meta do tier.
+- Sugestões: o melhor próximo Pokémon para a vaga seguinte, por cobertura de tipos, sinergia e o meta do tier. Com conta, um botão traz também as sugestões do modelo de afinidade do backend (`/api/recommend`), que compara os parceiros de cada Pokémon nos times reais.
 - Comparar: 2 ou 3 candidatos para uma vaga, cada um com o set mais usado do tier, comparados pelo teste do meta, pelas ameaças que resolvem ou pioram, pelas brechas de tipo e pelas funções.
 - Esboço: monta times inteiros para um plano (tier de singles, estilo como Balance, Chuva ou Trick Room, Pokémon proibidos e limite de tipos repetidos).
 

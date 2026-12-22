@@ -139,9 +139,15 @@ export const fetchPokemonDetail = (nameOrId) =>
 export const fetchPokemonSpecies = (nameOrId) =>
   cachedJson(`${POKEAPI_BASE}/pokemon-species/${encodeURIComponent(nameOrId)}`).catch(() => null);
 
-const LOGIN_REQUIRED = 'Não autorizado. Faça login no Supabase para receber recomendações.';
+const LOGIN_REQUIRED = 'Sua sessão terminou. Entre de novo na sua conta.';
+// O servidor gratuito dorme: a primeira resposta leva até 1 minuto.
+const RECOMMEND_TIMEOUT_MS = 90_000;
 
-export async function fetchTeamRecommendation(team, tier = 'gen9ou', limit = 5) {
+/**
+ * Recomendação do modelo de afinidade do backend. `team`: de 1 a 5 nomes no formato da Smogon; `tier`: o tier da Smogon
+ * ou, com `champions`, o ID do formato. O erro já traz a mensagem para a tela.
+ */
+export async function fetchTeamRecommendation({ team, tier, champions = false, limit = 10 }) {
   // getSession renova o access token quando está expirado.
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -154,19 +160,15 @@ export async function fetchTeamRecommendation(team, tier = 'gen9ou', limit = 5) 
       Accept: 'application/json',
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ team, tier, limit }),
+    body: JSON.stringify({ team, limit, ...(champions ? { ruleset: 'champions', format: tier } : { tier }) }),
+    signal: AbortSignal.timeout(RECOMMEND_TIMEOUT_MS),
+  }).catch(() => {
+    throw new Error('O servidor não respondeu.');
   });
 
-  if (!response.ok) {
-    if (response.status === 401) {
-      throw new Error(LOGIN_REQUIRED);
-    }
-    if (response.status === 404) {
-      throw new Error('Nenhuma estatística encontrada para este tier.');
-    }
-    throw new Error(`Erro ao buscar recomendação (${response.status})`);
-  }
-
+  if (response.status === 401) throw new Error(LOGIN_REQUIRED);
+  if (response.status === 429) throw new Error('Foram muitas consultas seguidas. Espere um minuto.');
+  if (!response.ok) throw new Error('O modelo não conseguiu responder agora.');
   return response.json();
 }
 
