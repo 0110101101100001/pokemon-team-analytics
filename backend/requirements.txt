@@ -6,7 +6,7 @@ python-dotenv==1.2.4
 # [crypto] traz o cryptography, usado para validar tokens ES256/RS256 (chaves de assinatura novas do Supabase).
 pyjwt[crypto]==2.15.1
 supabase==2.34.1
-websockets==15.0.1
+websockets==17.4
 requests==2.34.2
 pandas==3.1.1
 numpy==2.5.4
