@@ -125,8 +125,8 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 5C. Dependabot
 
-- [ ] O grupo geral leva só minor e patch. Versões major vão em PRs à parte: `eslint`, `@eslint/*` e `eslint-plugin-*` juntos; `react`, `react-dom` e `@types/react*` juntos.
-- [ ] Em `github-actions`, use `directories` com `"/"` e `"/.github/actions/*"`.
+- [x] O grupo geral leva só minor e patch. Versões major vão em PRs à parte: `eslint`, `@eslint/*` e `eslint-plugin-*` juntos; `react`, `react-dom` e `@types/react*` juntos.
+- [x] Em `github-actions`, use `directories` com `"/"` e `"/.github/actions/*"`.
 
 ### 5D. Nomes das chaves do Supabase
 

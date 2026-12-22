@@ -1,5 +1,6 @@
-# Atualizações de dependências: um PR por ecossistema e por semana, com as versões agrupadas.
-# As actions estão fixadas por SHA nos workflows; o Dependabot atualiza o SHA e o comentário da versão juntos.
+# Atualizações de dependências por semana, com as versões minor e patch de cada ecossistema em um PR só.
+# As major vêm em PRs à parte; ESLint e React sobem com os pacotes que dependem deles.
+# As actions estão fixadas por SHA; o Dependabot atualiza o SHA e o comentário da versão juntos.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -10,6 +11,13 @@ updates:
     groups:
       npm:
         patterns: ["*"]
+        update-types: [minor, patch]
+      eslint:
+        patterns: ["eslint", "@eslint/*", "eslint-plugin-*"]
+        update-types: [major]
+      react:
+        patterns: ["react", "react-dom", "@types/react*"]
+        update-types: [major]
 
   - package-ecosystem: pip
     directory: /backend
@@ -19,9 +27,12 @@ updates:
     groups:
       pip:
         patterns: ["*"]
+        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /.github/actions/*
     schedule:
       interval: weekly
     groups:
