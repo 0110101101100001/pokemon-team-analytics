@@ -89,8 +89,8 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 4A. Chave primária
 
-- [ ] Troque o unique por primary key, com as mesmas colunas e na mesma transação, em `champions_roster`, `champions_teams`, `champions_usage_snapshots` e `champions_win_rates`.
-- [ ] `champions_builds`: `id bigint generated always as identity primary key`.
+- [x] Troque o unique por primary key, com as mesmas colunas e na mesma transação, em `champions_roster`, `champions_teams`, `champions_usage_snapshots` e `champions_win_rates`.
+- [x] `champions_builds`: `id bigint generated always as identity primary key`.
 
 ### 4B. Fechar a fase B de smogon_stats
 
