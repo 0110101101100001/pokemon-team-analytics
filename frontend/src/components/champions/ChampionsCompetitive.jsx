@@ -8,10 +8,10 @@ import { CHAMPIONS_SOURCE } from '../../services/championsMeta';
 import { entriesBySmogonName } from '../../utils/champions';
 import { formatPoints, natureShares, spreadShares, topShares } from '../../utils/championsStats';
 import { MEGAS } from '../../utils/megas';
+import { toPokeApiSlug } from '../../utils/slug';
 
 const TOP = 6;
 const MEGA_BY_SLUG = new Map(MEGAS.map((mega) => [mega.name, mega]));
-const toSlug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 function Mates({ mates, entryOf, holder, onSelectPokemon }) {
   return (
@@ -104,8 +104,8 @@ export default function ChampionsCompetitive({
       <ChampionsSpeedTable
         formatId={formatId}
         formatLabel={formatLabel}
-        pokemonName={megaForm ? toSlug(form) : variety.name}
-        pokemonId={megaForm ? MEGA_BY_SLUG.get(toSlug(form))?.id ?? pokemonId : pokemonId}
+        pokemonName={megaForm ? toPokeApiSlug(form) : variety.name}
+        pokemonId={megaForm ? MEGA_BY_SLUG.get(toPokeApiSlug(form))?.id ?? pokemonId : pokemonId}
         base={speed}
         spreads={value?.spreads}
         entries={entries}

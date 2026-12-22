@@ -146,7 +146,7 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 6B. Nomes
 
-- [ ] `championsMeta.js` e `championsTeam.js` usam `toShowdownId` (`utils/showdownNames.js`). `ChampionsCompetitive`, `ChampionsSpeedTable` e `useChampionsPokemon` usam `toPokeApiSlug`.
+- [x] `championsMeta.js` e `championsTeam.js` usam `toShowdownId` (`utils/showdownNames.js`). `ChampionsCompetitive`, `ChampionsSpeedTable` e `useChampionsPokemon` usam `toPokeApiSlug`.
 
 ### 6C. Scripts
 

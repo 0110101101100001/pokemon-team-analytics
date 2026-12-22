@@ -1,13 +1,12 @@
 import { loadBattleData } from './battleData';
 import { fetchChampionsSet } from './defaultSpread';
 import { SAVED_TEAM_NAME_MAX } from './savedTeams';
+import { toShowdownId } from './showdownNames';
 import { setFromBuild } from './sketchSets';
 import { EMPTY_POINTS, toChampionsSet } from './teamRules';
 
 // Times de torneio do Limitless (champions_teams): cada membro já vem com o set da lista pública, no nome do
 // Showdown. `species` é o Pokémon antes de megaevoluir; a Mega Stone está no item e a forma Mega em `form`.
-
-const toId = (text) => (text ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /** "Jogador · Evento", no limite de nome dos times salvos. */
 export function tournamentTeamName(team) {
@@ -31,8 +30,8 @@ export function showdownPaste(team) {
  * Rillaboom e "Charizard" acha as Megas.
  */
 export function filterTeams(teams, { archetype = '', pokemon = '' } = {}) {
-  const wanted = toId(pokemon);
-  const matches = (member) => toId(member.species).includes(wanted) || toId(member.form).includes(wanted);
+  const wanted = toShowdownId(pokemon);
+  const matches = (member) => toShowdownId(member.species).includes(wanted) || toShowdownId(member.form).includes(wanted);
   return teams.filter((team) => (!archetype || team.archetypes.includes(archetype))
     && (!wanted || team.pokemon.some(matches)));
 }

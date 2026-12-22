@@ -5,10 +5,10 @@ import { baseStatsOf, loadBattleData } from '../../utils/battleData';
 import { entriesBySmogonName } from '../../utils/champions';
 import { metaSpeeds, speedTiers } from '../../utils/championsStats';
 import { MEGAS } from '../../utils/megas';
+import { toPokeApiSlug } from '../../utils/slug';
 import { SCARF_MIN_USAGE, SPEED_TIER_SIZE, boostedSpeed } from '../../utils/speedTiers';
 
 const MEGA_BY_SLUG = new Map(MEGAS.map((mega) => [mega.name, mega]));
-const toSlug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 const INVESTMENTS = [
   { value: 'common', label: 'Spread mais usado' },
@@ -37,7 +37,7 @@ async function loadMeta(formatId, entries) {
   for (const row of rows) {
     if (tiers.length === SPEED_TIER_SIZE) break;
     const entry = entryOf(row.name);
-    const mega = isMega(row.name) ? MEGA_BY_SLUG.get(toSlug(row.name)) : null;
+    const mega = isMega(row.name) ? MEGA_BY_SLUG.get(toPokeApiSlug(row.name)) : null;
     const base = mega ? mega.stats[5] : entry && baseStatsOf(battleData, entry.id)?.spe;
     if (!entry || base == null) continue;
     const speed = metaSpeeds(base, row.spreads)[0]?.speed ?? speedTiers(base).positive;

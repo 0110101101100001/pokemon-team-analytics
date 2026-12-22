@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import { readCached, writeCached } from './persistentCache';
 import { fetchSmogonStats } from './smogonMeta';
+import { toShowdownId } from '../utils/showdownNames';
 
 // Pokémon Champions: leituras públicas direto ao Supabase, como as da Smogon. Os números de uso vêm das partidas do
 // Showdown publicadas pelo Smogon (smogon_stats com game = 'champions'; o tier é o ID do formato), não do ranked do
@@ -207,7 +208,6 @@ export const fetchSpeciesBuilds = memoize(async (key) => {
 /** Estatísticas de um Pokémon (nome do Smogon) no formato, no mês mais recente. */
 export const fetchChampionsStats = (name, formatId, options) => fetchSmogonStats(name, formatId, options);
 
-const toId = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
 const MEGA = /^(.+?)-mega(?:-[a-z])?$/i;
 
 /** 'Charizard-Mega-Y' → 'Charizard'. Megas contam à parte no Smogon; o roster lista a espécie base. */
@@ -215,5 +215,5 @@ export const baseSpecies = (name) => name.match(MEGA)?.[1] ?? name;
 export const isMega = (name) => MEGA.test(name);
 
 /** Conjunto de IDs do roster, para testar nomes da PokéAPI ('ninetales-alola') e do Smogon ('Ninetales-Alola'). */
-export const rosterIds = (roster) => new Set(roster.map((row) => toId(row.pokemon)));
-export const inRoster = (ids, name) => ids.has(toId(name)) || ids.has(toId(baseSpecies(name)));
+export const rosterIds = (roster) => new Set(roster.map((row) => toShowdownId(row.pokemon)));
+export const inRoster = (ids, name) => ids.has(toShowdownId(name)) || ids.has(toShowdownId(baseSpecies(name)));

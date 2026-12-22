@@ -4,11 +4,11 @@ import {
 } from '../../services/championsMeta';
 import { MEGAS } from '../../utils/megas';
 import { megaByStone } from '../../utils/champions';
+import { toPokeApiSlug } from '../../utils/slug';
 import { resolveSmogonName } from '../../utils/smogon';
 
 export const STONE_BY_MEGA = new Map([...megaByStone(MEGAS)].map(([stone, mega]) => [mega, stone]));
 const SPEED_BY_MEGA = new Map(MEGAS.map((mega) => [mega.name, mega.stats[5]]));
-const toSlug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 /**
  * Espécie do roster de onde a forma sai: a própria ou a base da Mega. Quando a base não está no roster, a forma
@@ -87,6 +87,6 @@ export function useChampionsPokemon(variety, formatId, baseSpeed, { withStats = 
   return {
     data, form, setForm, stats, megaForm, formOptions,
     stone: megaForm ? STONE_BY_MEGA.get(form) : null,
-    speed: megaForm ? SPEED_BY_MEGA.get(toSlug(form)) : baseSpeed,
+    speed: megaForm ? SPEED_BY_MEGA.get(toPokeApiSlug(form)) : baseSpeed,
   };
 }
