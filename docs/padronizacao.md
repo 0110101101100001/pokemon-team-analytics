@@ -111,7 +111,7 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 5A. Node 24 em todo lugar
 
-- [ ] `.nvmrc` na raiz, `node-version-file: .nvmrc` nos 4 workflows que usam Node, `NODE_VERSION` no `netlify.toml`, `FROM` do `frontend/Dockerfile` e pré-requisitos do README.
+- [x] `.nvmrc` na raiz, `node-version-file: .nvmrc` nos 4 workflows que usam Node, `NODE_VERSION` no `netlify.toml`, `FROM` do `frontend/Dockerfile` e pré-requisitos do README.
 
 ### 5B. Cron fora do minuto 0
 

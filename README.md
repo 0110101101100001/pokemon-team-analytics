@@ -121,7 +121,7 @@ Aberta por clique, a ficha entra no histórico do navegador e o botão voltar a 
 
 ## Rodando localmente
 
-Pré-requisitos: Docker (ou Python 3.13, a versão de `backend/.python-version`), Node 22 e um projeto Supabase.
+Pré-requisitos: Docker (ou Python 3.13, a versão de `backend/.python-version`), Node 24 (a versão de `.nvmrc`) e um projeto Supabase.
 
 ```bash
 # Backend em http://localhost:8000 (documentação em /docs)
