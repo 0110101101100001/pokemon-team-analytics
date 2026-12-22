@@ -4,8 +4,8 @@ import { DAMAGE_CLASS_LABELS } from '../../i18n/labels';
 const ICONS = new Set(['physical', 'special', 'status']);
 
 /**
- * A categoria do golpe: o ícone dos jogos e o nome ao lado. `iconOnly` (tabela de golpes, onde a coluna já diz o que
- * é): só o ícone, com o nome no alt e no title.
+ * A categoria do golpe: o ícone dos jogos e o nome ao lado. `iconOnly` (tabela de golpes e ficha de batalha, com
+ * pouca largura): só o ícone, com o nome no alt e no title.
  */
 export default function CategoryLabel({ category, iconOnly = false, className = '' }) {
   if (!category) return null;

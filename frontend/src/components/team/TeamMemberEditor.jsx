@@ -45,12 +45,12 @@ function MoveField({ index, move, learnset, onPick }) {
         options={learnset}
         onPick={handlePick}
       />
-      <p className="mt-1 flex h-5 items-center gap-1.5 text-xs font-medium text-muted">
+      <p className="relative mt-1 flex h-5 items-center gap-1.5 text-xs font-medium text-muted">
         {move && (
           <>
             <PokemonTypeBadge type={move.type} className="!px-1.5 !text-xs" />
-            <CategoryLabel category={move.damageClass} />
-            {move.power ? ` · poder ${move.power}` : ''}
+            <CategoryLabel category={move.damageClass} iconOnly />
+            {move.power && <span title="Poder" className="tabular-nums"><span className="sr-only">Poder </span>{move.power}</span>}
           </>
         )}
       </p>
