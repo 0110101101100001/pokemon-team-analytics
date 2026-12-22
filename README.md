@@ -191,7 +191,7 @@ cd frontend
 SUPABASE_URL=... SUPABASE_ANON_KEY=... npx vitest run src/utils/trainers-data.test.js
 ```
 
-A `SUPABASE_KEY` é a service role, usada só pelo backup; nas tabelas do site ela só lê.
+A `SUPABASE_KEY` é a service role, usada pelo backup, que só lê, e pelas sincronizações do Champions, que gravam nas tabelas `champions_*`.
 
 Com tudo verde em um push na `main`, o job `deploy-backend` chama o deploy hook do Render. Para usar, desligue o auto-deploy do serviço no Render e salve a URL do hook no secret `RENDER_DEPLOY_HOOK_URL`; sem o secret, o job não faz nada.
 
@@ -211,8 +211,8 @@ ruff check . && pytest
 | `backup.yml` | segunda, 06:00 | cópia de `PokemonTrainers` e `smogon_stats` em `backups/` pela API REST, com commit só quando os dados mudam | `SUPABASE_URL`, `SUPABASE_KEY` |
 | `trainer-data-check.yml` | segunda, 12:00 | o mesmo teste de dados da `PokemonTrainers`, porque a tabela muda direto no Supabase, sem push | `SUPABASE_URL`, `SUPABASE_ANON_KEY` |
 | `keep-active.yml` | dia 1, 05:00 | commit vazio na `main`, para o GitHub não desativar os agendamentos | nenhum |
-| `champions-monthly.yml` | dia 2, 08:00 | uso do Champions no Smogon, roster legal pelo Showdown e win rate do Pikalytics do mês anterior | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` |
-| `champions-sync.yml` | terça, 09:00 | times de torneio do Limitless (com o top 200, os arquétipos e as builds) e o tier list semanal do Pikalytics, em dois jobs independentes | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `LIMITLESS_API_KEY` (opcional) |
+| `champions-monthly.yml` | dia 2, 08:00 | uso do Champions no Smogon, roster legal pelo Showdown e win rate do Pikalytics do mês anterior | `SUPABASE_URL`, `SUPABASE_KEY` |
+| `champions-sync.yml` | terça, 09:00 | times de torneio do Limitless (com o top 200, os arquétipos e as builds) e o tier list semanal do Pikalytics, em dois jobs independentes | `SUPABASE_URL`, `SUPABASE_KEY`, `LIMITLESS_API_KEY` (opcional) |
 
 Os secrets ficam em Settings > Secrets and variables > Actions, e todos os workflows também podem ser disparados na aba Actions.
 
