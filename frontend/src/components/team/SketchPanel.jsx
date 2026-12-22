@@ -43,7 +43,7 @@ const planInputOf = (plan, { pool, meta, battleData, allSets }) => ({
 });
 
 const Message = ({ children }) => (
-  <p className="py-6 text-center font-reading text-sm text-smeargle-textDim/80">{children}</p>
+  <p className="py-6 text-center font-reading text-sm text-muted/80">{children}</p>
 );
 
 /**
@@ -206,7 +206,7 @@ function SketchPanel({ team, pool, session, onLoadTeam }) {
 
   return (
     <div className="space-y-4">
-      <p className="font-reading text-xs text-smeargle-textDim/90">
+      <p className="font-reading text-xs text-muted/90">
         Monte times inteiros para um plano e melhore cada um: fixe quem fica, troque um membro vendo o efeito nas notas,
         corrija a pior ameaça ou regenere o resto. Cada esboço traz as funções cobertas, os sets completos e uma nota
         contra as 20 ameaças mais usadas do tier. Sem ninguém no time, o esboço começa do zero.
@@ -223,7 +223,7 @@ function SketchPanel({ team, pool, session, onLoadTeam }) {
       />
 
       {confirming && (
-        <div role="alertdialog" aria-label="Descartar edições" className="flex flex-wrap items-center gap-2 rounded-md border border-danger/35 bg-danger/5 p-3 font-reading text-sm text-smeargle-text">
+        <div role="alertdialog" aria-label="Descartar edições" className="flex flex-wrap items-center gap-2 rounded-md border border-danger/35 bg-danger/5 p-3 font-reading text-sm text-ink">
           <p className="flex-1">
             Você editou {editedCount === 1 ? '1 esboço' : `${editedCount} esboços`}. Gerar de novo descarta {editedCount === 1 ? 'essa edição' : 'essas edições'}.
           </p>
@@ -250,12 +250,12 @@ function SketchPanel({ team, pool, session, onLoadTeam }) {
           </Message>
         ) : (
           <div className="space-y-2">
-            <p className="flex flex-wrap justify-between gap-2 text-xs text-smeargle-textDim">
+            <p className="flex flex-wrap justify-between gap-2 text-xs text-muted">
               <span>{tierLabelOf(result.plan.tier)} · {resultArchetype.label}</span>
               <span>calculado em {result.ms} ms</span>
             </p>
             {stale && (
-              <div role="status" className="flex flex-wrap items-center gap-2 rounded-md border border-paint-magenta/35 bg-paint-magenta/5 p-3 font-reading text-sm text-smeargle-text">
+              <div role="status" className="flex flex-wrap items-center gap-2 rounded-md border border-paint-magenta/35 bg-paint-magenta/5 p-3 font-reading text-sm text-ink">
                 <p className="min-w-0 flex-1">
                   O time do builder mudou. Atualize os esboços para trocar o rascunho antigo pelo novo e manter o resto.
                 </p>
@@ -266,7 +266,7 @@ function SketchPanel({ team, pool, session, onLoadTeam }) {
               </div>
             )}
             {reseedNotice && (
-              <p role="status" className="rounded-md border border-danger/30 bg-danger/5 p-2.5 font-reading text-xs text-smeargle-text">{reseedNotice}</p>
+              <p role="status" className="rounded-md border border-danger/30 bg-danger/5 p-2.5 font-reading text-xs text-ink">{reseedNotice}</p>
             )}
             <ol className="grid gap-3">
               {cards.map((card, index) => (

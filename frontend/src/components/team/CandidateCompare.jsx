@@ -33,13 +33,13 @@ function ThreatSprites({ threats, statusOf = (threat) => threat.status }) {
     <ul className="flex flex-wrap items-center gap-1">
       {shown.map((threat) => (
         <li key={threat.name} title={`${threat.name}: ${STATUS[statusOf(threat)].label}`}>
-          <span className={`flex h-7 w-7 items-center justify-center rounded-full bg-paper ring-2 ${STATUS[statusOf(threat)].ring}`}>
+          <span className={`flex h-7 w-7 items-center justify-center rounded-full bg-surface ring-2 ${STATUS[statusOf(threat)].ring}`}>
             <img src={thumbnailSpriteUrl(threat.id)} alt={threat.name} width={24} height={24} loading="lazy" decoding="async" className="h-6 w-6 object-contain" />
           </span>
         </li>
       ))}
       {threats.length > SPRITES_SHOWN && (
-        <li className="font-mono text-xs text-smeargle-textDim">+{threats.length - SPRITES_SHOWN}</li>
+        <li className="font-mono text-xs text-muted">+{threats.length - SPRITES_SHOWN}</li>
       )}
     </ul>
   );
@@ -48,13 +48,13 @@ function ThreatSprites({ threats, statusOf = (threat) => threat.status }) {
 function Row({ label, children }) {
   return (
     <div className="space-y-1 border-t border-ink/10 pt-2">
-      <p className="text-xs font-semibold text-brown">{label}</p>
+      <p className="text-xs font-semibold text-muted">{label}</p>
       {children}
     </div>
   );
 }
 
-const Empty = ({ children }) => <p className="font-serif text-xs text-smeargle-textDim/80">{children}</p>;
+const Empty = ({ children }) => <p className="font-serif text-xs text-muted/80">{children}</p>;
 
 const roleList = (roles) => roles.map((role) => ROLE_LABELS[role] ?? formatSlug(role)).join(', ');
 
@@ -62,11 +62,11 @@ function CandidateColumn({ option, best, showBest, onRemove, onPlace }) {
   const { pokemon } = option;
   const name = formatSlug(pokemon.name);
   return (
-    <li className={`flex min-w-0 flex-col gap-2 rounded-sketch border bg-paper/70 p-3 shadow-card ${best && showBest ? 'border-olive-deep/60' : 'border-ink/20'}`}>
+    <li className={`flex min-w-0 flex-col gap-2 rounded-sketch border bg-surface/70 p-3 shadow-card ${best && showBest ? 'border-accent-fill/60' : 'border-ink/20'}`}>
       <div className="flex items-start gap-2">
         <img src={thumbnailSpriteUrl(pokemon.id)} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 shrink-0 object-contain" />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-serif text-base font-bold leading-tight text-smeargle-text">{name}</p>
+          <p className="truncate font-serif text-base font-bold leading-tight text-ink">{name}</p>
           <span className="mt-0.5 flex flex-wrap gap-1">
             {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-xs" />)}
           </span>
@@ -75,14 +75,14 @@ function CandidateColumn({ option, best, showBest, onRemove, onPlace }) {
           type="button"
           onClick={() => onRemove(pokemon.name)}
           aria-label={`Tirar ${name} da comparação`}
-          className="-m-1 cursor-pointer rounded-sm p-1.5 text-umber/70 transition-colors hover:bg-umber/10 hover:text-umber focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          className="-m-1 cursor-pointer rounded-sm p-1.5 text-muted/70 transition-colors hover:bg-muted/10 hover:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
       {option.error ? (
-        <p className="flex items-start gap-1.5 font-reading text-xs text-vermilion-deep">
+        <p className="flex items-start gap-1.5 font-reading text-xs text-danger">
           <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           {option.error === 'espécie repetida' ? 'Essa espécie já está no time.' : 'O time está cheio: escolha quem sai.'}
         </p>
@@ -90,12 +90,12 @@ function CandidateColumn({ option, best, showBest, onRemove, onPlace }) {
         <>
           <div className="flex items-end justify-between gap-2">
             <div>
-              <p className="font-mono text-3xl font-bold leading-none tabular-nums text-smeargle-text">{option.evaluation.gauntlet.score}</p>
-              <p className="mt-0.5 text-xs text-smeargle-textDim">teste do meta</p>
+              <p className="font-mono text-3xl font-bold leading-none tabular-nums text-ink">{option.evaluation.gauntlet.score}</p>
+              <p className="mt-0.5 text-xs text-muted">teste do meta</p>
             </div>
             <div className="flex flex-col items-end gap-1 text-xs">
               {best && showBest && (
-                <span className="inline-flex items-center gap-1 rounded-sm bg-olive-deep px-2 py-0.5 font-semibold text-paper">
+                <span className="inline-flex items-center gap-1 rounded-sm bg-accent-fill px-2 py-0.5 font-semibold text-surface">
                   <Crown className="h-3 w-3" aria-hidden="true" />
                   melhor nota
                 </span>
@@ -104,7 +104,7 @@ function CandidateColumn({ option, best, showBest, onRemove, onPlace }) {
             </div>
           </div>
           {option.outOfTier && (
-            <p className="font-reading text-xs text-vermilion-deep">Fora do tier: sem set nem dados de uso da Smogon.</p>
+            <p className="font-reading text-xs text-danger">Fora do tier: sem set nem dados de uso da Smogon.</p>
           )}
 
           <Row label={`Resolve (${option.fixed.length})`}>
@@ -127,15 +127,15 @@ function CandidateColumn({ option, best, showBest, onRemove, onPlace }) {
           </Row>
           <Row label="Funções">
             {option.rolesGained.length || option.rolesLost.length ? (
-              <p className="font-reading text-xs text-smeargle-text">
+              <p className="font-reading text-xs text-ink">
                 {option.rolesGained.length > 0 && <span>traz {roleList(option.rolesGained)}</span>}
                 {option.rolesGained.length > 0 && option.rolesLost.length > 0 && ' · '}
-                {option.rolesLost.length > 0 && <span className="text-vermilion-deep">perde {roleList(option.rolesLost)}</span>}
+                {option.rolesLost.length > 0 && <span className="text-danger">perde {roleList(option.rolesLost)}</span>}
               </p>
             ) : <Empty>Nenhuma função nova.</Empty>}
           </Row>
           <Row label="Set testado">
-            <p className="font-serif text-xs leading-snug text-smeargle-textDim">{setLine(option.set) || 'sem build no tier'}</p>
+            <p className="font-serif text-xs leading-snug text-muted">{setLine(option.set) || 'sem build no tier'}</p>
           </Row>
 
           <button type="button" onClick={() => onPlace(option)} className="btn-action mt-auto !h-9 w-full justify-center font-serif">
@@ -196,7 +196,7 @@ function CandidateCompare({ team, pool, onPlace }) {
 
   return (
     <div className="space-y-4">
-      <p className="font-reading text-xs text-smeargle-textDim/90">
+      <p className="font-reading text-xs text-muted/90">
         Na dúvida entre 2 ou 3 Pokémon para fechar o time? Escolha a vaga e os candidatos: cada um entra no time atual com o
         set mais usado do tier e passa pelo mesmo teste do meta do esboço, contra as 20 ameaças mais usadas.
       </p>
@@ -232,24 +232,24 @@ function CandidateCompare({ team, pool, onPlace }) {
       </div>
 
       {candidates.length === 0 ? (
-        <p className="py-6 text-center font-reading text-sm text-smeargle-textDim/80">
+        <p className="py-6 text-center font-reading text-sm text-muted/80">
           Adicione de 2 a 3 candidatos para ver qual fecha melhor o time.
         </p>
       ) : metaStatus === 'loading' || data.status === 'loading' ? (
         <BrushLoader label="Carregando os dados da Smogon..." className="py-8" />
       ) : metaStatus === 'unavailable' ? (
-        <p className="py-6 text-center font-reading text-sm text-smeargle-textDim/80">
+        <p className="py-6 text-center font-reading text-sm text-muted/80">
           O {tierLabel} não tem dados da Smogon agora. Escolha outro tier ou tente de novo em instantes.
         </p>
       ) : data.status === 'error' ? (
-        <p className="py-6 text-center font-reading text-sm text-smeargle-textDim/80">
+        <p className="py-6 text-center font-reading text-sm text-muted/80">
           Não foi possível carregar as builds e os atributos usados na comparação. Tente de novo em instantes.
         </p>
       ) : comparison && (
         <div className="space-y-2">
-          <p className="text-xs text-smeargle-textDim">
+          <p className="text-xs text-muted">
             {tierLabel} · sem o candidato{effectiveReplace != null && ` (e sem ${formatSlug(team[effectiveReplace].name)})`}, o time faz{' '}
-            <strong className="font-semibold text-smeargle-text">{comparison.baseline.gauntlet.score}</strong> no teste do meta.
+            <strong className="font-semibold text-ink">{comparison.baseline.gauntlet.score}</strong> no teste do meta.
             {candidates.length === 1 && ' Adicione mais um candidato para comparar.'}
           </p>
           <ol className="grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">

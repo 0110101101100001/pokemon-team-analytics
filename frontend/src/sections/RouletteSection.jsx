@@ -309,7 +309,7 @@ export default function RouletteSection({ pokemonList, onSelectPokemon, onShowPo
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-3">
             <label className="flex cursor-pointer items-center gap-2 font-reading text-sm text-ink">
-              <input type="checkbox" checked={noRepeat} disabled={spinning} onChange={(event) => setNoRepeat(event.target.checked)} className="h-4 w-4 cursor-pointer accent-olive disabled:cursor-not-allowed" />
+              <input type="checkbox" checked={noRepeat} disabled={spinning} onChange={(event) => setNoRepeat(event.target.checked)} className="h-4 w-4 cursor-pointer accent-accent disabled:cursor-not-allowed" />
               Sem repetir (o sorteado sai da roleta)
             </label>
             {removed.size > 0 && (
@@ -362,7 +362,7 @@ export default function RouletteSection({ pokemonList, onSelectPokemon, onShowPo
                       <button
                         type="button"
                         onClick={() => onSelectPokemon(item.entry.name)}
-                        className="flex cursor-pointer items-center gap-1 rounded-sm border border-line-strong bg-paper py-0.5 pl-1 pr-2 font-reading text-sm text-ink hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                        className="flex cursor-pointer items-center gap-1 rounded-sm border border-line-strong bg-surface py-0.5 pl-1 pr-2 font-reading text-sm text-ink hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
                       >
                         <img src={thumbnailSpriteUrl(item.entry.id)} alt="" width={28} height={28} loading="lazy" decoding="async" className="h-7 w-7 [image-rendering:pixelated]" />
                         {item.label}

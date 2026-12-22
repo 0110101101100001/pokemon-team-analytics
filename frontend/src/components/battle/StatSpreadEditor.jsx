@@ -7,8 +7,8 @@ import { formatSlug } from '../../utils/filters';
 import Hint from '../ui/Hint';
 
 const NUMBER_CLASS =
-  'h-8 w-full rounded-sm border-[1.5px] border-ink bg-paper px-1.5 text-center font-mono text-sm tabular-nums text-ink';
-const HEAD_CLASS = 'pb-1 text-xs font-bold text-umber';
+  'h-8 w-full rounded-sm border-[1.5px] border-ink bg-surface px-1.5 text-center font-mono text-sm tabular-nums text-ink';
+const HEAD_CLASS = 'pb-1 text-xs font-bold text-muted';
 
 const natureLabel = ({ name, plus, minus }) =>
   plus ? `${formatSlug(name)} (+${STAT_LABELS[plus]} −${STAT_LABELS[minus]})` : `${formatSlug(name)} (neutra)`;
@@ -39,7 +39,7 @@ function NatureMark({ nature, stat }) {
 const totalClass = (nature, key) => {
   if (nature.plus === key) return 'text-good';
   if (nature.minus === key) return 'text-danger';
-  return 'text-smeargle-text';
+  return 'text-ink';
 };
 
 /**
@@ -78,11 +78,11 @@ function StatSpreadEditor({ baseStats, set, onChange }) {
           // Cada atributo em dois níveis: os números e, embaixo, o slider de EVs (de 4 em 4) com os atalhos 0 e 252.
           <tbody key={key}>
             <tr>
-              <th scope="row" className="text-left font-reading text-sm font-semibold text-smeargle-text">
+              <th scope="row" className="text-left font-reading text-sm font-semibold text-ink">
                 {STAT_LABELS[key]}
                 <NatureMark nature={nature} stat={key} />
               </th>
-              <td className="text-center font-mono text-sm tabular-nums text-smeargle-textDim">{baseStats?.[key] ?? '—'}</td>
+              <td className="text-center font-mono text-sm tabular-nums text-muted">{baseStats?.[key] ?? '—'}</td>
               <td>
                 <input
                   type="number"
@@ -143,13 +143,13 @@ function StatSpreadEditor({ baseStats, set, onChange }) {
       </table>
 
       <div className="mt-1.5 flex items-center gap-2">
-        <div className="h-2 flex-1 overflow-hidden rounded-sm border border-umber/20 bg-page" aria-hidden="true">
+        <div className="h-2 flex-1 overflow-hidden rounded-sm border border-muted/20 bg-bg" aria-hidden="true">
           <div
-            className={`h-full rounded-sm transition-[width] duration-200 motion-reduce:transition-none ${remaining > 0 ? 'bg-smeargle-olive' : 'bg-sepia'}`}
+            className={`h-full rounded-sm transition-[width] duration-200 motion-reduce:transition-none ${remaining > 0 ? 'bg-accent' : 'bg-ink-soft'}`}
             style={{ width: `${(used / MAX_EV_TOTAL) * 100}%` }}
           />
         </div>
-        <p className="shrink-0 font-mono text-xs font-bold tabular-nums text-umber" aria-live="polite">
+        <p className="shrink-0 font-mono text-xs font-bold tabular-nums text-muted" aria-live="polite">
           {used}/{MAX_EV_TOTAL} EVs
           <span className="font-reading font-semibold">{remaining > 0 ? ` · faltam ${remaining}` : ' · completo'}</span>
         </p>

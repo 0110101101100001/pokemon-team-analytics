@@ -32,7 +32,7 @@ export function HpTrack({ current, max, preview, className = 'h-3' }) {
             className="absolute inset-y-0 bg-danger/25 [background-image:repeating-linear-gradient(135deg,transparent_0_4px,color-mix(in_srgb,var(--danger)_50%,transparent)_4px_7px)]"
             style={{ left: pct(current - maxHit, max), width: pct(maxHit, max) }}
           />
-          <span className="absolute inset-y-0 bg-vermilion-deep/80" style={{ left: pct(current - minHit, max), width: pct(minHit, max) }} />
+          <span className="absolute inset-y-0 bg-danger/80" style={{ left: pct(current - minHit, max), width: pct(minHit, max) }} />
         </>
       )}
     </div>
@@ -60,9 +60,9 @@ function Fighter({ fighter, align }) {
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-serif text-base font-bold leading-tight text-ink">{name}</p>
-          <p className="font-mono text-xs tabular-nums text-umber">
+          <p className="font-mono text-xs tabular-nums text-muted">
             {current}/{max} HP
-            {preview && !fainted && <span className="text-vermilion-deep"> · −{damageRange(preview, current)}</span>}
+            {preview && !fainted && <span className="text-danger"> · −{damageRange(preview, current)}</span>}
           </p>
         </div>
       </div>
@@ -81,7 +81,7 @@ function BattleScoreboard({ fighters, className = '' }) {
   return (
     <section className={`paper-card grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 px-3 py-3 sm:gap-4 sm:px-4 ${className}`} aria-label="Placar da batalha">
       <Fighter fighter={fighters[0]} align="left" />
-      <span aria-hidden="true" className="self-center font-hand text-xl leading-none text-umber">vs</span>
+      <span aria-hidden="true" className="self-center font-hand text-xl leading-none text-muted">vs</span>
       <Fighter fighter={fighters[1]} align="right" />
     </section>
   );

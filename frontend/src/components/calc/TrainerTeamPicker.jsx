@@ -33,9 +33,9 @@ function TrainerSearch({ trainers, onPick }) {
   return (
     <div>
       <label className="block">
-        <span className="mb-0.5 block font-hand text-base leading-none text-umber">Treinador</span>
+        <span className="mb-0.5 block font-hand text-base leading-none text-muted">Treinador</span>
         <span className="relative block">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-umber/70" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted/70" aria-hidden="true" />
           <input
             type="search"
             value={query}
@@ -60,15 +60,15 @@ function TrainerSearch({ trainers, onPick }) {
                 <button
                   type="button"
                   onClick={() => pick(trainer)}
-                  className="block w-full cursor-pointer truncate rounded-md border border-umber/15 bg-paper/70 px-2.5 py-1.5 text-left transition-colors hover:border-smeargle-olive hover:bg-smeargle-olive/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                  className="block w-full cursor-pointer truncate rounded-md border border-muted/15 bg-surface/70 px-2.5 py-1.5 text-left transition-colors hover:border-accent hover:bg-accent/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
                 >
-                  <span className="font-reading text-sm font-semibold text-smeargle-text">{trainer.name}</span>
+                  <span className="font-reading text-sm font-semibold text-ink">{trainer.name}</span>
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="py-2 text-center font-reading text-sm text-smeargle-textDim">Nenhum treinador encontrado.</p>
+          <p className="py-2 text-center font-reading text-sm text-muted">Nenhum treinador encontrado.</p>
         )
       )}
     </div>
@@ -161,7 +161,7 @@ function TrainerTeamPicker({ pool, activeMember, initialBattleId = null, onPick 
       )}
 
       {failed && (
-        <p role="alert" className="flex items-center gap-2 py-1 text-xs font-medium text-vermilion-deep">
+        <p role="alert" className="flex items-center gap-2 py-1 text-xs font-medium text-danger">
           <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           Não foi possível carregar os treinadores.
           <button type="button" onClick={retry} className="cursor-pointer underline underline-offset-2">Tentar de novo</button>

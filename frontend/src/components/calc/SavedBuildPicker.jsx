@@ -5,8 +5,8 @@ import { thumbnailSpriteUrl } from '../../services/api';
 import { useSavedBuilds } from '../../hooks/useSavedBuilds';
 import { entryForBuild, setFromBuild } from '../../utils/builds';
 
-const NOTE = 'font-reading text-sm text-umber';
-const LINK = 'cursor-pointer font-semibold text-sepia underline underline-offset-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
+const NOTE = 'font-reading text-sm text-muted';
+const LINK = 'cursor-pointer font-semibold text-ink-soft underline underline-offset-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
 
 /**
  * Puxa uma das suas builds salvas para este lado: o Pokémon entra com o set da build (item, habilidade, natureza, EVs,
@@ -51,14 +51,14 @@ function SavedBuildPicker({ pool, userId, onLoad, onLogin }) {
                 onClick={() => onLoad(row.build)}
                 disabled={!entry}
                 title={entry ? `Abrir a build "${row.name}" (${species})` : `${species} não está na Pokédex`}
-                className="flex w-full cursor-pointer items-center gap-2 rounded-sm border border-umber/25 bg-paper px-1.5 py-1 text-left transition-colors hover:border-umber/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full cursor-pointer items-center gap-2 rounded-sm border border-muted/25 bg-surface px-1.5 py-1 text-left transition-colors hover:border-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {entry
                   ? <img src={thumbnailSpriteUrl(entry.id)} alt="" width={32} height={32} loading="lazy" decoding="async" className="h-8 w-8 shrink-0 object-contain" />
                   : <span className="h-8 w-8 shrink-0" aria-hidden="true" />}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-reading text-sm font-semibold text-ink">{row.name}</span>
-                  <span className="block truncate font-reading text-xs text-umber">
+                  <span className="block truncate font-reading text-xs text-muted">
                     {species}{row.build?.item ? ` @ ${row.build.item}` : ''}
                   </span>
                 </span>

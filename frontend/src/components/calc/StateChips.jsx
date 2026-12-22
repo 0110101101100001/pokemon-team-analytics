@@ -75,12 +75,12 @@ function StateChips({ side, conditions, className = '' }) {
       ))}
       {active.map(([key, label]) => {
         const left = turnsLeft(conditions, key);
-        return <li key={key} className={`${OUTLINE} border-sepia/50 font-reading text-sepia`}>{label}{left ? ` ${left}t` : ''}</li>;
+        return <li key={key} className={`${OUTLINE} border-ink-soft/50 font-reading text-ink-soft`}>{label}{left ? ` ${left}t` : ''}</li>;
       })}
-      {spikes > 0 && <li className={`${OUTLINE} border-sepia/50 font-reading text-sepia`}>{spikes}× Spikes</li>}
-      {side.dynamax > 0 && <li className={`${OUTLINE} border-vermilion text-vermilion-deep`}>Dynamax {side.dynamax}t</li>}
-      {lingering.map((label) => <li key={label} className={`${OUTLINE} border-ochre text-ochre-deep`}>{label}</li>)}
-      {side.bide && <li className={`${OUTLINE} border-ochre text-ochre-deep`}>Bide {side.bide.turns}/2</li>}
+      {spikes > 0 && <li className={`${OUTLINE} border-ink-soft/50 font-reading text-ink-soft`}>{spikes}× Spikes</li>}
+      {side.dynamax > 0 && <li className={`${OUTLINE} border-accent-text text-danger`}>Dynamax {side.dynamax}t</li>}
+      {lingering.map((label) => <li key={label} className={`${OUTLINE} border-secondary-icon text-secondary-text`}>{label}</li>)}
+      {side.bide && <li className={`${OUTLINE} border-secondary-icon text-secondary-text`}>Bide {side.bide.turns}/2</li>}
     </ul>
   );
 }

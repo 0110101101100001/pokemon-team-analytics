@@ -6,10 +6,10 @@ const SELECT = 'paper-field h-9 w-full min-w-0 cursor-pointer appearance-none pl
 export function SelectField({ label, value, onChange, children }) {
   return (
     <label className="block min-w-0">
-      <span className="mb-0.5 block font-hand text-base leading-none text-umber">{label}</span>
+      <span className="mb-0.5 block font-hand text-base leading-none text-muted">{label}</span>
       <span className="relative block">
         <select value={value} onChange={(e) => onChange(e.target.value)} className={SELECT}>{children}</select>
-        <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-umber" aria-hidden="true" />
+        <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" aria-hidden="true" />
       </span>
     </label>
   );
@@ -28,9 +28,9 @@ export function SourcePanel({ title, selected, defaultOpen = false, onOpen, chil
       onToggle={(e) => e.currentTarget.open && onOpen?.()}
     >
       <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
-        <span className="shrink-0 font-hand text-lg leading-none text-sepia">{title}</span>
-        {selected && <span className="ml-auto min-w-0 truncate font-reading text-xs font-semibold text-sepia">{selected}</span>}
-        <ChevronDown className={`h-4 w-4 shrink-0 text-umber transition-transform group-open:rotate-180 motion-reduce:transition-none ${selected ? '' : 'ml-auto'}`} aria-hidden="true" />
+        <span className="shrink-0 font-hand text-lg leading-none text-ink-soft">{title}</span>
+        {selected && <span className="ml-auto min-w-0 truncate font-reading text-xs font-semibold text-ink-soft">{selected}</span>}
+        <ChevronDown className={`h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none ${selected ? '' : 'ml-auto'}`} aria-hidden="true" />
       </summary>
       <div className="space-y-2.5 pb-3 pt-1">{children}</div>
     </details>
@@ -45,12 +45,12 @@ export function MemberShortcut({ spriteId, label, caption, active, onClick }) {
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={`flex cursor-pointer flex-col items-center rounded-sm border bg-paper px-1 pb-0.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
-        active ? 'border-vermilion ring-1 ring-vermilion' : 'border-umber/25 hover:border-umber/60'
+      className={`flex cursor-pointer flex-col items-center rounded-sm border bg-surface px-1 pb-0.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+        active ? 'border-accent-text ring-1 ring-accent-text' : 'border-muted/25 hover:border-muted/60'
       }`}
     >
       <img src={thumbnailSpriteUrl(spriteId)} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 object-contain" />
-      {caption && <span className="font-mono text-xs font-bold tabular-nums text-umber">{caption}</span>}
+      {caption && <span className="font-mono text-xs font-bold tabular-nums text-muted">{caption}</span>}
     </button>
   );
 }

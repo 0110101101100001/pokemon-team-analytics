@@ -539,7 +539,7 @@ function AdvancedFiltersComponent({ eggGroups, onAddFilter, activeFilters = [], 
 }
 
 const FILTER_STATUS_ICON = {
-  loading: <Loader2 className="w-3 h-3 animate-spin text-umber" aria-label="carregando" />,
+  loading: <Loader2 className="w-3 h-3 animate-spin text-muted" aria-label="carregando" />,
   error: <TriangleAlert className="w-3 h-3 text-danger" aria-label="falha ao carregar; filtro ignorado" />,
 };
 
@@ -577,7 +577,7 @@ function ActiveFiltersComponent({ activeFilters, filterStatus, onRemoveFilter, o
               type="button"
               onClick={() => onRemoveFilter(key)}
               aria-label={`Remover ${label}`}
-              className="inline-flex h-5 w-5 items-center justify-center rounded-sm text-umber max-sm:h-11 max-sm:w-9 transition-colors cursor-pointer hover:bg-ink-soft/15 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+              className="inline-flex h-5 w-5 items-center justify-center rounded-sm text-muted max-sm:h-11 max-sm:w-9 transition-colors cursor-pointer hover:bg-ink-soft/15 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
             >
               <X className="w-3 h-3" strokeWidth={2.5} aria-hidden="true" />
             </button>
@@ -588,7 +588,7 @@ function ActiveFiltersComponent({ activeFilters, filterStatus, onRemoveFilter, o
         <button
           type="button"
           onClick={onClear}
-          className={`ml-1 shrink-0 cursor-pointer whitespace-nowrap font-reading text-sm text-ink-soft underline decoration-ink-soft/40 underline-offset-2 hover:text-ink hover:decoration-vermilion focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${clearOnPhone ? 'max-sm:min-h-11' : 'max-sm:hidden'}`}
+          className={`ml-1 shrink-0 cursor-pointer whitespace-nowrap font-reading text-sm text-ink-soft underline decoration-ink-soft/40 underline-offset-2 hover:text-ink hover:decoration-accent-text focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${clearOnPhone ? 'max-sm:min-h-11' : 'max-sm:hidden'}`}
         >
           Limpar tudo
         </button>

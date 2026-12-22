@@ -35,7 +35,7 @@ function IconStylePicker({ value, onChange }) {
             aria-pressed={selected}
             onClick={() => onChange?.(option.value)}
             className={`h-11 cursor-pointer px-3 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt ${
-              selected ? 'bg-accent-fill font-semibold text-accent-on' : 'bg-paper text-ink hover:bg-ink/[0.06]'
+              selected ? 'bg-accent-fill font-semibold text-accent-on' : 'bg-surface text-ink hover:bg-ink/[0.06]'
             }`}
           >
             {option.label}
@@ -56,7 +56,7 @@ function useProfileDetail(id, entry) {
 
 // Rótulo e controle únicos da coluna da conta: mesmo rótulo em todos os campos e controles de 44px (a altura mínima
 // de toque do site), com a mesma borda.
-const FIELD_LABEL = 'mb-1.5 block font-reading text-[13px] leading-tight text-umber';
+const FIELD_LABEL = 'mb-1.5 block font-reading text-[13px] leading-tight text-muted';
 const FIELD_CONTROL = 'h-11 w-full rounded-sm border-[1.5px] px-3 font-reading text-[15px]';
 
 /** Campo de texto que salva ao sair dele ou com Enter (`commit` recebe o rascunho). */
@@ -129,7 +129,7 @@ function GenderField() {
           <RadioGroup.Item
             key={option.value}
             value={option.value}
-            className={`h-11 cursor-pointer bg-paper font-reading text-[15px] text-ink transition-colors hover:bg-ink/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt data-[state=checked]:bg-accent-fill data-[state=checked]:font-semibold data-[state=checked]:text-accent-on ${
+            className={`h-11 cursor-pointer bg-surface font-reading text-[15px] text-ink transition-colors hover:bg-ink/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt data-[state=checked]:bg-accent-fill data-[state=checked]:font-semibold data-[state=checked]:text-accent-on ${
               index ? 'border-l-[1.5px] border-ink' : ''
             }`}
           >
@@ -248,14 +248,14 @@ function ProfilePanel({
               <ProfilePhoto id={selectedId} initial={account.initial} iconStyle={iconStyle} />
               <span
                 aria-hidden="true"
-                className="absolute inset-0 flex items-center justify-center bg-ink/60 font-reading text-sm font-semibold text-paper opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+                className="absolute inset-0 flex items-center justify-center bg-ink/60 font-reading text-sm font-semibold text-surface opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
               >
                 Trocar
               </span>
             </span>
             <span
               aria-hidden="true"
-              className="absolute bottom-1 right-1 flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-ink bg-paper text-ink transition-colors group-hover:bg-accent-fill group-hover:text-accent-on"
+              className="absolute bottom-1 right-1 flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-ink bg-surface text-ink transition-colors group-hover:bg-accent-fill group-hover:text-accent-on"
             >
               <Pencil className="h-4 w-4" />
             </span>

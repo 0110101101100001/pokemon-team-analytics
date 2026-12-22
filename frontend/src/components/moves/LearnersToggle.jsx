@@ -15,7 +15,7 @@ export function LearnersToggle({ move, open, panelId, onToggle, count, label = `
       aria-controls={open ? panelId : undefined}
       aria-label={label}
       className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] px-2 font-reading text-[13px] font-semibold leading-none text-ink-soft transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt sm:px-2.5 ${
-        open ? 'border-ink bg-paper-2 text-ink' : 'border-transparent hover:border-ink/40 hover:text-ink'
+        open ? 'border-ink bg-surface-2 text-ink' : 'border-transparent hover:border-ink/40 hover:text-ink'
       }`}
     >
       <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -28,7 +28,7 @@ export function LearnersToggle({ move, open, panelId, onToggle, count, label = `
 /** A linha que abre sob o golpe, ocupando a largura da tabela, com a lista de quem aprende. */
 export function LearnersRow({ columns, ...learnersProps }) {
   return (
-    <tr className="border-b border-sepia/10 bg-paper-2/35">
+    <tr className="border-b border-ink-soft/10 bg-surface-2/35">
       <td colSpan={columns} className="px-3">
         <MoveLearners {...learnersProps} />
       </td>

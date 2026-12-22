@@ -20,22 +20,6 @@
   */
   :where(:root, [data-theme]) {
     /*
-      Os nomes antigos das tintas, agora apelidos dos tokens de tema (src/theme/themes.css). O tailwind.config.js
-      faz o mesmo mapeamento para as classes utilitárias.
-    */
-    --page: var(--bg);
-    --paper: var(--surface);
-    --paper-2: var(--surface-2);
-    --vermilion: var(--accent);
-    --vermilion-deep: var(--danger);
-    --umber: var(--muted);
-    --ink-sepia: var(--ink-soft);
-    --ink-brown: var(--muted);
-    --ink-olive: var(--accent);
-    --olive-deep: var(--accent-fill);
-    --olive-ink: var(--accent-text);
-    --ochre-deep: var(--secondary-text);
-    /*
       Cores de tipo: o fundo do chip e a cor do texto (tinta ou papel), escolhida para contraste WCAG AA de 4,5:1.
       Ground, Flying, Psychic, Rock e Steel foram ajustados alguns pontos a partir da paleta proposta para passar.
     */
@@ -83,7 +67,6 @@
     --paint-pistachio: var(--header-underline);
     --paint-cobalt: var(--focus);
     --paint-magenta: var(--magenta);
-    --paint-ochre: var(--secondary-icon);
     /* Duas elevações de sombra dura e dois raios para o site inteiro (tailwind: shadow-hard-sm/md, rounded-sm/md). */
     --shadow-hard-sm: 2px 2px 0 var(--shadow-hard);
     --shadow-hard-md: 4px 4px 0 var(--shadow-hard);
@@ -132,7 +115,7 @@
     font-family: 'Newsreader', Georgia, serif;
     min-height: 100vh;
     overflow-x: hidden;
-    background-color: var(--page);
+    background-color: var(--bg);
     /*
       Retícula suave de pontos sépia, a fibra do papel e as aguadas largas de tinta, rolando com a página
       (nada fixo para repintar). A retícula alterna duas grades deslocadas, como a trama de uma impressão.
@@ -166,7 +149,7 @@
 
   /* Opções de select fora do header (o header usa as suas, escuras, via OPTION_CLASS). */
   option {
-    background-color: var(--paper);
+    background-color: var(--surface);
     color: var(--ink);
   }
 
@@ -203,15 +186,15 @@
     height: 1rem;
     border: 1.5px solid var(--ink);
     border-radius: var(--radius-sm);
-    background-color: var(--paper);
+    background-color: var(--surface);
   }
 
   input[type='checkbox']::before {
     content: '';
     width: 0.5rem;
     height: 0.28rem;
-    border-bottom: 2px solid var(--paper);
-    border-left: 2px solid var(--paper);
+    border-bottom: 2px solid var(--surface);
+    border-left: 2px solid var(--surface);
     transform: translateY(-1px) rotate(-45deg) scale(0);
   }
 
@@ -250,7 +233,7 @@
   }
 
   html {
-    scrollbar-color: var(--ink-soft) var(--paper-2);
+    scrollbar-color: var(--ink-soft) var(--surface-2);
   }
 
   :focus-visible {
@@ -282,7 +265,7 @@
     No hover sobem para cima e para a esquerda e a sombra cresce; ao apertar, assentam no papel.
   */
   .btn-action {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded-sm border-[1.5px] border-ink bg-accent-fill px-5 font-reading text-[15px] font-semibold leading-none text-accent-on shadow-hard-sm transition-[transform,box-shadow,background-color] duration-150 ease-out hover:-translate-x-px hover:-translate-y-px hover:bg-[var(--accent-fill-hover)] hover:shadow-hard-md active:translate-x-px active:translate-y-px active:shadow-hard-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-ink/30 disabled:bg-paper-2 disabled:text-ink-soft disabled:shadow-none disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:bg-paper-2 disabled:hover:shadow-none motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0;
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-sm border-[1.5px] border-ink bg-accent-fill px-5 font-reading text-[15px] font-semibold leading-none text-accent-on shadow-hard-sm transition-[transform,box-shadow,background-color] duration-150 ease-out hover:-translate-x-px hover:-translate-y-px hover:bg-[var(--accent-fill-hover)] hover:shadow-hard-md active:translate-x-px active:translate-y-px active:shadow-hard-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-ink/30 disabled:bg-surface-2 disabled:text-ink-soft disabled:shadow-none disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:bg-surface-2 disabled:hover:shadow-none motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0;
   }
 
   .btn-action > svg {
@@ -290,7 +273,7 @@
   }
 
   .btn-outline {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border-[1.5px] border-ink bg-paper px-4 py-2 font-reading text-[15px] font-medium text-ink shadow-hard-sm transition-[transform,box-shadow,background-color] duration-150 ease-out hover:-translate-x-px hover:-translate-y-px hover:bg-paper-2 hover:shadow-hard-md active:translate-x-px active:translate-y-px active:shadow-hard-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border-[1.5px] border-ink bg-surface px-4 py-2 font-reading text-[15px] font-medium text-ink shadow-hard-sm transition-[transform,box-shadow,background-color] duration-150 ease-out hover:-translate-x-px hover:-translate-y-px hover:bg-surface-2 hover:shadow-hard-md active:translate-x-px active:translate-y-px active:shadow-hard-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0;
   }
 
   /* Título de bloco. */
@@ -334,7 +317,7 @@
   }
 
   .paper-field {
-    @apply h-10 w-full rounded-sm border-[1.5px] border-ink bg-paper px-3 font-reading text-[15px] text-ink transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply h-10 w-full rounded-sm border-[1.5px] border-ink bg-surface px-3 font-reading text-[15px] text-ink transition-colors disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .paper-label {
@@ -343,7 +326,7 @@
 
   /* Abas de seção: o nome na serifa de leitura e uma pincelada vermelhão sublinhando a ativa, sem fundo. */
   .ink-tab {
-    @apply relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 px-2.5 pb-2 font-reading text-base font-medium leading-none text-ink-soft transition-colors hover:text-sepia focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:text-ink-soft;
+    @apply relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 px-2.5 pb-2 font-reading text-base font-medium leading-none text-ink-soft transition-colors hover:text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:text-ink-soft;
   }
 
   .ink-tab[aria-selected='true'] {
@@ -361,7 +344,7 @@
 
   /* Selo de tinta: anel com contorno a tinta e sombra de impressão, para ícones e números de destaque. */
   .ink-stamp {
-    @apply inline-flex items-center justify-center rounded-full border-[1.5px] border-ink bg-paper text-ink shadow-hard-sm;
+    @apply inline-flex items-center justify-center rounded-full border-[1.5px] border-ink bg-surface text-ink shadow-hard-sm;
   }
 }
 

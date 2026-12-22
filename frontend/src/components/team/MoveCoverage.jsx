@@ -8,10 +8,10 @@ import { useTypeNames } from '../../i18n/typeLanguage';
 
 // Super efetivo em verde (--good) e resistido em vermelho (--danger), iguais em todos os temas.
 const TIERS = {
-  super: { label: '2×', className: 'border-good/50 bg-good/15', badge: 'bg-good text-paper' },
-  neutral: { label: '1×', className: 'border-umber/15 bg-paper/70', badge: 'bg-umber/15 text-umber' },
-  resisted: { label: '½', className: 'border-danger/35 bg-danger/10', badge: 'bg-danger text-paper' },
-  immune: { label: '0', className: 'border-ink/35 bg-ink/10', badge: 'bg-ink/80 text-paper' },
+  super: { label: '2×', className: 'border-good/50 bg-good/15', badge: 'bg-good text-surface' },
+  neutral: { label: '1×', className: 'border-muted/15 bg-surface/70', badge: 'bg-muted/15 text-muted' },
+  resisted: { label: '½', className: 'border-danger/35 bg-danger/10', badge: 'bg-danger text-surface' },
+  immune: { label: '0', className: 'border-ink/35 bg-ink/10', badge: 'bg-ink/80 text-surface' },
 };
 
 const tierOf = (best) => {
@@ -45,7 +45,7 @@ function MoveCoverage({ team }) {
 
   if (attackCount === 0) {
     return (
-      <p className="py-8 text-center font-reading text-sm text-smeargle-textDim/70">
+      <p className="py-8 text-center font-reading text-sm text-muted/70">
         Escolha golpes de ataque nos Pokémon do time para ver quais tipos eles acertam com dano super efetivo.
       </p>
     );
@@ -56,7 +56,7 @@ function MoveCoverage({ team }) {
 
   return (
     <div>
-      <p className="mb-3 font-reading text-sm text-smeargle-text">
+      <p className="mb-3 font-reading text-sm text-ink">
         <span className="font-black tabular-nums">{covered.length}</span>
         <span className="ml-2">de {TYPE_NAMES.length} tipos levam dano super efetivo de {attackCount} golpe{attackCount !== 1 ? 's' : ''}.</span>
       </p>
@@ -93,11 +93,11 @@ function MoveCoverage({ team }) {
       </ul>
 
       {walls.length > 0 && (
-        <p className="mt-3 font-hand text-lg leading-tight text-vermilion-deep">
+        <p className="mt-3 font-hand text-lg leading-tight text-danger">
           nenhum golpe passa de resistido contra: {walls.map((row) => typeLabel(row.type)).join(', ')}
         </p>
       )}
-      <p className="mt-2 font-serif text-xs text-smeargle-textDim/70">
+      <p className="mt-2 font-serif text-xs text-muted/70">
         Cada célula mostra o melhor resultado dos golpes do time contra um Pokémon só daquele tipo, e quem o alcança com dano super efetivo.
       </p>
     </div>

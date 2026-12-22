@@ -17,7 +17,7 @@ import Hint from './ui/Hint';
 const LABEL = 'font-reading text-xs font-semibold text-ink-soft';
 const FIELD = 'paper-field h-9 cursor-pointer pl-2.5 pr-7 font-reading text-sm';
 const TOGGLE = 'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-sm border-[1.5px] px-3 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
-const TOGGLE_ON = 'border-vermilion font-semibold text-vermilion';
+const TOGGLE_ON = 'border-accent-text font-semibold text-accent-text';
 const TOGGLE_OFF = 'border-ink/40 font-medium text-ink hover:border-ink';
 
 const NO_TIERS = [];
@@ -79,7 +79,7 @@ function MetaRow({ tier, position, onSelect }) {
       <button
         type="button"
         onClick={() => onSelect(tier.entryName)}
-        className="flex min-w-0 cursor-pointer items-center gap-1.5 rounded-sm text-left transition-colors hover:bg-olive/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+        className="flex min-w-0 cursor-pointer items-center gap-1.5 rounded-sm text-left transition-colors hover:bg-accent/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
       >
         <img src={thumbnailSpriteUrl(tier.id)} alt="" width={32} height={32} loading="lazy" decoding="async" className="h-8 w-8 shrink-0 object-contain [image-rendering:pixelated]" />
         <span className="truncate font-reading text-sm text-ink" title={name}>{name}</span>
@@ -100,14 +100,14 @@ function MetaRow({ tier, position, onSelect }) {
 
 // Sem posição nem uso próprios: "—" nas duas colunas, para a velocidade ficar alinhada com as outras linhas.
 const OwnRow = ({ name, id, speed }) => (
-  <li className={`${ROW_COLUMNS} rounded-sm border-[1.5px] border-vermilion bg-vermilion/10 py-1`}>
-    <span className="font-mono text-xs tabular-nums text-vermilion" aria-label="Sem posição">—</span>
+  <li className={`${ROW_COLUMNS} rounded-sm border-[1.5px] border-accent-text bg-accent-text/10 py-1`}>
+    <span className="font-mono text-xs tabular-nums text-accent-text" aria-label="Sem posição">—</span>
     <span className="flex min-w-0 items-center gap-1.5">
       <img src={thumbnailSpriteUrl(id)} alt="" width={32} height={32} className="h-8 w-8 shrink-0 object-contain [image-rendering:pixelated]" />
       <span className="truncate font-reading text-sm font-semibold text-ink">{name}</span>
     </span>
     <span className="hidden text-right font-mono text-xs tabular-nums text-ink-soft sm:block">—</span>
-    <span className="text-right font-mono text-sm font-black tabular-nums text-vermilion">{speed}</span>
+    <span className="text-right font-mono text-sm font-black tabular-nums text-accent-text">{speed}</span>
     <span className="text-right font-mono text-xs tabular-nums text-ink-soft">—</span>
   </li>
 );
@@ -138,7 +138,7 @@ export function SpeedTierView({
   const ownRow = <OwnRow key="own" name={ownName} id={pokemonId} speed={speed} />;
 
   return (
-    <section className="space-y-3 rounded-md border border-ink/12 bg-paper p-4">
+    <section className="space-y-3 rounded-md border border-ink/12 bg-surface p-4">
       <header className="space-y-1">
         <h4 className="font-reading text-sm font-bold text-ink">Velocidade no meta</h4>
         <p className="font-reading text-[13px] text-ink-soft">{description}</p>
@@ -158,13 +158,13 @@ export function SpeedTierView({
       </div>
 
       {status === 'loading' && <BrushLoader label="Carregando a tabela de velocidade..." className="py-6" />}
-      {status === 'error' && <p className="text-center font-reading text-sm text-vermilion-deep">{errorText}</p>}
+      {status === 'error' && <p className="text-center font-reading text-sm text-danger">{errorText}</p>}
       {status === 'ready' && others.length === 0 && <p className="text-center font-reading text-sm text-ink-soft">{emptyText}</p>}
       {status === 'ready' && others.length > 0 && (
         <>
           <Summary speed={speed} place={place} total={others.length} />
           {/* O cabeçalho gruda sob o topo da ficha; a lista rola com a própria ficha, sem rolagem aninhada. */}
-          <div className={`${ROW_COLUMNS} sticky top-[var(--sheet-sticky-h,0px)] z-10 border-b border-ink/25 bg-paper pb-1 pt-2`}>
+          <div className={`${ROW_COLUMNS} sticky top-[var(--sheet-sticky-h,0px)] z-10 border-b border-ink/25 bg-surface pb-1 pt-2`}>
             <span className={LABEL}>#</span>
             <span className={LABEL}>Pokémon</span>
             <span className={`hidden text-right sm:block ${LABEL}`}>Uso</span>

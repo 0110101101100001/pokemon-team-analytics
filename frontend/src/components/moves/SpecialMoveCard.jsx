@@ -3,7 +3,7 @@ import PokemonTypeBadge from '../PokemonTypeBadge';
 import { thumbnailSpriteUrl } from '../../services/api';
 import { formatSlug } from '../../utils/filters';
 
-const LABEL = 'block text-xs font-semibold text-umber';
+const LABEL = 'block text-xs font-semibold text-muted';
 
 /**
  * Card de um golpe especial (Z, Max ou G-Max): nome, tipo, os dados em `facts` ([rótulo, valor]), efeito e,
@@ -12,11 +12,11 @@ const LABEL = 'block text-xs font-semibold text-umber';
 function SpecialMoveCard({ name, type, badge, facts = [], effect, users = [], onSelectPokemon }) {
   const shownFacts = facts.filter(([, value]) => value != null && value !== '');
   return (
-    <article className="flex flex-col gap-2.5 rounded-md border border-ink/12 bg-paper p-3.5">
+    <article className="flex flex-col gap-2.5 rounded-md border border-ink/12 bg-surface p-3.5">
       <header className="flex flex-wrap items-center gap-2">
         <h4 className="font-serif text-base font-black tracking-tight text-ink">{name}</h4>
         <PokemonTypeBadge type={type} />
-        {badge && <span className="type-stamp font-bold text-vermilion">{badge}</span>}
+        {badge && <span className="type-stamp font-bold text-accent-text">{badge}</span>}
       </header>
 
       {effect && <p className="font-reading text-sm text-ink">{effect}</p>}
@@ -41,7 +41,7 @@ function SpecialMoveCard({ name, type, badge, facts = [], effect, users = [], on
                 onClick={() => onSelectPokemon(entry.name)}
                 title={formatSlug(entry.name)}
                 aria-label={`Abrir a ficha de ${formatSlug(entry.name)}`}
-                className="cursor-pointer rounded-sm border border-umber/25 bg-paper transition-colors hover:border-umber/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                className="cursor-pointer rounded-sm border border-muted/25 bg-surface transition-colors hover:border-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
               >
                 <img src={thumbnailSpriteUrl(entry.id)} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 object-contain [image-rendering:pixelated]" />
               </button>

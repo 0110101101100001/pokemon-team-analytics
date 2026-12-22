@@ -120,7 +120,7 @@ function LocationFilter({ game, activeFilters, onAddFilter, onRemoveFilter }) {
         title={empty ? `A PokéAPI não tem os locais de encontro de ${game.label}.` : undefined}
         autoComplete="off"
         maxLength={40}
-        className="h-9 w-full rounded-sm border-[1.5px] border-ink/60 bg-paper pl-8 pr-8 font-reading text-sm font-medium text-ink transition-colors placeholder:text-ink-soft hover:border-ink focus:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-60"
+        className="h-9 w-full rounded-sm border-[1.5px] border-ink/60 bg-surface pl-8 pr-8 font-reading text-sm font-medium text-ink transition-colors placeholder:text-ink-soft hover:border-ink focus:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-60"
       />
       {(text || current) && !empty && (
         <button
@@ -149,7 +149,7 @@ function LocationFilter({ game, activeFilters, onAddFilter, onRemoveFilter }) {
           id={listId}
           role="listbox"
           aria-label="Locais do jogo"
-          className="max-h-[min(18rem,var(--radix-popper-available-height))] overflow-y-auto overscroll-contain rounded-sm border-[1.5px] border-ink/60 bg-paper p-1 shadow-panel"
+          className="max-h-[min(18rem,var(--radix-popper-available-height))] overflow-y-auto overscroll-contain rounded-sm border-[1.5px] border-ink/60 bg-surface p-1 shadow-panel"
         >
           {suggestions.length === 0 ? (
             <li className="px-2 py-2 font-reading text-sm text-ink-soft">Nenhum local com esse nome.</li>

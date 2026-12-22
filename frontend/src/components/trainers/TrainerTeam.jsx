@@ -35,7 +35,7 @@ function MoveChip({ name, onSelect }) {
 /** Um Pokémon do time: sprite e nome (abrem a ficha), nível (com "Ás" no ás do time) e os golpes em duas colunas. */
 function TeamMemberCard({ member, entry, onSelectPokemon, onSelectMove }) {
   return (
-    <li className="relative flex min-h-[10.5rem] flex-col rounded-sm border-[1.5px] border-ink/70 bg-paper-2 p-2.5">
+    <li className="relative flex min-h-[10.5rem] flex-col rounded-sm border-[1.5px] border-ink/70 bg-surface-2 p-2.5">
       <button
         type="button"
         onClick={() => entry && onSelectPokemon(entry.name)}

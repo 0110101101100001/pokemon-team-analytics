@@ -11,7 +11,7 @@ const GROUPS = [
   { key: 'x1', label: '1×', caption: 'normal', tone: 'border border-line-strong text-ink' },
   { key: 'x05', label: '½×', caption: 'resiste', tone: 'bg-eff-resist2 text-fixed-light' },
   { key: 'x025', label: '¼×', caption: 'resiste muito', tone: 'bg-eff-resist4 text-fixed-light' },
-  { key: 'x0', label: '0×', caption: 'imune', tone: 'bg-ink text-paper' },
+  { key: 'x0', label: '0×', caption: 'imune', tone: 'bg-ink text-surface' },
 ];
 
 /**

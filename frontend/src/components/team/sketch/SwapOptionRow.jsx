@@ -8,7 +8,7 @@ const MAX_NAMES = 3;
 
 /** "+9" / "−3" / "0", com a cor do sinal: verde-oliva para ganho, terracota para perda. */
 export function Delta({ label, value, suffix = '' }) {
-  const tone = value > 0 ? 'text-good' : value < 0 ? 'text-danger' : 'text-smeargle-textDim';
+  const tone = value > 0 ? 'text-good' : value < 0 ? 'text-danger' : 'text-muted';
   const sign = value > 0 ? '+' : value < 0 ? '−' : '±';
   return (
     <span className={`whitespace-nowrap font-semibold tabular-nums ${tone}`}>
@@ -26,11 +26,11 @@ const names = (threats) => {
 function SwapOptionRow({ option, onSwap, actionLabel = 'Trocar' }) {
   const { pokemon, delta, fixed, worsened, rolesGained, rolesLost } = option;
   return (
-    <li className="flex items-start gap-2.5 rounded-md border border-umber/15 bg-paper p-2">
+    <li className="flex items-start gap-2.5 rounded-md border border-muted/15 bg-surface p-2">
       <img src={thumbnailSpriteUrl(pokemon.id)} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 shrink-0 object-contain" />
       <div className="min-w-0 flex-1 space-y-0.5 text-xs leading-snug">
         <p className="flex flex-wrap items-center gap-1">
-          <span className="font-reading text-sm font-semibold text-smeargle-text">{formatSlug(pokemon.name)}</span>
+          <span className="font-reading text-sm font-semibold text-ink">{formatSlug(pokemon.name)}</span>
           {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-xs" />)}
         </p>
         <p className="flex flex-wrap gap-x-2">
@@ -38,9 +38,9 @@ function SwapOptionRow({ option, onSwap, actionLabel = 'Trocar' }) {
           <Delta label="Estilo" value={delta.fit} suffix="%" />
         </p>
         {fixed.length > 0 && <p className="text-good">Resolve: {names(fixed)}</p>}
-        {worsened.length > 0 && <p className="text-vermilion-deep">Piora: {names(worsened)}</p>}
+        {worsened.length > 0 && <p className="text-danger">Piora: {names(worsened)}</p>}
         {(rolesGained.length > 0 || rolesLost.length > 0) && (
-          <p className="text-smeargle-textDim">
+          <p className="text-muted">
             {[...rolesGained.map((role) => `+ ${ROLE_LABELS[role]}`), ...rolesLost.map((role) => `− ${ROLE_LABELS[role]}`)].join(' · ')}
           </p>
         )}

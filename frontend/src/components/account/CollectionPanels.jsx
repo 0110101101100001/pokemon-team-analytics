@@ -13,7 +13,7 @@ const sheetHref = (name) => formatHash(['pokedex'], new URLSearchParams({ pokemo
 
 function PokemonRow({ name, entry, meta, action }) {
   return (
-    <li className="flex items-center gap-3 rounded-sketch border border-line bg-paper px-2 py-1.5 shadow-card">
+    <li className="flex items-center gap-3 rounded-sketch border border-line bg-surface px-2 py-1.5 shadow-card">
       <a href={sheetHref(name)} className="flex min-w-0 flex-1 items-center gap-3 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center">
           {entry && (
@@ -22,7 +22,7 @@ function PokemonRow({ name, entry, meta, action }) {
         </span>
         <span className="min-w-0">
           <span className="block truncate font-serif text-base font-bold text-ink">{formatSlug(name)}</span>
-          {meta && <span className="block text-xs text-umber">{meta}</span>}
+          {meta && <span className="block text-xs text-muted">{meta}</span>}
         </span>
       </a>
       {action}
@@ -63,7 +63,7 @@ export const FavoritesPanel = memo(function FavoritesPanel({ collections, pool }
                     onClick={() => toggleFavorite(name)}
                     aria-label={`Remover ${formatSlug(name)} dos favoritos`}
                     title="Remover dos favoritos"
-                    className={`${SMALL_BUTTON} !px-2 text-umber hover:bg-ink/10 hover:text-ink`}
+                    className={`${SMALL_BUTTON} !px-2 text-muted hover:bg-ink/10 hover:text-ink`}
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -109,13 +109,13 @@ export const HistoryPanel = memo(function HistoryPanel({ collections, pool }) {
                 <button type="button" onClick={() => setConfirming(false)} disabled={clearing} className={`${SMALL_BUTTON} text-ink hover:bg-ink/10`}>
                   Cancelar
                 </button>
-                <button type="button" onClick={clear} disabled={clearing} className={`${SMALL_BUTTON} bg-danger text-paper hover:bg-danger/85`}>
+                <button type="button" onClick={clear} disabled={clearing} className={`${SMALL_BUTTON} bg-danger text-surface hover:bg-danger/85`}>
                   {clearing && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
                   Limpar
                 </button>
               </span>
             ) : (
-              <button type="button" onClick={() => setConfirming(true)} className={`${SMALL_BUTTON} text-umber hover:bg-ink/10 hover:text-ink`}>
+              <button type="button" onClick={() => setConfirming(true)} className={`${SMALL_BUTTON} text-muted hover:bg-ink/10 hover:text-ink`}>
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
                 Limpar histórico
               </button>

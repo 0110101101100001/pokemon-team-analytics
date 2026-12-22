@@ -5,7 +5,7 @@ import { formatSlug } from '../../utils/filters';
 import { berryCategoryLabel, berryFlavors, firmnessLabel } from '../../utils/itemData';
 import EmptyState from '../EmptyState';
 
-const LABEL = 'block text-xs font-semibold text-umber';
+const LABEL = 'block text-xs font-semibold text-muted';
 // O sabor mais forte de qualquer Berry é 40.
 const FLAVOR_MAX = 40;
 
@@ -36,9 +36,9 @@ function BerryCard({ berry, onSelect }) {
                 <span key={flavor.key} className="flex items-center gap-2 text-xs font-semibold text-ink">
                   <span className="w-14 shrink-0">{flavor.label}</span>
                   <span className="brush-bar-track !h-1.5 flex-1">
-                    <span className="brush-bar block bg-olive" style={{ width: `${Math.min(flavor.value / FLAVOR_MAX, 1) * 100}%` }} />
+                    <span className="brush-bar block bg-accent" style={{ width: `${Math.min(flavor.value / FLAVOR_MAX, 1) * 100}%` }} />
                   </span>
-                  <span className="w-5 text-right font-mono tabular-nums text-umber">{flavor.value}</span>
+                  <span className="w-5 text-right font-mono tabular-nums text-muted">{flavor.value}</span>
                 </span>
               ))}
             </span>

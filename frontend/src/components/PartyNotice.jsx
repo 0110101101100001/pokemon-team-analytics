@@ -52,7 +52,7 @@ function PartyNotice() {
       <div
         role="region"
         aria-label={invite.label}
-        className="pointer-events-auto relative flex max-w-lg items-center gap-3 rounded-sm border-[1.5px] border-ink bg-paper py-2 pl-3 pr-9 font-reading text-sm text-ink shadow-hard animate-bubble-pop motion-reduce:animate-none"
+        className="pointer-events-auto relative flex max-w-lg items-center gap-3 rounded-sm border-[1.5px] border-ink bg-surface py-2 pl-3 pr-9 font-reading text-sm text-ink shadow-hard animate-bubble-pop motion-reduce:animate-none"
       >
         {invite.sprite && <InviteSprite id={invite.sprite} />}
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
@@ -73,7 +73,7 @@ function PartyNotice() {
           type="button"
           onClick={decline}
           aria-label="Fechar o convite"
-          className="absolute right-1.5 top-1.5 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-ink-soft transition-colors hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          className="absolute right-1.5 top-1.5 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-ink-soft transition-colors hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

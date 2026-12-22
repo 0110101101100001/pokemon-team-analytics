@@ -40,7 +40,7 @@ const formLabel = (form, baseName) => formatSlug(form.slice(baseName.length + 1)
 const stageLabel = (stage) => (stage > 0 ? `+${stage}` : `${stage}`.replace('-', '−'));
 const boostSummary = (boosts) =>
   BOOST_KEYS.filter((key) => boosts[key]).map((key) => `${stageLabel(boosts[key])} ${STAT_LABELS[key]}`).join(' · ') || 'Nenhum';
-const STEP_BUTTON = 'flex h-full w-6 shrink-0 cursor-pointer items-center justify-center text-umber transition-colors hover:bg-umber/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-30';
+const STEP_BUTTON = 'flex h-full w-6 shrink-0 cursor-pointer items-center justify-center text-muted transition-colors hover:bg-muted/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-30';
 
 /**
  * Sprite 2D animado do combatente: o GIF em pixel art de Black/White. Ele só existe até o nº 649 e sem as formas
@@ -77,10 +77,10 @@ function BattleSprite({ id, fainted = false, mirrored = false }) {
 /** Estágio de um atributo, de −6 a +6: o nome em cima e o contador com menos e mais embaixo. */
 function BoostStepper({ stat, value, onChange }) {
   const label = STAT_LABELS[stat];
-  const tone = value > 0 ? 'border-good/60 bg-good/10 text-good' : value < 0 ? 'border-danger/50 bg-danger/5 text-danger' : 'border-umber/25 bg-paper/80 text-smeargle-text';
+  const tone = value > 0 ? 'border-good/60 bg-good/10 text-good' : value < 0 ? 'border-danger/50 bg-danger/5 text-danger' : 'border-muted/25 bg-surface/80 text-ink';
   return (
     <div className="min-w-0" role="group" aria-label={`Estágio de ${label}`}>
-      <span className="mb-0.5 block text-center text-xs font-bold text-umber">{label}</span>
+      <span className="mb-0.5 block text-center text-xs font-bold text-muted">{label}</span>
       <div className={`flex h-8 items-stretch overflow-hidden rounded-sketch border ${tone}`}>
         <button type="button" onClick={() => onChange(value - 1)} disabled={value <= -MAX_STAGE} aria-label={`Diminuir ${label}`} className={STEP_BUTTON}>
           <Minus className="h-3 w-3" aria-hidden="true" />
@@ -100,7 +100,7 @@ const abilityLabel = (slug) => (ABILITY_EFFECTS[slug] ? `${formatSlug(slug)} · 
 function Field({ label, children, className = '' }) {
   return (
     <label className={`block min-w-0 ${className}`}>
-      <span className="mb-0.5 block font-hand text-base leading-none text-umber">{label}</span>
+      <span className="mb-0.5 block font-hand text-base leading-none text-muted">{label}</span>
       {children}
     </label>
   );
@@ -111,7 +111,7 @@ function LevelInput({ level, onChange }) {
   const [draft, setDraft] = useState(null);
   return (
     <label className="flex shrink-0 items-center gap-1.5">
-      <span className="font-hand text-base leading-none text-umber">Nível</span>
+      <span className="font-hand text-base leading-none text-muted">Nível</span>
       <input
         type="number"
         inputMode="numeric"
@@ -131,7 +131,7 @@ function LevelInput({ level, onChange }) {
 
 /** Liga e desliga um efeito do lado (Terastalizar, Dynamax): retângulo do tamanho de um campo, tingido quando ligado. */
 const toggleClass = (on, onClass) => `inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-sm border-[1.5px] px-2.5 font-reading text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-50 ${
-  on ? onClass : 'border-ink/40 bg-paper text-ink hover:border-ink'
+  on ? onClass : 'border-ink/40 bg-surface text-ink hover:border-ink'
 }`;
 
 /**
@@ -197,7 +197,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                 <div className="flex items-center gap-2">
                   <p className="flex min-w-0 flex-1 items-center gap-2 font-serif text-xl font-black leading-tight tracking-tight text-ink lg:text-2xl">
                     <span className="truncate" title={formatSlug(side.form || pokemon.name)}>{formatSlug(side.form || pokemon.name)}</span>
-                    {battle.status === 'loading' && <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-umber" aria-label="carregando atributos" />}
+                    {battle.status === 'loading' && <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-muted" aria-label="carregando atributos" />}
                   </p>
                   <LevelInput level={set.level} onChange={(level) => patchSet({ level })} />
                 </div>
@@ -218,7 +218,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                     <Hint content="No ar: imune a golpes Ground e fora dos efeitos de terreno e Spikes">
                       <button
                         type="button"
-                        className="inline-flex cursor-help items-center rounded-sm border border-sepia/40 bg-paper-2 px-1.5 py-0.5 text-xs font-bold text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                        className="inline-flex cursor-help items-center rounded-sm border border-ink-soft/40 bg-surface-2 px-1.5 py-0.5 text-xs font-bold text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
                       >
                         No ar · {AIRBORNE_LABELS[airborne]}
                       </button>
@@ -226,7 +226,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                   )}
                 </div>
                 {speed != null && (
-                  <p className={`mt-1.5 font-mono text-xs font-bold tabular-nums ${faster ? 'text-good' : 'text-umber'}`}>
+                  <p className={`mt-1.5 font-mono text-xs font-bold tabular-nums ${faster ? 'text-good' : 'text-muted'}`}>
                     Vel. {speed}
                     {faster && <span className="font-reading font-semibold"> · age primeiro</span>}
                   </p>
@@ -238,7 +238,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
             <StateChips side={side} conditions={conditions} className="hidden xl:flex" />
 
             {battle.status === 'error' && (
-              <p role="alert" className="flex items-center gap-2 text-xs font-medium text-vermilion-deep">
+              <p role="alert" className="flex items-center gap-2 text-xs font-medium text-danger">
                 <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Não foi possível carregar os atributos deste Pokémon.
               </p>
@@ -265,7 +265,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                     type="button"
                     aria-pressed={Boolean(side.dynamax)}
                     onClick={() => onChange(toggleDynamax(side, stats.hp))}
-                    className={toggleClass(side.dynamax, 'border-vermilion bg-vermilion text-paper')}
+                    className={toggleClass(side.dynamax, 'border-accent-text bg-accent-text text-surface')}
                   >
                     {side.dynamax ? `Em Dynamax · ${side.dynamax} ${side.dynamax > 1 ? 'turnos' : 'turno'}` : 'Dynamax'}
                   </button>
@@ -288,7 +288,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
           />
 
           <div>
-            <span className="mb-2 block font-hand text-lg leading-none text-sepia">Golpes</span>
+            <span className="mb-2 block font-hand text-lg leading-none text-ink-soft">Golpes</span>
             <ul className="divide-y divide-line">
               {side.moves.map((slot, index) => (
                 // Os quatro espaços são fixos: a posição é a identidade de cada um.
@@ -349,7 +349,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                   onChange={(e) => onChange({ teraType: e.target.value, tera: side.tera ? e.target.value : '' })}
                   className={`${SELECT} w-full`}
                 >
-                  <option value="" className="bg-paper text-ink">Sem tipo Tera</option>
+                  <option value="" className="bg-surface text-ink">Sem tipo Tera</option>
                   {TYPE_NAMES.map((type) => <option key={type} value={type} data-type={type}>Tera {typeLabel(type)}</option>)}
                   <option value="stellar" data-type="stellar">Tera Stellar</option>
                 </select>
@@ -374,9 +374,9 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
           <div className="divide-y divide-line border-y border-line">
             <details className="group">
               <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
-                <span id={stagesId} className="shrink-0 font-hand text-lg leading-none text-sepia">Estágios</span>
-                <span className="ml-auto min-w-0 truncate font-mono text-xs tabular-nums text-umber">{boostSummary(boosts)}</span>
-                <ChevronDown className="h-4 w-4 shrink-0 text-umber transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+                <span id={stagesId} className="shrink-0 font-hand text-lg leading-none text-ink-soft">Estágios</span>
+                <span className="ml-auto min-w-0 truncate font-mono text-xs tabular-nums text-muted">{boostSummary(boosts)}</span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
               </summary>
               <div className="pb-3 pt-1" role="group" aria-labelledby={stagesId}>
                 <div className="grid grid-cols-5 gap-1.5">
@@ -388,7 +388,7 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                   <button
                     type="button"
                     onClick={() => onChange({ boosts: NO_BOOSTS })}
-                    className="mt-1.5 inline-flex cursor-pointer items-center gap-1 rounded-sm px-2 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                    className="mt-1.5 inline-flex cursor-pointer items-center gap-1 rounded-sm px-2 py-0.5 font-hand text-base leading-none text-muted transition-colors hover:bg-muted/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
                   >
                     <RotateCcw className="h-3 w-3" aria-hidden="true" />
                     Zerar
@@ -399,16 +399,16 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
 
             <details className="group">
               <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
-                <span className="shrink-0 font-hand text-lg leading-none text-sepia">
+                <span className="shrink-0 font-hand text-lg leading-none text-ink-soft">
                   {set.statPoints ? 'Natureza e pontos' : 'Natureza, EVs e IVs'}
                 </span>
-                <span className="ml-auto min-w-0 truncate font-mono text-xs tabular-nums text-umber">
+                <span className="ml-auto min-w-0 truncate font-mono text-xs tabular-nums text-muted">
                   {formatSlug(set.nature)} · {set.statPoints
                     ? `${pointsTotal(set.statPoints)}/${MAX_POINTS_TOTAL} pontos`
                     : `${evTotal(set.evs)}/${MAX_EV_TOTAL} EVs`}
                   {stats && ` · ${stats.hp} HP`}
                 </span>
-                <ChevronDown className="h-4 w-4 shrink-0 text-umber transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+                <ChevronDown className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
               </summary>
               <div className="pb-3 pt-1">
                 {pointErrors.length > 0 && (

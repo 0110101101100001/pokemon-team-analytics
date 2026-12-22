@@ -5,8 +5,8 @@ import { formatSlug } from '../../utils/filters';
 import { NatureArrow } from '../battle/StatSpreadEditor';
 
 const NUMBER_CLASS =
-  'h-8 w-full rounded-sm border-[1.5px] border-ink bg-paper px-1.5 text-center font-mono text-sm tabular-nums text-ink';
-const HEAD_CLASS = 'pb-1 text-xs font-bold text-umber';
+  'h-8 w-full rounded-sm border-[1.5px] border-ink bg-surface px-1.5 text-center font-mono text-sm tabular-nums text-ink';
+const HEAD_CLASS = 'pb-1 text-xs font-bold text-muted';
 const SHORTCUT_CLASS =
   'h-7 min-w-9 cursor-pointer rounded-sm border border-ink/30 px-1.5 font-mono text-xs tabular-nums text-ink transition-colors hover:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-default disabled:opacity-40';
 const SHORTCUTS = [0, MAX_POINTS];
@@ -17,7 +17,7 @@ const natureLabel = ({ name, plus, minus }) =>
 const totalClass = (nature, key) => {
   if (nature.plus === key) return 'text-good';
   if (nature.minus === key) return 'text-danger';
-  return 'text-smeargle-text';
+  return 'text-ink';
 };
 
 /**
@@ -58,12 +58,12 @@ function StatPointsEditor({ baseStats, set, onChange }) {
         {STAT_KEYS.map((key) => (
           <tbody key={key}>
             <tr>
-              <th scope="row" className="text-left font-reading text-sm font-semibold text-smeargle-text">
+              <th scope="row" className="text-left font-reading text-sm font-semibold text-ink">
                 {STAT_LABELS[key]}
                 {nature.plus === key && <NatureArrow up />}
                 {nature.minus === key && <NatureArrow />}
               </th>
-              <td className="text-center font-mono text-sm tabular-nums text-smeargle-textDim">{baseStats?.[key] ?? '—'}</td>
+              <td className="text-center font-mono text-sm tabular-nums text-muted">{baseStats?.[key] ?? '—'}</td>
               <td>
                 <input
                   type="number"
@@ -110,13 +110,13 @@ function StatPointsEditor({ baseStats, set, onChange }) {
       </table>
 
       <div className="mt-1.5 flex items-center gap-2">
-        <div className="h-2 flex-1 overflow-hidden rounded-sm border border-umber/20 bg-page" aria-hidden="true">
+        <div className="h-2 flex-1 overflow-hidden rounded-sm border border-muted/20 bg-bg" aria-hidden="true">
           <div
-            className={`h-full rounded-sm transition-[width] duration-200 motion-reduce:transition-none ${remaining > 0 ? 'bg-smeargle-olive' : 'bg-sepia'}`}
+            className={`h-full rounded-sm transition-[width] duration-200 motion-reduce:transition-none ${remaining > 0 ? 'bg-accent' : 'bg-ink-soft'}`}
             style={{ width: `${(used / MAX_POINTS_TOTAL) * 100}%` }}
           />
         </div>
-        <p className="shrink-0 font-mono text-xs font-bold tabular-nums text-umber" aria-live="polite">
+        <p className="shrink-0 font-mono text-xs font-bold tabular-nums text-muted" aria-live="polite">
           {used}/{MAX_POINTS_TOTAL} pontos
           <span className="font-reading font-semibold">{remaining > 0 ? ` · faltam ${remaining}` : ' · completo'}</span>
         </p>

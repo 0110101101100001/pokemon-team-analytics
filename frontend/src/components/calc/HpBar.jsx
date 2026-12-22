@@ -14,7 +14,7 @@ function HpBar({ current, max, preview, onChange }) {
   return (
     <div>
       <div className="flex items-center gap-2">
-        <span className="font-hand text-lg leading-none text-sepia">HP</span>
+        <span className="font-hand text-lg leading-none text-ink-soft">HP</span>
         <label className="flex items-center gap-1 font-mono text-[13px] tabular-nums text-ink">
           <span className="sr-only">HP atual</span>
           <input
@@ -26,15 +26,15 @@ function HpBar({ current, max, preview, onChange }) {
             onChange={(e) => onChange(Math.min(max, Math.max(0, Math.round(Number(e.target.value) || 0))))}
             className="paper-field h-8 w-[4.5rem] px-1.5 text-right font-mono text-[13px] tabular-nums"
           />
-          <span className="text-umber">/ {max}</span>
+          <span className="text-muted">/ {max}</span>
         </label>
-        <span className="ml-auto font-mono text-xs font-bold tabular-nums text-umber">{percent}%</span>
+        <span className="ml-auto font-mono text-xs font-bold tabular-nums text-muted">{percent}%</span>
         <button
           type="button"
           onClick={() => onChange(max)}
           disabled={full}
           title="Voltar ao HP cheio"
-          className="inline-flex cursor-pointer items-center gap-1 rounded-sm px-1.5 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10 disabled:cursor-default disabled:opacity-40"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-sm px-1.5 py-0.5 font-hand text-base leading-none text-muted transition-colors hover:bg-muted/10 disabled:cursor-default disabled:opacity-40"
         >
           <RotateCcw className="h-3 w-3" aria-hidden="true" />
           Cheio

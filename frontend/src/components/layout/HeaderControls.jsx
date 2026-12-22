@@ -114,7 +114,7 @@ export function HeaderMultiSelect({ label, placeholder, options, value, onToggle
             className={`${MENU_CONTENT} min-w-[var(--radix-popover-trigger-width)]`}
           >
             {options.map((option) => (
-              <label key={option.value} className={`${MENU_ITEM} whitespace-nowrap hover:bg-paper-2`}>
+              <label key={option.value} className={`${MENU_ITEM} whitespace-nowrap hover:bg-surface-2`}>
                 <input
                   type="checkbox"
                   checked={value.includes(option.value)}

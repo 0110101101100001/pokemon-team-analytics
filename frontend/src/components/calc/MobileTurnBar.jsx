@@ -18,14 +18,14 @@ function MobileTurnBar({ fighters, sides, picks, trapped, shown, onPass }) {
   return (
     <div
       data-turn-bar={shown ? 'shown' : 'hidden'}
-      className={`fixed inset-x-0 bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] z-30 border-t-[1.5px] border-ink bg-paper px-4 py-2 shadow-[0_-3px_0_color-mix(in_srgb,var(--shadow-base)_12%,transparent)] transition-[transform,visibility] duration-200 ease-out motion-reduce:transition-none sm:bottom-0 sm:pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden ${
+      className={`fixed inset-x-0 bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] z-30 border-t-[1.5px] border-ink bg-surface px-4 py-2 shadow-[0_-3px_0_color-mix(in_srgb,var(--shadow-base)_12%,transparent)] transition-[transform,visibility] duration-200 ease-out motion-reduce:transition-none sm:bottom-0 sm:pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden ${
         shown ? 'visible translate-y-0' : 'invisible translate-y-full'
       }`}
     >
       <div className="grid grid-cols-2 gap-3">
         {fighters.map((fighter, index) => (
           <div key={index} className="min-w-0">
-            <p className="flex items-baseline justify-between gap-1 font-mono text-xs tabular-nums text-umber">
+            <p className="flex items-baseline justify-between gap-1 font-mono text-xs tabular-nums text-muted">
               <span className="truncate font-reading text-xs font-semibold text-ink">{fighter.name}</span>
               {fighter.current}/{fighter.max}
             </p>

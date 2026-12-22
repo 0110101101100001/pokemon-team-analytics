@@ -2,7 +2,7 @@ import { memo, useMemo } from 'react';
 import { SPECIES_STAT_MAX, captureDifficulty, formGenerationLabel, speciesFacts } from '../utils/speciesInfo';
 import MechanicIcon from './MechanicIcon';
 
-const LABEL = 'block text-xs font-semibold text-umber';
+const LABEL = 'block text-xs font-semibold text-muted';
 // Sem caixa própria: os dados já ficam dentro do card da seção.
 const TILE = 'min-w-0 py-0.5';
 const VALUE = 'text-xs font-bold text-ink';
@@ -14,17 +14,17 @@ function ScaleTile({ label, value, note, mechanic }) {
   return (
     <div className={TILE}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="inline-flex items-center gap-1 text-xs font-semibold text-umber">
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted">
           {mechanic && <MechanicIcon mechanic={mechanic} className="h-4 w-4 self-center" />}
           {label}
         </span>
         <span className="font-mono text-sm font-bold tabular-nums text-ink">
           {value}
-          <span className="text-xs font-medium text-umber">/{SPECIES_STAT_MAX}</span>
+          <span className="text-xs font-medium text-muted">/{SPECIES_STAT_MAX}</span>
         </span>
       </div>
       <div className="brush-bar-track mt-1.5 !h-1.5">
-        <div className="brush-bar bg-olive" style={{ width: `max(${(value / SPECIES_STAT_MAX) * 100}%, 4px)` }} />
+        <div className="brush-bar bg-accent" style={{ width: `max(${(value / SPECIES_STAT_MAX) * 100}%, 4px)` }} />
       </div>
       {note && <span className="mt-1 block text-xs text-ink-soft">{note}</span>}
     </div>
@@ -80,7 +80,7 @@ function SpeciesFacts({ species, formName, formLabel, gridGeneration, isAlternat
           {facts.badges.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {facts.badges.map((badge) => (
-                <span key={badge} className="type-stamp font-bold text-vermilion">{badge}</span>
+                <span key={badge} className="type-stamp font-bold text-accent-text">{badge}</span>
               ))}
             </div>
           )}

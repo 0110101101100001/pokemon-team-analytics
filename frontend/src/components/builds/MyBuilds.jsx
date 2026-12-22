@@ -90,13 +90,13 @@ const BuildCard = memo(function BuildCard({ row, spriteId, onOpen, onChanged }) 
   };
 
   return (
-    <li className="rounded-sketch border border-line bg-paper p-3 shadow-card">
+    <li className="rounded-sketch border border-line bg-surface p-3 shadow-card">
       <div className="flex items-start gap-3">
         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2">
           {spriteId ? (
             <img src={thumbnailSpriteUrl(spriteId)} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-14 w-14 object-contain [image-rendering:pixelated]" />
           ) : (
-            <span aria-hidden="true" className="font-serif text-xl font-black text-umber">{row.pokemon_name.charAt(0)}</span>
+            <span aria-hidden="true" className="font-serif text-xl font-black text-muted">{row.pokemon_name.charAt(0)}</span>
           )}
         </span>
         <div className="min-w-0 flex-1">
@@ -133,7 +133,7 @@ const BuildCard = memo(function BuildCard({ row, spriteId, onOpen, onChanged }) 
             </p>
           ) : (
             <>
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-umber">
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                 {build.teraType && (
                   <span className="inline-flex items-center gap-1">
                     <TeraIcon type={toPokeApiSlug(build.teraType)} className="h-5 w-5" />
@@ -157,7 +157,7 @@ const BuildCard = memo(function BuildCard({ row, spriteId, onOpen, onChanged }) 
           <>
             <span className="mr-auto text-sm text-danger">Excluir “{row.name}”?</span>
             <button type="button" onClick={() => setMode('view')} disabled={busy} className={`${SMALL_BUTTON} text-ink hover:bg-ink/10`}>Cancelar</button>
-            <button type="button" onClick={remove} disabled={busy} className={`${SMALL_BUTTON} bg-danger text-paper hover:bg-danger/85`}>
+            <button type="button" onClick={remove} disabled={busy} className={`${SMALL_BUTTON} bg-danger text-surface hover:bg-danger/85`}>
               {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
               Excluir
             </button>
@@ -172,10 +172,10 @@ const BuildCard = memo(function BuildCard({ row, spriteId, onOpen, onChanged }) 
               <ClipboardCopy className="h-4 w-4" aria-hidden="true" />
               Showdown
             </button>
-            <button type="button" onClick={() => setMode('rename')} aria-label={`Renomear ${row.name}`} title="Renomear" className={`${SMALL_BUTTON} !px-2 text-umber hover:bg-ink/10 hover:text-ink`}>
+            <button type="button" onClick={() => setMode('rename')} aria-label={`Renomear ${row.name}`} title="Renomear" className={`${SMALL_BUTTON} !px-2 text-muted hover:bg-ink/10 hover:text-ink`}>
               <Pencil className="h-4 w-4" aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => setMode('confirm')} aria-label={`Excluir ${row.name}`} title="Excluir" className={`${SMALL_BUTTON} !px-2 text-umber hover:bg-ink/10 hover:text-ink`}>
+            <button type="button" onClick={() => setMode('confirm')} aria-label={`Excluir ${row.name}`} title="Excluir" className={`${SMALL_BUTTON} !px-2 text-muted hover:bg-ink/10 hover:text-ink`}>
               <Trash2 className="h-4 w-4" aria-hidden="true" />
             </button>
           </>
@@ -228,7 +228,7 @@ function ImportForm({ userId, onImported, onClose }) {
         rows={8}
         spellCheck={false}
         placeholder={'Smeargle @ Focus Sash\nAbility: Own Tempo\nLevel: 50\nTera Type: Ghost\nEVs: 252 HP / 4 Def / 252 Spe\nJolly Nature\n- Spore\n- Fake Out\n- Follow Me\n- Wide Guard'}
-        className="w-full rounded-sm border-[1.5px] border-line-strong bg-paper p-2 font-mono text-xs text-ink"
+        className="w-full rounded-sm border-[1.5px] border-line-strong bg-surface p-2 font-mono text-xs text-ink"
       />
       {parsed.length > 0 && (
         <div className="mt-2 text-sm" aria-live="polite">

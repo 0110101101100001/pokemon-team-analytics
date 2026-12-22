@@ -61,18 +61,18 @@ function firstVisibleCard() {
 
 const REGIONAL_NOTICES = {
   loading: { icon: Loader2, iconClass: 'animate-spin', text: 'Carregando a Pokédex regional...' },
-  error: { icon: TriangleAlert, iconClass: 'text-vermilion-deep', text: 'Não foi possível carregar esta Pokédex regional agora. Tente de novo em instantes.' },
+  error: { icon: TriangleAlert, iconClass: 'text-danger', text: 'Não foi possível carregar esta Pokédex regional agora. Tente de novo em instantes.' },
 };
 const CHAMPIONS_NOTICES = {
   loading: { icon: Loader2, iconClass: 'animate-spin', text: 'Carregando o roster do Champions...' },
-  error: { icon: TriangleAlert, iconClass: 'text-vermilion-deep', text: 'Não foi possível carregar o roster do Champions agora. Tente de novo em instantes.' },
-  empty: { icon: TriangleAlert, iconClass: 'text-umber', text: 'O roster do Pokémon Champions ainda não foi importado.' },
+  error: { icon: TriangleAlert, iconClass: 'text-danger', text: 'Não foi possível carregar o roster do Champions agora. Tente de novo em instantes.' },
+  empty: { icon: TriangleAlert, iconClass: 'text-muted', text: 'O roster do Pokémon Champions ainda não foi importado.' },
 };
 
 function RegionalNotice({ status, notices = REGIONAL_NOTICES }) {
   const { icon: Icon, iconClass, text } = notices[status];
   return (
-    <p className="flex items-center justify-center gap-2 py-16 text-center text-sm font-medium text-umber">
+    <p className="flex items-center justify-center gap-2 py-16 text-center text-sm font-medium text-muted">
       <Icon className={`h-4 w-4 shrink-0 ${iconClass}`} aria-hidden="true" />
       {text}
     </p>
@@ -315,11 +315,11 @@ function PokedexSection({
             </span>
             <span className="max-sm:hidden">
               <ResultCount count={count} {...countWords} query={searchTerm} />
-              {isRegional && !showingSpecial && <span className="text-brown"> · numeração regional</span>}
-              {isChampions && !showingSpecial && championsFormat && <span className="text-brown"> · {championsFormat.label}</span>}
+              {isRegional && !showingSpecial && <span className="text-muted"> · numeração regional</span>}
+              {isChampions && !showingSpecial && championsFormat && <span className="text-muted"> · {championsFormat.label}</span>}
             </span>
             {registered && (
-              <span className="mt-1 block text-brown">
+              <span className="mt-1 block text-muted">
                 Minha dex: <span className="font-semibold tabular-nums text-ink">{registeredCount}</span> de{' '}
                 <span className="tabular-nums">{pokemonList.length}</span> registrados
               </span>

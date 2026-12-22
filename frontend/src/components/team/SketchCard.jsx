@@ -27,7 +27,7 @@ const FEEDBACK_MS = 4000;
 function Expandable({ summary, children, className = '' }) {
   return (
     <details className={`group ${className}`}>
-      <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-semibold text-brown marker:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-semibold text-muted marker:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
         <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
         {summary}
       </summary>
@@ -64,7 +64,7 @@ function fitLines(fit) {
 
 function ScoreBadge({ value, caption, title }) {
   return (
-    <span className="flex flex-col items-center rounded-sketch bg-umber px-2.5 py-1 text-paper" title={title}>
+    <span className="flex flex-col items-center rounded-sketch bg-muted px-2.5 py-1 text-surface" title={title}>
       <span className="font-mono text-xl font-bold leading-none tabular-nums">{value}</span>
       <span className="text-xs">{caption}</span>
     </span>
@@ -81,7 +81,7 @@ function GauntletGrid({ threats, changed }) {
 
   return (
     <div>
-      <ul className="mb-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-smeargle-textDim" aria-label="Legenda do teste do meta">
+      <ul className="mb-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted" aria-label="Legenda do teste do meta">
         {STATUS_ORDER.map((status) => (
           <li key={status} className="flex items-center gap-1">
             <span className={`h-2.5 w-2.5 rounded-full ${STATUS[status].dot}`} aria-hidden="true" />
@@ -104,7 +104,7 @@ function GauntletGrid({ threats, changed }) {
                 // pointerdown já seleciona. O click (teclado, mouse) também, sem alternar.
                 onPointerDown={() => setActive(threat.name)}
                 onClick={() => setActive(threat.name)}
-                className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-paper ring-[2.5px] transition-transform hover:scale-110 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paint-cobalt ${STATUS[threat.status].ring} ${active === threat.name ? 'scale-110' : ''} ${changed?.has(threat.name) ? 'motion-safe:animate-pulse ring-[3.5px]' : ''}`}
+                className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-surface ring-[2.5px] transition-transform hover:scale-110 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paint-cobalt ${STATUS[threat.status].ring} ${active === threat.name ? 'scale-110' : ''} ${changed?.has(threat.name) ? 'motion-safe:animate-pulse ring-[3.5px]' : ''}`}
               >
                 <img src={thumbnailSpriteUrl(threat.id)} alt="" width={32} height={32} loading="lazy" decoding="async" className="h-8 w-8 object-contain" />
               </button>
@@ -112,10 +112,10 @@ function GauntletGrid({ threats, changed }) {
           ))}
         </ul>
       </div>
-      <p className="mt-1 min-h-[2.5rem] font-serif text-xs leading-snug text-smeargle-textDim" aria-live="polite">
+      <p className="mt-1 min-h-[2.5rem] font-serif text-xs leading-snug text-muted" aria-live="polite">
         {shown ? (
           <>
-            <strong className="font-semibold text-smeargle-text">{shown.name}</strong> ({formatPercent(shown.usage)} de uso, {STATUS[shown.status].label}): {shown.text}
+            <strong className="font-semibold text-ink">{shown.name}</strong> ({formatPercent(shown.usage)} de uso, {STATUS[shown.status].label}): {shown.text}
           </>
         ) : (
           <span>Passe o mouse ou toque em uma ameaça para ver quem responde e como.</span>
@@ -135,10 +135,10 @@ function RoleChecklist({ checklist, coveredBy }) {
       {checklist.map((role) => {
         const members = coveredBy[role] ?? [];
         return members.length ? (
-          <li key={role} className={`${rolePill} border-olive-deep/40 bg-olive/10 text-olive-ink`}>
+          <li key={role} className={`${rolePill} border-accent-fill/40 bg-accent/10 text-accent-text`}>
             <span className={roleName}>{ROLE_LABELS[role]}</span>
-            <span className="h-3 w-px bg-olive-deep/35" aria-hidden="true" />
-            <span className="text-smeargle-textDim">{members.slice(0, 2).map(formatSlug).join(', ')}</span>
+            <span className="h-3 w-px bg-accent-fill/35" aria-hidden="true" />
+            <span className="text-muted">{members.slice(0, 2).map(formatSlug).join(', ')}</span>
           </li>
         ) : (
           <li key={role} className={`${rolePill} border-dashed border-danger/55 bg-danger/[0.06] text-danger`}>
@@ -155,11 +155,11 @@ function PickReasons({ members }) {
   return (
     <ul className="space-y-1">
       {members.map(({ pokemon, explain }) => (
-        <li key={pokemon.id} className="font-serif text-xs leading-snug text-smeargle-textDim/90">
-          <span className="font-semibold text-smeargle-text">{formatSlug(pokemon.name)}:</span>{' '}
+        <li key={pokemon.id} className="font-serif text-xs leading-snug text-muted/90">
+          <span className="font-semibold text-ink">{formatSlug(pokemon.name)}:</span>{' '}
           {explain ? (
             <>
-              {explain.roles.length > 0 && <span className="text-smeargle-text">{explain.roles.join(', ')}</span>}
+              {explain.roles.length > 0 && <span className="text-ink">{explain.roles.join(', ')}</span>}
               {explain.roles.length > 0 && explain.short.length > 0 && ' · '}
               {explain.short.join(' · ')}
               {!explain.roles.length && !explain.short.length && 'completa o time'}
@@ -250,15 +250,15 @@ function SketchCard({
   }, [index, onRegenerate]);
 
   return (
-    <li className="min-w-0 rounded-sketch border border-ink/20 bg-paper/70 p-3 shadow-card sm:p-4">
+    <li className="min-w-0 rounded-sketch border border-ink/20 bg-surface/70 p-3 shadow-card sm:p-4">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="flex flex-wrap items-center gap-x-1.5 font-serif text-base font-bold leading-tight text-smeargle-text">
-            {evaluation.title} <span className="font-sans text-xs font-semibold text-smeargle-textDim/70">#{index + 1}</span>
-            {edited && <span className="rounded-sm bg-paint-ochre/20 px-2 py-0.5 font-hand text-sm font-normal leading-4 text-ochre-deep">Editado</span>}
+          <h3 className="flex flex-wrap items-center gap-x-1.5 font-serif text-base font-bold leading-tight text-ink">
+            {evaluation.title} <span className="font-sans text-xs font-semibold text-muted/70">#{index + 1}</span>
+            {edited && <span className="rounded-sm bg-secondary-icon/20 px-2 py-0.5 font-hand text-sm font-normal leading-4 text-secondary-text">Editado</span>}
           </h3>
           {evaluation.fit.averageSpeed != null && (
-            <p className="text-xs text-smeargle-textDim">velocidade base média {Math.round(evaluation.fit.averageSpeed)}</p>
+            <p className="text-xs text-muted">velocidade base média {Math.round(evaluation.fit.averageSpeed)}</p>
           )}
         </div>
         <div className="flex flex-col items-end gap-1">
@@ -313,7 +313,7 @@ function SketchCard({
           Desfazer
         </button>
       </div>
-      <p className="mt-1 text-xs text-smeargle-textDim/80">Toque em um Pokémon para fixar ou trocar. Regenerar mantém os fixos.</p>
+      <p className="mt-1 text-xs text-muted/80">Toque em um Pokémon para fixar ou trocar. Regenerar mantém os fixos.</p>
 
       {fix.status === 'done' && (
         <div className="mt-2">
@@ -332,17 +332,17 @@ function SketchCard({
           {BOX_MESSAGE}
         </p>
       )}
-      {notice && <p role="status" className="mt-2 rounded-md border border-danger/30 bg-danger/5 p-2.5 font-reading text-xs text-smeargle-text">{notice}</p>}
+      {notice && <p role="status" className="mt-2 rounded-md border border-danger/30 bg-danger/5 p-2.5 font-reading text-xs text-ink">{notice}</p>}
 
       <div className="mt-3 space-y-3">
         <div className="space-y-1">
           <Expandable summary={`Por que ${evaluation.gauntlet.score} no teste do meta?`}>
-            <ul className="list-disc space-y-0.5 pl-4 font-serif text-xs text-smeargle-textDim">
+            <ul className="list-disc space-y-0.5 pl-4 font-serif text-xs text-muted">
               {gauntletLines(evaluation.gauntlet).map((line) => <li key={line}>{line}</li>)}
             </ul>
           </Expandable>
           <Expandable summary={`Por que ${fitPercent}% no estilo?`}>
-            <ul className="list-disc space-y-0.5 pl-4 font-serif text-xs text-smeargle-textDim">
+            <ul className="list-disc space-y-0.5 pl-4 font-serif text-xs text-muted">
               {fitLines(evaluation.fit).map((line) => <li key={line}>{line}</li>)}
             </ul>
           </Expandable>
@@ -353,20 +353,20 @@ function SketchCard({
         <PickReasons members={added} />
 
         <Expandable summary="Sets dos Pokémon novos">
-          <ul className="space-y-1 font-serif text-xs text-smeargle-textDim">
+          <ul className="space-y-1 font-serif text-xs text-muted">
             {added.map(({ pokemon, set }) => (
               <li key={pokemon.id}>
-                <span className="font-semibold text-smeargle-text">{formatSlug(pokemon.name)}:</span> {setLine(set) || 'sem build no tier'}
+                <span className="font-semibold text-ink">{formatSlug(pokemon.name)}:</span> {setLine(set) || 'sem build no tier'}
               </li>
             ))}
           </ul>
         </Expandable>
 
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="font-semibold text-brown">Brechas:</span>
+          <span className="font-semibold text-muted">Brechas:</span>
           {evaluation.holes.length
             ? evaluation.holes.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-xs" />)
-            : <span className="font-serif text-smeargle-textDim/80">Sem brechas graves</span>}
+            : <span className="font-serif text-muted/80">Sem brechas graves</span>}
         </div>
       </div>
 

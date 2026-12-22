@@ -8,12 +8,12 @@ const SELECT = 'paper-field h-9 min-w-0 cursor-pointer px-2 text-[13px]';
 
 // Fio fino à esquerda de cada linha do registro, na cor do que ela conta (utils/turn.js).
 const KIND_RULES = {
-  damage: 'border-vermilion-deep',
-  heal: 'border-olive-ink',
+  damage: 'border-danger',
+  heal: 'border-accent-text',
   status: 'border-paint-magenta',
   field: 'border-paint-cobalt',
-  faint: 'border-vermilion-deep',
-  info: 'border-umber/40',
+  faint: 'border-danger',
+  info: 'border-muted/40',
 };
 
 /** O texto da linha com "−N HP" em vermelho-escuro e "+N HP" em oliva, os dois em mono. */
@@ -31,7 +31,7 @@ function TurnLines({ lines }) {
       {lines.map((line, index) => (
         <li
           key={index}
-          className={`border-l pl-2 ${KIND_RULES[line.kind] ?? KIND_RULES.info} ${line.kind === 'faint' ? 'font-semibold text-vermilion-deep' : ''}`}
+          className={`border-l pl-2 ${KIND_RULES[line.kind] ?? KIND_RULES.info} ${line.kind === 'faint' ? 'font-semibold text-danger' : ''}`}
         >
           <LineText text={line.text} />
         </li>
@@ -74,7 +74,7 @@ function MovePick({ label, side, value, trapped, onChange, locked = false }) {
 
   return (
     <label className="block min-w-0">
-      <span className="mb-0.5 block font-hand text-base leading-none text-umber">{label}</span>
+      <span className="mb-0.5 block font-hand text-base leading-none text-muted">{label}</span>
       <select
         value={known ? value : ''}
         onChange={(e) => {
@@ -109,7 +109,7 @@ function mayLeave(sides, picks, index) {
 function IncomingPick({ label, side, value, onChange }) {
   return (
     <label className="block min-w-0">
-      <span className="mb-0.5 block font-hand text-base leading-none text-umber">{label}</span>
+      <span className="mb-0.5 block font-hand text-base leading-none text-muted">{label}</span>
       <select value={incomingOf(side.bench, value)?.uid ?? ''} onChange={(e) => onChange(Number(e.target.value))} className={`${SELECT} w-full`}>
         {standingReserves(side).map((member) => <option key={member.uid} value={member.uid}>{memberName(member)}</option>)}
       </select>
@@ -157,7 +157,7 @@ function TurnPanel({ sides, picks, incoming, trapped, error, turn, history, name
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-sm px-2 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-sm px-2 py-0.5 font-hand text-base leading-none text-muted transition-colors hover:bg-muted/10"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
             Recomeçar
@@ -199,28 +199,28 @@ function TurnPanel({ sides, picks, incoming, trapped, error, turn, history, name
               {replacing ? 'Escolha quem entra no lugar de quem desmaiou.' : 'Escolha um golpe seu e um do oponente.'}
             </p>
           )}
-          {over && <p className="mt-1.5 font-reading text-xs text-vermilion-deep">Um dos lados ficou sem Pokémon: recomece, adicione reservas ou ajuste o HP.</p>}
-          {error && <p role="alert" className="mt-1.5 font-reading text-xs text-vermilion-deep">{error}</p>}
+          {over && <p className="mt-1.5 font-reading text-xs text-danger">Um dos lados ficou sem Pokémon: recomece, adicione reservas ou ajuste o HP.</p>}
+          {error && <p role="alert" className="mt-1.5 font-reading text-xs text-danger">{error}</p>}
         </>
       )}
 
       {latest && (
-        <div className="mt-3 border-t border-sepia/25 pt-2.5">
-          <p className="mb-1.5 font-hand text-base leading-none text-sepia">{latest.label}</p>
+        <div className="mt-3 border-t border-ink-soft/25 pt-2.5">
+          <p className="mb-1.5 font-hand text-base leading-none text-ink-soft">{latest.label}</p>
           <TurnLines lines={latest.lines} />
           <p className="sr-only" aria-live="polite">{`${names[0]} e ${names[1]}: ${latest.label.toLowerCase()} concluído.`}</p>
         </div>
       )}
       {older.length > 0 && (
-        <details className="group mt-2.5 border-t border-sepia/25 pt-2">
-          <summary className="flex cursor-pointer list-none items-center gap-1.5 font-hand text-base leading-none text-umber [&::-webkit-details-marker]:hidden">
+        <details className="group mt-2.5 border-t border-ink-soft/25 pt-2">
+          <summary className="flex cursor-pointer list-none items-center gap-1.5 font-hand text-base leading-none text-muted [&::-webkit-details-marker]:hidden">
             Turnos anteriores ({older.length})
             <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
           </summary>
           <div className="mt-2 space-y-2.5">
             {older.map((entry) => (
               <div key={entry.id}>
-                <p className="mb-1 font-hand text-sm leading-none text-sepia">{entry.label}</p>
+                <p className="mb-1 font-hand text-sm leading-none text-ink-soft">{entry.label}</p>
                 <TurnLines lines={entry.lines} />
               </div>
             ))}

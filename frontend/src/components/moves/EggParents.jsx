@@ -68,11 +68,11 @@ export default function EggParents({ move, species, entries, game, onSelectPokem
                 onClick={() => onSelectPokemon(entry.name)}
                 aria-label={`Abrir a ficha de ${name} (${label.title.toLowerCase()})`}
                 title={`${name}: ${label.title.toLowerCase()}`}
-                className="flex w-full cursor-pointer flex-col items-center rounded-sm border border-umber/20 bg-paper pb-1 transition-colors hover:border-umber/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                className="flex w-full cursor-pointer flex-col items-center rounded-sm border border-muted/20 bg-surface pb-1 transition-colors hover:border-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
               >
                 <img src={thumbnailSpriteUrl(entry.id)} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-14 w-14 object-contain [image-rendering:pixelated]" />
                 <span className="w-full truncate px-0.5 text-center font-reading text-xs leading-tight text-ink">{name}</span>
-                <span className="font-mono text-xs font-semibold text-umber">{label.text}</span>
+                <span className="font-mono text-xs font-semibold text-muted">{label.text}</span>
               </button>
             </li>
           );

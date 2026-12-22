@@ -45,7 +45,7 @@ function MoveField({ index, move, learnset, onPick }) {
         options={learnset}
         onPick={handlePick}
       />
-      <p className="mt-1 flex h-5 items-center gap-1.5 text-xs font-medium text-smeargle-textDim">
+      <p className="mt-1 flex h-5 items-center gap-1.5 text-xs font-medium text-muted">
         {move && (
           <>
             <PokemonTypeBadge type={move.type} className="!px-1.5 !text-xs" />
@@ -93,10 +93,10 @@ function TeamMemberEditor({ member, onChange, champions = false }) {
 
   return (
     <section className="paper-card p-4 pt-5 sm:p-5 sm:pt-6" aria-label={`Set de ${formatSlug(name)}`}>
-      <header className="flex items-center gap-3 border-b border-sepia/25 pb-3">
+      <header className="flex items-center gap-3 border-b border-ink-soft/25 pb-3">
         <MemberArtwork id={id} />
         <div className="min-w-0 flex-1">
-          <p className="font-hand text-lg leading-none text-umber">Ficha de batalha</p>
+          <p className="font-hand text-lg leading-none text-muted">Ficha de batalha</p>
           <h3 className="truncate font-serif text-xl font-black tracking-tight text-ink">{formatSlug(name)}</h3>
           <div className="mt-1 flex gap-1">{types.map((type) => <PokemonTypeBadge key={type} type={type} />)}</div>
         </div>
@@ -122,7 +122,7 @@ function TeamMemberEditor({ member, onChange, champions = false }) {
       </header>
 
       {battle.status === 'error' && (
-        <p role="alert" className="mt-3 flex items-center gap-2 text-xs font-medium text-vermilion-deep">
+        <p role="alert" className="mt-3 flex items-center gap-2 text-xs font-medium text-danger">
           <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           Não foi possível carregar os atributos e golpes deste Pokémon.
         </p>
@@ -170,7 +170,7 @@ function TeamMemberEditor({ member, onChange, champions = false }) {
                   onChange={(e) => patch({ teraType: e.target.value || null })}
                   className="paper-field min-w-0 flex-1 cursor-pointer"
                 >
-                  <option value="" className="bg-paper text-ink">Sem Tera</option>
+                  <option value="" className="bg-surface text-ink">Sem Tera</option>
                   {TERA_TYPES.map((type) => <option key={type} value={type} data-type={type}>{typeLabel(type)}</option>)}
                 </select>
               </span>
@@ -196,7 +196,7 @@ function TeamMemberEditor({ member, onChange, champions = false }) {
           ? <StatPointsEditor baseStats={battle.baseStats} set={set} onChange={patch} />
           : <StatSpreadEditor baseStats={battle.baseStats} set={set} onChange={patch} />}
       </div>
-      <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-sepia/25 pt-3">
+      <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-ink-soft/25 pt-3">
         <button type="button" onClick={clearSet} className="btn-outline cursor-pointer font-serif">
           <Eraser className="h-4 w-4" aria-hidden="true" />
           Limpar set

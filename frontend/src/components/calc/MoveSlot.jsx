@@ -62,20 +62,20 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
             onPick={pickMove}
           />
         </div>
-        <label className="flex shrink-0 cursor-pointer items-center gap-1 font-hand text-base leading-none text-umber" title="Golpe crítico">
+        <label className="flex shrink-0 cursor-pointer items-center gap-1 font-hand text-base leading-none text-muted" title="Golpe crítico">
           <input
             type="checkbox"
             checked={slot.crit}
             disabled={!move || isStatus}
             onChange={(e) => patch({ crit: e.target.checked })}
-            className="h-4 w-4 cursor-pointer accent-olive disabled:cursor-not-allowed"
+            className="h-4 w-4 cursor-pointer accent-accent disabled:cursor-not-allowed"
           />
           Crít.
         </label>
       </div>
 
       {move && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-smeargle-textDim">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-muted">
           <PokemonTypeBadge type={battleType || move.type} className="!px-1.5 !text-xs" />
           <CategoryLabel category={move.damageClass} />
           {isStatus ? (
@@ -111,26 +111,26 @@ function MoveSlot({ index, slot, learnset, gmaxMove, battleType, dynamax, dynama
                 </span>
               )}
               {outcomes && (
-                <label className="flex items-center gap-1 font-hand text-base leading-none text-umber">
+                <label className="flex items-center gap-1 font-hand text-base leading-none text-muted">
                   Sorteio
                   <select
                     value={outcomes.some(([value]) => value === slot.outcome) ? slot.outcome : outcomes[0][0]}
                     onChange={(e) => patch({ outcome: e.target.value })}
                     aria-label={`Sorteio do golpe ${index + 1}`}
-                    className="h-7 max-w-full cursor-pointer rounded-sm border-[1.5px] border-ink bg-paper px-1 font-reading text-xs text-ink"
+                    className="h-7 max-w-full cursor-pointer rounded-sm border-[1.5px] border-ink bg-surface px-1 font-reading text-xs text-ink"
                   >
                     {outcomes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </label>
               )}
               {variableHits && (
-                <label className="flex items-center gap-1 font-hand text-base leading-none text-umber">
+                <label className="flex items-center gap-1 font-hand text-base leading-none text-muted">
                   Acertos
                   <select
                     value={slot.hits}
                     onChange={(e) => patch({ hits: Number(e.target.value) })}
                     aria-label={`Acertos do golpe ${index + 1}`}
-                    className="h-7 cursor-pointer rounded-sm border-[1.5px] border-ink bg-paper px-1 font-mono text-xs tabular-nums text-ink"
+                    className="h-7 cursor-pointer rounded-sm border-[1.5px] border-ink bg-surface px-1 font-mono text-xs tabular-nums text-ink"
                   >
                     {hitRange(move).map((hits) => <option key={hits} value={hits}>{hits}×</option>)}
                   </select>

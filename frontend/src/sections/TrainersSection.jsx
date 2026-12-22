@@ -301,7 +301,7 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
             onClear={() => setFilters(EMPTY_FILTERS)}
             clearOnPhone
           />
-          <p className="font-reading text-sm text-brown">
+          <p className="font-reading text-sm text-muted">
             Opções do mesmo filtro se somam (ou); filtros diferentes valem juntos na mesma batalha.
           </p>
         </div>

@@ -60,7 +60,7 @@ function Chip({ pressed, onToggle, title, flashing = '', children }) {
       aria-pressed={pressed}
       onClick={onToggle}
       className={`h-7 cursor-pointer rounded-sm border px-2.5 font-serif text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${flashing} ${
-        pressed ? 'border-vermilion bg-vermilion text-paper' : 'border-umber/25 bg-paper/70 text-umber hover:border-umber/50'
+        pressed ? 'border-accent-text bg-accent-text text-surface' : 'border-muted/25 bg-surface/70 text-muted hover:border-muted/50'
       }`}
     >
       {children}
@@ -81,7 +81,7 @@ function TurnsSelect({ label, turns, pressed = false, onChange }) {
       aria-label={`Turnos restantes de ${label}`}
       title="Turnos que faltam, contando este"
       className={`shrink-0 cursor-pointer rounded-sm font-mono text-xs font-bold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
-        pressed ? 'h-7 border border-vermilion bg-paper px-0.5 text-vermilion-deep' : 'h-5 bg-transparent text-umber'
+        pressed ? 'h-7 border border-accent-text bg-surface px-0.5 text-danger' : 'h-5 bg-transparent text-muted'
       }`}
     >
       {TURN_OPTIONS.map((count) => <option key={count} value={count}>{count}t</option>)}
@@ -93,7 +93,7 @@ function TurnsSelect({ label, turns, pressed = false, onChange }) {
 function SideConditions({ index, title, conditions, timed, flash, doubles, onChange }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1.5 font-hand text-base leading-none text-sepia">{title}</legend>
+      <legend className="mb-1.5 font-hand text-base leading-none text-ink-soft">{title}</legend>
       <div className="flex flex-wrap gap-1">
         {doubles && DOUBLES_TOGGLES.map(({ key, label, hint }) => (
           <Chip key={key} pressed={conditions[key]} title={hint} onToggle={() => onChange({ [key]: !conditions[key] })}>
@@ -130,7 +130,7 @@ function SideConditions({ index, title, conditions, timed, flash, doubles, onCha
         )}
         <label
           key={flashKey(flash, `${index}:spikes`)}
-          className={`flex h-7 items-center gap-1 rounded-sm border border-umber/25 bg-paper/70 pl-2.5 pr-1 font-serif text-xs font-semibold text-umber ${flashClass(flash, `${index}:spikes`)}`}
+          className={`flex h-7 items-center gap-1 rounded-sm border border-muted/25 bg-surface/70 pl-2.5 pr-1 font-serif text-xs font-semibold text-muted ${flashClass(flash, `${index}:spikes`)}`}
         >
           Spikes
           <select
@@ -143,7 +143,7 @@ function SideConditions({ index, title, conditions, timed, flash, doubles, onCha
         </label>
         <label
           key={flashKey(flash, `${index}:toxicSpikes`)}
-          className={`flex h-7 items-center gap-1 rounded-sm border border-umber/25 bg-paper/70 pl-2.5 pr-1 font-serif text-xs font-semibold text-umber ${flashClass(flash, `${index}:toxicSpikes`)}`}
+          className={`flex h-7 items-center gap-1 rounded-sm border border-muted/25 bg-surface/70 pl-2.5 pr-1 font-serif text-xs font-semibold text-muted ${flashClass(flash, `${index}:toxicSpikes`)}`}
         >
           Toxic Spikes
           <select
@@ -177,7 +177,7 @@ function countActive(field) {
 function Segmented({ label, value, options, onChange }) {
   return (
     <div className="min-w-0" role="group" aria-label={label}>
-      <span className="mb-0.5 flex h-5 items-end font-hand text-base leading-none text-umber">{label}</span>
+      <span className="mb-0.5 flex h-5 items-end font-hand text-base leading-none text-muted">{label}</span>
       <div className="flex gap-1">
         {options.map((option) => (
           <Chip key={option.value} pressed={value === option.value} title={option.hint} onToggle={() => onChange(option.value)}>
@@ -235,7 +235,7 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
       <div className="grid grid-cols-2 gap-2">
         <div key={flashKey(flash, 'weather')} className={`min-w-0 rounded-sm ${flashClass(flash, 'weather')}`}>
           <div className="mb-0.5 flex h-5 items-end justify-between gap-1">
-            <label htmlFor={`${id}-clima`} className="font-hand text-base leading-none text-umber">Clima</label>
+            <label htmlFor={`${id}-clima`} className="font-hand text-base leading-none text-muted">Clima</label>
             <TurnsSelect label="Clima" turns={turnsLeft(timed, 'weather')} onChange={setTurns('weather')} />
           </div>
           <select id={`${id}-clima`} value={field.weather} onChange={(e) => setValue('weather', e.target.value)} className={`${SELECT} w-full`}>
@@ -245,7 +245,7 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
         </div>
         <div key={flashKey(flash, 'terrain')} className={`min-w-0 rounded-sm ${flashClass(flash, 'terrain')}`}>
           <div className="mb-0.5 flex h-5 items-end justify-between gap-1">
-            <label htmlFor={`${id}-terreno`} className="font-hand text-base leading-none text-umber">Terreno</label>
+            <label htmlFor={`${id}-terreno`} className="font-hand text-base leading-none text-muted">Terreno</label>
             <TurnsSelect label="Terreno" turns={turnsLeft(timed, 'terrain')} onChange={setTurns('terrain')} />
           </div>
           <select id={`${id}-terreno`} value={field.terrain} onChange={(e) => setValue('terrain', e.target.value)} className={`${SELECT} w-full`}>
@@ -256,24 +256,24 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
       </div>
 
       {weatherSuppressor ? (
-        <p className="font-reading text-sm leading-snug text-olive-ink">
+        <p className="font-reading text-sm leading-snug text-accent-text">
           Sem clima: {formatSlug(weatherSuppressor)} anula qualquer clima em campo
         </p>
       ) : autoWeather && (!field.weather || PRIMAL_WEATHERS.has(autoWeather.value)) && (
-        <p className="font-reading text-sm leading-snug text-olive-ink">
+        <p className="font-reading text-sm leading-snug text-accent-text">
           Clima em campo: {weatherLabel(autoWeather.value)}, trazido por {formatSlug(autoWeather.ability)}
           {field.weather && field.weather !== 'none' && field.weather !== autoWeather.value ? ' (clima primal: não pode ser trocado)' : ''}
         </p>
       )}
       {autoTerrain && !field.terrain && (
-        <p className="font-reading text-sm leading-snug text-olive-ink">
+        <p className="font-reading text-sm leading-snug text-accent-text">
           Terreno em campo: {terrainLabel(autoTerrain.value)}, trazido por {formatSlug(autoTerrain.ability)}
         </p>
       )}
 
       {/* Salas e as condições de cada lado (~25 botões): recolhidas por padrão, com quantas estão ligadas no resumo. */}
       <details className="group" open={activeEffects > 0 || undefined}>
-        <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1.5 font-hand text-base leading-none text-umber focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1.5 font-hand text-base leading-none text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
           <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
           Salas, hazards e telas
           {activeEffects > 0 && <span className="font-mono text-xs tabular-nums text-ink">({activeEffects} {activeEffects === 1 ? 'ativo' : 'ativos'})</span>}
@@ -281,7 +281,7 @@ function FieldPanel({ field, battleField, rawWeather, autoWeather, autoTerrain, 
         <div className="mt-2 space-y-4">
           {doubles && (
             <fieldset className="min-w-0">
-              <legend className="mb-1.5 font-hand text-base leading-none text-sepia">Aliado com</legend>
+              <legend className="mb-1.5 font-hand text-base leading-none text-ink-soft">Aliado com</legend>
               <div className="flex flex-wrap gap-1">
                 {RUIN.map(({ key, label, hint }) => (
                   <Chip key={key} pressed={Boolean(field.ruin?.[key])} title={hint} onToggle={() => onChange({ ruin: { ...field.ruin, [key]: !field.ruin?.[key] } })}>

@@ -129,7 +129,7 @@ export default function AccountSettings({
               return (
                 <Fragment key={id}>
                   {group && (
-                    <span aria-hidden="true" className="block px-5 pb-1 pt-5 text-xs font-semibold text-brown md:pt-4">
+                    <span aria-hidden="true" className="block px-5 pb-1 pt-5 text-xs font-semibold text-muted md:pt-4">
                       {group}
                     </span>
                   )}

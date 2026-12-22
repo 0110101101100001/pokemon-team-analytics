@@ -24,11 +24,11 @@ const SavedTeam = memo(function SavedTeam({ team, onOpen, onDelete }) {
   }, [onDelete, team.id]);
 
   return (
-    <li className="rounded-sketch border border-line bg-paper px-3 py-2.5 shadow-card">
+    <li className="rounded-sketch border border-line bg-surface px-3 py-2.5 shadow-card">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-base font-bold text-ink">{team.name}</p>
-          <p className="text-xs text-umber">
+          <p className="text-xs text-muted">
             {team.pokemons.length} Pokémon · {team.ruleset === 'champions' && 'Champions · '}<time dateTime={team.created_at}>{DATE_FORMAT.format(new Date(team.created_at))}</time>
           </p>
         </div>
@@ -42,7 +42,7 @@ const SavedTeam = memo(function SavedTeam({ team, onOpen, onDelete }) {
             <button type="button" onClick={() => setConfirming(false)} disabled={deleting} className={`${SMALL_BUTTON} text-ink hover:bg-ink/10`}>
               Cancelar
             </button>
-            <button type="button" onClick={handleDelete} disabled={deleting} className={`${SMALL_BUTTON} bg-danger text-paper hover:bg-danger/85`}>
+            <button type="button" onClick={handleDelete} disabled={deleting} className={`${SMALL_BUTTON} bg-danger text-surface hover:bg-danger/85`}>
               {deleting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
               Excluir
             </button>
@@ -58,7 +58,7 @@ const SavedTeam = memo(function SavedTeam({ team, onOpen, onDelete }) {
               onClick={() => setConfirming(true)}
               aria-label={`Excluir ${team.name}`}
               title="Excluir"
-              className={`${SMALL_BUTTON} !px-2 text-umber hover:bg-ink/10 hover:text-ink`}
+              className={`${SMALL_BUTTON} !px-2 text-muted hover:bg-ink/10 hover:text-ink`}
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
             </button>

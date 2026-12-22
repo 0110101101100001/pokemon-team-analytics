@@ -77,7 +77,7 @@ const ARROWS = { number: '↑', 'number-desc': '↓', name: '↑', 'name-desc': 
 
 export function PokemonListHeader({ sort, onSortChange, className = '', style }) {
   return (
-    <div role="group" aria-label="Ordenar a lista" className={`grid items-center ${LIST_COLUMNS} ${LIST_GAP} border-b-[1.5px] border-ink bg-page pb-1.5 pl-2 pr-0.5 pt-2 max-sm:hidden lg:pl-3 ${className}`} style={style}>
+    <div role="group" aria-label="Ordenar a lista" className={`grid items-center ${LIST_COLUMNS} ${LIST_GAP} border-b-[1.5px] border-ink bg-bg pb-1.5 pl-2 pr-0.5 pt-2 max-sm:hidden lg:pl-3 ${className}`} style={style}>
       {HEADER_SORTS.map(({ label, sorts, className: column }) => {
         const active = sorts.includes(sort);
         // Nº, Nome e Total alternam entre as duas direções a cada clique; Tipo só liga a própria ordem.

@@ -154,7 +154,7 @@ function DexPanel({ pool }) {
       <PanelSection title="Limpar dex" description="Tira todos os Pokémon registrados.">
         {confirming ? (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-umber">Apagar os {registered.length} registros?</span>
+            <span className="text-sm text-muted">Apagar os {registered.length} registros?</span>
             <button type="button" onClick={clear} className={`${SMALL_BUTTON} border-[1.5px] border-danger text-danger hover:bg-danger/10`}>
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               Limpar dex

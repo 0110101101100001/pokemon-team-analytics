@@ -31,7 +31,7 @@ const VARIANTS = {
   },
   // No cabeçalho da ficha, ao lado de shiny e cry: retângulo de contorno, como as outras ações.
   header: {
-    className: 'group/fav h-9 w-9 rounded-sm border-[1.5px] border-ink/60 hover:border-ink hover:bg-paper-2',
+    className: 'group/fav h-9 w-9 rounded-sm border-[1.5px] border-ink/60 hover:border-ink hover:bg-surface-2',
     Icon: CardHeart,
   },
 };

@@ -39,7 +39,7 @@ function UsageLine({ label, entry }) {
 
 function SmogonUsage({ usage }) {
   if (usage === undefined) return <p className="font-reading text-sm text-ink-soft">Carregando...</p>;
-  if (usage === 'error') return <p className="font-reading text-sm text-vermilion-deep">Não foi possível carregar.</p>;
+  if (usage === 'error') return <p className="font-reading text-sm text-danger">Não foi possível carregar.</p>;
   if (!usage) return <p className="font-reading text-sm text-ink-soft">Sem dados neste tier.</p>;
   return (
     <div className="space-y-0.5">
@@ -52,7 +52,7 @@ function SmogonUsage({ usage }) {
 
 function Abilities({ detail }) {
   if (!detail) return <p className="font-reading text-sm text-ink-soft">Carregando...</p>;
-  if (detail === 'error') return <p className="font-reading text-sm text-vermilion-deep">Não foi possível carregar.</p>;
+  if (detail === 'error') return <p className="font-reading text-sm text-danger">Não foi possível carregar.</p>;
   return (
     <ul className="space-y-0.5 font-reading text-sm text-ink">
       {detail.abilities.map((ability) => <li key={ability}>{formatSlug(ability)}</li>)}
@@ -66,12 +66,12 @@ function Abilities({ detail }) {
 function PokemonColumn({ entry, index, detail, usage, onSelect, onRemove }) {
   const name = formatSlug(entry.name);
   return (
-    <li className="flex min-w-0 flex-col gap-3 rounded-sm border-[1.5px] border-ink/70 border-t-[5px] bg-paper-2 p-3" style={{ borderTopColor: SERIES[index] }}>
+    <li className="flex min-w-0 flex-col gap-3 rounded-sm border-[1.5px] border-ink/70 border-t-[5px] bg-surface-2 p-3" style={{ borderTopColor: SERIES[index] }}>
       <div className="flex items-start gap-2">
         <button
           type="button"
           onClick={() => onSelect(entry.name)}
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-sm text-left transition-colors hover:bg-olive/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-sm text-left transition-colors hover:bg-accent/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
           <img src={thumbnailSpriteUrl(entry.id)} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-14 w-14 shrink-0 object-contain [image-rendering:pixelated]" />
           <span className="min-w-0">
@@ -83,7 +83,7 @@ function PokemonColumn({ entry, index, detail, usage, onSelect, onRemove }) {
           type="button"
           onClick={() => onRemove(entry.name)}
           aria-label={`Tirar ${name} da comparação`}
-          className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-ink/40 text-ink transition-colors hover:border-ink hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-ink/40 text-ink transition-colors hover:border-ink hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -168,7 +168,7 @@ export default function CompareModal({ names, entryByName, pool, onAdd, onRemove
           type="button"
           onClick={onClose}
           aria-label="Fechar"
-          className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink bg-paper text-ink transition-colors hover:bg-paper-2"
+          className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink bg-surface text-ink transition-colors hover:bg-surface-2"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -182,7 +182,7 @@ export default function CompareModal({ names, entryByName, pool, onAdd, onRemove
               <select value={tier} onChange={(e) => setTier(e.target.value)} className="paper-field h-9 w-full cursor-pointer appearance-none pl-2.5 pr-7 font-reading text-sm">
                 {SINGLES_TIERS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-umber" aria-hidden="true" />
+              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" aria-hidden="true" />
             </span>
           </label>
           {entries.length < COMPARE_LIMIT && (

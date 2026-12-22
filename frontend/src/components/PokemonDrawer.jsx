@@ -111,7 +111,7 @@ const EFFECTIVENESS_ROWS = {
   resist: [
     { key: 'half', multiplier: '½×', label: 'Resistência', tone: 'bg-eff-resist2 text-fixed-light' },
     { key: 'quarter', multiplier: '¼×', label: 'Resistência dupla', tone: 'bg-eff-resist4 text-fixed-light' },
-    { key: 'immune', multiplier: '0×', label: 'Imunidade', tone: 'bg-ink text-paper' },
+    { key: 'immune', multiplier: '0×', label: 'Imunidade', tone: 'bg-ink text-surface' },
   ],
 };
 
@@ -123,22 +123,22 @@ const PAPER_BG = {
 // As mesmas peças do resto do site impresso: folha, rótulo, campo, carimbo de opção e botão de contorno.
 const SHEET = 'paper-card';
 const LABEL = 'font-reading text-xs font-semibold text-ink-soft';
-const FIELD = 'h-9 cursor-pointer rounded-sm border-[1.5px] border-ink bg-paper px-3 font-reading text-sm font-medium text-ink transition-colors hover:border-ink focus:border-paint-cobalt focus:outline-none focus:ring-2 focus:ring-paint-cobalt/40';
+const FIELD = 'h-9 cursor-pointer rounded-sm border-[1.5px] border-ink bg-surface px-3 font-reading text-sm font-medium text-ink transition-colors hover:border-ink focus:border-paint-cobalt focus:outline-none focus:ring-2 focus:ring-paint-cobalt/40';
 // Opções (formas, tiers): carimbos de contorno; a escolhida sai em vermelhão, sem fundo preenchido.
 // Fundo liso: o grão do papel do card passava atrás das letras e derrubava o contraste nos temas escuros.
 const PILL = 'cursor-pointer rounded-sm border-[1.5px] bg-surface px-3 py-1.5 font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
-const PILL_ON = 'border-vermilion font-semibold text-vermilion';
+const PILL_ON = 'border-accent-text font-semibold text-accent-text';
 const PILL_OFF = 'border-ink/40 font-medium text-ink hover:border-ink';
 const ROUND_BUTTON = 'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-sm border-[1.5px] font-reading text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
-const ROUND_IDLE = 'border-ink/60 text-ink hover:border-ink hover:bg-paper-2';
+const ROUND_IDLE = 'border-ink/60 text-ink hover:border-ink hover:bg-surface-2';
 // Formas no celular, com até 3 opções: um controle segmentado.
 const SEGMENT = 'h-8 min-w-0 flex-1 cursor-pointer truncate rounded-sm border-[1.5px] px-2 font-reading text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
-const SEGMENT_ON = 'border-ink bg-ink font-semibold text-paper';
+const SEGMENT_ON = 'border-ink bg-ink font-semibold text-surface';
 const SEGMENT_OFF = 'border-line text-ink hover:border-ink/60';
 // Formas que cabem em botões no celular (Base + 2); acima disso, um select.
 const MAX_FORM_SEGMENTS = 3;
 // Habilidades e golpes que abrem o modal de detalhes.
-const CLICKABLE = 'transition-colors enabled:cursor-pointer enabled:hover:border-olive enabled:hover:bg-page focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
+const CLICKABLE = 'transition-colors enabled:cursor-pointer enabled:hover:border-accent enabled:hover:bg-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
 
 /* ---------------------------------------------------------------- helpers puros */
 
@@ -326,7 +326,7 @@ function SpriteSpinner({ active }) {
       {/* Ponto em tinta com contorno de papel: aparece sobre sprite claro e escuro. */}
       <svg viewBox="0 0 24 24" aria-hidden="true" className="h-10 w-10 animate-spin text-ink opacity-75 [animation-duration:900ms] motion-reduce:animate-none">
         {SPINNER_DOTS.map(({ cx, cy, opacity }) => (
-          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2" fill="currentColor" stroke="var(--paper)" strokeWidth="0.9" opacity={opacity} />
+          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2" fill="currentColor" stroke="var(--surface)" strokeWidth="0.9" opacity={opacity} />
         ))}
       </svg>
       <span className="sr-only">Carregando o sprite</span>
@@ -400,7 +400,7 @@ const SectionCard = memo(function SectionCard({ title, action, className = '', c
 const StatBar = memo(function StatBar({ name, value }) {
   return (
     <div className="flex items-center gap-3 text-xs">
-      <span className="w-32 shrink-0 font-semibold text-brown">{STAT_NAMES[POKEAPI_STAT_KEYS[name]] ?? capitalize(name)}</span>
+      <span className="w-32 shrink-0 font-semibold text-muted">{STAT_NAMES[POKEAPI_STAT_KEYS[name]] ?? capitalize(name)}</span>
       <div className="brush-bar-track flex-1">
         <div className="brush-bar" style={{ width: `max(${(value / 255) * 100}%, 4px)`, backgroundColor: `var(--stat-${name}, var(--stat-hp))` }} />
       </div>
@@ -412,7 +412,7 @@ const StatBar = memo(function StatBar({ name, value }) {
 const EffectivenessRow = memo(function EffectivenessRow({ types, multiplier, label, tone }) {
   if (!types?.length) return null;
   return (
-    <div className="flex items-start gap-3 p-2.5 rounded-md border border-ink/12 bg-paper">
+    <div className="flex items-start gap-3 p-2.5 rounded-md border border-ink/12 bg-surface">
       <span className={`shrink-0 w-11 py-1 rounded-md text-center text-xs font-black ${tone}`}>{multiplier}</span>
       <div className="space-y-1">
         <span className={`block ${LABEL}`}>{label}</span>
@@ -430,10 +430,10 @@ const UsageChip = memo(function UsageChip({ name, pct, onSelect }) {
   return (
     <Tag
       {...interactive}
-      className={`inline-flex items-center gap-1.5 rounded-sm border border-ink/20 bg-paper px-3 py-1.5 text-xs font-semibold capitalize ${onSelect ? CLICKABLE : ''}`}
+      className={`inline-flex items-center gap-1.5 rounded-sm border border-ink/20 bg-surface px-3 py-1.5 text-xs font-semibold capitalize ${onSelect ? CLICKABLE : ''}`}
     >
       <span className="text-ink">{name}</span>
-      <span className="text-xs font-bold text-umber">{formatPercent(pct)}</span>
+      <span className="text-xs font-bold text-muted">{formatPercent(pct)}</span>
     </Tag>
   );
 });
@@ -441,15 +441,15 @@ const UsageChip = memo(function UsageChip({ name, pct, onSelect }) {
 // `pct` já vem em percentual (os valores de `smogon.spreads` somam 100).
 const SpreadCard = memo(function SpreadCard({ index, nature, evs, pct }) {
   return (
-    <div className="p-3 rounded-md border border-ink/12 bg-paper">
+    <div className="p-3 rounded-md border border-ink/12 bg-surface">
       <div className="flex items-center justify-between mb-1.5 text-xs font-bold text-ink">
         <span>
           Build {index + 1}
-          <span className="ml-1 font-normal text-xs text-umber">({formatPercent(pct)})</span>
+          <span className="ml-1 font-normal text-xs text-muted">({formatPercent(pct)})</span>
         </span>
         <span className="font-reading text-xs font-semibold text-ink-soft">{nature}</span>
       </div>
-      <p className="text-xs font-mono text-umber bg-page p-1.5 rounded-md">
+      <p className="text-xs font-mono text-muted bg-bg p-1.5 rounded-md">
         {formatEvSpread(Object.fromEntries(STAT_KEYS.map((key, i) => [key, evs[i]])))}
       </p>
     </div>
@@ -565,7 +565,7 @@ function MoveEffectText({ move }) {
       {english && (translated || !translation.on) ? (
         <EffectTranslationToggle on={Boolean(translated)} onToggle={translation.toggle} className="ml-1.5 align-middle" />
       ) : (
-        effect.lang !== 'pt-BR' && <span className="ml-1.5 text-xs text-umber">(texto em inglês)</span>
+        effect.lang !== 'pt-BR' && <span className="ml-1.5 text-xs text-muted">(texto em inglês)</span>
       )}
     </>
   );
@@ -583,7 +583,7 @@ function MoveRows({ move, columns, expanded, onToggle, parents = null, children 
   const highlighted = expanded || parents?.open;
   return (
     <>
-      <tr className={`transition-colors hover:bg-page/60 ${highlighted ? 'bg-page/60' : ''}`}>
+      <tr className={`transition-colors hover:bg-bg/60 ${highlighted ? 'bg-bg/60' : ''}`}>
         {children}
         {parents && (
           <td className="py-1 pl-1 text-right">
@@ -593,7 +593,7 @@ function MoveRows({ move, columns, expanded, onToggle, parents = null, children 
               aria-expanded={parents.open}
               aria-controls={parentsId}
               aria-label={`${parents.open ? 'Esconder' : 'Ver'} os pais que passam ${moveName(move.name)}`}
-              className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-sm border-[1.5px] px-2 font-reading text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${parents.open ? 'border-vermilion text-vermilion' : 'border-ink/40 text-ink hover:border-ink'}`}
+              className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-sm border-[1.5px] px-2 font-reading text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${parents.open ? 'border-accent-text text-accent-text' : 'border-ink/40 text-ink hover:border-ink'}`}
             >
               <Egg className="h-3.5 w-3.5" aria-hidden="true" />
               Pais
@@ -608,21 +608,21 @@ function MoveRows({ move, columns, expanded, onToggle, parents = null, children 
             aria-controls={panelId}
             aria-label={label}
             title={label}
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm text-umber transition-colors hover:bg-olive/15 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm text-muted transition-colors hover:bg-accent/15 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
           >
             <ChevronDown className={`h-4 w-4 transition-transform motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
         </td>
       </tr>
       {expanded && (
-        <tr id={panelId} className="bg-page/60">
+        <tr id={panelId} className="bg-bg/60">
           <td colSpan={columns} className="px-3 pb-3 pt-0 font-reading text-[13px] leading-snug text-ink-soft">
             {move.effect ? <MoveEffectText move={move} /> : 'Sem descrição do efeito na PokéAPI.'}
           </td>
         </tr>
       )}
       {parents?.open && (
-        <tr id={parentsId} className="bg-page/60">
+        <tr id={parentsId} className="bg-bg/60">
           <td colSpan={columns} className="px-3 pb-3 pt-1">{parents.render()}</td>
         </tr>
       )}
@@ -914,7 +914,7 @@ export default function PokemonDrawer({
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center bg-page" style={PAPER_BG}>
+      <div className="flex h-full items-center justify-center bg-bg" style={PAPER_BG}>
         <SmeargleSway label="Carregando a ficha..." />
       </div>
     );
@@ -922,8 +922,8 @@ export default function PokemonDrawer({
 
   if (!detail) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-4 bg-page p-6 text-center" style={PAPER_BG}>
-        <p className="text-sm font-medium text-umber">Não foi possível carregar “{formatFormName(pokemonName)}”.</p>
+      <div className="flex h-full flex-col items-center justify-center gap-4 bg-bg p-6 text-center" style={PAPER_BG}>
+        <p className="text-sm font-medium text-muted">Não foi possível carregar “{formatFormName(pokemonName)}”.</p>
         <button type="button" onClick={onClose} className="btn-action">Fechar</button>
       </div>
     );
@@ -960,7 +960,7 @@ export default function PokemonDrawer({
       aria-pressed={shiny}
       aria-label={shinyLabel}
       title={shinyLabel}
-      className={`${base} ${shiny ? 'border-paint-ochre bg-secondary-icon/15 text-ochre-deep' : ''}`}
+      className={`${base} ${shiny ? 'border-secondary-icon bg-secondary-icon/15 text-secondary-text' : ''}`}
     >
       <Sparkles className="h-4 w-4" aria-hidden="true" />
     </button>
@@ -977,12 +977,12 @@ export default function PokemonDrawer({
   });
 
   return (
-    <div ref={scrollRef} data-sheet-scroll className="relative flex h-full flex-col overflow-y-auto bg-page" style={PAPER_BG}>
+    <div ref={scrollRef} data-sheet-scroll className="relative flex h-full flex-col overflow-y-auto bg-bg" style={PAPER_BG}>
       {/*
         Cabeçalho fixo. No desktop gruda inteiro no topo. No celular (abaixo de sm) ele some do layout (`contents`):
         a barra de topo e as abas grudam sozinhas no scroll da ficha, e o bloco do título rola junto com o conteúdo.
       */}
-      <header className="sticky top-0 z-20 border-b-[1.5px] border-ink bg-paper max-sm:contents" style={PAPER_BG}>
+      <header className="sticky top-0 z-20 border-b-[1.5px] border-ink bg-surface max-sm:contents" style={PAPER_BG}>
         {/*
           Celular: ‹ › à esquerda; Favorito, Shiny, Cry, "…" (Time, Comparar, Sprites) e fechar à direita. O nome só
           aparece no meio quando o título sai de vista (useTitleHidden).
@@ -1043,7 +1043,7 @@ export default function PokemonDrawer({
 
           <div className="min-w-0 flex-1">
             {/* O número na Pokédex e, só nas formas, a nota de que é uma forma alternativa (o mono fica no número). */}
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-reading text-xs text-brown">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-reading text-xs text-muted">
               <span className="font-reading font-semibold tabular-nums">{formatDexNumber(species?.id ?? detail.id)}</span>
               {isAlternateForm && (
                 <>
@@ -1117,7 +1117,7 @@ export default function PokemonDrawer({
               </div>
             )}
             {/* O indicador saiu dos cards da Pokédex: aqui fica a nota, só quando não há estatísticas. */}
-            {smogonNames && !smogonName && <p className="mt-1.5 font-reading text-xs text-umber">Sem estatísticas de uso na Smogon</p>}
+            {smogonNames && !smogonName && <p className="mt-1.5 font-reading text-xs text-muted">Sem estatísticas de uso na Smogon</p>}
             {sheetQuote && <SheetQuote quote={sheetQuote} />}
             {birthdayStar && (
               <div className="mt-2 flex max-w-xl items-center gap-2.5">
@@ -1137,7 +1137,7 @@ export default function PokemonDrawer({
           active={activeTab}
           onChange={handleTabChange}
           renderMark={(active) => <TabStroke active={active} />}
-          className="max-sm:sticky max-sm:top-[calc(3.5rem+env(safe-area-inset-top))] max-sm:z-20 max-sm:border-b-[1.5px] max-sm:border-ink max-sm:bg-paper"
+          className="max-sm:sticky max-sm:top-[calc(3.5rem+env(safe-area-inset-top))] max-sm:z-20 max-sm:border-b-[1.5px] max-sm:border-ink max-sm:bg-surface"
         />
       </header>
 
@@ -1163,10 +1163,10 @@ export default function PokemonDrawer({
                         key={a.ability.name}
                         type="button"
                         onClick={() => openAbility(a.ability.name)}
-                        className={`rounded-md border border-ink/20 bg-paper px-2.5 py-1 text-xs font-medium capitalize text-ink ${CLICKABLE}`}
+                        className={`rounded-md border border-ink/20 bg-surface px-2.5 py-1 text-xs font-medium capitalize text-ink ${CLICKABLE}`}
                       >
                         {a.ability.name.replace(/-/g, ' ')}
-                        {a.is_hidden && <span className="ml-1 text-xs font-bold text-umber">(oculta)</span>}
+                        {a.is_hidden && <span className="ml-1 text-xs font-bold text-muted">(oculta)</span>}
                       </button>
                     ))}
                   </div>
@@ -1185,11 +1185,11 @@ export default function PokemonDrawer({
               <SectionCard title="Altura e peso" className="flex flex-col self-start">
                 <dl className="flex flex-wrap gap-x-6 gap-y-1 font-reading text-sm">
                   <div className="flex items-baseline gap-1.5">
-                    <dt className="text-umber">Altura</dt>
+                    <dt className="text-muted">Altura</dt>
                     <dd className="font-semibold text-ink">{formatHeight(detail.height / 10, preferences.units)}</dd>
                   </div>
                   <div className="flex items-baseline gap-1.5">
-                    <dt className="text-umber">Peso</dt>
+                    <dt className="text-muted">Peso</dt>
                     <dd className="font-semibold text-ink">
                       {detail.weight ? formatWeight(detail.weight / 10, preferences.units) : 'Sem registro'}
                     </dd>
@@ -1246,7 +1246,7 @@ export default function PokemonDrawer({
                   onSelectPokemon={onSelectPokemon}
                 />
               ) : (
-                <p className="text-xs text-umber">Sem dados evolutivos.</p>
+                <p className="text-xs text-muted">Sem dados evolutivos.</p>
               )}
             </SectionCard>
 
@@ -1262,7 +1262,7 @@ export default function PokemonDrawer({
           >
             {champions ? (
               championsFormats.formats?.length === 0 ? (
-                <p className="p-4 text-center text-xs text-brown rounded-md border border-ink/12 bg-paper">
+                <p className="p-4 text-center text-xs text-muted rounded-md border border-ink/12 bg-surface">
                   {championsFormats.error
                     ? 'Não foi possível consultar os dados do Champions agora. Tente de novo em instantes.'
                     : 'Os dados do Pokémon Champions ainda não foram importados.'}
@@ -1299,7 +1299,7 @@ export default function PokemonDrawer({
                     {spreads.length > 0 ? (
                       spreads.map(({ key, ...spread }, index) => <SpreadCard key={key} index={index} {...spread} />)
                     ) : (
-                      <p className="text-xs text-umber">Nenhuma spread registrada.</p>
+                      <p className="text-xs text-muted">Nenhuma spread registrada.</p>
                     )}
                   </div>
 
@@ -1330,13 +1330,13 @@ export default function PokemonDrawer({
                         type="button"
                         onClick={() => openMove(name)}
                         disabled={isSmogonPlaceholder(name)}
-                        className={`flex items-center justify-between gap-3 p-2.5 text-left rounded-md border border-ink/12 bg-paper ${CLICKABLE}`}
+                        className={`flex items-center justify-between gap-3 p-2.5 text-left rounded-md border border-ink/12 bg-surface ${CLICKABLE}`}
                       >
                         <span className="text-xs font-bold text-ink">{name}</span>
                         <span className="flex items-center gap-2 w-1/3">
-                          <span className="w-8 text-right text-xs font-bold text-umber">{formatPercent(pct, 0)}</span>
+                          <span className="w-8 text-right text-xs font-bold text-muted">{formatPercent(pct, 0)}</span>
                           <span className="brush-bar-track block flex-1 !h-1.5">
-                            <span className="brush-bar block bg-olive" style={{ width: `max(${Math.min(pct, 100)}%, 6px)` }} />
+                            <span className="brush-bar block bg-accent" style={{ width: `max(${Math.min(pct, 100)}%, 6px)` }} />
                           </span>
                         </span>
                       </button>
@@ -1345,7 +1345,7 @@ export default function PokemonDrawer({
                 </div>
               </div>
             ) : (
-              <p className="p-4 text-center text-xs text-brown rounded-md border border-ink/12 bg-paper">
+              <p className="p-4 text-center text-xs text-muted rounded-md border border-ink/12 bg-surface">
                 {namesFailed || smogonStats.isError
                     ? 'Não foi possível consultar a Smogon agora. Tente de novo em instantes.'
                     : isAlternateForm
@@ -1393,7 +1393,7 @@ export default function PokemonDrawer({
                   ))}
                 </select>
                 <label className="relative max-sm:basis-full">
-                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-umber" aria-hidden="true" />
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" aria-hidden="true" />
                   <input
                     type="search"
                     value={movesetSearch}
@@ -1441,11 +1441,11 @@ export default function PokemonDrawer({
               </div>
             )}
             {activeLearnMethod !== GMAX_METHOD.value && activeLearnMethod !== Z_METHOD.value && (
-              <div className="rounded-md border border-ink/12 bg-paper">
+              <div className="rounded-md border border-ink/12 bg-surface">
                 <table className="w-full text-left border-collapse">
                   <thead className="sticky-head">
                     {/* O método já é o filtro: só "Por nível" precisa de uma coluna para dizer quando. */}
-                    <tr className="border-b border-ink/15 bg-page font-reading text-xs font-bold text-sepia">
+                    <tr className="border-b border-ink/15 bg-bg font-reading text-xs font-bold text-ink-soft">
                       {byLevel && <th className="py-2.5 px-3">Nível</th>}
                       <th className="py-2.5 px-3">Nome</th>
                       <th className="py-2.5 px-3">Tipo</th>
@@ -1461,7 +1461,7 @@ export default function PokemonDrawer({
                     {!moveset ? (
                       <tr><td colSpan={moveColumns}><BrushLoader label="Carregando os golpes..." className="py-8" /></td></tr>
                     ) : visibleMoves.length === 0 ? (
-                      <tr><td colSpan={moveColumns} className="py-8 text-center text-xs text-umber">Nenhum golpe para este filtro.</td></tr>
+                      <tr><td colSpan={moveColumns} className="py-8 text-center text-xs text-muted">Nenhum golpe para este filtro.</td></tr>
                     ) : (
                       visibleMoves.map((move) => (
                         <MoveRows
@@ -1479,7 +1479,7 @@ export default function PokemonDrawer({
                           } : null}
                         >
                           {byLevel && (
-                            <td className="whitespace-nowrap py-2.5 px-3 text-xs font-semibold text-umber">
+                            <td className="whitespace-nowrap py-2.5 px-3 text-xs font-semibold text-muted">
                               {move.reminder ? (
                                 <abbr title="Só com o Move Reminder" className="no-underline">Rem.</abbr>
                               ) : move.level === EVOLUTION_LEVEL ? (
@@ -1497,7 +1497,7 @@ export default function PokemonDrawer({
                             </button>
                           </td>
                           <td className="py-2.5 px-3"><PokemonTypeBadge type={move.type} /></td>
-                          <td className="py-2.5 px-3 text-xs font-medium text-umber max-sm:hidden"><CategoryLabel category={move.damage_class} /></td>
+                          <td className="py-2.5 px-3 text-xs font-medium text-muted max-sm:hidden"><CategoryLabel category={move.damage_class} /></td>
                           <td className="py-2.5 px-3 text-right text-xs font-bold text-ink">{move.power ?? '—'}</td>
                           <td className="py-2.5 px-3 text-right text-xs font-bold text-ink">{move.accuracy ? `${move.accuracy}%` : '—'}</td>
                           <td className="py-2.5 px-3 text-right text-xs font-bold text-ink max-sm:hidden">{move.pp ?? '—'}</td>
@@ -1524,7 +1524,7 @@ export default function PokemonDrawer({
                 onOpenMove={openMove}
               />
             ) : championsFormats.formats?.length === 0 ? (
-              <p className="p-4 text-center text-xs text-brown rounded-md border border-ink/12 bg-paper">
+              <p className="p-4 text-center text-xs text-muted rounded-md border border-ink/12 bg-surface">
                 {championsFormats.error
                   ? 'Não foi possível consultar os dados do Champions agora. Tente de novo em instantes.'
                   : 'Os dados do Pokémon Champions ainda não foram importados.'}

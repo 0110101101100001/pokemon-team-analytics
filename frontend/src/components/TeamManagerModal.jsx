@@ -14,7 +14,7 @@ const MAX_NAME_LENGTH = SAVED_TEAM_NAME_MAX;
 const DATE_FORMAT = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
 
 const ICON_BUTTON_CLASS =
-  'rounded-sketch p-2 text-umber/75 transition-colors hover:bg-umber/10 hover:text-umber focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-wait disabled:opacity-60';
+  'rounded-sketch p-2 text-muted/75 transition-colors hover:bg-muted/10 hover:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-wait disabled:opacity-60';
 
 const SavedTeamRow = memo(function SavedTeamRow({ team, onLoad, onDelete }) {
   const [confirming, setConfirming] = useState(false);
@@ -28,26 +28,26 @@ const SavedTeamRow = memo(function SavedTeamRow({ team, onLoad, onDelete }) {
   }, [onDelete, team.id]);
 
   return (
-    <li className="rounded-sketch border border-umber/20 bg-paper/70 px-3 py-2.5 shadow-card">
+    <li className="rounded-sketch border border-muted/20 bg-surface/70 px-3 py-2.5 shadow-card">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-base font-bold text-umber">{team.name}</p>
-          <p className="font-serif text-xs text-smeargle-textDim/70">
+          <p className="truncate font-display text-base font-bold text-muted">{team.name}</p>
+          <p className="font-serif text-xs text-muted/70">
             {team.ruleset === 'champions' && 'Champions · '}{DATE_FORMAT.format(new Date(team.created_at))}
           </p>
         </div>
         <TeamSprites pokemons={team.pokemons} />
       </div>
 
-      <div className="mt-2 flex items-center justify-end gap-1 border-t border-sepia/20 pt-2">
+      <div className="mt-2 flex items-center justify-end gap-1 border-t border-ink-soft/20 pt-2">
         {confirming ? (
           <>
-            <span className="mr-auto font-hand text-lg leading-none text-vermilion-deep">Apagar este time?</span>
+            <span className="mr-auto font-hand text-lg leading-none text-danger">Apagar este time?</span>
             <button
               type="button"
               onClick={() => setConfirming(false)}
               disabled={deleting}
-              className="rounded-sketch px-3 py-1.5 text-xs font-semibold text-umber transition-colors hover:bg-umber/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+              className="rounded-sketch px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-muted/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
             >
               Cancelar
             </button>
@@ -55,7 +55,7 @@ const SavedTeamRow = memo(function SavedTeamRow({ team, onLoad, onDelete }) {
               type="button"
               onClick={handleDelete}
               disabled={deleting}
-              className="inline-flex items-center gap-1.5 rounded-sketch bg-danger px-3 py-1.5 text-xs font-semibold text-paper transition-colors hover:bg-danger/85 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-wait disabled:opacity-70"
+              className="inline-flex items-center gap-1.5 rounded-sketch bg-danger px-3 py-1.5 text-xs font-semibold text-surface transition-colors hover:bg-danger/85 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-wait disabled:opacity-70"
             >
               {deleting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
               Apagar
@@ -66,7 +66,7 @@ const SavedTeamRow = memo(function SavedTeamRow({ team, onLoad, onDelete }) {
             <button
               type="button"
               onClick={() => onLoad(team)}
-              className="inline-flex items-center gap-1.5 rounded-sketch px-3 py-1.5 text-xs font-semibold text-smeargle-ink-darkGreen transition-colors hover:bg-smeargle-olive/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+              className="inline-flex items-center gap-1.5 rounded-sketch px-3 py-1.5 text-xs font-semibold text-accent-text transition-colors hover:bg-accent/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Carregar
@@ -154,25 +154,25 @@ export default function TeamManagerModal({ open, onClose, session, team = [], ru
         type="button"
         onClick={close}
         aria-label="Fechar"
-        className="absolute right-4 top-4 rounded-full p-1.5 text-umber/70 transition-colors hover:bg-umber/10 hover:text-umber focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+        className="absolute right-4 top-4 rounded-full p-1.5 text-muted/70 transition-colors hover:bg-muted/10 hover:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
       >
         <X className="h-4 w-4" />
       </button>
 
       <header className="mb-5 pr-6">
-        <h2 id={`${ids}-title`} className="font-display text-2xl font-bold text-umber">Meus times</h2>
+        <h2 id={`${ids}-title`} className="font-display text-2xl font-bold text-muted">Meus times</h2>
       </header>
 
       {!userId ? (
-        <p className="rounded-sketch border border-dashed border-umber/30 px-4 py-6 text-center font-reading text-sm text-ink-soft">
+        <p className="rounded-sketch border border-dashed border-muted/30 px-4 py-6 text-center font-reading text-sm text-ink-soft">
           Entre na sua conta para salvar e ver seus times.
         </p>
       ) : (
         <>
           <form onSubmit={handleSave} className="mb-4">
-            <label htmlFor={`${ids}-name`} className="mb-1.5 block font-hand text-lg leading-none text-umber">
+            <label htmlFor={`${ids}-name`} className="mb-1.5 block font-hand text-lg leading-none text-muted">
               Salvar time atual
-              <span className="ml-2 font-sans text-xs text-smeargle-textDim/70">{team.length}/{TEAM_SIZE}</span>
+              <span className="ml-2 font-sans text-xs text-muted/70">{team.length}/{TEAM_SIZE}</span>
             </label>
             <div className="flex gap-2">
               <input
@@ -183,7 +183,7 @@ export default function TeamManagerModal({ open, onClose, session, team = [], ru
                 maxLength={MAX_NAME_LENGTH}
                 placeholder={team.length ? 'Nome do time' : 'Adicione Pokémon ao time primeiro'}
                 disabled={!team.length}
-                className="h-11 min-w-0 flex-1 rounded-sm border-[1.5px] border-ink bg-paper px-3 font-reading text-[15px] text-ink transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                className="h-11 min-w-0 flex-1 rounded-sm border-[1.5px] border-ink bg-surface px-3 font-reading text-[15px] text-ink transition-colors disabled:cursor-not-allowed disabled:opacity-60"
               />
               <button
                 type="submit"
@@ -205,13 +205,13 @@ export default function TeamManagerModal({ open, onClose, session, team = [], ru
 
           <div className="-mr-2 min-h-0 flex-1 overflow-y-auto pr-2">
             {isPending ? (
-              <p className="flex items-center justify-center gap-2 py-8 font-hand text-xl text-umber">
+              <p className="flex items-center justify-center gap-2 py-8 font-hand text-xl text-muted">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 Carregando...
               </p>
             ) : teams?.length === 0 ? (
-              <p className="flex flex-col items-center gap-2 py-8 text-center font-serif text-sm text-smeargle-textDim/70">
-                <BookOpen className="h-6 w-6 text-umber/50" aria-hidden="true" />
+              <p className="flex flex-col items-center gap-2 py-8 text-center font-serif text-sm text-muted/70">
+                <BookOpen className="h-6 w-6 text-muted/50" aria-hidden="true" />
                 Você ainda não salvou nenhum time.
               </p>
             ) : teams && (

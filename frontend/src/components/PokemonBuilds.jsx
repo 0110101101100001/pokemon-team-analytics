@@ -14,7 +14,7 @@ import { MOVE_NAME_BUTTON } from './moves/moveTableStyles';
 import { searchKey } from '../utils/textMatch';
 import TeraIcon from './types/TeraIcon';
 
-const FIELD = 'h-9 cursor-pointer rounded-sm border-[1.5px] border-ink bg-paper px-3 font-reading text-sm font-medium text-ink';
+const FIELD = 'h-9 cursor-pointer rounded-sm border-[1.5px] border-ink bg-surface px-3 font-reading text-sm font-medium text-ink';
 const LINK = `${MOVE_NAME_BUTTON} text-left text-ink`;
 const COPY_FEEDBACK_MS = 1800;
 
@@ -22,7 +22,7 @@ const COPY_FEEDBACK_MS = 1800;
 function Options({ values, onSelect, render = (value) => value }) {
   return values.map((value, index) => (
     <span key={typeof value === 'string' ? value : index} className="inline-flex items-center gap-1">
-      {index > 0 && <span className="text-umber/70" aria-hidden="true">/</span>}
+      {index > 0 && <span className="text-muted/70" aria-hidden="true">/</span>}
       {onSelect ? (
         <button type="button" onClick={() => onSelect(value)} className={LINK}>{render(value)}</button>
       ) : (
@@ -34,7 +34,7 @@ function Options({ values, onSelect, render = (value) => value }) {
 
 function ItemIcon({ name }) {
   const [failed, setFailed] = useState(false);
-  if (failed) return <Package className="h-4 w-4 shrink-0 text-umber" aria-hidden="true" />;
+  if (failed) return <Package className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />;
   return (
     <img
       src={itemSpriteUrl(name)}
@@ -52,7 +52,7 @@ function ItemIcon({ name }) {
 function Field({ label, children }) {
   return (
     <div className="flex items-center gap-2 text-xs">
-      <dt className="w-20 shrink-0 text-xs font-semibold text-umber">{label}</dt>
+      <dt className="w-20 shrink-0 text-xs font-semibold text-muted">{label}</dt>
       <dd className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">{children}</dd>
     </div>
   );
@@ -80,17 +80,17 @@ export const BuildCard = memo(function BuildCard({
   const getBuild = useCallback(() => parseShowdown(toText(pokemonName, set))[0]?.build ?? null, [pokemonName, set, toText]);
 
   return (
-    <article className="flex flex-col gap-3 rounded-md border border-ink/10 bg-paper/80 p-3.5">
+    <article className="flex flex-col gap-3 rounded-md border border-ink/10 bg-surface/80 p-3.5">
       <header className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h4 className="break-words font-serif text-base font-black leading-tight text-ink">{set.name}</h4>
-          {subtitle && <p className="mt-0.5 text-xs text-umber">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
         </div>
         <button
           type="button"
           onClick={handleCopy}
           title="Copiar no formato do Pokémon Showdown"
-          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border border-ink/20 bg-paper px-2.5 text-xs font-bold text-umber transition-colors hover:border-olive/70 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-sm border border-ink/20 bg-surface px-2.5 text-xs font-bold text-muted transition-colors hover:border-accent/70 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
           <CopyIcon className="h-3.5 w-3.5" aria-hidden="true" />
           <span aria-live="polite">
@@ -128,10 +128,10 @@ export const BuildCard = memo(function BuildCard({
         )}
       </dl>
 
-      <ol className="space-y-1 rounded-md bg-page/70 p-2.5 text-xs">
+      <ol className="space-y-1 rounded-md bg-bg/70 p-2.5 text-xs">
         {set.moves.map((slot, index) => (
           <li key={slot.join('|')} className="flex items-baseline gap-2">
-            <span className="w-3 shrink-0 text-right font-mono text-xs text-umber">{index + 1}</span>
+            <span className="w-3 shrink-0 text-right font-mono text-xs text-muted">{index + 1}</span>
             <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
               <Options values={slot} onSelect={onOpenMove} />
             </span>
@@ -157,20 +157,20 @@ function PokemonBuilds({ variety, pokemonLabel, onOpenItem, onOpenAbility, onOpe
 
   if (isPending) {
     return (
-      <p className="flex items-center justify-center gap-2 py-8 text-xs font-medium text-umber">
+      <p className="flex items-center justify-center gap-2 py-8 text-xs font-medium text-muted">
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         Carregando as builds...
       </p>
     );
   }
   if (!data) {
-    return <p className="py-8 text-center text-xs text-vermilion-deep">Não foi possível carregar as builds.</p>;
+    return <p className="py-8 text-center text-xs text-danger">Não foi possível carregar as builds.</p>;
   }
 
   const { smogonName, tiers } = data;
   if (tiers.length === 0) {
     return (
-      <p className="rounded-md border border-ink/10 bg-paper/80 p-4 text-center text-xs text-umber">
+      <p className="rounded-md border border-ink/10 bg-surface/80 p-4 text-center text-xs text-muted">
         {variety.isForm
           ? `A Smogon não tem builds para ${pokemonLabel}. As da forma base não valem para esta forma.`
           : `A Smogon não tem builds de Geração 9 para ${pokemonLabel}.`}
@@ -190,7 +190,7 @@ function PokemonBuilds({ variety, pokemonLabel, onOpenItem, onOpenAbility, onOpe
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="flex items-center gap-2 text-xs font-bold text-umber">
+        <label className="flex items-center gap-2 text-xs font-bold text-muted">
           Formato
           <select value={current.tier} onChange={(e) => setTier(e.target.value)} className={FIELD}>
             {tiers.map((entry) => (
@@ -200,7 +200,7 @@ function PokemonBuilds({ variety, pokemonLabel, onOpenItem, onOpenAbility, onOpe
         </label>
         {/* A ficha já tem o nome: o da Smogon só aparece quando é outro (uma forma lida pela base, por exemplo). */}
         {searchKey(smogonName) !== searchKey(pokemonLabel) && (
-          <span className="text-xs text-umber">
+          <span className="text-xs text-muted">
             Builds de <strong className="text-ink">{smogonName}</strong>
           </span>
         )}
@@ -226,7 +226,7 @@ function PokemonBuilds({ variety, pokemonLabel, onOpenItem, onOpenAbility, onOpe
         ))}
       </div>
 
-      <p className="text-xs text-umber/85">
+      <p className="text-xs text-muted/85">
         Opções separadas por “/” são alternativas para o mesmo campo. O botão Showdown copia a primeira de cada.
       </p>
     </div>

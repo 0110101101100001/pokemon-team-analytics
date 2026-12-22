@@ -32,7 +32,7 @@ function PokemonOptions({ candidates, value, shiny, empty, onPick }) {
     <>
       <label className="relative block">
         <span className="sr-only">Buscar Pokémon</span>
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-umber/70" aria-hidden="true" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted/70" aria-hidden="true" />
         <input
           type="search"
           value={query}
@@ -122,7 +122,7 @@ function FavoritePickerDialog({ title, kind = 'pokemon', candidates = [], value,
       overlayClassName="fixed inset-0 z-[70] flex items-center justify-center bg-scrim p-3 animate-fade-in motion-reduce:animate-none md:bg-scrim/80"
       className="flex max-h-[85vh] w-full max-w-2xl flex-col paper-card shadow-panel"
     >
-      <header className="flex items-center gap-3 border-b border-sepia/25 px-5 py-3">
+      <header className="flex items-center gap-3 border-b border-ink-soft/25 px-5 py-3">
         <h2 id={titleId} className="min-w-0 flex-1 font-serif text-xl font-bold text-ink">{title}</h2>
         {kind === 'pokemon' && onToggleShiny && (
           <button
@@ -143,7 +143,7 @@ function FavoritePickerDialog({ title, kind = 'pokemon', candidates = [], value,
           type="button"
           onClick={onClose}
           aria-label="Fechar"
-          className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-ink-soft/20 bg-paper text-umber hover:border-ink-soft/40 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-ink-soft/20 bg-surface text-muted hover:border-ink-soft/40 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>

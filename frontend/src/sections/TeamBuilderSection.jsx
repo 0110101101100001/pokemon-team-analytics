@@ -44,7 +44,7 @@ const PANELS = [
 ];
 // Comparar e Esboço testam contra o meta de singles da Smogon: em um time do Champions ficam de fora.
 const CHAMPIONS_PANELS = PANELS.filter(({ key }) => key !== 'compare' && key !== 'sketch');
-const FORMAT_FIELD = 'h-9 cursor-pointer rounded-sm border-[1.5px] border-line-strong bg-paper px-3 font-reading text-sm text-ink focus:border-paint-cobalt focus:outline-none focus:ring-2 focus:ring-paint-cobalt/40';
+const FORMAT_FIELD = 'h-9 cursor-pointer rounded-sm border-[1.5px] border-line-strong bg-surface px-3 font-reading text-sm text-ink focus:border-paint-cobalt focus:outline-none focus:ring-2 focus:ring-paint-cobalt/40';
 
 export default function TeamBuilderSection({
   team, onTeamChange, rules = SMOGON_RULES, onRulesChange, legalIds = null, pool, session, collections, entryByName,
@@ -294,7 +294,7 @@ export default function TeamBuilderSection({
             </select>
           )}
           {champions && formats?.length === 0 && (
-            <p className="font-reading text-sm text-brown">Os dados do Pokémon Champions ainda não foram importados.</p>
+            <p className="font-reading text-sm text-muted">Os dados do Pokémon Champions ainda não foram importados.</p>
           )}
         </div>
       )}

@@ -37,7 +37,7 @@ function ImportTeamForm({ replacing, onImport, onClose }) {
         spellCheck={false}
         maxLength={20000}
         placeholder={PLACEHOLDER}
-        className="w-full rounded-sm border-[1.5px] border-line-strong bg-paper p-2 font-mono text-xs text-ink"
+        className="w-full rounded-sm border-[1.5px] border-line-strong bg-surface p-2 font-mono text-xs text-ink"
       />
       {parsed.length > 0 && (
         <div className="mt-2 font-reading text-sm" aria-live="polite">

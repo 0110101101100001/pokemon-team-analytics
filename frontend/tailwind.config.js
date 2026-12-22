@@ -11,22 +11,12 @@ export default {
     extend: {
       colors: {
         /*
-          Todas as cores do site vêm dos tokens de tema (src/theme/themes.css). Os nomes antigos continuam valendo
-          e apontam para o papel que tinham: page = fundo, paper = superfície, umber = rótulos, vermilion = seleção.
+          Todas as cores do site vêm dos tokens de tema (src/theme/themes.css), e o nome diz o papel da cor, não o tom.
           O `/60` das classes funciona pelo color-mix com transparente.
         */
-        page: token('bg'),
-        paper: { DEFAULT: token('surface'), 2: token('surface-2') },
-        ink: { DEFAULT: token('ink'), soft: token('ink-soft') },
-        umber: token('muted'),
-        sepia: token('ink-soft'),
-        brown: token('muted'),
-        olive: { DEFAULT: token('accent'), deep: token('accent-fill'), ink: token('accent-text') },
-        vermilion: { DEFAULT: token('accent-text'), deep: token('danger') },
-        ochre: { DEFAULT: token('secondary-icon'), deep: token('secondary-text') },
-        // Papéis novos, para o código novo.
         bg: token('bg'),
         surface: { DEFAULT: token('surface'), 2: token('surface-2') },
+        ink: { DEFAULT: token('ink'), soft: token('ink-soft') },
         line: { DEFAULT: token('border'), strong: token('border-strong') },
         muted: token('muted'),
         accent: { DEFAULT: token('accent'), fill: token('accent-fill'), text: token('accent-text'), on: token('on-accent') },
@@ -44,53 +34,11 @@ export default {
         eff: { weak4: token('eff-weak-4'), weak2: token('eff-weak-2'), resist2: token('eff-resist-2'), resist4: token('eff-resist-4') },
         // Respostas do teste do meta no esboço: as mesmas quatro cores em todos os temas.
         status: { none: token('status-none'), weak: token('status-weak'), ok: token('status-ok'), solid: token('status-solid') },
-        smeargle: {
-          bg: token('bg'),
-          surface: token('surface'),
-          card: token('surface'),
-          border: token('ink-soft'),
-          borderDim: token('border'),
-          text: token('ink'),
-          textDim: token('muted'),
-          accent: token('ink-soft'),
-          accentBright: token('accent'),
-          glow: 'color-mix(in srgb, var(--accent) 15%, transparent)',
-          olive: token('accent'),
-          cream: token('surface'),
-          ink: {
-            brown: token('muted'),
-            darkBrown: token('ink-soft'),
-            green: token('accent'),
-            darkGreen: token('accent-text'),
-          },
-        },
         // Tubos de tinta do ateliê: realces de foco, selos e estados ativos.
         paint: {
-          olive: token('accent'),
           pistachio: token('header-underline'),
           cobalt: token('focus'),
           magenta: token('magenta'),
-          ochre: token('secondary-icon'),
-        },
-        pokemon: {
-          normal: '#A8A878',
-          fire: '#F08030',
-          water: '#6890F0',
-          electric: '#F8D030',
-          grass: '#78C850',
-          ice: '#98D8D8',
-          fighting: '#C03028',
-          poison: '#A040A0',
-          ground: '#E0C068',
-          flying: '#A890F0',
-          psychic: '#F85888',
-          bug: '#A8B820',
-          rock: '#B8A038',
-          ghost: '#705898',
-          dragon: '#7038F8',
-          dark: '#705848',
-          steel: '#B8B8D0',
-          fairy: '#EE99AC',
         },
       },
       fontFamily: {

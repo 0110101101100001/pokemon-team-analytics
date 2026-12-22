@@ -10,15 +10,15 @@ import { scrollBehavior } from '../utils/motion';
 
 const EncounterLocation = memo(function EncounterLocation({ location }) {
   return (
-    <li className="p-2.5 rounded-md bg-page/60 border border-ink/10 space-y-1.5">
+    <li className="p-2.5 rounded-md bg-bg/60 border border-ink/10 space-y-1.5">
       <div className="flex items-start justify-between gap-2">
         <span className="text-xs font-bold text-ink leading-snug">{location.name}</span>
         {location.levelRange && (
-          <span className="shrink-0 text-xs font-semibold text-umber">{location.levelRange}</span>
+          <span className="shrink-0 text-xs font-semibold text-muted">{location.levelRange}</span>
         )}
       </div>
       {location.exclusiveTo && (
-        <span className="inline-block px-1.5 py-px rounded-md bg-paper border border-ink/15 text-xs font-bold text-umber">
+        <span className="inline-block px-1.5 py-px rounded-md bg-surface border border-ink/15 text-xs font-bold text-muted">
           Só em {location.exclusiveTo.join(', ')}
         </span>
       )}
@@ -41,7 +41,7 @@ const EncounterLocation = memo(function EncounterLocation({ location }) {
 function HeldItems({ items, onOpenItem }) {
   return (
     <div className="space-y-1.5 px-3 pt-3">
-      <p className="text-xs font-semibold text-umber">Segurando</p>
+      <p className="text-xs font-semibold text-muted">Segurando</p>
       <ul className="flex flex-wrap gap-1.5">
         {items.map((item) => {
           const name = itemName(item.name);
@@ -72,21 +72,21 @@ const EncounterGroup = memo(function EncounterGroup({ group, open, onToggle, onO
   const panelId = `encounters-${group.key}`;
 
   return (
-    <div data-encounter-group={group.key} className="scroll-mt-28 rounded-md border border-ink/15 bg-paper overflow-hidden">
+    <div data-encounter-group={group.key} className="scroll-mt-28 rounded-md border border-ink/15 bg-surface overflow-hidden">
       <button
         type="button"
         onClick={() => onToggle(group.key)}
         aria-expanded={open}
         aria-controls={panelId}
-        className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-page/60 transition-colors cursor-pointer"
+        className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-bg/60 transition-colors cursor-pointer"
       >
         <span className="text-xs font-bold text-ink">{group.label}</span>
         <span className="flex items-center gap-2 shrink-0">
-          <span className="text-xs font-semibold text-umber">
+          <span className="text-xs font-semibold text-muted">
             {count} {count === 1 ? 'local' : 'locais'}
             {itemCount > 0 && ` · ${itemCount} ${itemCount === 1 ? 'item' : 'itens'}`}
           </span>
-          <ChevronDown className={`w-4 h-4 text-umber transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+          <ChevronDown className={`w-4 h-4 text-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
         </span>
       </button>
       {open && (
@@ -146,10 +146,10 @@ function PokemonEncounters({ pokemonId, heldItems = null, onOpenItem = null, foc
         <BrushLoader label="Carregando os locais de encontro..." className="items-start" />
       )}
       {!isPending && !groups && (
-        <p className="text-xs text-umber">Não foi possível carregar os locais de encontro.</p>
+        <p className="text-xs text-muted">Não foi possível carregar os locais de encontro.</p>
       )}
       {groups?.length === 0 && (
-        <p className="text-xs text-umber">Sem registros de encontro selvagem na PokéAPI.</p>
+        <p className="text-xs text-muted">Sem registros de encontro selvagem na PokéAPI.</p>
       )}
       {groups?.length > 0 && (
         <div className="space-y-2">

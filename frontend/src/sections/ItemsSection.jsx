@@ -257,7 +257,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
         asideBesideTitle
         aside={showingItems && index.isSuccess && (
           // Os efeitos da lista vêm do pacote em inglês (public/data/item-effects.json) ou da tradução feita por IA.
-          <p className="flex items-center justify-end gap-1.5 text-xs text-umber">
+          <p className="flex items-center justify-end gap-1.5 text-xs text-muted">
             Efeitos:
             <EffectTranslationToggle on={effectTranslation.on && effectTranslation.ready} onToggle={effectTranslation.toggle} />
           </p>

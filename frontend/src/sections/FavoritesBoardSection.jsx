@@ -68,10 +68,10 @@ function BoardGrid({ board, entryByName, onOpen }) {
   const columnLabel = (column) => (column.type ? typeLabel(column.type) : column.label);
   return (
     <div className="relative overflow-x-auto pb-2">
-      <table className="border-collapse border-2 border-ink bg-paper">
+      <table className="border-collapse border-2 border-ink bg-surface">
         <thead>
           <tr>
-            <td className="sticky left-0 z-[1] h-14 w-14 bg-paper-2" />
+            <td className="sticky left-0 z-[1] h-14 w-14 bg-surface-2" />
             {BOARD_COLUMNS.map((column) => (
               <th
                 key={column.id}
@@ -93,13 +93,13 @@ function BoardGrid({ board, entryByName, onOpen }) {
         <tbody>
           {ROWS.map((row) => (
             <tr key={row} className={row === ALL_ROW ? 'border-t-2 border-ink' : ''}>
-              <th scope="row" className="sticky left-0 z-[1] h-14 w-14 border border-ink/25 bg-paper-2 font-serif text-lg font-black text-ink">
+              <th scope="row" className="sticky left-0 z-[1] h-14 w-14 border border-ink/25 bg-surface-2 font-serif text-lg font-black text-ink">
                 {row === ALL_ROW ? <span className="font-reading text-sm font-semibold">Todos</span> : ROMAN[row - 1]}
               </th>
               {BOARD_COLUMNS.map((column) => {
                 const entry = entryByName.get(board.cells[cellKey(row, column.id)]);
                 const shiny = isShinySlot(board, { kind: 'cell', row, column: column.id });
-                const tint = column.type ? `var(--type-${column.type})` : 'var(--paper-2)';
+                const tint = column.type ? `var(--type-${column.type})` : 'var(--surface-2)';
                 return (
                   <td key={column.id} className="h-14 w-14 border border-ink/25 p-0">
                     <button
@@ -107,7 +107,7 @@ function BoardGrid({ board, entryByName, onOpen }) {
                       onClick={() => onOpen({ kind: 'cell', row, column: column.id })}
                       aria-label={`${columnLabel(column)}, ${rowLabel(row)}: ${slotName(entry, shiny) || 'vazio'}`}
                       className={`flex h-14 w-14 cursor-pointer items-center justify-center hover:brightness-95 ${FOCUS}`}
-                      style={{ background: `color-mix(in srgb, ${tint} ${row === ALL_ROW ? 60 : 38}%, var(--paper))` }}
+                      style={{ background: `color-mix(in srgb, ${tint} ${row === ALL_ROW ? 60 : 38}%, var(--surface))` }}
                     >
                       <SlotSprite entry={entry} size={52} style={board.style} shiny={shiny} />
                     </button>
@@ -128,7 +128,7 @@ function Tile({ label, onClick, children, ariaValue }) {
       type="button"
       onClick={onClick}
       aria-label={`${label}: ${ariaValue || 'vazio'}`}
-      className={`flex h-[72px] w-[72px] cursor-pointer items-center justify-center border-[1.5px] border-ink bg-paper hover:bg-paper-2 ${FOCUS}`}
+      className={`flex h-[72px] w-[72px] cursor-pointer items-center justify-center border-[1.5px] border-ink bg-surface hover:bg-surface-2 ${FOCUS}`}
     >
       {children}
     </button>
@@ -287,12 +287,12 @@ export default function FavoritesBoardSection({ pokemonList, userId = null }) {
           </div>
         )}
       />
-      {error && <p role="alert" className="text-sm text-vermilion">{error}</p>}
+      {error && <p role="alert" className="text-sm text-accent-text">{error}</p>}
       {account.status === 'error' && (
-        <p role="alert" className="text-sm text-vermilion">Não deu para salvar o quadro na sua conta. Ele continua neste navegador.</p>
+        <p role="alert" className="text-sm text-accent-text">Não deu para salvar o quadro na sua conta. Ele continua neste navegador.</p>
       )}
       {account.status === 'unavailable' && (
-        <p role="alert" className="text-sm text-vermilion">Não deu para abrir o quadro da sua conta. As mudanças ficam só neste navegador.</p>
+        <p role="alert" className="text-sm text-accent-text">Não deu para abrir o quadro da sua conta. As mudanças ficam só neste navegador.</p>
       )}
       <p role="status" className="empty:hidden flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink">
         {undo && (
@@ -363,7 +363,7 @@ export default function FavoritesBoardSection({ pokemonList, userId = null }) {
         <p className="text-sm text-ink-soft">Carregando Pokémon...</p>
       )}
 
-      <footer className="border-t border-sepia/25 pt-4">
+      <footer className="border-t border-ink-soft/25 pt-4">
         <button type="button" onClick={() => setShowDev(true)} className="btn-outline">
           Ver os favoritos do dev
         </button>

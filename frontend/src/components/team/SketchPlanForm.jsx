@@ -36,7 +36,7 @@ function SketchPlanForm({ plan, onChange, seed, pool, onRun, running, disabled }
 
   return (
     <form
-      className="space-y-4 rounded-sketch border border-ink/15 bg-paper/60 p-3 sm:p-4"
+      className="space-y-4 rounded-sketch border border-ink/15 bg-surface/60 p-3 sm:p-4"
       onSubmit={(event) => {
         event.preventDefault();
         onRun();
@@ -45,13 +45,13 @@ function SketchPlanForm({ plan, onChange, seed, pool, onRun, running, disabled }
       <div>
         <span className="paper-label">Fixos</span>
         {seed.length === 0 && (
-          <p className="font-reading text-xs text-smeargle-textDim/90">
+          <p className="font-reading text-xs text-muted/90">
             Nenhum: o esboço monta o time inteiro do zero.
           </p>
         )}
         <ul className="flex flex-wrap items-center gap-1.5" aria-label="Pokémon fixos do rascunho">
           {seed.map((pokemon) => (
-            <li key={pokemon.id} className="flex items-center gap-1 rounded-sm border border-umber/25 bg-paper py-0.5 pl-0.5 pr-2.5 font-reading text-xs font-semibold text-smeargle-text">
+            <li key={pokemon.id} className="flex items-center gap-1 rounded-sm border border-muted/25 bg-surface py-0.5 pl-0.5 pr-2.5 font-reading text-xs font-semibold text-ink">
               <MiniSprite pokemon={pokemon} />
               {formatSlug(pokemon.name)}
             </li>
@@ -77,8 +77,8 @@ function SketchPlanForm({ plan, onChange, seed, pool, onRun, running, disabled }
                 onClick={() => onChange({ archetype: option.key })}
                 className={`cursor-pointer rounded-sm border px-3 py-1.5 text-xs font-semibold transition-[background-color,border-color,box-shadow] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
                   plan.archetype === option.key
-                    ? 'border-vermilion bg-vermilion text-paper shadow-hard-sm'
-                    : 'border-ink/20 bg-paper text-smeargle-text hover:border-ink/45'
+                    ? 'border-accent-text bg-accent-text text-surface shadow-hard-sm'
+                    : 'border-ink/20 bg-surface text-ink hover:border-ink/45'
                 }`}
               >
                 {option.label}
@@ -86,7 +86,7 @@ function SketchPlanForm({ plan, onChange, seed, pool, onRun, running, disabled }
             </Hint>
           ))}
         </div>
-        <p className="mt-1.5 font-reading text-xs text-smeargle-textDim/90">{archetype.description}</p>
+        <p className="mt-1.5 font-reading text-xs text-muted/90">{archetype.description}</p>
       </fieldset>
 
       <div>
@@ -106,7 +106,7 @@ function SketchPlanForm({ plan, onChange, seed, pool, onRun, running, disabled }
                   type="button"
                   onClick={() => unban(pokemon.name)}
                   aria-label={`Voltar a usar ${formatSlug(pokemon.name)}`}
-                  className="flex cursor-pointer items-center gap-1 rounded-sm border border-paint-magenta/30 bg-paint-magenta/5 py-0.5 pl-0.5 pr-2 font-reading text-xs text-smeargle-text transition-colors hover:bg-paint-magenta/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                  className="flex cursor-pointer items-center gap-1 rounded-sm border border-paint-magenta/30 bg-paint-magenta/5 py-0.5 pl-0.5 pr-2 font-reading text-xs text-ink transition-colors hover:bg-paint-magenta/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
                 >
                   <MiniSprite pokemon={pokemon} faded />
                   <span className="line-through decoration-paint-magenta/60">{formatSlug(pokemon.name)}</span>
@@ -118,12 +118,12 @@ function SketchPlanForm({ plan, onChange, seed, pool, onRun, running, disabled }
         )}
       </div>
 
-      <label className="flex cursor-pointer items-center gap-2 font-reading text-sm text-smeargle-text">
+      <label className="flex cursor-pointer items-center gap-2 font-reading text-sm text-ink">
         <input
           type="checkbox"
           checked={plan.maxTwoPerType}
           onChange={(e) => onChange({ maxTwoPerType: e.target.checked })}
-          className="h-4 w-4 cursor-pointer accent-olive"
+          className="h-4 w-4 cursor-pointer accent-accent"
         />
         No máximo 2 Pokémon do mesmo tipo
       </label>

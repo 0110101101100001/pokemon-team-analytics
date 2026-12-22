@@ -64,7 +64,7 @@ export default function Hint({ content, action = false, disabled = false, side =
           collisionPadding={8}
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={(event) => event.preventDefault()}
-          className="z-[95] max-w-[min(18rem,calc(100vw-1rem))] rounded-sm border-[1.5px] border-ink bg-paper px-2.5 py-1.5 font-reading text-xs leading-snug text-ink shadow-hard-sm focus:outline-none"
+          className="z-[95] max-w-[min(18rem,calc(100vw-1rem))] rounded-sm border-[1.5px] border-ink bg-surface px-2.5 py-1.5 font-reading text-xs leading-snug text-ink shadow-hard-sm focus:outline-none"
         >
           {content}
         </Popover.Content>

@@ -18,7 +18,7 @@ export function MoveEffectToggle({ label, open, panelId, onToggle }) {
       aria-controls={panelId}
       aria-label={text}
       title={text}
-      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm text-umber transition-colors hover:bg-olive/15 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm text-muted transition-colors hover:bg-accent/15 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
     >
       <ChevronDown className={`h-4 w-4 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
     </button>
@@ -37,7 +37,7 @@ export function MoveEffectRow({ id, slug, columns, flags = '' }) {
   const effect = translated ?? original;
   const canTranslate = original?.lang === 'en' && (translated || !translation.on);
   return (
-    <tr id={id} className="bg-olive/10">
+    <tr id={id} className="bg-accent/10">
       <td colSpan={columns} className="px-3 pb-3 pt-0 font-reading text-[13px] leading-snug text-ink-soft" aria-live="polite">
         {isPending && 'Carregando o efeito...'}
         {!isPending && !info && 'Não foi possível carregar o efeito agora.'}
@@ -48,11 +48,11 @@ export function MoveEffectRow({ id, slug, columns, flags = '' }) {
             {canTranslate ? (
               <EffectTranslationToggle on={Boolean(translated)} onToggle={translation.toggle} className="ml-1.5 align-middle" />
             ) : (
-              LANGUAGE_NOTE[effect.lang] && <span className="ml-1.5 text-xs text-umber">({LANGUAGE_NOTE[effect.lang]})</span>
+              LANGUAGE_NOTE[effect.lang] && <span className="ml-1.5 text-xs text-muted">({LANGUAGE_NOTE[effect.lang]})</span>
             )}
           </>
         )}
-        {flags && <span className="mt-1 block text-umber">Marcas: {flags}</span>}
+        {flags && <span className="mt-1 block text-muted">Marcas: {flags}</span>}
       </td>
     </tr>
   );

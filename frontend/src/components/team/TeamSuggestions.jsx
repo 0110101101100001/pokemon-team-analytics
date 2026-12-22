@@ -15,7 +15,7 @@ const SUGGESTION_LIMIT = 8;
 const SLOW_AFTER_MS = 5000;
 
 const NOTE = 'font-reading text-sm text-ink-soft';
-const LINK = 'cursor-pointer font-semibold text-sepia underline underline-offset-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
+const LINK = 'cursor-pointer font-semibold text-ink-soft underline underline-offset-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
 
 /** Motivos de uma sugestão em uma linha curta. */
 function describeReasons({ patched = [], newCoverage = [], countered = [], newTypes = [], usage, partners = [], answers = [], core }, typeLabel) {
@@ -38,18 +38,18 @@ const SuggestionRow = memo(function SuggestionRow({ pokemon, score, detail, onAd
       <button
         type="button"
         onClick={() => onAdd(pokemon)}
-        className="flex w-full cursor-pointer items-center gap-3 rounded-md border border-umber/15 bg-paper/70 px-3 py-2 text-left transition-colors hover:border-smeargle-olive hover:bg-smeargle-olive/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+        className="flex w-full cursor-pointer items-center gap-3 rounded-md border border-muted/15 bg-surface/70 px-3 py-2 text-left transition-colors hover:border-accent hover:bg-accent/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
       >
         <img src={thumbnailSpriteUrl(pokemon.id)} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 shrink-0 object-contain" />
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-1.5">
-            <span className="font-reading text-sm font-semibold text-smeargle-text">{formatSlug(pokemon.name)}</span>
+            <span className="font-reading text-sm font-semibold text-ink">{formatSlug(pokemon.name)}</span>
             {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-xs" />)}
           </span>
-          {detail && <span className="mt-0.5 block font-serif text-xs text-smeargle-textDim/80 sm:truncate">{detail}</span>}
+          {detail && <span className="mt-0.5 block font-serif text-xs text-muted/80 sm:truncate">{detail}</span>}
         </span>
-        <span className="shrink-0 rounded-sm bg-umber px-2 py-0.5 font-mono text-sm tabular-nums text-paper">{score}</span>
-        <Plus className="h-4 w-4 shrink-0 text-umber/60" aria-hidden="true" />
+        <span className="shrink-0 rounded-sm bg-muted px-2 py-0.5 font-mono text-sm tabular-nums text-surface">{score}</span>
+        <Plus className="h-4 w-4 shrink-0 text-muted/60" aria-hidden="true" />
       </button>
     </li>
   );
@@ -118,7 +118,7 @@ function ModelSuggestions({ team, pool, onAdd, tier, champions, metaLabel }) {
   }
 
   return (
-    <section aria-labelledby="team-model-title" className="space-y-2 border-t border-umber/15 pt-3">
+    <section aria-labelledby="team-model-title" className="space-y-2 border-t border-muted/15 pt-3">
       <h3 id="team-model-title" className="font-serif text-base font-bold text-ink">Pelo modelo de afinidade</h3>
       <p className="font-reading text-xs text-ink-soft">
         Quem costuma jogar com os mesmos parceiros que o seu time, pelos times reais {metaLabel}.
@@ -137,7 +137,7 @@ function TeamSuggestions({ team, pool, onAdd, tier = 'gen9ou', champions = false
 
   return (
     <div className="space-y-3">
-      <p className="font-reading text-xs text-smeargle-textDim/90">
+      <p className="font-reading text-xs text-muted/90">
         Qual é o próximo Pokémon? As melhores escolhas para a vaga seguinte, pelo time como ele está agora e pelo meta {metaLabel}.
         {!champions && ' Para montar o time inteiro de uma vez, com estilo e teste contra o meta, use a aba esboço.'}
       </p>

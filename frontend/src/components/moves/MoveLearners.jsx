@@ -24,11 +24,11 @@ const gameLabel = (slug) => GAME_LABEL.get(slug) ?? formatSlug(slug);
 
 // Uma cor por método, todas tokens de texto do tema (contraste ≥4,5 medido em themes.test.js).
 const METHOD_COLOR = {
-  level: 'text-olive-ink',
+  level: 'text-accent-text',
   machine: 'text-ink',
-  egg: 'text-ochre-deep',
+  egg: 'text-secondary-text',
   tutor: 'text-paint-magenta',
-  other: 'text-sepia',
+  other: 'text-ink-soft',
 };
 const STAMP = 'type-stamp !px-1 !py-0.5 !text-xs font-bold';
 
@@ -84,7 +84,7 @@ const LearnerButton = memo(function LearnerButton({ learner, onSelect }) {
       <button
         type="button"
         onClick={() => onSelect(name)}
-        className="flex w-full cursor-pointer items-center gap-2 rounded-sm border border-ink/20 bg-paper px-2 py-1 text-left transition-colors hover:border-ink/60 hover:bg-paper-2/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+        className="flex w-full cursor-pointer items-center gap-2 rounded-sm border border-ink/20 bg-surface px-2 py-1 text-left transition-colors hover:border-ink/60 hover:bg-surface-2/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
       >
         <img
           src={thumbnailSpriteUrl(id)}
@@ -98,9 +98,9 @@ const LearnerButton = memo(function LearnerButton({ learner, onSelect }) {
         <span className="min-w-0 flex-1">
           <span className="block truncate font-serif text-sm font-bold leading-tight text-ink">{label}</span>
           <span className="mt-1 flex flex-wrap items-center gap-1">
-            {number && <span className="font-mono text-xs tracking-wide text-umber">{formatDexNumber(number)}</span>}
+            {number && <span className="font-mono text-xs tracking-wide text-muted">{formatDexNumber(number)}</span>}
             {types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1 !py-0.5 !text-xs" />)}
-            {hidden && <span className={`${STAMP} text-vermilion`}>oculta</span>}
+            {hidden && <span className={`${STAMP} text-accent-text`}>oculta</span>}
           </span>
         </span>
         {/* Coluna à direita, até três etiquetas por coluna: cabem na altura do sprite e o card não cresce. */}
@@ -133,7 +133,7 @@ function MethodFilter({ value, onChange }) {
         <RadioGroup.Item
           key={option.value}
           value={option.value}
-          className="h-8 cursor-pointer rounded-sm border-[1.5px] border-ink/40 px-2.5 font-reading text-[13px] text-ink transition-colors hover:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt data-[state=checked]:border-vermilion data-[state=checked]:font-semibold data-[state=checked]:text-vermilion"
+          className="h-8 cursor-pointer rounded-sm border-[1.5px] border-ink/40 px-2.5 font-reading text-[13px] text-ink transition-colors hover:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt data-[state=checked]:border-accent-text data-[state=checked]:font-semibold data-[state=checked]:text-accent-text"
         >
           {option.label}
         </RadioGroup.Item>
@@ -167,7 +167,7 @@ function MoveLearners({
 
   if (status === 'loading') {
     return (
-      <p id={id} className="flex items-center justify-center gap-2 py-6 text-sm font-medium text-umber">
+      <p id={id} className="flex items-center justify-center gap-2 py-6 text-sm font-medium text-muted">
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         {copy.loading}
       </p>
@@ -176,7 +176,7 @@ function MoveLearners({
 
   if (status === 'error') {
     return (
-      <p id={id} role="alert" className="flex items-center justify-center gap-2 py-6 text-sm font-medium text-vermilion-deep">
+      <p id={id} role="alert" className="flex items-center justify-center gap-2 py-6 text-sm font-medium text-danger">
         <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
         Não foi possível carregar a lista agora. Tente de novo em instantes.
       </p>
@@ -186,14 +186,14 @@ function MoveLearners({
   return (
     <div id={id} className="space-y-3 py-3">
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <p className="font-reading text-sm text-brown">
+        <p className="font-reading text-sm text-muted">
           <span className="font-semibold tabular-nums text-ink">{learners.length}</span>{' '}
           {copy.count(learners.length)} {moveName(move)}{context && ` ${context}`}
         </p>
         {hasMethods && <MethodFilter value={method} onChange={setMethod} />}
         <label className="relative block sm:w-72">
           <span className="sr-only">Pesquisar na lista de {moveName(move)}</span>
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-umber" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
           <input
             type="search"
             value={query}
@@ -205,7 +205,7 @@ function MoveLearners({
       </div>
 
       {visible.length === 0 ? (
-        <p className="py-4 text-center font-reading text-sm text-smeargle-textDim/80">
+        <p className="py-4 text-center font-reading text-sm text-muted/80">
           {learners.length === 0 ? copy.empty : 'Nenhum Pokémon encontrado.'}
         </p>
       ) : (

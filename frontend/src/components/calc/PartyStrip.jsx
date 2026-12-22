@@ -29,9 +29,9 @@ function PartyStrip({ bench, pool, planned, inBattle, onBring, onAdd, onRemove, 
   return (
     <div role="group" aria-label="Reservas">
       <div className="flex items-baseline gap-2">
-        <span className="font-hand text-lg leading-none text-sepia">Reservas</span>
+        <span className="font-hand text-lg leading-none text-ink-soft">Reservas</span>
         {bench.length > 0 && (
-          <span className="font-reading text-xs text-umber">
+          <span className="font-reading text-xs text-muted">
             {inBattle ? 'Toque para trocar no próximo turno' : 'Toque para pôr em campo'}
           </span>
         )}
@@ -40,7 +40,7 @@ function PartyStrip({ bench, pool, planned, inBattle, onBring, onAdd, onRemove, 
             type="button"
             aria-expanded={adding}
             onClick={() => setAdding((open) => !open)}
-            className="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-sm px-1.5 py-0.5 font-hand text-base leading-none text-umber transition-colors hover:bg-umber/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+            className="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-sm px-1.5 py-0.5 font-hand text-base leading-none text-muted transition-colors hover:bg-muted/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
           >
             <Plus className="h-3 w-3" aria-hidden="true" />
             Reserva
@@ -62,8 +62,8 @@ function PartyStrip({ bench, pool, planned, inBattle, onBring, onAdd, onRemove, 
                   aria-pressed={planned === member.uid}
                   aria-label={`${inBattle ? 'Trocar para' : 'Pôr em campo'} ${name}`}
                   title={name}
-                  className={`flex min-w-[3.75rem] cursor-pointer flex-col items-center rounded-sm border bg-paper px-1 pb-0.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed ${
-                    planned === member.uid ? 'border-vermilion ring-1 ring-vermilion' : 'border-umber/25 hover:border-umber/60'
+                  className={`flex min-w-[3.75rem] cursor-pointer flex-col items-center rounded-sm border bg-surface px-1 pb-0.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed ${
+                    planned === member.uid ? 'border-accent-text ring-1 ring-accent-text' : 'border-muted/25 hover:border-muted/60'
                   }`}
                 >
                   <img
@@ -75,14 +75,14 @@ function PartyStrip({ bench, pool, planned, inBattle, onBring, onAdd, onRemove, 
                     decoding="async"
                     className={`h-10 w-10 object-contain ${down ? 'opacity-50 [filter:grayscale(1)_sepia(0.7)]' : ''}`}
                   />
-                  <span className={`font-mono text-xs font-bold tabular-nums ${down ? 'text-vermilion-deep' : 'text-umber'}`}>{memberState(member)}</span>
+                  <span className={`font-mono text-xs font-bold tabular-nums ${down ? 'text-danger' : 'text-muted'}`}>{memberState(member)}</span>
                 </button>
                 {!inBattle && (
                   <button
                     type="button"
                     onClick={() => onRemove(member.uid)}
                     aria-label={`Tirar ${name} das reservas`}
-                    className="absolute -right-1.5 -top-1.5 flex h-5 w-5 cursor-pointer items-center justify-center rounded-sm border border-umber/40 bg-paper text-umber hover:text-vermilion-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                    className="absolute -right-1.5 -top-1.5 flex h-5 w-5 cursor-pointer items-center justify-center rounded-sm border border-muted/40 bg-surface text-muted hover:text-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
                   >
                     <X className="h-3 w-3" aria-hidden="true" />
                   </button>

@@ -162,7 +162,7 @@ function GlobalSearch({ pool, onSelectPokemon, onClose }) {
           )}
           {groups.map((group) => (
             <div key={group.key} role="group" aria-label={group.label} className="mb-2">
-              <p className="px-2 pb-1 pt-2 font-serif text-xs font-bold uppercase tracking-wide text-umber">{group.label}</p>
+              <p className="px-2 pb-1 pt-2 font-serif text-xs font-bold uppercase tracking-wide text-muted">{group.label}</p>
               {group.results.map((result) => {
                 index += 1;
                 const at = index;

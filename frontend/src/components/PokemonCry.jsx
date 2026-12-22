@@ -21,14 +21,14 @@ function PokemonCry({ pokemonId, criesUrl, label = 'Ouvir cry', iconOnly = false
       title={failed ? 'Cry indisponível' : label}
       className={`relative inline-flex items-center justify-center gap-2 h-9 ${iconOnly ? 'w-9' : 'pl-2.5 pr-3'} rounded-sm border-[1.5px] transition-[border-color,box-shadow,color,background-color] duration-300 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
         playing
-          ? 'border-ink/70 bg-olive text-ink shadow-hard-sm'
-          : 'border-ink/25 bg-paper text-sepia hover:border-ink/60 hover:text-ink hover:shadow-hard-sm'
+          ? 'border-ink/70 bg-accent text-ink shadow-hard-sm'
+          : 'border-ink/25 bg-surface text-ink-soft hover:border-ink/60 hover:text-ink hover:shadow-hard-sm'
       } ${className}`}
     >
       {playing && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-sm border border-olive animate-cry-ring motion-reduce:animate-none"
+          className="pointer-events-none absolute inset-0 rounded-sm border border-accent animate-cry-ring motion-reduce:animate-none"
         />
       )}
       <Icon className="w-4 h-4 shrink-0" />

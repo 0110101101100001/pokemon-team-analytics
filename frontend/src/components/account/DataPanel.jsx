@@ -148,7 +148,7 @@ function DataPanel({ userId, email, onAccountDeleted }) {
           {state.busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />}
           Baixar meus dados
         </button>
-        <p className="mt-3 text-xs text-umber">
+        <p className="mt-3 text-xs text-muted">
           O arquivo é gerado no seu navegador, com a sua sessão; nada passa por outro servidor.
         </p>
       </PanelSection>

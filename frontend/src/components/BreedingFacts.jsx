@@ -7,7 +7,7 @@ import { breedingPartners, eggGroupsOf, genderRatio, hatchInfo } from '../utils/
 import { eggGroupLabel, formatSlug } from '../utils/filters';
 import { searchKey } from '../utils/textMatch';
 
-const LABEL = 'block text-xs font-semibold text-umber';
+const LABEL = 'block text-xs font-semibold text-muted';
 // Sem caixa própria: os dados já ficam dentro do card da seção.
 const TILE = 'min-w-0 py-0.5';
 const NOTE = 'font-reading text-sm text-ink-soft';
@@ -72,7 +72,7 @@ function PartnerGroup({ group, partners, onSelectPokemon }) {
   return (
     <div className="space-y-1.5">
       <p className="text-xs font-bold text-ink">
-        {eggGroupLabel(group)} <span className="font-mono font-medium tabular-nums text-umber">· {partners.length}</span>
+        {eggGroupLabel(group)} <span className="font-mono font-medium tabular-nums text-muted">· {partners.length}</span>
       </p>
       {partners.length > 0 ? (
         // Colunas de no mínimo 4,5rem (cabe um nome de 12 letras) que se ajustam à largura; a altura cabe umas quatro linhas sem passar de metade da tela.
@@ -89,13 +89,13 @@ function PartnerGroup({ group, partners, onSelectPokemon }) {
                   type="button"
                   onClick={() => onSelectPokemon(entry.name)}
                   aria-label={`Abrir a ficha de ${name}`}
-                  className="group/sprite relative flex w-full cursor-pointer justify-center overflow-hidden rounded-sm border border-umber/20 bg-paper transition-colors hover:border-umber/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                  className="group/sprite relative flex w-full cursor-pointer justify-center overflow-hidden rounded-sm border border-muted/20 bg-surface transition-colors hover:border-muted/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
                 >
                   <img src={thumbnailSpriteUrl(entry.id)} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-14 w-14 object-contain [image-rendering:pixelated]" />
                   {/* O nome aparece dentro do quadro no hover e no foco pelo teclado (a rolagem da grade não o corta); nome longo quebra a linha. */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 bg-ink/85 px-0.5 py-0.5 text-center font-reading text-xs leading-[1.1] tracking-tight [overflow-wrap:anywhere] text-paper opacity-0 transition-opacity group-hover/sprite:opacity-100 group-focus-visible/sprite:opacity-100 motion-reduce:transition-none"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 bg-ink/85 px-0.5 py-0.5 text-center font-reading text-xs leading-[1.1] tracking-tight [overflow-wrap:anywhere] text-surface opacity-0 transition-opacity group-hover/sprite:opacity-100 group-focus-visible/sprite:opacity-100 motion-reduce:transition-none"
                   >
                     {name}
                   </span>
@@ -116,7 +116,7 @@ function PartnerSearch({ value, onChange }) {
     <div className="relative">
       <label className="block">
         <span className="sr-only">Buscar Pokémon nos grupos de ovo</span>
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-umber/70" aria-hidden="true" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted/70" aria-hidden="true" />
         <input
           type="search"
           value={value}
@@ -131,7 +131,7 @@ function PartnerSearch({ value, onChange }) {
           type="button"
           onClick={() => onChange('')}
           aria-label="Limpar a busca"
-          className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-umber transition-colors hover:bg-umber/10 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-muted transition-colors hover:bg-muted/10 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -194,13 +194,13 @@ function BreedingPartners({ species, entries, onSelectPokemon }) {
   const [opened, setOpened] = useState(false);
   return (
     <details
-      className="group rounded-md border border-ink/12 bg-paper"
+      className="group rounded-md border border-ink/12 bg-surface"
       onToggle={(e) => e.currentTarget.open && setOpened(true)}
     >
       <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt [&::-webkit-details-marker]:hidden">
         <span className="font-reading text-sm font-bold text-ink">Com quem cruza</span>
-        <span className="text-xs text-umber">{eggGroupsOf(species).map(eggGroupLabel).join(' · ')}</span>
-        <ChevronDown className="ml-auto h-4 w-4 shrink-0 text-umber transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+        <span className="text-xs text-muted">{eggGroupsOf(species).map(eggGroupLabel).join(' · ')}</span>
+        <ChevronDown className="ml-auto h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
       </summary>
       <div className="border-t border-ink/12 px-3 pb-3 pt-2.5">
         {opened && <PartnerList species={species} entries={entries} onSelectPokemon={onSelectPokemon} />}

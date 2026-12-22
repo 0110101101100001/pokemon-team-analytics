@@ -71,8 +71,8 @@ const formatSpeciesName = (slug) =>
 const EvolutionBadge = memo(function EvolutionBadge({ icon, text }) {
   const Icon = BADGE_ICONS[icon] ?? Sparkles;
   return (
-    <span className="inline-flex items-center gap-1 px-1.5 py-[2px] rounded-sketch bg-paper border border-brown/30 text-xs font-semibold text-ink leading-tight shadow-2xs">
-      <Icon className="w-3 h-3 shrink-0 text-umber" aria-hidden="true" />
+    <span className="inline-flex items-center gap-1 px-1.5 py-[2px] rounded-sketch bg-surface border border-muted/30 text-xs font-semibold text-ink leading-tight shadow-2xs">
+      <Icon className="w-3 h-3 shrink-0 text-muted" aria-hidden="true" />
       {text}
     </span>
   );
@@ -84,10 +84,10 @@ const defaultVarietyOf = (species) => species?.varieties?.find((v) => v.is_defau
 const SpeciesNode = memo(function SpeciesNode({ node, current, shiny = false, onSelect }) {
   const regional = Boolean(node.regionLabel);
   const ring = current
-    ? 'border-olive shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_18%,transparent)]'
+    ? 'border-accent shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_18%,transparent)]'
     : regional
-      ? 'border-dashed border-olive-deep/70 shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_25%,transparent)]'
-      : 'border-brown/35 shadow-2xs';
+      ? 'border-dashed border-accent-fill/70 shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_25%,transparent)]'
+      : 'border-muted/35 shadow-2xs';
 
   const name = formatSpeciesName(node.id);
   const Tag = onSelect && !current ? 'button' : 'div';
@@ -107,14 +107,14 @@ const SpeciesNode = memo(function SpeciesNode({ node, current, shiny = false, on
       title={node.outOfLine ? 'Não faz parte desta linha evolutiva' : undefined}
     >
       <div
-        className={`relative flex items-center justify-center rounded-sm bg-paper border-2 transition-[box-shadow,transform] ${ring} ${
+        className={`relative flex items-center justify-center rounded-sm bg-surface border-2 transition-[box-shadow,transform] ${ring} ${
           interactive ? 'group-hover:-translate-x-px group-hover:-translate-y-px group-hover:border-ink group-hover:shadow-hard-sm motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0' : ''
         }`}
         style={{ width: SPRITE_R * 2, height: SPRITE_R * 2 }}
       >
         <Sprite src={thumbnailSpriteUrl(node.spriteId ?? node.speciesId, { shiny })} natural={96} scale={1} />
         {regional && (
-          <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-1.5 rounded-sm bg-olive-deep text-xs font-bold text-page shadow-2xs">
+          <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-1.5 rounded-sm bg-accent-fill text-xs font-bold text-bg shadow-2xs">
             {node.regionLabel}
           </span>
         )}
@@ -122,11 +122,11 @@ const SpeciesNode = memo(function SpeciesNode({ node, current, shiny = false, on
       <span
         className={`mt-1.5 text-xs font-serif text-center leading-tight ${
           current ? 'font-black text-ink' : 'font-bold text-ink/85'
-        } ${interactive ? 'underline decoration-transparent decoration-dashed underline-offset-2 group-hover:decoration-umber/60' : ''}`}
+        } ${interactive ? 'underline decoration-transparent decoration-dashed underline-offset-2 group-hover:decoration-muted/60' : ''}`}
       >
         {name}
       </span>
-      <span className="text-xs font-mono tracking-wide text-umber">
+      <span className="text-xs font-mono tracking-wide text-muted">
         #{String(node.speciesId).padStart(3, '0')}
       </span>
     </Tag>
@@ -194,7 +194,7 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, shin
         <div className="relative shrink-0" style={{ width: NODE_W, height: ROW_H - PAD_TOP + 8 }}>
           <SpeciesNode node={{ ...layout.nodes[0], stage: 0, row: 0 }} current shiny={shiny} />
         </div>
-        <p className="text-xs text-umber">Esta espécie não evolui.</p>
+        <p className="text-xs text-muted">Esta espécie não evolui.</p>
       </div>
     );
   }
@@ -210,7 +210,7 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, shin
         {Array.from({ length: layout.stageCount }, (_, stage) => (
           <span
             key={stage}
-            className="absolute top-0 text-center text-xs font-bold text-umber/80"
+            className="absolute top-0 text-center text-xs font-bold text-muted/80"
             style={{ left: nodeX(stage), width: NODE_W }}
           >
             {STAGE_LABELS[stage] ?? `${stage}ª evolução`}
@@ -263,7 +263,7 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, shin
             >
               {edge.alternatives.map((badges, index) => (
                 <div key={index} className="flex flex-wrap items-center justify-center gap-1">
-                  {index > 0 && <span className="text-xs text-umber">ou</span>}
+                  {index > 0 && <span className="text-xs text-muted">ou</span>}
                   {badges.map((badge) => <EvolutionBadge key={badge.text} {...badge} />)}
                 </div>
               ))}
@@ -278,16 +278,16 @@ function EvolutionTree({ chain, currentSpecies, currentForm, currentFormId, shin
       </div>
 
       {(region || hasOutOfLine) && (
-        <p className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-umber">
+        <p className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted">
           {region && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm border-2 border-dashed border-olive-deep/70" aria-hidden="true" />
+              <span className="w-3 h-3 rounded-sm border-2 border-dashed border-accent-fill/70" aria-hidden="true" />
               Linha evolutiva de {REGIONS[region].label}
             </span>
           )}
           {hasOutOfLine && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-brown/25" aria-hidden="true" />
+              <span className="w-3 h-3 rounded-sm bg-muted/25" aria-hidden="true" />
               {region ? 'esmaecido: não pertence a esta variante' : 'esmaecido: só uma forma regional evolui para esta espécie'}
             </span>
           )}

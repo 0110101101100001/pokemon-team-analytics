@@ -23,7 +23,7 @@ function Field({ label, children }) {
 function Check({ checked, onChange, children }) {
   return (
     <label className="flex cursor-pointer items-center gap-2 font-reading text-sm text-ink">
-      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="h-4 w-4 cursor-pointer accent-olive" />
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="h-4 w-4 cursor-pointer accent-accent" />
       {children}
     </label>
   );
@@ -119,7 +119,7 @@ function PokemonPoolPanel({ filters, onChange, chosen, onChoose, onUnchoose, onC
         {chosen.length > 0 && (
           <ul className="flex flex-wrap gap-1.5" aria-label="Escolhidos para a roleta">
             {chosen.map((entry) => (
-              <li key={entry.id} className="flex items-center gap-1 rounded-sm border border-line-strong bg-paper py-0.5 pl-1 pr-0.5 font-reading text-sm text-ink">
+              <li key={entry.id} className="flex items-center gap-1 rounded-sm border border-line-strong bg-surface py-0.5 pl-1 pr-0.5 font-reading text-sm text-ink">
                 <img src={thumbnailSpriteUrl(entry.id)} alt="" width={28} height={28} loading="lazy" decoding="async" className="h-7 w-7 [image-rendering:pixelated]" />
                 {formatSlug(entry.name)}
                 <button

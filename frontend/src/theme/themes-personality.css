@@ -739,7 +739,7 @@
 }
 
 /* O destaque é da cor da tinta: link de texto só se distingue pelo sublinhado. */
-[data-theme="pikachu"] :is(a, button, [role='link']):is(.text-vermilion, .text-accent-text),
+[data-theme="pikachu"] :is(a, button, [role='link']):is(.text-accent-text, .text-accent-text),
 [data-theme="pikachu"] :is(main, [role='dialog']) :is(p, li) a {
   text-decoration: underline;
   text-underline-offset: 2px;

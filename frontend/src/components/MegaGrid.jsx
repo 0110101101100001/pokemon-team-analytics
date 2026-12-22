@@ -8,18 +8,18 @@ import { STAT_LABELS } from '../utils/stats';
 import EmptyState from './EmptyState';
 import FormSprite from './FormSprite';
 
-const LABEL = 'block text-xs font-semibold text-umber';
-const LINK = 'cursor-pointer rounded-sm text-left font-semibold underline-offset-4 transition-colors hover:text-olive-ink hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
+const LABEL = 'block text-xs font-semibold text-muted';
+const LINK = 'cursor-pointer rounded-sm text-left font-semibold underline-offset-4 transition-colors hover:text-accent-text hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
 
 const signed = (value) => (value > 0 ? `+${value}` : value < 0 ? `−${Math.abs(value)}` : '0');
-const diffTone = (value) => (value > 0 ? 'text-good' : value < 0 ? 'text-danger' : 'text-umber');
+const diffTone = (value) => (value > 0 ? 'text-good' : value < 0 ? 'text-danger' : 'text-muted');
 
 
 function StatDiffs({ mega }) {
   return (
     <table className="w-full text-xs">
       <thead>
-        <tr className="text-xs font-semibold text-umber">
+        <tr className="text-xs font-semibold text-muted">
           <th className="pb-1 text-left font-semibold">Atributo</th>
           <th className="pb-1 text-right font-semibold">Base</th>
           <th className="pb-1 text-right font-semibold">Mega</th>
@@ -72,7 +72,7 @@ function MegaCard({ mega, baseEntry, onSelectPokemon, onSelectItem, onSelectAbil
           ) : (
             <span className="text-xs text-ink-soft">de {formatSlug(mega.base)}</span>
           )}
-          <span className="mt-0.5 block text-xs text-umber">{megaDebutLabel(mega.generation) ?? `${mega.generation}ª geração`}</span>
+          <span className="mt-0.5 block text-xs text-muted">{megaDebutLabel(mega.generation) ?? `${mega.generation}ª geração`}</span>
         </div>
       </header>
 
@@ -106,7 +106,7 @@ function MegaCard({ mega, baseEntry, onSelectPokemon, onSelectItem, onSelectAbil
           {mega.typesChanged && (
             <>
               {mega.baseTypes.map((type) => <PokemonTypeBadge key={`base-${type}`} type={type} className="opacity-60" />)}
-              <span aria-label="viram" className="text-xs text-umber">→</span>
+              <span aria-label="viram" className="text-xs text-muted">→</span>
             </>
           )}
           {mega.types.map((type) => <PokemonTypeBadge key={type} type={type} />)}

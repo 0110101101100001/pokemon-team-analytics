@@ -9,10 +9,10 @@ import Modal from '../ui/Modal';
 */
 
 const NAV_BUTTON =
-  'inline-flex h-9 cursor-pointer items-center gap-1 rounded-sm border-[1.5px] border-ink/40 bg-paper px-2.5 font-reading text-sm text-ink transition-colors hover:border-ink hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text disabled:cursor-default disabled:opacity-40 max-sm:h-11 max-sm:flex-1 max-sm:justify-center';
+  'inline-flex h-9 cursor-pointer items-center gap-1 rounded-sm border-[1.5px] border-ink/40 bg-surface px-2.5 font-reading text-sm text-ink transition-colors hover:border-ink hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text disabled:cursor-default disabled:opacity-40 max-sm:h-11 max-sm:flex-1 max-sm:justify-center';
 
 export const RECORD_CLOSE_BUTTON =
-  'inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink bg-paper text-ink transition-colors hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text max-sm:h-11 max-sm:w-11';
+  'inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink bg-surface text-ink transition-colors hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text max-sm:h-11 max-sm:w-11';
 
 const isTypingTarget = (element) => ['INPUT', 'TEXTAREA', 'SELECT'].includes(element?.tagName);
 
@@ -26,7 +26,7 @@ export function RecordCloseButton({ onClose, buttonRef, label = 'Fechar' }) {
 
 // Só a seta, do tamanho dos botões de ícone da ficha (36px; 44px no celular).
 const NAV_ICON_BUTTON =
-  'inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink/40 bg-paper text-ink transition-colors hover:border-ink hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text disabled:cursor-default disabled:opacity-40 max-sm:h-11 max-sm:w-11 max-sm:border-0 max-sm:bg-transparent';
+  'inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink/40 bg-surface text-ink transition-colors hover:border-ink hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text disabled:cursor-default disabled:opacity-40 max-sm:h-11 max-sm:w-11 max-sm:border-0 max-sm:bg-transparent';
 
 /**
  * Anterior e Próximo. `previous`/`next`: { key, name } ou null; sem nenhum dos dois, nada aparece.
@@ -64,7 +64,7 @@ export function RecordNav({ previous, next, onNavigate, compact = false }) {
 export function RecordNavFooter(props) {
   if (!props.previous && !props.next) return null;
   return (
-    <footer className="sticky bottom-0 z-20 flex shrink-0 gap-2 border-t-[1.5px] border-ink bg-paper px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 sm:hidden">
+    <footer className="sticky bottom-0 z-20 flex shrink-0 gap-2 border-t-[1.5px] border-ink bg-surface px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 sm:hidden">
       <RecordNav {...props} />
     </footer>
   );

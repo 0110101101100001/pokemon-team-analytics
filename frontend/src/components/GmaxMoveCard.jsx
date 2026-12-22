@@ -2,17 +2,17 @@ import { memo } from 'react';
 import PokemonTypeBadge from './PokemonTypeBadge';
 import { useTypeNames } from '../i18n/typeLanguage';
 
-const LABEL = 'block text-xs font-semibold text-umber';
+const LABEL = 'block text-xs font-semibold text-muted';
 
 /** O golpe exclusivo da forma Gigantamax: tipo, quando entra em jogo, poder e efeito. */
 function GmaxMoveCard({ move, formLabel }) {
   const { typeLabel } = useTypeNames();
   return (
-    <article className="space-y-3 rounded-md border border-ink/12 bg-paper p-4">
+    <article className="space-y-3 rounded-md border border-ink/12 bg-surface p-4">
       <header className="flex flex-wrap items-center gap-2">
         <h4 className="font-serif text-lg font-black tracking-tight text-ink">{move.name}</h4>
         <PokemonTypeBadge type={move.type} />
-        <span className="type-stamp font-bold text-vermilion">Exclusivo</span>
+        <span className="type-stamp font-bold text-accent-text">Exclusivo</span>
       </header>
 
       <p className="font-reading text-[15px] text-ink">{move.effect}</p>

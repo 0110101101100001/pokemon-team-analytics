@@ -67,7 +67,7 @@ function SheetTabs({ tabs, active, onChange, renderMark, label = 'Seções do Po
             ref={(node) => (node ? tabRefs.current.set(value, node) : tabRefs.current.delete(value))}
             value={value}
             className={`relative inline-flex min-h-11 shrink-0 cursor-pointer snap-start items-center justify-center gap-1.5 px-2.5 pb-3 pt-2.5 max-sm:flex-1 font-reading text-[13px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-paint-cobalt sm:min-h-0 sm:px-3 ${
-              selected ? 'text-ink' : 'text-brown/80 hover:text-ink'
+              selected ? 'text-ink' : 'text-muted/80 hover:text-ink'
             }`}
           >
             {tabLabel}

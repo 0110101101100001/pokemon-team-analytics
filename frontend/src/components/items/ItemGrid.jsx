@@ -16,7 +16,7 @@ const BATCH_SIZE = 60;
 
 function ItemSprite({ name, size }) {
   const [failed, setFailed] = useState(false);
-  if (failed) return <Package className="h-4 w-4 text-umber/60" aria-hidden="true" />;
+  if (failed) return <Package className="h-4 w-4 text-muted/60" aria-hidden="true" />;
   return (
     <img
       src={itemSpriteUrl(name)}
@@ -59,7 +59,7 @@ const ItemRow = memo(function ItemRow({ item, effect, lang = 'en', onSelect }) {
 // Título de uma categoria: uma faixa dentro da lista, antes do primeiro item dela.
 function CategoryTitle({ category }) {
   return (
-    <li className="bg-paper-2 px-3 py-1.5">
+    <li className="bg-surface-2 px-3 py-1.5">
       <h2 className="font-serif text-base font-bold text-ink">{categoryLabel(category)}</h2>
     </li>
   );

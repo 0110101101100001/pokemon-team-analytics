@@ -10,7 +10,7 @@ function TeamSprites({ pokemons }) {
         <li
           key={pokemon.id}
           title={formatSlug(pokemon.name)}
-          className="h-9 w-9 rounded-full border border-umber/25 bg-paper shadow-sm"
+          className="h-9 w-9 rounded-full border border-muted/25 bg-surface shadow-sm"
         >
           <img src={thumbnailSpriteUrl(pokemon.id)} alt={formatSlug(pokemon.name)} width={36} height={36} loading="lazy" decoding="async" className="h-full w-full object-contain" />
         </li>

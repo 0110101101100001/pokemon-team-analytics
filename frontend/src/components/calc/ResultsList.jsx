@@ -17,7 +17,7 @@ function ResultsList({ directions, selected, onSelect }) {
     <section className="paper-card space-y-3 p-3.5 sm:p-4" aria-label="Todos os golpes">
       {directions.map(({ key, attacker, defender, rows }) => rows.length > 0 && (
         <div key={key}>
-          <p className="mb-1 flex items-center gap-1 font-hand text-base leading-none text-sepia">
+          <p className="mb-1 flex items-center gap-1 font-hand text-base leading-none text-ink-soft">
             <img src={thumbnailSpriteUrl(attacker.id)} alt="" width={28} height={28} loading="lazy" decoding="async" className="h-7 w-7 object-contain" />
             {formatSlug(attacker.name)} → {formatSlug(defender.name)}
           </p>
@@ -31,16 +31,16 @@ function ResultsList({ directions, selected, onSelect }) {
                     onClick={() => onSelect({ side: key, slot: slotIndex })}
                     aria-pressed={isSelected}
                     className={`grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-sketch border px-2.5 py-1.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
-                      isSelected ? 'border-vermilion bg-vermilion/10' : 'border-transparent hover:border-umber/25 hover:bg-umber/5'
+                      isSelected ? 'border-accent-text bg-accent-text/10' : 'border-transparent hover:border-muted/25 hover:bg-muted/5'
                     }`}
                   >
-                    <span className="truncate font-reading text-sm font-semibold text-smeargle-text">
+                    <span className="truncate font-reading text-sm font-semibold text-ink">
                       {move.name ?? moveName(move.slug)}{move.poweredFrom ? ` (${moveName(move.poweredFrom)})` : ''}{move.crit ? ' (crít.)' : ''}
                     </span>
-                    <span className="font-mono text-xs font-bold tabular-nums text-umber">
+                    <span className="font-mono text-xs font-bold tabular-nums text-muted">
                       {result.reason ? '—' : inPoints ? `${result.min}–${result.max} HP` : `${damagePercent(result.min, result.hp)}–${damagePercent(result.max, result.hp)}%`}
                     </span>
-                    <span className="col-span-2 truncate font-reading text-xs text-smeargle-textDim">{ko.text}</span>
+                    <span className="col-span-2 truncate font-reading text-xs text-muted">{ko.text}</span>
                   </button>
                 </li>
               );

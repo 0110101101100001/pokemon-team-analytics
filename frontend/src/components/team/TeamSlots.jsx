@@ -16,7 +16,7 @@ const TeamSlot = memo(function TeamSlot({ pokemon, selected, onSelect, onRemove,
           type="button"
           onClick={onAdd}
           aria-label={`Vaga ${position} livre: adicionar Pokémon`}
-          className="flex h-full min-h-14 w-full cursor-pointer items-center justify-center rounded-sketch border-2 border-dashed border-umber/30 text-umber transition-colors hover:border-ink/60 hover:bg-paper/60 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+          className="flex h-full min-h-14 w-full cursor-pointer items-center justify-center rounded-sketch border-2 border-dashed border-muted/30 text-muted transition-colors hover:border-ink/60 hover:bg-surface/60 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
           <Plus className="h-6 w-6" aria-hidden="true" />
         </button>
@@ -32,12 +32,12 @@ const TeamSlot = memo(function TeamSlot({ pokemon, selected, onSelect, onRemove,
         onClick={() => onSelect(pokemon.id)}
         aria-pressed={selected}
         aria-label={`Editar ${name}`}
-        className={`relative flex h-28 w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-sketch border bg-paper/80 px-1 transition-[box-shadow,border-color] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
+        className={`relative flex h-28 w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-sketch border bg-surface/80 px-1 transition-[box-shadow,border-color] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${
           selected ? 'border-ink shadow-card' : 'border-ink/25 shadow-card hover:border-ink/60 hover:shadow-[3px_3px_0_color-mix(in_srgb,var(--shadow-base)_15%,transparent),0_8px_18px_-8px_color-mix(in_srgb,var(--accent)_55%,transparent)]'
         }`}
       >
         <img src={thumbnailSpriteUrl(pokemon.id)} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 object-contain" />
-        <span className="w-full truncate text-center font-reading text-xs font-semibold text-smeargle-text">{name}</span>
+        <span className="w-full truncate text-center font-reading text-xs font-semibold text-ink">{name}</span>
         <span className="flex gap-0.5">
           {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-xs" />)}
         </span>
@@ -46,7 +46,7 @@ const TeamSlot = memo(function TeamSlot({ pokemon, selected, onSelect, onRemove,
         type="button"
         onClick={() => onRemove(pokemon.id)}
         aria-label={`Remover ${name}`}
-        className="absolute right-1 top-1 cursor-pointer rounded-full p-1 text-umber/60 transition-colors hover:bg-danger/15 hover:text-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+        className="absolute right-1 top-1 cursor-pointer rounded-full p-1 text-muted/60 transition-colors hover:bg-danger/15 hover:text-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
       >
         <X className="h-3.5 w-3.5" aria-hidden="true" />
       </button>

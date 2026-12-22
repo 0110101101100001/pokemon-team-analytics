@@ -16,8 +16,8 @@ const MemberSlot = forwardRef(function MemberSlot({ member, menuOpen, changed, o
         data-sketch-slot
         aria-label={`${name}${member.fromSeed ? ' (seu rascunho)' : ''}${member.locked ? ', fixo' : ''}: abrir ações`}
         className={`relative flex h-12 w-12 cursor-pointer items-center justify-center rounded-sketch border transition-[box-shadow,border-color] focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt sm:h-14 sm:w-14 ${
-          member.fromSeed ? 'border-dashed border-umber/35 bg-transparent' : 'border-ink/25 bg-paper shadow-card'
-        } ${member.locked ? 'ring-1 ring-umber/40' : 'hover:border-ink/55'} ${changed ? 'motion-safe:animate-pulse ring-2 ring-olive' : ''}`}
+          member.fromSeed ? 'border-dashed border-muted/35 bg-transparent' : 'border-ink/25 bg-surface shadow-card'
+        } ${member.locked ? 'ring-1 ring-muted/40' : 'hover:border-ink/55'} ${changed ? 'motion-safe:animate-pulse ring-2 ring-accent' : ''}`}
       >
         <img
           src={thumbnailSpriteUrl(member.pokemon.id)}
@@ -29,12 +29,12 @@ const MemberSlot = forwardRef(function MemberSlot({ member, menuOpen, changed, o
           className={`h-11 w-11 object-contain sm:h-12 sm:w-12 ${member.fromSeed ? 'opacity-60 grayscale-[30%]' : ''}`}
         />
         {member.locked && (
-          <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-umber text-paper shadow" aria-hidden="true">
+          <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-muted text-surface shadow" aria-hidden="true">
             <Lock className="h-3 w-3" />
           </span>
         )}
         {member.fromSeed && (
-          <span className="absolute -bottom-1.5 rounded-sm bg-umber px-1.5 font-hand text-xs leading-4 text-paper">Seu</span>
+          <span className="absolute -bottom-1.5 rounded-sm bg-muted px-1.5 font-hand text-xs leading-4 text-surface">Seu</span>
         )}
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
@@ -59,7 +59,7 @@ const MemberSlot = forwardRef(function MemberSlot({ member, menuOpen, changed, o
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
       </DropdownMenu.Root>
-      <span className={`w-full truncate text-center font-serif text-xs ${member.fromSeed ? 'text-smeargle-textDim/70' : 'font-semibold text-smeargle-text'}`}>
+      <span className={`w-full truncate text-center font-serif text-xs ${member.fromSeed ? 'text-muted/70' : 'font-semibold text-ink'}`}>
         {name}
       </span>
     </li>

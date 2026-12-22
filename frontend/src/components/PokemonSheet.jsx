@@ -43,7 +43,7 @@ export default function PokemonSheet({ pokemonName, onClose, ...drawerProps }) {
       onClose={onClose}
       {...navProps}
       overlayClassName="p-0 sm:p-6"
-      className="h-[100dvh] w-full max-w-5xl overflow-hidden bg-page shadow-panel sm:h-[85vh] sm:rounded-md sm:border-[1.5px] sm:border-ink"
+      className="h-[100dvh] w-full max-w-5xl overflow-hidden bg-bg shadow-panel sm:h-[85vh] sm:rounded-md sm:border-[1.5px] sm:border-ink"
     >
       <Suspense fallback={<DrawerFallback />}>
         {/* A chave remonta a ficha ao trocar de Pokémon (pela árvore evolutiva): volta ao topo e à aba inicial. */}

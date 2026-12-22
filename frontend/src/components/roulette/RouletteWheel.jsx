@@ -138,7 +138,7 @@ function RouletteWheel({ items, rotation, spinning, reducedMotion, onSpinEnd, la
             }}
           >
             <svg viewBox="-100 -100 200 200" className="block h-full w-full" aria-hidden="true">
-              <circle r={RADIUS} style={{ fill: 'var(--paper-2)' }} />
+              <circle r={RADIUS} style={{ fill: 'var(--surface-2)' }} />
               {items.length > 0 && <WheelFace items={items} restAngle={rotation % 360} />}
               <circle r={RADIUS} fill="none" style={{ stroke: 'var(--ink)' }} strokeWidth={RIM_PX} vectorEffect="non-scaling-stroke" />
             </svg>

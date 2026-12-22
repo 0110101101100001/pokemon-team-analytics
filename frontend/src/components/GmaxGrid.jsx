@@ -7,8 +7,8 @@ import { formatHeight } from '../utils/units';
 import { useTypeNames } from '../i18n/typeLanguage';
 import { usePreferences } from '../preferences/usePreferences';
 
-const LABEL = 'block text-xs font-semibold text-umber';
-const LINK = 'cursor-pointer rounded-sm text-left font-semibold underline-offset-4 transition-colors hover:text-olive-ink hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
+const LABEL = 'block text-xs font-semibold text-muted';
+const LINK = 'cursor-pointer rounded-sm text-left font-semibold underline-offset-4 transition-colors hover:text-accent-text hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt';
 
 // "toxtricity-low-key-gmax" → "Toxtricity Low Key Gigantamax".
 const formLabel = (name) => `${formatSlug(name.replace(/-gmax$/, ''))} Gigantamax`;
@@ -42,7 +42,7 @@ function GmaxCard({ form, baseEntry, units, onSelectPokemon }) {
           ) : (
             <span className="text-xs text-ink-soft">de {formatSlug(form.base)}</span>
           )}
-          <span className="mt-0.5 block text-xs text-umber">8ª geração · Sword / Shield</span>
+          <span className="mt-0.5 block text-xs text-muted">8ª geração · Sword / Shield</span>
         </div>
       </header>
 
@@ -61,7 +61,7 @@ function GmaxCard({ form, baseEntry, units, onSelectPokemon }) {
       </div>
 
       {move && (
-        <div className="rounded-md border border-ink/12 bg-paper p-3">
+        <div className="rounded-md border border-ink/12 bg-surface p-3">
           <span className={LABEL}>Golpe exclusivo</span>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <span className="font-serif text-base font-black tracking-tight text-ink">{move.name}</span>

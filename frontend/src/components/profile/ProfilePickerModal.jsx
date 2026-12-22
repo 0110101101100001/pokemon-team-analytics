@@ -7,7 +7,7 @@ import Modal from '../ui/Modal';
 
 const GENERATIONS = Array.from({ length: 9 }, (_, index) => index + 1);
 const PAGE_SIZE = 18;
-const MISSING = <span aria-hidden="true" className="font-serif text-2xl font-black text-umber">?</span>;
+const MISSING = <span aria-hidden="true" className="font-serif text-2xl font-black text-muted">?</span>;
 const ICON_BUTTON =
   'inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink/60 text-ink transition-colors hover:bg-ink/5 disabled:cursor-default disabled:opacity-30';
 

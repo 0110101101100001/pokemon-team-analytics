@@ -32,14 +32,14 @@ const describeError = (error) =>
   ERROR_MESSAGES[error?.code] ?? error?.message ?? 'Não foi possível falar com o servidor de login. Confira a conexão e tente de novo.';
 
 const FIELD_CLASS =
-  'paper-field h-11 pl-10 pr-3 placeholder:text-umber/70';
+  'paper-field h-11 pl-10 pr-3 placeholder:text-muted/70';
 
 const Field = forwardRef(function Field({ id, label, icon: Icon, ...inputProps }, ref) {
   return (
     <label htmlFor={id} className="block">
-      <span className="mb-1.5 block font-hand text-lg leading-none text-umber">{label}</span>
+      <span className="mb-1.5 block font-hand text-lg leading-none text-muted">{label}</span>
       <span className="relative block">
-        <Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-umber/70" aria-hidden="true" />
+        <Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted/70" aria-hidden="true" />
         <input ref={ref} id={id} className={FIELD_CLASS} {...inputProps} />
       </span>
     </label>
@@ -148,27 +148,27 @@ export default function AuthModal({ recovery = false, onClose }) {
         type="button"
         onClick={onClose}
         aria-label="Fechar diálogo"
-        className="absolute right-4 top-4 rounded-full p-1.5 text-umber/70 transition-colors hover:bg-umber/10 hover:text-umber focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+        className="absolute right-4 top-4 rounded-full p-1.5 text-muted/70 transition-colors hover:bg-muted/10 hover:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
       >
         <X className="h-4 w-4" />
       </button>
 
       <header className="mb-6 pr-6">
-        <h2 id={`${ids}-title`} className="font-display text-2xl font-bold text-umber">{copy.title}</h2>
-        <p className="mt-1 font-serif text-sm text-smeargle-textDim/80">{copy.subtitle}</p>
+        <h2 id={`${ids}-title`} className="font-display text-2xl font-bold text-muted">{copy.title}</h2>
+        <p className="mt-1 font-serif text-sm text-muted/80">{copy.subtitle}</p>
       </header>
 
       {TABBED.has(mode) && (
-        <TabBar value={mode} onChange={switchMode} label="Entrar ou criar conta" className="relative mb-6 grid grid-cols-2 rounded-pill border border-umber/20 bg-umber/5 p-1">
+        <TabBar value={mode} onChange={switchMode} label="Entrar ou criar conta" className="relative mb-6 grid grid-cols-2 rounded-pill border border-muted/20 bg-muted/5 p-1">
           <span
             aria-hidden="true"
-            className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-pill bg-umber shadow-card transition-transform duration-300 ease-out ${mode === 'signup' ? 'translate-x-full' : ''}`}
+            className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-pill bg-muted shadow-card transition-transform duration-300 ease-out ${mode === 'signup' ? 'translate-x-full' : ''}`}
           />
           {['login', 'signup'].map((key) => (
             <Tab
               key={key}
               value={key}
-              className={`relative z-10 cursor-pointer py-1.5 text-xs font-semibold transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${mode === key ? 'text-paper' : 'text-umber/75 hover:text-umber'}`}
+              className={`relative z-10 cursor-pointer py-1.5 text-xs font-semibold transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${mode === key ? 'text-surface' : 'text-muted/75 hover:text-muted'}`}
             >
               {key === 'login' ? 'Entrar' : 'Cadastro'}
             </Tab>
@@ -242,7 +242,7 @@ export default function AuthModal({ recovery = false, onClose }) {
           </div>
         )}
         {mode === 'login' && !remember && (
-          <p className="-mt-2 text-xs text-umber">Você sai ao fechar o navegador. Bom para computador compartilhado.</p>
+          <p className="-mt-2 text-xs text-muted">Você sai ao fechar o navegador. Bom para computador compartilhado.</p>
         )}
 
         {error && (
@@ -252,7 +252,7 @@ export default function AuthModal({ recovery = false, onClose }) {
           </p>
         )}
         {notice && (
-          <p role="status" className="rounded-sketch border border-smeargle-olive/40 bg-smeargle-olive/10 px-3 py-2 text-xs text-smeargle-ink-darkGreen">
+          <p role="status" className="rounded-sketch border border-accent/40 bg-accent/10 px-3 py-2 text-xs text-accent-text">
             {notice}
           </p>
         )}
@@ -270,7 +270,7 @@ export default function AuthModal({ recovery = false, onClose }) {
           <button
             type="button"
             onClick={() => switchMode('login')}
-            className="mx-auto flex cursor-pointer items-center gap-1.5 text-sm text-umber hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+            className="mx-auto flex cursor-pointer items-center gap-1.5 text-sm text-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Voltar ao login

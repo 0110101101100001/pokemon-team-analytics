@@ -27,7 +27,7 @@ const AbilityRow = memo(function AbilityRow({ ability, translated, open, onToggl
   const panelId = holdersPanelId(slug);
   return (
     <>
-      <tr onClick={rowClick(() => onSelectAbility(slug))} className={`${ROW} ${CLICKABLE_ROW} ${open ? 'bg-olive/10' : ''}`}>
+      <tr onClick={rowClick(() => onSelectAbility(slug))} className={`${ROW} ${CLICKABLE_ROW} ${open ? 'bg-accent/10' : ''}`}>
         <td className={`${CELL} whitespace-nowrap`}>
           <button type="button" onClick={() => onSelectAbility(slug)} className={ROW_NAME_BUTTON}>
             {formatSlug(slug)}
@@ -41,7 +41,7 @@ const AbilityRow = memo(function AbilityRow({ ability, translated, open, onToggl
             </span>
           )}
         </td>
-        <td lang={translated ? 'pt-BR' : 'en'} className={`${CELL} text-smeargle-textDim max-md:hidden`}>{translated?.text || effect || '—'}</td>
+        <td lang={translated ? 'pt-BR' : 'en'} className={`${CELL} text-muted max-md:hidden`}>{translated?.text || effect || '—'}</td>
         <td className={`${CELL} whitespace-nowrap text-right max-sm:hidden`}>
           <span className="font-mono tabular-nums">{generation}</span>ª
         </td>
@@ -87,9 +87,9 @@ function AbilityTable({ abilities, openAbility, onToggleAbility, onSelectAbility
   return (
     <>
       <div className="paper-card table-scroll max-lg:overflow-x-auto">
-        <table className="w-full border-collapse font-reading text-sm text-smeargle-text">
+        <table className="w-full border-collapse font-reading text-sm text-ink">
           <thead>
-            <tr className="border-b border-umber/20 text-left">
+            <tr className="border-b border-muted/20 text-left">
               <th scope="col" className={HEAD}>Habilidade</th>
               <th scope="col" className={`${HEAD} max-md:hidden`}>
                 Efeito <EffectTranslationToggle on={translation.on && translation.ready} onToggle={translation.toggle} className="ml-1" />

@@ -104,9 +104,9 @@ const methodLabel = (method) => METHOD_LABELS[method] ?? titleCase(method);
 
 // Cores das etiquetas de chance (Garantido, Comum, ...), nos encontros e nos itens segurados.
 export const RARITY_STYLES = {
-  guaranteed: 'bg-ink text-page border-ink',
-  common: 'bg-olive/15 text-olive-ink border-olive/30',
-  uncommon: 'bg-secondary-icon/20 text-umber border-secondary-icon/40',
+  guaranteed: 'bg-ink text-bg border-ink',
+  common: 'bg-accent/15 text-accent-text border-accent/30',
+  uncommon: 'bg-secondary-icon/20 text-muted border-secondary-icon/40',
   rare: 'bg-danger/10 text-danger border-danger/25',
   'very-rare': 'bg-danger/20 font-bold text-danger border-danger/50',
 };

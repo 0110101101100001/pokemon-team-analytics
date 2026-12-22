@@ -102,7 +102,7 @@ function AppearancePanel({ theme, onChooseTheme }) {
         <RadioGroup.Root value={theme} onValueChange={onChooseTheme} aria-labelledby="tema-do-site" className="mt-4 space-y-5">
           {THEME_GROUPS.map((group) => (
             <div key={group.id} role="group" aria-labelledby={`grupo-${group.id}`}>
-              <h4 id={`grupo-${group.id}`} className="mb-2 text-sm font-semibold text-umber">{group.label}</h4>
+              <h4 id={`grupo-${group.id}`} className="mb-2 text-sm font-semibold text-muted">{group.label}</h4>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {THEMES.filter((candidate) => candidate.group === group.id).map((candidate) => (
                   <ThemeCard key={candidate.id} theme={candidate} checked={candidate.id === theme} />

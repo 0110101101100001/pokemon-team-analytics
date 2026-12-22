@@ -29,7 +29,7 @@ export default function SectionHeading({ title, subtitle, aside, wideSubtitle = 
           {title}
         </h1>
         {subtitle && (
-          <p className={`mt-1.5 text-sm text-brown ${wideSubtitle ? '' : 'max-w-prose'} ${beside ? 'max-sm:order-last max-sm:mt-0 max-sm:min-w-0 max-sm:basis-full' : ''}`}>
+          <p className={`mt-1.5 text-sm text-muted ${wideSubtitle ? '' : 'max-w-prose'} ${beside ? 'max-sm:order-last max-sm:mt-0 max-sm:min-w-0 max-sm:basis-full' : ''}`}>
             {subtitle}
           </p>
         )}

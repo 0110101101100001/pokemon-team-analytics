@@ -55,7 +55,7 @@ function SaveSketch({ defaultName, canSave, disabled, onSave }) {
     return (
       <>
         {status.state === 'saved' && (
-          <span role="status" className="inline-flex items-center gap-1 font-reading text-xs text-olive-deep">
+          <span role="status" className="inline-flex items-center gap-1 font-reading text-xs text-accent-fill">
             {/* No aniversário, o banco do Hollow Knight. */}
             {birthday ? <BenchIcon className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" aria-hidden="true" />}
             {birthday ? BENCH_MESSAGE : 'Salvo em Meus times'}
@@ -98,7 +98,7 @@ function SaveSketch({ defaultName, canSave, disabled, onSave }) {
         <X className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
       {status.state === 'error' && (
-        <p role="alert" className="w-full font-reading text-xs text-vermilion-deep">{status.message}</p>
+        <p role="alert" className="w-full font-reading text-xs text-danger">{status.message}</p>
       )}
     </form>
   );

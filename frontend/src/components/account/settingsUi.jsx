@@ -115,7 +115,7 @@ export function Toggle({ label, description, checked, onChange }) {
         <span
           aria-hidden="true"
           className={`relative inline-flex h-6 w-11 items-center rounded-full border-[1.5px] transition-colors group-focus-visible:ring-2 group-focus-visible:ring-paint-cobalt group-focus-visible:ring-offset-2 ${
-            checked ? 'border-accent-fill bg-accent-fill' : 'border-line-strong bg-paper-2'
+            checked ? 'border-accent-fill bg-accent-fill' : 'border-line-strong bg-surface-2'
           }`}
         >
           <span

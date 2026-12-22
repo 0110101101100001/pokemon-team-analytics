@@ -33,23 +33,23 @@ const MoveRow = memo(function MoveRow({ move, description, open, onToggle, onSel
   const effectId = `efeito-${slug}`;
   return (
     <>
-      <tr onClick={rowClick(() => onSelectMove(slug))} className={`${ROW} ${CLICKABLE_ROW} ${open ? 'bg-olive/10' : ''}`}>
+      <tr onClick={rowClick(() => onSelectMove(slug))} className={`${ROW} ${CLICKABLE_ROW} ${open ? 'bg-accent/10' : ''}`}>
         <td className={`${CELL} whitespace-nowrap`}>
           <button type="button" onClick={() => onSelectMove(slug)} className={ROW_NAME_BUTTON}>
             {moveName(slug)}
           </button>
         </td>
         {/* Ocupa a sobra da linha (w-full) e corta com reticências; o texto inteiro fica no title. */}
-        <td lang={description?.lang} className={`${CELL} w-full max-w-0 text-smeargle-textDim max-lg:hidden`}>
+        <td lang={description?.lang} className={`${CELL} w-full max-w-0 text-muted max-lg:hidden`}>
           <span className="block truncate" title={description?.text}>{description?.text ?? ''}</span>
         </td>
         <td className={CELL}>{type && <PokemonTypeBadge type={type} />}</td>
-        <td className={`${CELL} text-smeargle-textDim max-sm:hidden`}>{damageClass ? <CategoryLabel category={damageClass} iconOnly /> : '—'}</td>
+        <td className={`${CELL} text-muted max-sm:hidden`}>{damageClass ? <CategoryLabel category={damageClass} iconOnly /> : '—'}</td>
         <td className={`${CELL} text-right font-mono tabular-nums`}>{power ?? '—'}</td>
         <td className={`${CELL} text-right font-mono tabular-nums max-sm:hidden`}>{accuracy ? `${accuracy}%` : '—'}</td>
         <td className={`${CELL} text-right font-mono tabular-nums max-md:hidden`}>{pp ?? '—'}</td>
-        <td className={`${CELL} text-right font-mono tabular-nums max-md:hidden ${priority ? 'font-semibold' : 'text-smeargle-textDim'}`}>{formatPriority(priority)}</td>
-        <td className={`${CELL} whitespace-nowrap text-smeargle-textDim max-lg:hidden`}>{TARGET_LABELS[target] ?? '—'}</td>
+        <td className={`${CELL} text-right font-mono tabular-nums max-md:hidden ${priority ? 'font-semibold' : 'text-muted'}`}>{formatPriority(priority)}</td>
+        <td className={`${CELL} whitespace-nowrap text-muted max-lg:hidden`}>{TARGET_LABELS[target] ?? '—'}</td>
         <td className={`${CELL} text-right font-mono tabular-nums max-lg:hidden`}>{generation}</td>
         <td className={`${CELL} w-px text-right`}>
           <MoveEffectToggle label={moveName(slug)} open={open} panelId={effectId} onToggle={() => onToggle(slug)} />
@@ -96,9 +96,9 @@ function MoveTable({ moves, openMove, onToggleMove, onSelectMove, entryByName, o
     <>
       {/* Largura toda: prioridade, alvo e geração entram conforme a tela cresce. As marcas ficam no detalhe da linha. */}
       <div className="paper-card table-scroll max-lg:overflow-x-auto">
-        <table className="w-full border-collapse font-reading text-sm text-smeargle-text">
+        <table className="w-full border-collapse font-reading text-sm text-ink">
           <thead>
-            <tr className="border-b border-umber/20 text-left">
+            <tr className="border-b border-muted/20 text-left">
               <th scope="col" className={HEAD}>Golpe</th>
               <th scope="col" className={`${HEAD} max-lg:hidden`}>
                 Descrição <EffectTranslationToggle on={translation.on && translation.ready} onToggle={translation.toggle} className="ml-1" />

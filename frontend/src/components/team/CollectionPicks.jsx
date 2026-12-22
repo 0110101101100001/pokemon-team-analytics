@@ -15,7 +15,7 @@ const SOURCES = [
   { key: 'builds', label: 'Builds salvas', empty: 'Nenhuma build salva ainda. Salve uma na aba Builds da ficha ou na Calculadora.' },
 ];
 
-const BUTTON_CLASS = 'flex cursor-pointer flex-col items-center rounded-md border border-transparent px-1 py-1 transition-colors hover:border-smeargle-olive/50 hover:bg-smeargle-olive/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-transparent disabled:hover:bg-transparent';
+const BUTTON_CLASS = 'flex cursor-pointer flex-col items-center rounded-md border border-transparent px-1 py-1 transition-colors hover:border-accent/50 hover:bg-accent/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-transparent disabled:hover:bg-transparent';
 
 // Aberto ou fechado fica lembrado neste navegador; sem acesso ao armazenamento, começa aberto.
 const OPEN_KEY = 'smearglepedia:team-collection-picks-open';
@@ -53,18 +53,18 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
   let content;
   if (source === 'builds') {
     if (!userId) {
-      content = <p className="text-sm text-umber">Entre na sua conta para usar suas builds salvas.</p>;
+      content = <p className="text-sm text-muted">Entre na sua conta para usar suas builds salvas.</p>;
     } else if (builds.status === 'error') {
-      content = <p className="text-sm text-vermilion-deep">Não foi possível carregar suas builds agora. Tente de novo em instantes.</p>;
+      content = <p className="text-sm text-danger">Não foi possível carregar suas builds agora. Tente de novo em instantes.</p>;
     } else if (builds.status !== 'ready') {
       content = (
-        <p className="flex items-center gap-2 text-sm text-umber">
+        <p className="flex items-center gap-2 text-sm text-muted">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           Carregando...
         </p>
       );
     } else if (buildEntries.length === 0) {
-      content = <p className="font-reading text-sm text-smeargle-textDim/80">{active.empty}</p>;
+      content = <p className="font-reading text-sm text-muted/80">{active.empty}</p>;
     } else {
       content = (
         <ul className="relative -mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
@@ -85,7 +85,7 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
                     {entry
                       ? <img src={thumbnailSpriteUrl(entry.id)} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 object-contain" />
                       : <span className="h-12 w-12" aria-hidden="true" />}
-                    <span className="w-full truncate text-center font-serif text-xs font-semibold text-smeargle-text">{row.name}</span>
+                    <span className="w-full truncate text-center font-serif text-xs font-semibold text-ink">{row.name}</span>
                     <span className="w-full truncate text-center font-reading text-xs text-ink-soft">{species}</span>
                   </button>
                 </Hint>
@@ -97,19 +97,19 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
     }
   } else if (collections.status === 'signed-out') {
     content = (
-      <p className="text-sm text-umber">Entre na sua conta para usar seus favoritos e as fichas vistas.</p>
+      <p className="text-sm text-muted">Entre na sua conta para usar seus favoritos e as fichas vistas.</p>
     );
   } else if (collections.status === 'loading') {
     content = (
-      <p className="flex items-center gap-2 text-sm text-umber">
+      <p className="flex items-center gap-2 text-sm text-muted">
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         Carregando...
       </p>
     );
   } else if (collections.status === 'error') {
-    content = <p className="text-sm text-vermilion-deep">Não foi possível carregar seus dados agora. Tente de novo em instantes.</p>;
+    content = <p className="text-sm text-danger">Não foi possível carregar seus dados agora. Tente de novo em instantes.</p>;
   } else if (pokemon.length === 0) {
-    content = <p className="font-reading text-sm text-smeargle-textDim/80">{active.empty}</p>;
+    content = <p className="font-reading text-sm text-muted/80">{active.empty}</p>;
   } else {
     content = (
       <ul className="relative -mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
@@ -127,7 +127,7 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
                   className={`${BUTTON_CLASS} w-[4.5rem]`}
                 >
                   <img src={thumbnailSpriteUrl(entry.id)} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 object-contain" />
-                  <span className="w-full truncate text-center font-serif text-xs font-semibold text-smeargle-text">{name}</span>
+                  <span className="w-full truncate text-center font-serif text-xs font-semibold text-ink">{name}</span>
                 </button>
               </Hint>
             </li>
@@ -146,9 +146,9 @@ function CollectionPicks({ collections, entryByName, takenSpecies, disabled, onP
         aria-controls={panelId}
         className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
       >
-        <span className="font-hand text-xl leading-none text-umber">{onPickBuild ? 'Favoritos, vistos e builds' : 'Favoritos e vistos'}</span>
+        <span className="font-hand text-xl leading-none text-muted">{onPickBuild ? 'Favoritos, vistos e builds' : 'Favoritos e vistos'}</span>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-umber transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
+          className={`h-4 w-4 shrink-0 text-muted transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>

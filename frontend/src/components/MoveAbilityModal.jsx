@@ -94,7 +94,7 @@ function ItemAttributes({ attributes }) {
   return (
     <ul aria-label="Atributos do item" className="flex flex-wrap gap-1.5">
       {shown.map((name) => (
-        <li key={name} className="rounded-sm border-[1.5px] border-ink/50 bg-paper-2 px-2 py-0.5 font-reading text-xs font-semibold text-ink">
+        <li key={name} className="rounded-sm border-[1.5px] border-ink/50 bg-surface-2 px-2 py-0.5 font-reading text-xs font-semibold text-ink">
           {ITEM_ATTRIBUTES[name]}
         </li>
       ))}
@@ -107,13 +107,13 @@ function HeldByGame({ group, open, onToggle, onSelect }) {
   const panelId = useId();
   const count = group.holders.length;
   return (
-    <li className="overflow-hidden rounded-sm border-[1.5px] border-ink/70 bg-paper-2">
+    <li className="overflow-hidden rounded-sm border-[1.5px] border-ink/70 bg-surface-2">
       <button
         type="button"
         onClick={() => onToggle(group.key)}
         aria-expanded={open}
         aria-controls={panelId}
-        className="flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left transition-colors hover:bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-text"
+        className="flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left transition-colors hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-text"
       >
         <span className="font-reading text-sm font-semibold text-ink">{group.label}</span>
         <span className="flex shrink-0 items-center gap-2">
@@ -136,7 +136,7 @@ function HeldByGame({ group, open, onToggle, onSelect }) {
               </span>
               </>
             );
-            const box = 'flex w-full items-center gap-2 rounded-sm border border-ink/15 bg-paper px-2 py-1.5 text-left';
+            const box = 'flex w-full items-center gap-2 rounded-sm border border-ink/15 bg-surface px-2 py-1.5 text-left';
             return (
               <li key={name}>
                 {/* Clicando, abre a ficha do Pokémon no "Onde encontrar", já neste jogo. */}
@@ -145,7 +145,7 @@ function HeldByGame({ group, open, onToggle, onSelect }) {
                     type="button"
                     onClick={() => onSelect(name, group.key)}
                     title={`Onde encontrar ${formatSlug(name)} em ${group.label}`}
-                    className={`${box} cursor-pointer transition-colors hover:border-ink hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text`}
+                    className={`${box} cursor-pointer transition-colors hover:border-ink hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text`}
                   >
                     {content}
                   </button>
@@ -210,7 +210,7 @@ function ChangesSection({ current, changes }) {
       </h3>
       <ol className="space-y-1.5">
         {entries.map(({ key, label, effect }, index) => (
-          <li key={key} className={`rounded-sm border-[1.5px] px-3 py-2 ${index === 0 ? 'border-ink/70 bg-paper-2' : 'border-ink/25 bg-paper'}`}>
+          <li key={key} className={`rounded-sm border-[1.5px] px-3 py-2 ${index === 0 ? 'border-ink/70 bg-surface-2' : 'border-ink/25 bg-surface'}`}>
             <p className={`font-reading text-xs font-semibold ${index === 0 ? 'text-ink' : 'text-ink-soft'}`}>{label}</p>
             <p lang={effect.lang} className="mt-0.5 font-reading text-sm leading-relaxed text-ink">{effect.text}</p>
           </li>
@@ -239,7 +239,7 @@ function EvolutionSection({ evolutions }) {
         {evolutions.map((evolution) => (
           <li
             key={`${evolution.from}-${evolution.to}-${evolution.trigger}-${evolution.gender}-${evolution.timeOfDay}`}
-            className="rounded-sm border-[1.5px] border-ink/70 bg-paper-2 px-2.5 py-1.5"
+            className="rounded-sm border-[1.5px] border-ink/70 bg-surface-2 px-2.5 py-1.5"
           >
             <div className="flex flex-wrap items-center gap-1.5">
               <EvolutionSide name={evolution.from} id={evolution.fromId} />
@@ -339,7 +339,7 @@ function MoveAbilityModal({ kind, name, onClose, onSelectHolder }) {
       className="paper-card relative flex max-h-[85vh] w-full max-w-lg flex-col shadow-panel animate-bubble-pop motion-reduce:animate-none"
     >
       <header className="flex items-start gap-3 border-b-[1.5px] border-ink px-6 pb-4 pt-5">
-        <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink bg-paper-2 text-ink shadow-hard-sm">
+        <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink bg-surface-2 text-ink shadow-hard-sm">
           {state.info?.sprite ? (
             <img src={state.info.sprite} alt="" width={30} height={30} className="h-[30px] w-[30px] object-contain [image-rendering:pixelated]" />
           ) : (
@@ -361,7 +361,7 @@ function MoveAbilityModal({ kind, name, onClose, onSelectHolder }) {
           type="button"
           onClick={onClose}
           aria-label="Fechar"
-          className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink bg-paper text-ink transition-colors hover:bg-paper-2"
+          className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border-[1.5px] border-ink bg-surface text-ink transition-colors hover:bg-surface-2"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -376,7 +376,7 @@ function MoveAbilityModal({ kind, name, onClose, onSelectHolder }) {
         )}
 
         {status === 'error' && (
-          <p className="flex items-center justify-center gap-2 py-10 text-center font-reading text-sm text-vermilion">
+          <p className="flex items-center justify-center gap-2 py-10 text-center font-reading text-sm text-accent-text">
             <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
             Não foi possível carregar os dados de “{formatSlug(slug)}”.
           </p>
@@ -386,7 +386,7 @@ function MoveAbilityModal({ kind, name, onClose, onSelectHolder }) {
           <>
             <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {attributesFor(info).map(([term, value]) => (
-                <div key={term} className="rounded-sm border-[1.5px] border-ink/70 bg-paper-2 px-3 py-2">
+                <div key={term} className="rounded-sm border-[1.5px] border-ink/70 bg-surface-2 px-3 py-2">
                   <dt className="font-reading text-xs font-semibold text-ink-soft">{term}</dt>
                   <dd className="mt-0.5 font-reading text-[15px] font-semibold text-ink">{value}</dd>
                 </div>

@@ -20,7 +20,7 @@ const MachineRow = memo(function MachineRow({
   const panelId = learnersPanelId(code);
   return (
     <>
-      <tr className={`${ROW} ${open ? 'bg-olive/10' : ''}`}>
+      <tr className={`${ROW} ${open ? 'bg-accent/10' : ''}`}>
         <td className={`${CELL} whitespace-nowrap font-mono text-xs font-bold tracking-wider text-ink-soft`}>{code.toUpperCase()}</td>
         <td className={CELL}>
           <button type="button" onClick={() => onSelectMove(move)} className={MOVE_NAME_BUTTON}>
@@ -28,7 +28,7 @@ const MachineRow = memo(function MachineRow({
           </button>
         </td>
         <td className={CELL}>{type && <PokemonTypeBadge type={type} />}</td>
-        <td className={`${CELL} text-smeargle-textDim max-sm:hidden`}>{damageClass ? <CategoryLabel category={damageClass} /> : '—'}</td>
+        <td className={`${CELL} text-muted max-sm:hidden`}>{damageClass ? <CategoryLabel category={damageClass} /> : '—'}</td>
         <td className={`${CELL} text-right font-mono tabular-nums`}>{power ?? '—'}</td>
         <td className={`${CELL} text-right font-mono tabular-nums max-sm:hidden`}>{accuracy ? `${accuracy}%` : '—'}</td>
         {withLearners && (
@@ -66,9 +66,9 @@ function MachineTable({ machines, gameId, gameLabel, openCode, onToggle, onSelec
 
   return (
     <div className="paper-card table-scroll max-lg:overflow-x-auto">
-      <table className="w-full border-collapse font-reading text-sm text-smeargle-text">
+      <table className="w-full border-collapse font-reading text-sm text-ink">
         <thead>
-          <tr className="border-b border-umber/20 text-left">
+          <tr className="border-b border-muted/20 text-left">
             <th scope="col" className={HEAD}>Nº</th>
             <th scope="col" className={HEAD}>Golpe</th>
             <th scope="col" className={HEAD}>Tipo</th>

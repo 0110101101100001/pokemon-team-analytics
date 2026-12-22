@@ -38,7 +38,7 @@ function PokemonPicker({ pool, onPick, label, placeholder, excludedSpecies, disa
     <div>
       <label className="relative block">
         <span className="sr-only">{label}</span>
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-umber/70" aria-hidden="true" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted/70" aria-hidden="true" />
         <input
           type="search"
           value={query}
@@ -63,10 +63,10 @@ function PokemonPicker({ pool, onPick, label, placeholder, excludedSpecies, disa
                 <button
                   type="button"
                   onClick={() => pick(pokemon)}
-                  className="flex w-full cursor-pointer items-center gap-3 rounded-md border border-umber/15 bg-paper/70 px-3 py-1.5 text-left transition-colors hover:border-smeargle-olive hover:bg-smeargle-olive/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                  className="flex w-full cursor-pointer items-center gap-3 rounded-md border border-muted/15 bg-surface/70 px-3 py-1.5 text-left transition-colors hover:border-accent hover:bg-accent/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
                 >
                   <img src={thumbnailSpriteUrl(pokemon.id)} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-10 w-10 shrink-0 object-contain" />
-                  <span className="min-w-0 flex-1 truncate font-reading text-sm font-semibold text-smeargle-text">{formatSlug(pokemon.name)}</span>
+                  <span className="min-w-0 flex-1 truncate font-reading text-sm font-semibold text-ink">{formatSlug(pokemon.name)}</span>
                   <span className="flex shrink-0 gap-0.5">
                     {pokemon.types.map((type) => <PokemonTypeBadge key={type} type={type} className="!px-1.5 !text-xs" />)}
                   </span>
@@ -75,7 +75,7 @@ function PokemonPicker({ pool, onPick, label, placeholder, excludedSpecies, disa
             ))}
           </ul>
         ) : (
-          <p className="py-4 text-center font-reading text-sm text-smeargle-textDim">Nenhum Pokémon encontrado.</p>
+          <p className="py-4 text-center font-reading text-sm text-muted">Nenhum Pokémon encontrado.</p>
         )
       )}
     </div>

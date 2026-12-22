@@ -37,7 +37,7 @@ function Group({ title, note, mechanic, children }) {
           <MechanicIcon mechanic={mechanic} className="h-7 w-7" />
           {title}
         </h3>
-        {note && <p className="font-reading text-sm text-brown">{note}</p>}
+        {note && <p className="font-reading text-sm text-muted">{note}</p>}
       </header>
       <div className={GRID}>{children}</div>
     </section>

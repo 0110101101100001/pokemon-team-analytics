@@ -35,14 +35,14 @@ function CategoryLabel({ category }) {
 }
 
 function EffectCell({ effect, jam = false }) {
-  if (!effect) return <span className="text-smeargle-textDim/70">—</span>;
+  if (!effect) return <span className="text-muted/70">—</span>;
   return (
     <span className="block min-w-[12rem]">
       <span className="flex items-center gap-1.5">
-        <Hearts count={effect.appeal} tone="text-vermilion" label="Apelo" />
+        <Hearts count={effect.appeal} tone="text-accent-text" label="Apelo" />
         {jam && <Hearts count={effect.jam} tone="text-ink/70" label="Jam" />}
       </span>
-      {effect.text && <span className="block text-[13px] leading-snug text-smeargle-text">{effect.text}</span>}
+      {effect.text && <span className="block text-[13px] leading-snug text-ink">{effect.text}</span>}
     </span>
   );
 }
@@ -51,7 +51,7 @@ function ComboList({ title, moves, onSelectMove }) {
   if (moves.length === 0) return null;
   return (
     <div>
-      <p className="mb-1 font-hand text-base leading-none text-umber">{title}</p>
+      <p className="mb-1 font-hand text-base leading-none text-muted">{title}</p>
       <ul className="flex flex-wrap gap-1.5">
         {moves.map((slug) => (
           <li key={slug}>
@@ -68,7 +68,7 @@ const ContestRow = memo(function ContestRow({ move, open, onToggle, onSelectMove
   const panelId = combosPanelId(move.slug);
   return (
     <>
-      <tr onClick={rowClick(() => onSelectMove(move.slug))} className={`${ROW} ${CLICKABLE_ROW} align-top ${open ? 'bg-olive/10' : ''}`}>
+      <tr onClick={rowClick(() => onSelectMove(move.slug))} className={`${ROW} ${CLICKABLE_ROW} align-top ${open ? 'bg-accent/10' : ''}`}>
         <td className={CELL}>
           <button type="button" onClick={() => onSelectMove(move.slug)} className={ROW_NAME_BUTTON}>{moveName(move.slug)}</button>
           <span className="mt-1 block sm:hidden">{move.type && <PokemonTypeBadge type={move.type} />}</span>
@@ -84,18 +84,18 @@ const ContestRow = memo(function ContestRow({ move, open, onToggle, onSelectMove
               onClick={() => onToggle(move.slug)}
               aria-expanded={open}
               aria-controls={panelId}
-              className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm border-[1.5px] border-ink/50 px-2 py-0.5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+              className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm border-[1.5px] border-ink/50 px-2 py-0.5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
             >
-              Combos <span className="font-mono tabular-nums text-umber">{comboCount}</span>
+              Combos <span className="font-mono tabular-nums text-muted">{comboCount}</span>
               <ChevronDown className={`h-3.5 w-3.5 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
           )}
         </td>
       </tr>
       {open && (
-        <tr id={panelId} className="border-b border-sepia/10 bg-olive/5">
+        <tr id={panelId} className="border-b border-ink-soft/10 bg-accent/5">
           <td colSpan={COLUMN_COUNT} className="space-y-2 px-3 pb-3 pt-1">
-            <p className="text-xs text-smeargle-textDim">Usar {moveName(move.slug)} e, logo depois, um destes golpes rende pontos a mais.</p>
+            <p className="text-xs text-muted">Usar {moveName(move.slug)} e, logo depois, um destes golpes rende pontos a mais.</p>
             <ComboList title="nos Concursos" moves={move.combos} onSelectMove={onSelectMove} />
             <ComboList title="nos Super Concursos" moves={move.superCombos} onSelectMove={onSelectMove} />
           </td>
@@ -118,14 +118,14 @@ function ContestTable({ moves, openMove, onToggleMove, onSelectMove, onClearFilt
 
   return (
     <>
-      <p className="font-reading text-sm text-brown">
-        <span className="text-vermilion">♥</span> apelo e <span className="text-ink/70">♥</span> jam nos Concursos
+      <p className="font-reading text-sm text-muted">
+        <span className="text-accent-text">♥</span> apelo e <span className="text-ink/70">♥</span> jam nos Concursos
         (Ruby, Sapphire, Emerald e ORAS); Super Concurso é o de Diamond, Pearl e Platinum.
       </p>
       <div className="paper-card table-scroll max-lg:overflow-x-auto">
-        <table className="w-full border-collapse font-reading text-sm text-smeargle-text">
+        <table className="w-full border-collapse font-reading text-sm text-ink">
           <thead>
-            <tr className="border-b border-umber/20 text-left">
+            <tr className="border-b border-muted/20 text-left">
               <th scope="col" className={HEAD}>Golpe</th>
               <th scope="col" className={`${HEAD} max-sm:hidden`}>Tipo</th>
               <th scope="col" className={HEAD}>Categoria</th>

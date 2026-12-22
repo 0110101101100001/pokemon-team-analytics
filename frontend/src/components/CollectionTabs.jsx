@@ -59,7 +59,7 @@ function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error
           onClick={onClearHistory}
           aria-label="Limpar histórico"
           title="Limpar histórico"
-          className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 font-reading text-sm font-medium text-vermilion-deep transition-colors hover:bg-vermilion-deep/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt max-sm:hidden"
+          className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 font-reading text-sm font-medium text-danger transition-colors hover:bg-danger/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt max-sm:hidden"
         >
           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Limpar histórico</span>
@@ -67,7 +67,7 @@ function CollectionTabsComponent({ view, onChange, counts, onClearHistory, error
       )}
 
       {error && (
-        <p role="alert" className="inline-flex items-center gap-1.5 text-xs font-medium text-vermilion-deep">
+        <p role="alert" className="inline-flex items-center gap-1.5 text-xs font-medium text-danger">
           <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           {error}
         </p>
@@ -86,7 +86,7 @@ export function ClearHistoryLink({ view, count, onClearHistory }) {
     <button
       type="button"
       onClick={onClearHistory}
-      className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap font-reading text-sm font-medium text-vermilion-deep underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt sm:hidden"
+      className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap font-reading text-sm font-medium text-danger underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt sm:hidden"
     >
       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
       Limpar histórico
@@ -126,8 +126,8 @@ function CollectionNoticeComponent({ view, status, isEmpty, onLogin, onExplore, 
 
   const { icon: Icon } = COLLECTIONS[view];
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-center text-sm font-medium text-umber">
-      <div className="ink-stamp mb-4 h-14 w-14 text-umber">
+    <div className="flex flex-col items-center justify-center py-16 text-center text-sm font-medium text-muted">
+      <div className="ink-stamp mb-4 h-14 w-14 text-muted">
         <Icon className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
       </div>
       <div className="max-w-sm">{content}</div>

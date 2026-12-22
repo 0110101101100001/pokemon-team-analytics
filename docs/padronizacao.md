@@ -168,11 +168,11 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ## Fase 7. Visual
 
-- [ ] Antes de começar, tire prints de Pokédex, ficha (4 abas), Champions (4 abas), Times e Calculadora em 1280 e 390 px, no tema Smeargle e no Darkrai. Compare no fim de cada item.
+- [x] Antes de começar, tire prints de Pokédex, ficha (4 abas), Champions (4 abas), Times e Calculadora em 1280 e 390 px, no tema Smeargle e no Darkrai. Compare no fim de cada item.
 
 ### 7A. Cores (nenhum pixel pode mudar)
 
-- [ ] Codemod em `src/**/*.{js,jsx,css}`, só em utilitários do Tailwind (`bg-`, `text-`, `border-`, `ring-`, `fill-`..., com ou sem `/60`), sem tocar em nomes como `.paper-field`:
+- [x] Codemod em `src/**/*.{js,jsx,css}`, só em utilitários do Tailwind (`bg-`, `text-`, `border-`, `ring-`, `fill-`..., com ou sem `/60`), sem tocar em nomes como `.paper-field`:
 
   | Nome antigo | Nome novo |
   |---|---|
@@ -189,8 +189,8 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
   | `ochre`, `paint-ochre` | `secondary-icon` |
   | `ochre-deep` | `secondary-text` |
 
-- [ ] Cada par aponta para a mesma variável CSS. São 793 trocas em 114 arquivos, e o CSS compilado tem que ficar com as mesmas regras. Só a ordem delas pode mudar: confira elementos com duas cores de texto ou de fundo.
-- [ ] Depois, apague do `tailwind.config.js` os nomes antigos, o grupo `smeargle` e o grupo `pokemon`.
+- [x] Cada par aponta para a mesma variável CSS. São 793 trocas em 114 arquivos, e o CSS compilado tem que ficar com as mesmas regras. Só a ordem delas pode mudar: confira elementos com duas cores de texto ou de fundo.
+- [x] Depois, apague do `tailwind.config.js` os nomes antigos, o grupo `smeargle` e o grupo `pokemon`.
 
 ### 7B. Campos
 
