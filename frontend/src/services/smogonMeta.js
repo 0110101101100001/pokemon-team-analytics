@@ -1,4 +1,5 @@
 import { TIERS } from '../data/tiers';
+import { memoize } from './memoize';
 import { supabase } from './supabase';
 import { withPersistentCache } from './persistentCache';
 
@@ -17,20 +18,6 @@ const cached = (key, load) => withPersistentCache(`supabase:${TABLE}:v3:${key}`,
 // O mês da Smogon ('2026-10') e o valor de date_month na tabela (date, dia 1).
 const monthStart = (month) => `${month}-01`;
 const monthOf = (dateMonth) => dateMonth.slice(0, 7);
-
-/** Guarda a promessa por chave durante a sessão; uma falha não fica em cache. */
-function memoize(load) {
-  const cache = new Map();
-  return (key) => {
-    if (!cache.has(key)) {
-      cache.set(key, load(key).catch((error) => {
-        cache.delete(key);
-        throw error;
-      }));
-    }
-    return cache.get(key);
-  };
-}
 
 const latestDate = memoize(async (tier) => {
   const { data, error } = await supabase

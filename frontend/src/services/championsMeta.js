@@ -1,3 +1,4 @@
+import { memoize } from './memoize';
 import { supabase } from './supabase';
 import { readCached, writeCached } from './persistentCache';
 import { fetchSmogonStats } from './smogonMeta';
@@ -27,19 +28,6 @@ async function cached(key, load, isEmpty = isEmptyList) {
   const data = await load();
   if (!isEmpty(data)) writeCached(storageKey, data);
   return data;
-}
-
-function memoize(load) {
-  const cache = new Map();
-  return (key = '') => {
-    if (!cache.has(key)) {
-      cache.set(key, load(key).catch((error) => {
-        cache.delete(key);
-        throw error;
-      }));
-    }
-    return cache.get(key);
-  };
 }
 
 async function rows(query) {

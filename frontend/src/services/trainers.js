@@ -1,3 +1,4 @@
+import { memoize } from './memoize';
 import { supabase } from './supabase';
 import { staleWhileRevalidate } from './persistentCache';
 import { groupTrainers, toTeam } from '../utils/trainers';
@@ -21,18 +22,6 @@ async function selectRows(columns, filter = (query) => query) {
   const { data, error } = await filter(supabase.from(TABLE).select(columns));
   if (error) throw error;
   return data;
-}
-
-/** Guarda a promessa durante a sessão; uma falha não fica em cache. */
-function once(load) {
-  let request = null;
-  return () => {
-    request ??= load().catch((error) => {
-      request = null;
-      throw error;
-    });
-    return request;
-  };
 }
 
 const trainerListeners = new Set();
@@ -63,21 +52,10 @@ export function fetchTrainers() {
 }
 
 /** Os mesmos treinadores com os times de todas as batalhas, para o seletor da Calculadora. */
-export const fetchTrainersWithTeams = once(() => selectRows(FULL_COLUMNS).then(groupTrainers));
+export const fetchTrainersWithTeams = memoize(() => selectRows(FULL_COLUMNS).then(groupTrainers));
 
-const teamRequests = new Map();
+const teamsByIds = memoize((ids) => selectRows('card_id, team_json', (query) => query.in('card_id', ids.split('|')))
+  .then((rows) => new Map(rows.map((row) => [row.card_id, toTeam(row.team_json)]))));
 
 /** Times das batalhas pedidas: Map card_id → membros. Uma consulta por treinador por sessão. */
-export function fetchTrainerTeams(battleIds) {
-  const key = [...battleIds].sort().join('|');
-  if (!teamRequests.has(key)) {
-    const request = selectRows('card_id, team_json', (query) => query.in('card_id', battleIds))
-      .then((rows) => new Map(rows.map((row) => [row.card_id, toTeam(row.team_json)])))
-      .catch((error) => {
-        teamRequests.delete(key);
-        throw error;
-      });
-    teamRequests.set(key, request);
-  }
-  return teamRequests.get(key);
-}
+export const fetchTrainerTeams = (battleIds) => teamsByIds([...battleIds].sort().join('|'));
