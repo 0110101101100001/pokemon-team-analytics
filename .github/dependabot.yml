@@ -24,6 +24,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # supabase, postgrest, supabase-auth e storage3 pedem httpx<0.29. Tire quando eles aceitarem.
+    ignore:
+      - dependency-name: httpx
+        versions: [">=0.29"]
     groups:
       pip:
         patterns: ["*"]
