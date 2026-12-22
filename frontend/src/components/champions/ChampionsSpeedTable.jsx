@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { SpeedTierView } from '../SpeedTierTable';
-import { fetchChampionsSnapshots, fetchChampionsUsage, isMega } from '../../services/championsMeta';
-import { baseStatsOf, loadBattleData } from '../../utils/battleData';
+import { championsSnapshotsQuery, championsUsageQuery } from '../../hooks/championsQueries';
+import { isMega } from '../../services/championsMeta';
+import { queryClient } from '../../services/queryClient';
+import { baseStatsOf, battleDataQuery } from '../../utils/battleData';
 import { entriesBySmogonName } from '../../utils/champions';
 import { metaSpeeds, speedTiers } from '../../utils/championsStats';
 import { MEGAS } from '../../utils/megas';
@@ -9,6 +12,8 @@ import { toPokeApiSlug } from '../../utils/slug';
 import { SCARF_MIN_USAGE, SPEED_TIER_SIZE, boostedSpeed } from '../../utils/speedTiers';
 
 const MEGA_BY_SLUG = new Map(MEGAS.map((mega) => [mega.name, mega]));
+
+const NO_META = { chaos: false, tiers: [] };
 
 const INVESTMENTS = [
   { value: 'common', label: 'Spread mais usado' },
@@ -22,12 +27,7 @@ const INVESTMENTS = [
  * coluna Scarf vale para quem usa Choice Scarf em pelo menos 5% dos sets; só com o tier list do Pikalytics (que não tem
  * spreads), todos vão com a velocidade máxima. As Megas usam a velocidade da forma Mega.
  */
-async function loadMeta(formatId, entries) {
-  const [usage, snapshots, battleData] = await Promise.all([
-    fetchChampionsUsage(formatId),
-    fetchChampionsSnapshots(formatId).catch(() => null),
-    loadBattleData(),
-  ]);
+function metaOf({ usage, snapshots, battleData, entries }) {
   const chaos = usage.rows.length > 0;
   const rows = chaos
     ? usage.rows.map((row) => ({ name: row.name, usage: Number(row.usage_percent) || 0, spreads: row.spreads, items: row.items }))
@@ -57,19 +57,17 @@ async function loadMeta(formatId, entries) {
 
 /** "Velocidade no meta" da Competitivo no modo Champions: a mesma tabela da Smogon, no nível 50 e com pontos. */
 export default function ChampionsSpeedTable({ formatId, formatLabel, pokemonName, pokemonId, base, spreads, entries, onSelectPokemon }) {
-  const [state, setState] = useState({ key: null, status: 'loading', tiers: [], chaos: false });
-
-  useEffect(() => {
-    if (!entries) return undefined;
-    let active = true;
-    loadMeta(formatId, entries)
-      .then((meta) => { if (active) setState({ key: formatId, status: 'ready', ...meta }); })
-      .catch(() => { if (active) setState({ key: formatId, status: 'error', tiers: [], chaos: false }); });
-    return () => { active = false; };
-  }, [formatId, entries]);
+  const usage = useQuery(championsUsageQuery(formatId), queryClient);
+  const snapshots = useQuery(championsSnapshotsQuery(formatId), queryClient);
+  const battle = useQuery(battleDataQuery, queryClient);
+  // O tier list é um acréscimo: se ele falhar, a tabela segue com o uso do Smogon.
+  const loaded = Boolean(entries && usage.data && battle.data && !snapshots.isPending);
+  const meta = useMemo(
+    () => (loaded ? metaOf({ usage: usage.data, snapshots: snapshots.data, battleData: battle.data, entries }) : NO_META),
+    [loaded, usage.data, snapshots.data, battle.data, entries],
+  );
 
   if (base == null) return null;
-  const current = state.key === formatId ? state : { status: 'loading', tiers: [], chaos: false };
   const [common] = metaSpeeds(base, spreads);
   const tiers = speedTiers(base);
   const investments = INVESTMENTS.filter((option) => option.value !== 'common' || common);
@@ -77,8 +75,8 @@ export default function ChampionsSpeedTable({ formatId, formatLabel, pokemonName
 
   return (
     <SpeedTierView
-      status={current.status}
-      tiers={current.tiers}
+      status={usage.isError || battle.isError ? 'error' : loaded ? 'ready' : 'loading'}
+      tiers={meta.tiers}
       pokemonName={pokemonName}
       pokemonId={pokemonId}
       investments={investments}
@@ -88,7 +86,7 @@ export default function ChampionsSpeedTable({ formatId, formatLabel, pokemonName
       emptyText={`Sem dados de uso em ${formatLabel}.`}
       errorText="Não foi possível carregar o meta deste formato agora."
       description={`Os ${SPEED_TIER_SIZE} mais usados de ${formatLabel}, no nível 50 e sem Tailwind, ${
-        current.chaos ? 'cada um com o spread mais comum' : 'cada um com a velocidade máxima (o tier list do Pikalytics não traz spreads)'
+        meta.chaos ? 'cada um com o spread mais comum' : 'cada um com a velocidade máxima (o tier list do Pikalytics não traz spreads)'
       }. Base ${base}: neutra ${tiers.neutral}, positiva ${tiers.positive}, Scarf ${tiers.scarf}, Trick Room ${tiers.trickRoom}.`}
     />
   );

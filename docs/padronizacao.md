@@ -158,7 +158,7 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 - [x] Um memoize só, em `services/memoize.js`, no lugar das cópias de `smogonMeta.js`, `championsMeta.js` e `trainers.js`. Ele continua necessário porque `utils/` chama os serviços fora do React.
 - [ ] Dados da conta: queryKey com o userId, invalidateQueries depois de salvar ou apagar e removeQueries no logout.
 - Um commit por lote:
-  1. [ ] Champions: `useChampionsFormats`, `useChampionsRoster`, `useChampionsPokemon`, `ChampionsRankLine`, `ChampionsSpeedTable`, `SpeedTab`, `ChampionsSection`.
+  1. [x] Champions: `useChampionsFormats`, `useChampionsRoster`, `useChampionsPokemon`, `ChampionsRankLine`, `ChampionsSpeedTable`, `SpeedTab`, `ChampionsSection`.
   2. [ ] Conta: `useSavedTeams`, `useSavedBuilds`, `useProfilePokemon`, `TeamManagerModal`, `SavedTeamsPanel`, `MyBuilds`.
   3. [ ] Ficha: `PokemonDrawer`, `PokemonBuilds`, `PokemonEncounters`, `EvolutionTree`, `SpeedTierTable`, `MoveLearners`, `EggParents`, `MoveTable`, `MoveEffectRow`, `useGenderless`.
   4. [ ] Resto: `GlobalSearch`, `LocationFilter`, `PreferencesPanel`, `ItemGrid`, `ItemsSection`, `Colophon`, `ProfilePanel`, `TrainerModal`, `TrainersSection`, `TrainerTeamPicker`, `usePokedexFilters`, `usePokedexView`, `useRegionalDex`, `FavoritesBoardSection`, `RouletteSection`.

@@ -1,34 +1,33 @@
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Delta } from './UsageTab';
 import { NUM, formatDate, pct } from './championsUi';
-import { PIKALYTICS_SOURCE, baseSpecies, fetchChampionsRoster, fetchChampionsSnapshots } from '../../services/championsMeta';
+import { championsRosterQuery, championsSnapshotsQuery } from '../../hooks/championsQueries';
+import { PIKALYTICS_SOURCE, baseSpecies } from '../../services/championsMeta';
+import { queryClient } from '../../services/queryClient';
 import { resolveSmogonName } from '../../utils/smogon';
+
+/** Linha do Pokémon no snapshot, com a data e a variação de posição (undefined sem a semana anterior); null fora do tier list. */
+function rankOf(variety, snapshots, roster) {
+  const name = resolveSmogonName(variety, roster.map((entry) => entry.pokemon));
+  const current = name && snapshots.rows.find((entry) => entry.pokemon === baseSpecies(name));
+  if (!current) return null;
+  const old = snapshots.previous?.rows.find((entry) => entry.pokemon === current.pokemon);
+  return {
+    ...current,
+    date: snapshots.date,
+    delta: snapshots.previous ? (old ? old.rank - current.rank : null) : undefined,
+  };
+}
 
 /**
  * Tier, rank, uso, win, brought, lead e variação semanal do Pokémon no snapshot mais recente do Pikalytics. Some
  * quando o formato não tem snapshot ou o Pokémon não está no tier list.
  */
 export default function ChampionsRankLine({ variety, formatId }) {
-  const [row, setRow] = useState(null);
-
-  useEffect(() => {
-    let active = true;
-    setRow(null);
-    Promise.all([fetchChampionsSnapshots(formatId), fetchChampionsRoster(formatId)])
-      .then(([snapshots, roster]) => {
-        const name = resolveSmogonName(variety, roster.map((entry) => entry.pokemon));
-        const current = name && snapshots.rows.find((entry) => entry.pokemon === baseSpecies(name));
-        if (!active || !current) return;
-        const old = snapshots.previous?.rows.find((entry) => entry.pokemon === current.pokemon);
-        setRow({
-          ...current,
-          date: snapshots.date,
-          delta: snapshots.previous ? (old ? old.rank - current.rank : null) : undefined,
-        });
-      })
-      .catch(() => {});
-    return () => { active = false; };
-  }, [variety, formatId]);
+  const { data: snapshots } = useQuery(championsSnapshotsQuery(formatId), queryClient);
+  const { data: roster } = useQuery(championsRosterQuery(formatId), queryClient);
+  const row = useMemo(() => (snapshots && roster ? rankOf(variety, snapshots, roster) : null), [variety, snapshots, roster]);
 
   if (!row) return null;
   const cells = [

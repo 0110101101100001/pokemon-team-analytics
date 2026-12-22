@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useQueries } from '@tanstack/react-query';
 import BrushLoader from '../components/BrushLoader';
 import './champions.css';
 import UsageTab from '../components/champions/UsageTab';
@@ -6,10 +7,12 @@ import TeamsTab from '../components/champions/TeamsTab';
 import SpeedTab from '../components/champions/SpeedTab';
 import TrendsTab from '../components/champions/TrendsTab';
 import { EmptyState, FIELD, FormatOptions, PageTabs, SourceLine, formatDate, localDay } from '../components/champions/championsUi';
+import { CHAMPIONS_SOURCE, LIMITLESS_SOURCE, PIKALYTICS_SOURCE, defaultFormat, previousFormat } from '../services/championsMeta';
+import { queryClient } from '../services/queryClient';
 import {
-  CHAMPIONS_SOURCE, LIMITLESS_SOURCE, PIKALYTICS_SOURCE, defaultFormat, fetchChampionsBuilds, fetchChampionsRoster,
-  fetchChampionsSnapshots, fetchChampionsTeams, fetchChampionsUsage, fetchChampionsWinRates, previousFormat,
-} from '../services/championsMeta';
+  championsBuildsQuery, championsRosterQuery, championsSnapshotsQuery, championsTeamsQuery, championsUsageQuery,
+  championsWinRatesQuery,
+} from '../hooks/championsQueries';
 import { useChampionsFormats } from '../hooks/useChampionsFormats';
 import { useHashParamState } from '../hooks/useHashParam';
 import { SHEET_FORMAT_PARAM } from '../navigation/sheetParams';
@@ -23,21 +26,30 @@ const TABS = [
 ];
 const TAB_VALUES = TABS.map((tab) => tab.value);
 const TOP_SPEED = 20;
+const NO_SNAPSHOTS = { date: null, rows: [], previous: null };
 const NO_TEAMS = { summary: null, teams: [] };
+const NO_BUILDS = [];
 const LIMITLESS_URL = 'https://play.limitlesstcg.com';
 const integer = new Intl.NumberFormat('pt-BR');
 
+const FORMAT_QUERIES = [
+  championsUsageQuery, championsRosterQuery, championsWinRatesQuery, championsSnapshotsQuery, championsTeamsQuery,
+  championsBuildsQuery,
+];
+
 // O tier list do Pikalytics e os times do Limitless são um acréscimo: se falharem, a página segue com o uso do Smogon.
-async function loadFormat(formatId) {
-  const [snapshots, usage, teams, roster, builds] = await Promise.all([
-    fetchChampionsSnapshots(formatId).catch(() => ({ date: null, rows: [], previous: null })),
-    fetchChampionsUsage(formatId),
-    fetchChampionsTeams(formatId).catch(() => NO_TEAMS),
-    fetchChampionsRoster(formatId),
-    fetchChampionsBuilds(formatId).catch(() => []),
-  ]);
-  const winRates = usage.date ? await fetchChampionsWinRates(`${formatId}|${usage.date}`) : {};
-  return { snapshots, usage, teams, roster, builds, winRates };
+function formatData([usage, roster, winRates, snapshots, teams, builds]) {
+  if (usage.isError || roster.isError || winRates.isError) return { status: 'error' };
+  if ([usage, roster, winRates, snapshots, teams, builds].some((query) => query.isPending)) return { status: 'loading' };
+  return {
+    status: 'done',
+    usage: usage.data,
+    roster: roster.data,
+    winRates: winRates.data,
+    snapshots: snapshots.data ?? NO_SNAPSHOTS,
+    teams: teams.data ?? NO_TEAMS,
+    builds: builds.data ?? NO_BUILDS,
+  };
 }
 
 /** Fonte da tabela Por Pokémon: o tier list semanal do Pikalytics ou, sem ele, o uso mensal do Smogon. */
@@ -94,17 +106,7 @@ export default function ChampionsSection({ pokemonList, onSelectPokemon, onOpenT
   const format = formats ? formats.find((row) => row.id === chosen) ?? defaultFormat(formats) : null;
   const previous = format ? previousFormat(formats, format) : null;
   const [tab, setTab] = useHashParamState('aba', 'uso', TAB_VALUES);
-  const [data, setData] = useState({ status: 'idle' });
-
-  useEffect(() => {
-    if (!format) return undefined;
-    let active = true;
-    setData({ status: 'loading' });
-    loadFormat(format.id)
-      .then((loaded) => { if (active) setData({ status: 'done', ...loaded }); })
-      .catch(() => { if (active) setData({ status: 'error' }); });
-    return () => { active = false; };
-  }, [format]);
+  const data = useQueries({ queries: FORMAT_QUERIES.map((query) => query(format?.id)), combine: formatData }, queryClient);
 
   const done = data.status === 'done';
   const board = useMemo(() => (done
@@ -161,7 +163,7 @@ export default function ChampionsSection({ pokemonList, onSelectPokemon, onOpenT
         {formatsError ? 'Não foi possível consultar os dados do Champions agora. Tente de novo em instantes.' : 'Ainda não há dados do Pokémon Champions.'}
       </EmptyState>
     );
-  } else if (!formats || data.status === 'loading' || data.status === 'idle') {
+  } else if (data.status === 'loading') {
     body = <BrushLoader label="Carregando o Champions..." className="py-12" />;
   } else if (data.status === 'error') {
     body = <EmptyState>Não foi possível carregar este formato agora. Tente de novo em instantes.</EmptyState>;

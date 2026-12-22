@@ -16,6 +16,9 @@ export function loadBattleData() {
   return request;
 }
 
+/** Os mesmos dados para o useQuery. */
+export const battleDataQuery = { queryKey: ['battle-data'], queryFn: loadBattleData };
+
 /** { hp, atk, def, spa, spd, spe } do Pokémon (id da PokéAPI), ou null. */
 export function baseStatsOf(data, id) {
   const values = data.stats[id];

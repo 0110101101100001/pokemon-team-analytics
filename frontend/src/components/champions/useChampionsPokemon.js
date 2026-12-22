@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
-  baseSpecies, fetchChampionsRoster, fetchChampionsStats, fetchChampionsUsage, fetchSpeciesBuilds, isMega,
-} from '../../services/championsMeta';
+  championsRosterQuery, championsSpeciesBuildsQuery, championsStatsQuery, championsUsageQuery,
+} from '../../hooks/championsQueries';
+import { baseSpecies, isMega } from '../../services/championsMeta';
+import { queryClient } from '../../services/queryClient';
 import { MEGAS } from '../../utils/megas';
 import { megaByStone } from '../../utils/champions';
 import { toPokeApiSlug } from '../../utils/slug';
@@ -29,53 +32,61 @@ function megasOf(species, usageNames, builds, rosterNames) {
     .sort();
 }
 
-async function loadPokemon(variety, formatId, preferBuilds) {
-  const [roster, usage] = await Promise.all([fetchChampionsRoster(formatId), fetchChampionsUsage(formatId)]);
+/** Quem é o Pokémon no formato: a espécie do roster, null se ele não está liberado. */
+function identify(variety, roster, usage) {
   const usageNames = new Set(usage.rows.map((row) => row.name));
   const rosterNames = new Set(roster.map((row) => row.pokemon));
   const resolved = resolveSmogonName(variety, [...rosterNames, ...usageNames, ...STONE_BY_MEGA.keys()]);
-  const species = resolved && sourceSpecies(resolved, rosterNames);
-  if (!species) return { status: 'illegal' };
-  const builds = await fetchSpeciesBuilds(`${formatId}|${species}`).catch(() => []);
-  const megas = megasOf(species, usageNames, builds, rosterNames);
+  return { resolved, species: resolved ? sourceSpecies(resolved, rosterNames) : null, usageNames, rosterNames };
+}
+
+/** Megas, builds e a forma em que a ficha abre. */
+function readyData({ resolved, species, usageNames, rosterNames }, builds, preferBuilds) {
   // Nas Builds, a espécie aberta pela forma base vai direto para a Mega quando só ela tem builds (Charizard: só Mega Y).
   const megaOnly = preferBuilds && !isMega(resolved) && builds.length > 0 && builds.every((build) => build.mega);
   const startForm = isMega(resolved) ? resolved : megaOnly ? builds[0].form : species;
-  return { status: 'ready', species, usageNames, builds, megas, startForm };
+  return { status: 'ready', species, usageNames, builds, megas: megasOf(species, usageNames, builds, rosterNames), startForm };
 }
+
+const NO_BUILDS = [];
+const IDLE = { status: 'idle', value: null };
+const LOADING = { status: 'loading', value: null };
 
 /**
  * Dados do Pokémon em um formato do Champions, comuns às abas Builds e Competitivo: espécie no roster, Megas, builds dos
  * times de torneio (Limitless) e a forma escolhida (Base ou uma Mega). `withStats` busca também o uso do chaos da forma escolhida.
  */
 export function useChampionsPokemon(variety, formatId, baseSpeed, { withStats = false, preferBuilds = false } = {}) {
-  const [data, setData] = useState({ status: 'loading' });
-  const [form, setForm] = useState(null);
-  const [stats, setStats] = useState({ status: 'idle', value: null });
+  const [choice, setChoice] = useState({ key: null, form: null });
+  const roster = useQuery(championsRosterQuery(formatId), queryClient);
+  const usage = useQuery(championsUsageQuery(formatId), queryClient);
+  const identity = useMemo(
+    () => (roster.data && usage.data ? identify(variety, roster.data, usage.data) : null),
+    [variety, roster.data, usage.data],
+  );
+  const builds = useQuery(championsSpeciesBuildsQuery(formatId, identity?.species), queryClient);
 
-  useEffect(() => {
-    let active = true;
-    setData({ status: 'loading' });
-    setForm(null);
-    loadPokemon(variety, formatId, preferBuilds)
-      .then((loaded) => { if (active) { setData(loaded); setForm(loaded.startForm ?? null); } })
-      .catch(() => { if (active) setData({ status: 'error' }); });
-    return () => { active = false; };
-  }, [variety, formatId, preferBuilds]);
+  const failed = roster.isError || usage.isError;
+  const data = useMemo(() => {
+    if (failed) return { status: 'error' };
+    if (!identity) return { status: 'loading' };
+    if (!identity.species) return { status: 'illegal' };
+    if (builds.isPending) return { status: 'loading' };
+    // Sem as builds de torneio, a ficha segue com o uso do Smogon.
+    return readyData(identity, builds.data ?? NO_BUILDS, preferBuilds);
+  }, [failed, identity, builds.isPending, builds.data, preferBuilds]);
 
-  useEffect(() => {
-    if (!withStats || data.status !== 'ready' || !form) return undefined;
-    if (!data.usageNames.has(form)) {
-      setStats({ status: 'done', value: null });
-      return undefined;
-    }
-    const controller = new AbortController();
-    setStats({ status: 'loading', value: null });
-    fetchChampionsStats(form, formatId, { signal: controller.signal })
-      .then((value) => { if (!controller.signal.aborted) setStats({ status: 'done', value }); })
-      .catch(() => { if (!controller.signal.aborted) setStats({ status: 'done', value: null }); });
-    return () => controller.abort();
-  }, [withStats, data, form, formatId]);
+  // A forma escolhida vale para este Pokémon neste formato; em outro, volta à de abertura.
+  const key = `${formatId}|${variety.name}`;
+  const form = (choice.key === key ? choice.form : data.startForm) ?? null;
+  const setForm = (value) => setChoice({ key, form: value });
+
+  const wantsStats = withStats && data.status === 'ready';
+  const hasUsage = wantsStats && data.usageNames.has(form);
+  const usageStats = useQuery({ ...championsStatsQuery(formatId, form), enabled: hasUsage }, queryClient);
+  let stats = IDLE;
+  if (hasUsage && usageStats.isPending) stats = LOADING;
+  else if (wantsStats) stats = { status: 'done', value: usageStats.data ?? null };
 
   const megaForm = data.status === 'ready' && form !== data.species;
   const formOptions = data.status === 'ready' && data.megas.length

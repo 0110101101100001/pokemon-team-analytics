@@ -24,6 +24,7 @@ export function useTeamModel(team, pool, { tier, champions }) {
       queryFn: () => fetchTeamRecommendation({ team: names, tier, champions }),
       enabled: names.length > 0 && askedKey === teamKey,
       retry: false,
+      refetchOnReconnect: false,
     },
     queryClient,
   );

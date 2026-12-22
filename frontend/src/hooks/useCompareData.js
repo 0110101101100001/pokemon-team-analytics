@@ -58,6 +58,7 @@ export function useSmogonUsage(entries, tier) {
           const stats = await fetchSmogonStats(smogonName, tier);
           return stats && { usage: stats.usage_percent, item: topUsage(stats.items), ability: topUsage(stats.abilities) };
         },
+        retry: false,
       })),
       combine: (results) => byName(names, results),
     },

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import BrushLoader from '../BrushLoader';
-import { baseStatsOf, loadBattleData } from '../../utils/battleData';
+import { queryClient } from '../../services/queryClient';
+import { baseStatsOf, battleDataQuery } from '../../utils/battleData';
 import { speedRows } from '../../utils/champions';
 import { MEGAS } from '../../utils/megas';
 import { createTextMatcher } from '../../utils/textMatch';
@@ -30,18 +32,10 @@ function scrollToRow(container, row) {
  * e uma busca que rola a tabela até o Pokémon. Clicar abre a ficha.
  */
 export default function SpeedTab({ roster, entryOf, top, onOpen }) {
-  const [battle, setBattle] = useState({ status: 'loading', data: null });
+  const battle = useQuery(battleDataQuery, queryClient);
   const [term, setTerm] = useState('');
   const containerRef = useRef(null);
   const rowRefs = useRef(new Map());
-
-  useEffect(() => {
-    let active = true;
-    loadBattleData()
-      .then((data) => { if (active) setBattle({ status: 'ready', data }); })
-      .catch(() => { if (active) setBattle({ status: 'error', data: null }); });
-    return () => { active = false; };
-  }, []);
 
   const rows = useMemo(() => (battle.data
     ? speedRows({ roster, entryOf, baseSpeedOf: (id) => baseStatsOf(battle.data, id)?.spe ?? null, megas: MEGAS, top })
@@ -58,8 +52,8 @@ export default function SpeedTab({ roster, entryOf, top, onOpen }) {
     if (row && containerRef.current) scrollToRow(containerRef.current, row);
   }, [found]);
 
-  if (battle.status === 'loading') return <BrushLoader label="Calculando as velocidades..." className="py-12" />;
-  if (battle.status === 'error') return <EmptyState>Não foi possível calcular as velocidades agora.</EmptyState>;
+  if (battle.isPending) return <BrushLoader label="Calculando as velocidades..." className="py-12" />;
+  if (battle.isError) return <EmptyState>Não foi possível calcular as velocidades agora.</EmptyState>;
 
   return (
     <div className="space-y-3">

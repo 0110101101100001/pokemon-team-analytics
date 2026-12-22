@@ -5,7 +5,7 @@ import { fetchSmogonMeta } from '../services/smogonMeta';
 import { buildMeta } from '../utils/metaScore';
 
 /** Linhas de uso do `tier` no mês mais recente, para o useQuery. */
-export const smogonMetaQuery = (tier) => ({ queryKey: ['smogon-meta', tier], queryFn: () => fetchSmogonMeta(tier) });
+export const smogonMetaQuery = (tier) => ({ queryKey: ['smogon-meta', tier], queryFn: () => fetchSmogonMeta(tier), retry: false });
 
 /**
  * Dados da Smogon do `tier` ligados às entradas da `pool`.
