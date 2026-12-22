@@ -105,7 +105,7 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 - [x] Atualize os scrapers, `champions_builds.py`, `championsMeta.js`, `utils/champions.js`, `championsBuilds.js`, `ChampionsRankLine`, `ChampionsSpeedTable` e `UsageBuilds`. Suba a chave do cache do `championsMeta.js` de v2 para v3.
 - [x] `smogon_stats.tier` fica como está: é o termo da Smogon, e muita coisa lê.
 
-- [ ] Aceite: o advisor do Supabase não acusa mais tabela sem chave primária. As 4 abas do Champions e a ficha abrem sem erro, e o champions-sync roda verde.
+- [x] Aceite: o advisor do Supabase não acusa mais tabela sem chave primária. As 4 abas do Champions e a ficha abrem sem erro, e o champions-sync roda verde.
 
 ## Fase 5. Workflows e configuração
 
@@ -136,7 +136,7 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 - [ ] Depois que eu confirmar, tire os nomes antigos do código em outro commit e me diga quais secrets apagar. `SUPABASE_JWT_SECRET` sai do GitHub e continua no Render.
 - [x] Complete o `backend/.env.example` com `LIMITLESS_API_KEY`.
 
-- [ ] Aceite: CI verde e uma execução manual verde de cada workflow alterado.
+- [x] Aceite: CI verde e uma execução manual verde de cada workflow alterado. (O champions-monthly não foi disparado: ele roda no dia 2.)
 
 ## Fase 6. Código do frontend
 
@@ -150,7 +150,7 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 6C. Scripts
 
-- [ ] `scripts/lib/csv.mjs` com `CSV_BASE` e um `readCsv` que aceita campo entre aspas, usado pelos 14 scripts que têm cópia e pelo `build-move-descriptions.mjs`. Para conferir, rode a versão antiga e a nova de cada script em seguida e compare as saídas byte a byte.
+- [x] `scripts/lib/csv.mjs` com `CSV_BASE` e um `readCsv` que aceita campo entre aspas, usado pelos 14 scripts que têm cópia e pelo `build-move-descriptions.mjs`. Para conferir, rode a versão antiga e a nova de cada script em seguida e compare as saídas byte a byte.
 
 ### 6D. TanStack Query
 

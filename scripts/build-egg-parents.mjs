@@ -9,8 +9,8 @@
 
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { readCsv } from './lib/csv.mjs';
 
-const CSV_BASE = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv';
 const OUTPUT_DIR = fileURLToPath(new URL('../frontend/public/data/egg-parents/', import.meta.url));
 const DEX_SIZE = 1025;
 
@@ -19,17 +19,6 @@ const LEVEL_UP = '1';
 const EGG = new Set(['2', '6']);
 const TUTOR = '3';
 const MACHINE = '4';
-
-async function readCsv(name) {
-  const response = await fetch(`${CSV_BASE}/${name}.csv`);
-  if (!response.ok) throw new Error(`${response.status} ${name}.csv`);
-  const [header, ...lines] = (await response.text()).trim().split(/\r?\n/);
-  const columns = header.split(',');
-  return lines.map((line) => {
-    const values = line.split(',');
-    return Object.fromEntries(columns.map((column, index) => [column, values[index]]));
-  });
-}
 
 const [pokemonMoves, moves, versionGroups] = await Promise.all(['pokemon_moves', 'moves', 'version_groups'].map(readCsv));
 const moveName = new Map(moves.map((row) => [row.id, row.identifier]));

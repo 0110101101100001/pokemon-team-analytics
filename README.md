@@ -328,6 +328,7 @@ frontend/
     sprite-dominant-colors.mjs cor de cada mancha a partir do sprite
     contrast-audit/            auditoria de contraste dos temas
 scripts/
+  lib/csv.mjs              leitura dos CSVs da PokéAPI, usada pelos scripts que geram dados a partir deles
   build-smogon-sets.mjs    divide gen9.json em frontend/public/data/smogon-sets/ (por Pokémon) e sketch-sets/ (por tier)
   build-pokedex-index.mjs  gera frontend/src/data/pokedex-index.json (variedades, espécies, tipos, grupos de ovos)
   build-machines.mjs       gera frontend/src/data/machines.json e frontend/public/data/machine-learners/ (quem aprende cada TM, por jogo)

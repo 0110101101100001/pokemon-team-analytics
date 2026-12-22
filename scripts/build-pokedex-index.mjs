@@ -5,24 +5,13 @@
 
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { readCsv } from './lib/csv.mjs';
 
-const CSV_BASE = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv';
 const OUTPUT = fileURLToPath(new URL('../frontend/src/data/pokedex-index.json', import.meta.url));
 // Mesmo corte da grade (DEX_SIZE em frontend/src/utils/pokedex.js).
 const DEX_SIZE = 1025;
 // Ids ≥ 10000 de tipos são "unknown"/"shadow"/"stellar", fora da tabela de tipos.
 const MAIN_TYPE_MAX_ID = 10000;
-
-async function readCsv(name) {
-  const response = await fetch(`${CSV_BASE}/${name}.csv`);
-  if (!response.ok) throw new Error(`${response.status} ${name}.csv`);
-  const [header, ...lines] = (await response.text()).trim().split(/\r?\n/);
-  const columns = header.split(',');
-  return lines.map((line) => {
-    const values = line.split(',');
-    return Object.fromEntries(columns.map((column, index) => [column, values[index]]));
-  });
-}
 
 const [pokemon, species, pokemonTypes, types, eggGroups, pokemonEggGroups] = await Promise.all(
   ['pokemon', 'pokemon_species', 'pokemon_types', 'types', 'egg_groups', 'pokemon_egg_groups'].map(readCsv),

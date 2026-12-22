@@ -5,8 +5,8 @@
 
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { readCsv } from './lib/csv.mjs';
 
-const CSV_BASE = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv';
 const OUTPUT = fileURLToPath(new URL('../frontend/src/data/battle-data.json', import.meta.url));
 const STAT_ORDER = ['hp', 'attack', 'defense', 'special-attack', 'special-defense', 'speed'];
 const DAMAGE_CLASSES = { 1: 'status', 2: 'physical', 3: 'special' };
@@ -14,17 +14,6 @@ const DAMAGE_CLASSES = { 1: 'status', 2: 'physical', 3: 'special' };
 const MAIN_SERIES_MAX_ID = 10000;
 // Golpes de vários acertos que a PokéAPI publica sem min/max (mesma tabela de services/api.js).
 const MULTI_HIT_FALLBACK = { 'population-bomb': [1, 10] };
-
-async function readCsv(name) {
-  const response = await fetch(`${CSV_BASE}/${name}.csv`);
-  if (!response.ok) throw new Error(`${response.status} ${name}.csv`);
-  const [header, ...lines] = (await response.text()).trim().split(/\r?\n/);
-  const columns = header.split(',');
-  return lines.map((line) => {
-    const values = line.split(',');
-    return Object.fromEntries(columns.map((column, index) => [column, values[index]]));
-  });
-}
 
 const [pokemonStats, stats, moves, moveMeta, types, pokemon] = await Promise.all(
   ['pokemon_stats', 'stats', 'moves', 'move_meta', 'types', 'pokemon'].map(readCsv),

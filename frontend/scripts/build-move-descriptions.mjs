@@ -4,38 +4,12 @@
 // Uso: npm run build:move-descriptions (na pasta frontend).
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { readCsv } from '../../scripts/lib/csv.mjs';
 
-const CSV = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv';
 const ENGLISH = '9';
 const OUT = fileURLToPath(new URL('../public/data/move-descriptions.json', import.meta.url));
 
-/** Linhas de um CSV com aspas (os textos têm vírgulas e quebras de linha), como objetos pelo cabeçalho. */
-function parseCsv(text) {
-  const rows = [];
-  let row = [], field = '', quoted = false;
-  for (let i = 0; i < text.length; i += 1) {
-    const char = text[i];
-    if (quoted) {
-      if (char === '"' && text[i + 1] === '"') { field += '"'; i += 1; }
-      else if (char === '"') quoted = false;
-      else field += char;
-    } else if (char === '"') quoted = true;
-    else if (char === ',') { row.push(field); field = ''; }
-    else if (char === '\n') { row.push(field.replace(/\r$/, '')); rows.push(row); row = []; field = ''; }
-    else field += char;
-  }
-  if (field || row.length) { row.push(field); rows.push(row); }
-  const [header, ...body] = rows;
-  return body.filter((cells) => cells.length === header.length).map((cells) => Object.fromEntries(header.map((key, i) => [key, cells[i]])));
-}
-
-const download = async (file) => {
-  const response = await fetch(`${CSV}/${file}`);
-  if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
-  return parseCsv(await response.text());
-};
-
-const [moves, flavor] = await Promise.all([download('moves.csv'), download('move_flavor_text.csv')]);
+const [moves, flavor] = await Promise.all(['moves', 'move_flavor_text'].map(readCsv));
 
 // O texto do maior version_group_id em inglês: o jogo mais recente. Os textos dos jogos quebram linha no meio da frase.
 const latest = new Map();

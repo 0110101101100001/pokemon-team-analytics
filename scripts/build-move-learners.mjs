@@ -11,8 +11,8 @@
 
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { readCsv } from './lib/csv.mjs';
 
-const CSV_BASE = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv';
 const OUTPUT_DIR = fileURLToPath(new URL('../frontend/public/data/move-learners/', import.meta.url));
 
 // pokemon_move_methods.csv
@@ -20,17 +20,6 @@ const LEVEL_UP = '1';
 const EGG = new Set(['2', '6']); // ovo e ovo com Light Ball (Pichu com Volt Tackle)
 const TUTOR = '3';
 const MACHINE = '4';
-
-async function readCsv(name) {
-  const response = await fetch(`${CSV_BASE}/${name}.csv`);
-  if (!response.ok) throw new Error(`${response.status} ${name}.csv`);
-  const [header, ...lines] = (await response.text()).trim().split(/\r?\n/);
-  const columns = header.split(',');
-  return lines.map((line) => {
-    const values = line.split(',');
-    return Object.fromEntries(columns.map((column, index) => [column, values[index]]));
-  });
-}
 
 const [pokemonMoves, methods, moves, versionGroups, machines, items] = await Promise.all(
   ['pokemon_moves', 'pokemon_move_methods', 'moves', 'version_groups', 'machines', 'items'].map(readCsv),

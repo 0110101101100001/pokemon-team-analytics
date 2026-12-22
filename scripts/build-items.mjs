@@ -6,8 +6,8 @@
 
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { readCsv } from './lib/csv.mjs';
 
-const CSV_BASE = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv';
 const OUTPUT = fileURLToPath(new URL('../frontend/src/data/items.json', import.meta.url));
 const NAMES_OUTPUT = fileURLToPath(new URL('../frontend/src/data/item-names.json', import.meta.url));
 const ENGLISH = '9';
@@ -15,17 +15,6 @@ const ENGLISH = '9';
 // Os cristais Z aparecem duas vezes ("-z--held" e "-z--bag"); fica só o segurado, sem o sufixo.
 const HELD_SUFFIX = /--held$/;
 const isBagCopy = (name) => name.endsWith('--bag');
-
-async function readCsv(name) {
-  const response = await fetch(`${CSV_BASE}/${name}.csv`);
-  if (!response.ok) throw new Error(`${response.status} ${name}.csv`);
-  const [header, ...lines] = (await response.text()).trim().split(/\r?\n/);
-  const columns = header.split(',');
-  return lines.map((line) => {
-    const values = line.split(',');
-    return Object.fromEntries(columns.map((column, index) => [column, values[index]]));
-  });
-}
 
 const [items, categories, pockets, names] = await Promise.all(['items', 'item_categories', 'item_pockets', 'item_names'].map(readCsv));
 

@@ -6,8 +6,8 @@
 
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { readCsv } from './lib/csv.mjs';
 
-const CSV_BASE = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv';
 const OUTPUT = fileURLToPath(new URL('../frontend/src/data/moves.json', import.meta.url));
 const SHOWDOWN_MOVES = 'https://play.pokemonshowdown.com/data/moves.json';
 const DAMAGE_CLASSES = { 1: 'status', 2: 'physical', 3: 'special' };
@@ -15,17 +15,6 @@ const DAMAGE_CLASSES = { 1: 'status', 2: 'physical', 3: 'special' };
 const FLAGS = ['contact', 'sound', 'punch', 'bite', 'pulse'];
 // Nomes que não batem só tirando os hífens.
 const SHOWDOWN_ALIASES = { 'vice-grip': 'visegrip' };
-
-async function readCsv(name) {
-  const response = await fetch(`${CSV_BASE}/${name}.csv`);
-  if (!response.ok) throw new Error(`${response.status} ${name}.csv`);
-  const [header, ...lines] = (await response.text()).trim().split(/\r?\n/);
-  const columns = header.split(',');
-  return lines.map((line) => {
-    const values = line.split(',');
-    return Object.fromEntries(columns.map((column, index) => [column, values[index]]));
-  });
-}
 
 const numberOrNull = (value) => (value === '' || value == null ? null : Number(value));
 

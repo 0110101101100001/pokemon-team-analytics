@@ -12,25 +12,11 @@
 
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { readCsv } from './lib/csv.mjs';
 
-const CSV_BASE = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv';
 const OUTPUT_DIR = fileURLToPath(new URL('../frontend/public/data/game-locations/', import.meta.url));
 const WILD_OUTPUT = fileURLToPath(new URL('../frontend/public/data/wild-by-version.json', import.meta.url));
 const ENGLISH = '9';
-
-async function readCsv(name) {
-  const response = await fetch(`${CSV_BASE}/${name}.csv`);
-  if (!response.ok) throw new Error(`${response.status} ${name}.csv`);
-  const [header, ...lines] = (await response.text()).trim().split(/\r?\n/);
-  const columns = header.split(',');
-  // Nomes com vírgula vêm entre aspas ("Route 1, Kanto" não existe, mas "Mt. Coronet, 1F" sim).
-  const split = (line) => line.match(/("([^"]|"")*"|[^,]*)(,|$)/g).slice(0, columns.length)
-    .map((cell) => cell.replace(/,$/, '').replace(/^"(.*)"$/, '$1').replace(/""/g, '"'));
-  return lines.map((line) => {
-    const values = split(line);
-    return Object.fromEntries(columns.map((column, index) => [column, values[index]]));
-  });
-}
 
 const [encounters, versions, versionGroups, areas, locations, locationNames] = await Promise.all(
   ['encounters', 'versions', 'version_groups', 'location_areas', 'locations', 'location_names'].map(readCsv),

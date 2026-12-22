@@ -7,46 +7,13 @@
 
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { readCsv } from './lib/csv.mjs';
 
-const CSV_BASE = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv';
 const OUTPUT = fileURLToPath(new URL('../frontend/public/data/item-effects.json', import.meta.url));
 const ENGLISH = '9';
 
 const HELD_SUFFIX = /--held$/;
 const isBagCopy = (name) => name.endsWith('--bag');
-
-/** CSV com campos entre aspas que podem ter vírgulas, aspas dobradas e quebras de linha (os textos de item têm). */
-function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let field = '';
-  let quoted = false;
-  for (let i = 0; i < text.length; i += 1) {
-    const char = text[i];
-    if (quoted) {
-      if (char === '"' && text[i + 1] === '"') { field += '"'; i += 1; }
-      else if (char === '"') quoted = false;
-      else field += char;
-    } else if (char === '"') quoted = true;
-    else if (char === ',') { row.push(field); field = ''; }
-    else if (char === '\n' || char === '\r') {
-      if (char === '\r' && text[i + 1] === '\n') i += 1;
-      row.push(field);
-      rows.push(row);
-      row = [];
-      field = '';
-    } else field += char;
-  }
-  if (field || row.length) { row.push(field); rows.push(row); }
-  const [header, ...lines] = rows;
-  return lines.filter((line) => line.length > 1).map((line) => Object.fromEntries(header.map((column, index) => [column, line[index] ?? ''])));
-}
-
-async function readCsv(name) {
-  const response = await fetch(`${CSV_BASE}/${name}.csv`);
-  if (!response.ok) throw new Error(`${response.status} ${name}.csv`);
-  return parseCsv(await response.text());
-}
 
 // Os textos têm links da PokéAPI: "[HP]{mechanic:hp}" vira "HP"; "[]{move:thunder}" (rótulo vazio) vira "thunder".
 const cleanProse = (text) =>
