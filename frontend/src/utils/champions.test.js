@@ -32,9 +32,9 @@ describe('entriesBySmogonName', () => {
 describe('usageBoard', () => {
   it('com snapshot, usa o Pikalytics e calcula a variação de rank', () => {
     const snapshot = [
-      { pokemon: 'Rillaboom', rank: 1, tier_letter: 'S', usage_pct: '52.5', win_rate_pct: '50', brought_pct: '65.6', lead_pct: '40.6' },
-      { pokemon: 'Charizard', rank: 2, tier_letter: 'A', usage_pct: '30', win_rate_pct: '51', brought_pct: '60', lead_pct: '50' },
-      { pokemon: 'Volcarona', rank: 3, tier_letter: 'C', usage_pct: '10', win_rate_pct: null, brought_pct: null, lead_pct: null },
+      { pokemon: 'Rillaboom', rank: 1, tier_letter: 'S', usage_percent: '52.5', win_rate: '50', brought_percent: '65.6', lead_percent: '40.6' },
+      { pokemon: 'Charizard', rank: 2, tier_letter: 'A', usage_percent: '30', win_rate: '51', brought_percent: '60', lead_percent: '50' },
+      { pokemon: 'Volcarona', rank: 3, tier_letter: 'C', usage_percent: '10', win_rate: null, brought_percent: null, lead_percent: null },
     ];
     const previous = [{ pokemon: 'Rillaboom', rank: 2, tier_letter: 'A' }, { pokemon: 'Charizard', rank: 1, tier_letter: 'S' }];
     const builds = [{ species: 'Charizard', form: 'Charizard-Mega-Y', mega: true }];
@@ -63,8 +63,8 @@ describe('usageBoard', () => {
 describe('usageBoard com as Megas dos times de torneio', () => {
   it('sem Megas no Smogon, as sublinhas vêm do Limitless, inclusive pela forma de onde a Mega sai', () => {
     const snapshot = [
-      { pokemon: 'Charizard', rank: 1, tier_letter: 'A', usage_pct: '30' },
-      { pokemon: 'Floette-Eternal', rank: 2, tier_letter: 'B', usage_pct: '12' },
+      { pokemon: 'Charizard', rank: 1, tier_letter: 'A', usage_percent: '30' },
+      { pokemon: 'Floette-Eternal', rank: 2, tier_letter: 'B', usage_percent: '12' },
     ];
     const teamMegas = [
       { form: 'Charizard-Mega-Y', species: 'Charizard', percent: 18.4, share: 85, win_rate: 52.1 },

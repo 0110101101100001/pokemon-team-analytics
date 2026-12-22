@@ -99,11 +99,11 @@ Feito em 2026-12-22, sem login no CLI: o DDL saiu do catálogo do hospedado, foi
 
 ### 4C. Um nome por conceito
 
-- [ ] Percentual termina em `_percent`, win rate é `win_rate` e a letra do tier é `tier_letter`.
-- [ ] `champions_usage_snapshots`: `usage_pct` vira `usage_percent`, `win_rate_pct` vira `win_rate`, `brought_pct` vira `brought_percent` e `lead_pct` vira `lead_percent`. `champions_builds`: `tier` vira `tier_letter`.
-- [ ] O PWA só atualiza quando a pessoa aceita, então versões antigas do site continuam lendo os nomes antigos. Na mesma migration, crie colunas geradas com o nome antigo (ex.: `usage_pct generated always as (usage_percent) stored`). Deixe pronta a migration que as apaga e me lembre de aplicá-la em duas semanas.
-- [ ] Atualize os scrapers, `champions_builds.py`, `championsMeta.js`, `utils/champions.js`, `championsBuilds.js`, `ChampionsRankLine`, `ChampionsSpeedTable` e `UsageBuilds`. Suba a chave do cache do `championsMeta.js` de v2 para v3.
-- [ ] `smogon_stats.tier` fica como está: é o termo da Smogon, e muita coisa lê.
+- [x] Percentual termina em `_percent`, win rate é `win_rate` e a letra do tier é `tier_letter`.
+- [x] `champions_usage_snapshots`: `usage_pct` vira `usage_percent`, `win_rate_pct` vira `win_rate`, `brought_pct` vira `brought_percent` e `lead_pct` vira `lead_percent`. `champions_builds`: `tier` vira `tier_letter`.
+- [x] O PWA só atualiza quando a pessoa aceita, então versões antigas do site continuam lendo os nomes antigos. Na mesma migration, crie colunas geradas com o nome antigo (ex.: `usage_pct generated always as (usage_percent) stored`). Deixe pronta a migration que as apaga e me lembre de aplicá-la em duas semanas.
+- [x] Atualize os scrapers, `champions_builds.py`, `championsMeta.js`, `utils/champions.js`, `championsBuilds.js`, `ChampionsRankLine`, `ChampionsSpeedTable` e `UsageBuilds`. Suba a chave do cache do `championsMeta.js` de v2 para v3.
+- [x] `smogon_stats.tier` fica como está: é o termo da Smogon, e muita coisa lê.
 
 - [ ] Aceite: o advisor do Supabase não acusa mais tabela sem chave primária. As 4 abas do Champions e a ficha abrem sem erro, e o champions-sync roda verde.
 

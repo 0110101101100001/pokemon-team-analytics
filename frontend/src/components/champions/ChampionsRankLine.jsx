@@ -34,10 +34,10 @@ export default function ChampionsRankLine({ variety, formatId }) {
   const cells = [
     { label: 'Tier', value: row.tier_letter },
     { label: 'Rank', value: `#${row.rank}` },
-    { label: 'Uso', value: pct(Number(row.usage_pct)) },
-    { label: 'Win', value: pct(row.win_rate_pct == null ? null : Number(row.win_rate_pct)) },
-    { label: 'Brought', value: pct(row.brought_pct == null ? null : Number(row.brought_pct)) },
-    { label: 'Lead', value: pct(row.lead_pct == null ? null : Number(row.lead_pct)) },
+    { label: 'Uso', value: pct(Number(row.usage_percent)) },
+    { label: 'Win', value: pct(row.win_rate == null ? null : Number(row.win_rate)) },
+    { label: 'Brought', value: pct(row.brought_percent == null ? null : Number(row.brought_percent)) },
+    { label: 'Lead', value: pct(row.lead_percent == null ? null : Number(row.lead_percent)) },
   ];
   // Sem a semana anterior a célula de variação some, e a grade fica com 6 colunas em vez de 7.
   const columns = row.delta === undefined ? 'sm:grid-cols-6' : 'sm:grid-cols-7';

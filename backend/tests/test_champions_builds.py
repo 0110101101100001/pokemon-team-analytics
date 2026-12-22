@@ -98,4 +98,4 @@ def test_tier_and_points_come_from_lookups():
     teams = [{"wins": 1, "losses": 0, "pokemon": [member("Heatran", ["Flare Blitz"], nature="Modest")]}]
     [build] = compute_builds(teams, showdown_data(), tier_of=lambda s: "A",
                              points_of=lambda form, nature: {"spa": 32} if nature == "Modest" else None, min_teams=1)
-    assert build["tier"] == "A" and build["points"] == {"spa": 32} and build["nature"] == "Modest"
+    assert build["tier_letter"] == "A" and build["points"] == {"spa": 32} and build["nature"] == "Modest"

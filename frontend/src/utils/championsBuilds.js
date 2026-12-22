@@ -10,7 +10,7 @@ export const DELTA_NOISE = 0.5;
 export function filterBuilds(builds, { term = '', tier = '', type = '', megasOnly = false } = {}) {
   const matches = createTextMatcher(term);
   return builds.filter((build) => matches(build.form, build.species, build.item, ...build.moves)
-    && (!tier || build.tier === tier)
+    && (!tier || build.tier_letter === tier)
     && (!type || build.types.some((kind) => kind.toLowerCase() === type))
     && (!megasOnly || build.mega));
 }

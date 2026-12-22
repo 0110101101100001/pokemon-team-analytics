@@ -3,12 +3,12 @@ import { deltaTone, filterBuilds, sortBuilds, speciesMatching } from './champion
 
 const build = (form, overrides = {}) => ({
   species: form.split('-Mega')[0], form, types: ['Grass'], mega: form.includes('-Mega'), item: null, ability: null,
-  moves: [], teams: 30, win_rate: 50, win_delta: 0, super_effective: [], resisted: [], tier: null, ...overrides,
+  moves: [], teams: 30, win_rate: 50, win_delta: 0, super_effective: [], resisted: [], tier_letter: null, ...overrides,
 });
 
-const RILLA_GLIDE = build('Rillaboom', { item: 'Miracle Seed', moves: ['Grassy Glide', 'Wood Hammer', 'High Horsepower', 'Fake Out'], teams: 80, tier: 'S', win_rate: 54, super_effective: ['Incineroar', 'Heatran'] });
-const RILLA_VEST = build('Rillaboom', { item: 'Assault Vest', moves: ['Grassy Glide', 'U-turn', 'Fake Out', 'Knock Off'], teams: 40, tier: 'S', win_rate: 49, resisted: ['Heatran'] });
-const ZARD = build('Charizard-Mega-Y', { types: ['Fire', 'Flying'], item: 'Charizardite Y', moves: ['Heat Wave', 'Solar Beam'], teams: 60, tier: 'A', win_rate: 58, super_effective: ['Rillaboom'] });
+const RILLA_GLIDE = build('Rillaboom', { item: 'Miracle Seed', moves: ['Grassy Glide', 'Wood Hammer', 'High Horsepower', 'Fake Out'], teams: 80, tier_letter: 'S', win_rate: 54, super_effective: ['Incineroar', 'Heatran'] });
+const RILLA_VEST = build('Rillaboom', { item: 'Assault Vest', moves: ['Grassy Glide', 'U-turn', 'Fake Out', 'Knock Off'], teams: 40, tier_letter: 'S', win_rate: 49, resisted: ['Heatran'] });
+const ZARD = build('Charizard-Mega-Y', { types: ['Fire', 'Flying'], item: 'Charizardite Y', moves: ['Heat Wave', 'Solar Beam'], teams: 60, tier_letter: 'A', win_rate: 58, super_effective: ['Rillaboom'] });
 const BUILDS = [RILLA_VEST, ZARD, RILLA_GLIDE];
 
 describe('builds do Champions', () => {

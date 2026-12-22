@@ -31,7 +31,7 @@ async function loadMeta(formatId, entries) {
   const chaos = usage.rows.length > 0;
   const rows = chaos
     ? usage.rows.map((row) => ({ name: row.name, usage: Number(row.usage_percent) || 0, spreads: row.spreads, items: row.items }))
-    : (snapshots?.rows ?? []).map((row) => ({ name: row.pokemon, usage: Number(row.usage_pct) || 0 }));
+    : (snapshots?.rows ?? []).map((row) => ({ name: row.pokemon, usage: Number(row.usage_percent) || 0 }));
   const entryOf = entriesBySmogonName([...entries.values()], rows.map((row) => row.name));
   const tiers = [];
   for (const row of rows) {

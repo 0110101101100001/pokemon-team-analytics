@@ -120,6 +120,6 @@ def compute_builds(
             "super_effective": reach["super_effective"],
             "resisted": reach["resisted"],
             "targets": len(targets),
-            "tier": tier_of(species),
+            "tier_letter": tier_of(species),
         })
     return sorted(builds, key=lambda build: (-build["teams"], build["form"]))

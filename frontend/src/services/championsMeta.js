@@ -19,7 +19,8 @@ const isEmptyList = (data) => (Array.isArray(data) ? data.length === 0 : Array.i
 // Sem chave (a versão dos dados não pôde ser lida), busca direto, sem guardar.
 async function cached(key, load, isEmpty = isEmptyList) {
   if (!key) return load();
-  const storageKey = `supabase:champions:v2:${key}`;
+  // v3: as colunas do tier list passaram a usage_percent, win_rate, brought_percent, lead_percent e tier_letter.
+  const storageKey = `supabase:champions:v3:${key}`;
   const stored = await readCached(storageKey, DAY_MS);
   if (stored !== undefined) return stored;
   const data = await load();
@@ -173,7 +174,7 @@ async function loadSnapshots(formatId) {
     .eq('format_id', formatId).eq('rank', 1).order('snapshot_date', { ascending: false }).limit(2));
   if (!dates.length) return { date: null, rows: [] };
   const snapshot = (date) => rows(supabase.from('champions_usage_snapshots')
-    .select('pokemon, rank, tier_letter, usage_pct, win_rate_pct, brought_pct, lead_pct, week_label')
+    .select('pokemon, rank, tier_letter, usage_percent, win_rate, brought_percent, lead_percent, week_label')
     .eq('format_id', formatId).eq('snapshot_date', date).order('rank'));
   const [current, previous] = await Promise.all(dates.map((row) => snapshot(row.snapshot_date)));
   return {

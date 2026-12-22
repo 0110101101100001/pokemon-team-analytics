@@ -99,8 +99,8 @@ export function usageBoard({ snapshot = [], previous = [], smogonRows = [], winR
         const old = before.get(row.pokemon);
         const megas = (megasOf.get(row.pokemon) ?? []).sort((a, b) => b.usage - a.usage);
         return {
-          name: row.pokemon, rank: row.rank, tier: row.tier_letter, usage: Number(row.usage_pct),
-          win: num(row.win_rate_pct), brought: num(row.brought_pct), lead: num(row.lead_pct),
+          name: row.pokemon, rank: row.rank, tier: row.tier_letter, usage: Number(row.usage_percent),
+          win: num(row.win_rate), brought: num(row.brought_percent), lead: num(row.lead_percent),
           delta: previous.length ? (old ? old.rank - row.rank : null) : undefined,
           previousTier: old?.tier_letter ?? null,
           megas, mega: megas.length > 0 || stoneHolders.has(row.pokemon),

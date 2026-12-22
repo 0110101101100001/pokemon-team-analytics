@@ -211,7 +211,7 @@ export default function UsageBuilds({ builds, entryOf, formatId, onOpenTeam }) {
                           >
                             {build.form}
                           </button>
-                          <TierBadge tier={build.tier} />
+                          <TierBadge tier={build.tier_letter} />
                         </span>
                         <span className="flex min-w-0 items-center gap-1 text-xs text-ink-soft">
                           {build.item && <img src={itemSpriteUrl(build.item)} alt="" loading="lazy" className="h-5 w-5 shrink-0 [image-rendering:pixelated]" />}

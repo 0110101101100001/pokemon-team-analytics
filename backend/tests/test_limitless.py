@@ -122,7 +122,7 @@ def test_import_ranks_the_top_and_writes_summary_and_builds(run):
     assert summary["megas"] == [{"form": "Charizard-Mega-Y", "species": "Charizard", "teams": 20, "percent": 100.0,
                                  "share": 100.0, "win_rate": 55.7}]  # 78 V e 62 D nos 20 times
     rilla = next(row for row in db.tables["champions_builds"] if row["form"] == "Rillaboom")
-    assert rilla["tier"] == "S" and rilla["teams"] == 20
+    assert rilla["tier_letter"] == "S" and rilla["teams"] == 20
 
 
 def test_points_fall_back_to_the_latest_regulation_with_smogon_data(run):

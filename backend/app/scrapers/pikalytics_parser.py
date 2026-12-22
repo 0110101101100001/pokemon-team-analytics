@@ -82,7 +82,7 @@ def _percent(value: str, context: str) -> float:
 
 
 def parse_tier_list(markdown: str) -> Dict:
-    """{updated, week_label, rows: [{rank, tier_letter, usage_pct, brought_pct, win_rate_pct}]}, na ordem do rank."""
+    """{updated, week_label, rows}: uma linha por rank, com tier_letter, usage_percent, brought_percent e win_rate."""
     updated = _UPDATED_ROW.search(markdown)
     if not updated:
         raise PikalyticsFormatError("Data de atualização do tier list não encontrada.")
@@ -92,8 +92,8 @@ def parse_tier_list(markdown: str) -> Dict:
         for rank, pokemon, usage, bring, win in _table(markdown, f"{letter} Tier", TIER_HEADER):
             if not rank.isdigit() or not _LINK_TEXT.match(pokemon):
                 raise PikalyticsFormatError(f"Linha inválida no tier {letter}: {rank} / {pokemon}")
-            rows.append({"rank": int(rank), "tier_letter": letter, "usage_pct": _percent(usage, pokemon),
-                         "brought_pct": _percent(bring, pokemon), "win_rate_pct": _percent(win, pokemon)})
+            rows.append({"rank": int(rank), "tier_letter": letter, "usage_percent": _percent(usage, pokemon),
+                         "brought_percent": _percent(bring, pokemon), "win_rate": _percent(win, pokemon)})
     ranks = [row["rank"] for row in rows]
     if not rows or ranks != list(range(1, len(rows) + 1)):
         raise PikalyticsFormatError("Os ranks do tier list não são contínuos a partir de 1.")
@@ -101,7 +101,7 @@ def parse_tier_list(markdown: str) -> Dict:
 
 
 def parse_tier_table(html: str) -> Dict[int, Dict]:
-    """Tabela "All ranked Pokemon" da página /tier-list: {rank: {pokemon, usage_pct, lead_pct}}."""
+    """Tabela "All ranked Pokemon" da página /tier-list: {rank: {pokemon, usage_percent, lead_percent}}."""
     table = {}
     for match in _TIER_ROW.finditer(html):
         attrs = dict(_ATTR.findall(match[0]))
@@ -111,7 +111,7 @@ def parse_tier_table(html: str) -> Dict[int, Dict]:
             raise PikalyticsFormatError(f"Linha da tabela do tier list sem rank, uso ou lead: {attrs}") from error
         if not 0 <= lead <= 100:
             raise PikalyticsFormatError(f"Lead inválido para {attrs['name']}: {lead}")
-        table[rank] = {"pokemon": attrs["name"], "usage_pct": usage, "lead_pct": lead}
+        table[rank] = {"pokemon": attrs["name"], "usage_percent": usage, "lead_percent": lead}
     if not table:
         raise PikalyticsFormatError("Tabela completa do tier list não encontrada.")
     return table
@@ -125,7 +125,7 @@ def merge_tier_list(tier_list: Dict, table: Dict[int, Dict]) -> List[Dict]:
     merged = []
     for row in tier_list["rows"]:
         extra = table.get(row["rank"])
-        if not extra or abs(extra["usage_pct"] - row["usage_pct"]) > 0.11:
+        if not extra or abs(extra["usage_percent"] - row["usage_percent"]) > 0.11:
             raise PikalyticsFormatError(f"Rank {row['rank']} não bate entre o Markdown e a tabela do tier list.")
-        merged.append({**row, "pokemon": extra["pokemon"], "lead_pct": extra["lead_pct"]})
+        merged.append({**row, "pokemon": extra["pokemon"], "lead_percent": extra["lead_percent"]})
     return merged

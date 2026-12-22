@@ -238,7 +238,7 @@ Versões anteriores ficam no histórico do git (`git log -- backups/`).
 
 ## Migrations
 
-`supabase/migrations/` recria o schema `public` do zero. A `20261222140132_base.sql` traz o banco inteiro como estava em 2026-12-22; depois dela, cada mudança é uma migration. As anteriores estão em `supabase/migrations_arquivo/`, só para consulta: o CLI não lê essa pasta.
+`supabase/migrations/` recria o schema `public` do zero. A `20261222140132_base.sql` traz o banco inteiro como estava em 2026-12-22; depois dela, cada mudança é uma migration. As anteriores estão em `supabase/migrations_arquivo/`, só para consulta: o CLI não lê essa pasta. `supabase/pendentes/` guarda o SQL que espera uma data, dita no começo de cada arquivo.
 
 O banco muda só por migration, com o [Supabase CLI](https://supabase.com/docs/guides/local-development) 3 e o Docker ligado:
 

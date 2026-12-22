@@ -25,15 +25,15 @@ def test_tier_list_merges_markdown_and_table_by_rank():
     assert (tier_list["updated"], tier_list["week_label"]) == ("2026-12-18", "Week 3, live")
     rows = merge_tier_list(tier_list, parse_tier_table(TIER_HTML))
     assert len(rows) == 56
-    assert rows[0] == {"rank": 1, "tier_letter": "S", "usage_pct": 52.5, "brought_pct": 65.6, "win_rate_pct": 50.0,
-                       "pokemon": "Rillaboom", "lead_pct": 40.6}
+    assert rows[0] == {"rank": 1, "tier_letter": "S", "usage_percent": 52.5, "brought_percent": 65.6, "win_rate": 50.0,
+                       "pokemon": "Rillaboom", "lead_percent": 40.6}
     assert rows[17]["pokemon"] == "Floette-Eternal"
     assert {row["tier_letter"] for row in rows} == {"S", "A", "B", "C", "D"}
 
 
 def test_tier_list_refuses_mismatched_sources():
     table = parse_tier_table(TIER_HTML)
-    table[1] = {**table[1], "usage_pct": 10.0}
+    table[1] = {**table[1], "usage_percent": 10.0}
     with pytest.raises(PikalyticsFormatError, match="Rank 1"):
         merge_tier_list(parse_tier_list(TIER_MD), table)
     with pytest.raises(PikalyticsFormatError, match="Cabeçalho"):
@@ -74,9 +74,9 @@ def test_weekly_sync_registers_the_format_and_never_overwrites_a_snapshot(db):
     assert (old["active"], old["end_date"]) == (False, "2026-12-01")
     assert formats["gen9championsbssregmc"] == FORMATS[1]
 
-    snapshot[0]["usage_pct"] = 1.0
+    snapshot[0]["usage_percent"] = 1.0
     pikalytics_weekly.run_sync(client=pages())
-    assert len(snapshot) == 56 and snapshot[0]["usage_pct"] == 1.0
+    assert len(snapshot) == 56 and snapshot[0]["usage_percent"] == 1.0
 
 
 def test_weekly_sync_writes_nothing_when_a_page_breaks(db):
