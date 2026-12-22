@@ -147,7 +147,7 @@ Backend (`backend/.env`, ou Environment no Render):
 |---|---|---|
 | `SUPABASE_URL` | sim | |
 | `SUPABASE_SERVICE_ROLE_KEY` | sim | só no servidor |
-| `SUPABASE_JWT_SECRET` | sim | valida os tokens enviados pelo frontend |
+| `SUPABASE_JWT_SECRET` | só para a API | valida os tokens enviados pelo frontend; os scrapers rodam sem ela |
 | `ALLOWED_ORIGINS` | não | origens CORS separadas por vírgula; por padrão `http://localhost:5173` |
 | `DEFAULT_TIER` | não | por padrão `gen9ou` |
 | `LIMITLESS_API_KEY` | não | chave da API do Limitless, usada pela importação dos times de torneio; sem ela, a importação respeita o limite de 50 requisições a cada 5 minutos |

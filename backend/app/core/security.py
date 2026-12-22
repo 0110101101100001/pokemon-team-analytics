@@ -19,6 +19,10 @@ from jwt.exceptions import ExpiredSignatureError, InvalidTokenError, PyJWKClient
 
 from app.core.config import SUPABASE_JWT_SECRET, SUPABASE_URL
 
+# Conferido aqui, e não em app.core.config: só a API valida tokens, e os scrapers rodam sem este secret.
+if not SUPABASE_JWT_SECRET:
+    raise ValueError("SUPABASE_JWT_SECRET deve estar definida no .env")
+
 USER_ROLE = "authenticated"
 SYNC_ROLE = "smogon-sync"
 ASYMMETRIC_ALGORITHMS = ["ES256", "RS256"]
