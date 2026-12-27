@@ -247,7 +247,7 @@ export default function ItemsSection({ entryByName, onSelectPokemon }) {
               <MobileFilters count={filterCount} onClear={view === 'machines' ? () => setMoveType('') : clearFilters}>{filterControls}</MobileFilters>
             </div>
           </div>
-          <div className="max-sm:hidden lg:contents">{filterControls}</div>
+          <div data-toolbar-extra className="max-sm:hidden lg:contents">{filterControls}</div>
         </ToolbarRow>
       </HeaderToolbar>
 

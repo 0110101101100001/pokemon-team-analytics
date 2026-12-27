@@ -16,6 +16,7 @@ function MobileFilters({ count = 0, onClear, children, className = '' }) {
     <>
       <button
         type="button"
+        data-toolbar-extra
         onClick={(event) => {
           event.currentTarget.focus();
           setOpen(true);

@@ -279,7 +279,7 @@ export default function TrainersSection({ entryByName, onSelectPokemon }) {
             />
             <MobileFilters count={activeFilters.length} onClear={() => setFilters(EMPTY_FILTERS)}>{filterControls}</MobileFilters>
           </div>
-          <div className="grid grid-cols-2 gap-1.5 max-sm:hidden sm:grid-cols-4 sm:gap-2 lg:contents">{filterControls}</div>
+          <div data-toolbar-extra className="grid grid-cols-2 gap-1.5 max-sm:hidden sm:grid-cols-4 sm:gap-2 lg:contents">{filterControls}</div>
         </div>
       </HeaderToolbar>
 

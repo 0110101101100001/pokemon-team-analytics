@@ -28,7 +28,7 @@ const columnsForWidth = (width) => Math.max(1, Math.floor((width + CARD_GAP) / (
 export const PRIORITY_CARDS = 10;
 // Folga entre o header (e a barra de gerações, quando aparece) e a linha de destino de um salto.
 const JUMP_GAP = 8;
-const OVERSCAN_ROWS = 3;
+const OVERSCAN_ROWS = 6;
 // Linhas além das montadas cujos sprites já são baixados: as de baixo (para onde a rolagem costuma ir) e as de cima.
 const PREFETCH_AHEAD = 6;
 const PREFETCH_BEHIND = 2;

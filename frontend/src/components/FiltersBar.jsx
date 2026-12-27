@@ -334,6 +334,7 @@ function FiltersBar({
       </div>
 
       <div
+        data-toolbar-extra
         className={`grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-1.5 transition-[max-height,opacity,margin] duration-200 motion-reduce:transition-none max-sm:overflow-hidden sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_minmax(0,1fr)_auto_auto] sm:gap-2 sm:max-xl:mt-2 xl:ml-auto xl:flex xl:gap-3 ${
           filtersHidden ? 'max-sm:invisible max-sm:mt-0 max-sm:max-h-0 max-sm:opacity-0' : 'max-sm:mt-0.5 max-sm:max-h-[5.25rem]'
         }`}

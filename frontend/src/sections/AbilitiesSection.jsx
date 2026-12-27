@@ -106,7 +106,7 @@ export default function AbilitiesSection({ entryByName, onSelectPokemon }) {
               <div className="grid grid-cols-2 gap-1.5 max-sm:grid-cols-1 sm:gap-2 lg:contents">{categorySelect}{generationSelect}</div>
             </MobileFilters>
           </div>
-          <div className="max-sm:hidden lg:contents">
+          <div data-toolbar-extra className="max-sm:hidden lg:contents">
             <div className="grid grid-cols-2 gap-2 lg:contents">{categorySelect}{generationSelect}</div>
           </div>
         </ToolbarRow>

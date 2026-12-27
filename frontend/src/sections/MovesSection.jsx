@@ -178,7 +178,7 @@ export default function MovesSection({ entryByName, onSelectPokemon }) {
               {filterControls}
             </MobileFilters>
           </div>
-          <div className={`grid grid-cols-2 gap-1.5 max-sm:hidden sm:gap-2 lg:contents ${learnable ? 'sm:grid-cols-3' : ''}`}>{filterControls}</div>
+          <div data-toolbar-extra className={`grid grid-cols-2 gap-1.5 max-sm:hidden sm:gap-2 lg:contents ${learnable ? 'sm:grid-cols-3' : ''}`}>{filterControls}</div>
         </ToolbarRow>
       </HeaderToolbar>
 

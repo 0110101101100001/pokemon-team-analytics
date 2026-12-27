@@ -6,12 +6,14 @@ import { HeaderContext } from './headerContext';
  * Zona de controle da seção ativa, desenhada dentro do header, logo abaixo da navegação: uma faixa só
  * para a busca, os filtros e os filtros avançados. Cada seção monta os seus; ao trocar de aba
  * a seção sai da tela e leva os filtros junto, então uma aba nunca mostra os filtros de outra.
+ * Com o header recolhido só a busca fica: o que não a contém leva `data-toolbar-extra` (index.css). Os controles de
+ * HeaderControls já têm o atributo; as linhas que agrupam filtros precisam dele.
  */
 export default function HeaderToolbar({ children }) {
   const { slot } = useContext(HeaderContext);
   if (!slot) return null;
   return createPortal(
-    <div className="border-t border-header-ink/25 pt-0.5 sm:pt-1">{children}</div>,
+    <div data-toolbar-row className="border-t border-header-ink/25 pt-0.5 sm:pt-1">{children}</div>,
     slot,
   );
 }

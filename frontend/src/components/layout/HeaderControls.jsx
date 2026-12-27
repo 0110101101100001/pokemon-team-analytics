@@ -26,7 +26,7 @@ export const ICON_CLASS = 'pointer-events-none absolute top-1/2 -translate-y-1/2
 export function HeaderSelect({ label, placeholder, value, onChange, disabled = false, className = 'lg:w-40 lg:shrink-0', children }) {
   const controlled = value !== undefined;
   return (
-    <div className={`relative w-full ${className}`}>
+    <div data-toolbar-extra className={`relative w-full ${className}`}>
       <select
         onChange={onChange}
         aria-label={label}
@@ -62,7 +62,7 @@ export function HeaderSearch({ label, placeholder, value, onChange, className = 
 /** Opções lado a lado. `option.name`: o nome para leitores de tela e o tooltip, quando o `label` da opção é só um ícone. */
 export function HeaderSegmented({ label, options, value, onChange, disabled = false, className = 'sm:shrink-0' }) {
   return (
-    <div role="group" aria-label={label} className={`flex h-11 items-stretch gap-1 sm:h-10 lg:h-11 ${disabled ? 'opacity-50' : ''} ${className}`}>
+    <div data-toolbar-extra role="group" aria-label={label} className={`flex h-11 items-stretch gap-1 sm:h-10 lg:h-11 ${disabled ? 'opacity-50' : ''} ${className}`}>
       {options.map((option) => {
         const selected = option.value === value;
         return (

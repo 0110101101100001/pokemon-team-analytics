@@ -1545,19 +1545,21 @@
 
 /*
   Header recolhido em uma seção com filtros: ficam só a navegação e a busca, em uma linha de no máximo 72px. A busca é o
-  campo marcado com data-toolbar-search; o resto da toolbar some até o header abrir de novo (o painel de filtros
-  avançados aberto mantém a toolbar inteira). Fora de camada, para valer sobre os utilitários de display.
+  campo marcado com data-toolbar-search; o resto da toolbar (data-toolbar-extra) some até o header abrir de novo (o
+  painel de filtros avançados aberto mantém a toolbar inteira). Fora de camada, para valer sobre os utilitários de display.
+  Junto de um :has(), o alvo tem de ser um atributo ou uma classe: com `*`, o Chrome recalcula o estilo da página
+  inteira a cada elemento que entra, e a grade da Pokédex não acompanha a rolagem.
 */
 .app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters)) {
   --collapsed-search-w: min(330px, 42vw);
 }
 
 .app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters))
-  [data-toolbar-slot] *:not([data-toolbar-search], [data-toolbar-search] *, :has([data-toolbar-search])) {
+  [data-toolbar-extra] {
   display: none !important;
 }
 
-.app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters)) [data-toolbar-slot] > * {
+.app-header[data-collapsed]:has([data-toolbar-search]):not(:has(#advanced-filters)) [data-toolbar-slot] > [data-toolbar-row] {
   border-top: 0;
   padding-top: 0;
 }
