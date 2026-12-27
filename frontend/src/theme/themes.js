@@ -1,6 +1,6 @@
 /*
-  Os 20 temas, em um objeto só: id, nome, grupo (claro, escuro ou especial), modo (claro ou escuro), o Pokémon da
-  prévia, o sprite e os arquivos de logo em public/. Os dez especiais têm ainda `fx` (a decoração animada de
+  Os 21 temas, em um objeto só: id, nome, grupo (claro, escuro ou especial), modo (claro ou escuro), o Pokémon da
+  prévia, o sprite e os arquivos de logo em public/. Os onze especiais têm ainda `fx` (a decoração animada de
   ThemeFx); além da cor, mudam textura e enfeites (themes-personality.css).
   As cores moram em themes.css (a fonte única); a lista de ids se repete no script do <head> de index.html,
   que roda antes de qualquer módulo. O nome do arquivo de logo é a fonte da verdade: o Darkrai usa os de
@@ -12,19 +12,21 @@ export const DEFAULT_THEME = 'smeargle';
 /*
   Tema padrão pela data (de quem não está logado ou nunca escolheu um): o Pokémon Day (27 de fevereiro) tem o Pikachu,
   o 1º de abril, o Zoroark, o aniversário do site (9 de outubro), o Heracross, e os dois Dias dos Namorados
-  (14 de fevereiro e 12 de junho), o Maushold; um dia ganha do mês (e o 14/2 é outro dia que o 27/2). Por mês, Verão em janeiro, Páscoa em abril, Festa Junina em junho, Primavera em
-  setembro, Halloween em outubro e Natal em dezembro; no resto, o Smeargle. Mês (0 = janeiro) e dia são os do relógio do navegador. O script do <head> de index.html repete a regra.
+  (14 de fevereiro e 12 de junho), o Maushold; um dia ganha do mês (e o 14/2 é outro dia que o 27/2). Por mês, Verão em
+  janeiro, Devoradores de Estrelas em março (o filme estreou no Brasil em 19/3/2026), Páscoa em abril, Festa Junina em
+  junho, Primavera em setembro, Halloween em outubro e Natal em dezembro; no resto, o Smeargle. Mês (0 = janeiro) e dia
+  são os do relógio do navegador. O script do <head> de index.html repete a regra.
 */
 export const SEASONAL_DAYS = { '1-14': 'maushold', '1-27': 'pikachu', '3-1': 'zoroark', '5-12': 'maushold', '9-9': 'heracross' };
-export const SEASONAL_THEMES = { 0: 'wailord', 3: 'scorbunny', 5: 'alcremie', 8: 'serperior', 9: 'trevenant-shiny', 11: 'delibird' };
+export const SEASONAL_THEMES = { 0: 'wailord', 2: 'nickit', 3: 'scorbunny', 5: 'alcremie', 8: 'serperior', 9: 'trevenant-shiny', 11: 'delibird' };
 
 /** O tema padrão na data dada (hoje, sem argumento). A única regra de precedência: dia > mês > Smeargle. */
 export const defaultThemeFor = (date = new Date()) =>
   SEASONAL_DAYS[`${date.getMonth()}-${date.getDate()}`] ?? SEASONAL_THEMES[date.getMonth()] ?? DEFAULT_THEME;
 
-// Dias de festa (aniversário do site e Dias dos Namorados): quem escolheu outro tema recebe, uma vez no dia, o convite
-// para experimentar o do dia.
-const PARTY_DAYS = { '1-14': 'maushold', '5-12': 'maushold', '9-9': 'heracross' };
+// Dias de festa (aniversário do site, Dias dos Namorados e a estreia de Devoradores de Estrelas): quem escolheu outro
+// tema recebe, uma vez no dia, o convite para experimentar o do dia.
+const PARTY_DAYS = { '1-14': 'maushold', '2-19': 'nickit', '5-12': 'maushold', '9-9': 'heracross' };
 
 /** O tema da festa na data dada, ou null fora do dia. */
 export const partyThemeFor = (date = new Date()) => PARTY_DAYS[`${date.getMonth()}-${date.getDate()}`] ?? null;
@@ -143,6 +145,11 @@ export const THEMES = [
   {
     id: 'trevenant-shiny', name: 'Halloween · Trevenant Shiny', group: 'especial', mode: 'dark', fx: 'halloween',
     pokemon: pokemon(709, ['ghost', 'grass'], true, 'trevenant'), ...logos('trevenant-shiny'),
+  },
+  {
+    // Março: a linha de Petrova que vira cauda de raposa (Devoradores de Estrelas, o Project Hail Mary).
+    id: 'nickit', name: 'Devoradores de Estrelas · Nickit', group: 'especial', mode: 'dark', fx: 'petrova',
+    pokemon: pokemon(827, ['dark']), ...logos('nickit'),
   },
 ].map((theme) => ({
   mode: theme.group,

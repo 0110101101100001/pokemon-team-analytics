@@ -41,6 +41,9 @@ const KINDS = [
   },
 ];
 
+// Artes desenhadas já sem o slogan e que usam a área dele (a cauda do Nickit desce até a linha 617): não são apagadas.
+const NO_SLOGAN = new Set(['nickit']);
+
 const themes = readdirSync(SOURCE)
   .map((file) => file.match(/^logo-([a-z-]+)\.png$/)?.[1])
   .filter((name) => name && !name.startsWith('reduzida-') && (!ONLY.length || ONLY.includes(name)))
@@ -116,7 +119,7 @@ for (const theme of themes) {
     }
     for (const size of outputs) {
       const target = `${ROOT}public/${prefix}${theme}${size.suffix}.png`;
-      const info = await (await croppedArt(source, canvas, crop, eraseFrom))
+      const info = await (await croppedArt(source, canvas, crop, NO_SLOGAN.has(theme) ? null : eraseFrom))
         .resize(size.width, size.height, { fit: 'fill', kernel: 'lanczos3' })
         // RGBA de verdade (sem paleta): a borda suave do pincel precisa do alfa inteiro.
         .png({ compressionLevel: 9, adaptiveFiltering: true, palette: false })

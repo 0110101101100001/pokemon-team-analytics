@@ -49,6 +49,7 @@ import { SMOGON_RULES, championsRules, isChampions, rulesOfSaved, toChampionsSet
 import { useChampionsLegality } from "./hooks/useChampionsLegality";
 import { TEAM_SIZE, speciesOf, teamSlotFor } from "./utils/teamSlots";
 import { isBirthdayTheme, obtainedMessage, scienceMessage, teamFullMessage } from "./theme/birthday";
+import { amazeMessage, bumpMessage, isPetrovaTheme, sixMessage } from "./theme/petrova";
 
 // A Pokédex é a tela de entrada; as outras seções só são baixadas quando a aba é aberta (ou quando o site abre
 // direto nelas: aí o pacote vem antes de a tela de carregamento sair).
@@ -287,12 +288,16 @@ export default function App() {
     notify("Saiu uma versão nova do site.", { tone: "info", persistent: true, action: { label: "Atualizar", onClick: apply } });
   }, [notify]));
   // Sem login, o favorito fica no navegador (useUserCollections) e sobe para a conta ao entrar. No aniversário, quem
-  // entra nos favoritos sai do baú da Zelda ("Você obteve <nome>!"); nos outros temas, sem aviso.
+  // entra nos favoritos sai do baú da Zelda ("Você obteve <nome>!"); no tema do Nickit, o Rocky comemora; nos outros,
+  // sem aviso.
   // O conjunto vai por ref: a função fica estável e os cards memorizados não re-renderizam a cada favorito.
   const favoriteSetRef = useRef(collections.favoriteSet);
   favoriteSetRef.current = collections.favoriteSet;
   const handleToggleFavorite = useCallback((name) => {
-    if (isBirthdayTheme() && !favoriteSetRef.current?.has(name)) notify(obtainedMessage(formatSlug(name)), { flavor: "chest" });
+    if (!favoriteSetRef.current?.has(name)) {
+      if (isBirthdayTheme()) notify(obtainedMessage(formatSlug(name)), { flavor: "chest" });
+      else if (isPetrovaTheme()) notify(amazeMessage(formatSlug(name)));
+    }
     return toggleFavorite(name);
   }, [toggleFavorite, notify]);
   // Abre a build na calculadora, no lugar da entrada das configurações (voltar não reabre o modal).
@@ -392,12 +397,17 @@ export default function App() {
     else if (slot === "ok") {
       // No aniversário, o baú da Zelda: "Você obteve <nome>!".
       const birthday = isBirthdayTheme();
+      const place = `${team.length + 1}/${TEAM_SIZE}`;
+      const joined = isPetrovaTheme() ? bumpMessage(name, place) : `${name} entrou no time (${place}).`;
       notify(
-        birthday ? obtainedMessage(name, `${team.length + 1}/${TEAM_SIZE}`) : `${name} entrou no time (${team.length + 1}/${TEAM_SIZE}).`,
+        birthday ? obtainedMessage(name, place) : joined,
         { action: { label: "Ver time", href: "#/times" }, flavor: birthday ? "chest" : null },
       );
     }
-    else notify(isBirthdayTheme() ? teamFullMessage(TEAM_SIZE) : `O time já tem ${TEAM_SIZE} Pokémon.`, { tone: "info" });
+    else {
+      const full = isPetrovaTheme() ? sixMessage(TEAM_SIZE) : `O time já tem ${TEAM_SIZE} Pokémon.`;
+      notify(isBirthdayTheme() ? teamFullMessage(TEAM_SIZE) : full, { tone: "info" });
+    }
     setTeam((current) => {
       const slot = teamSlotFor(current, entry);
       if (slot === 'taken') return current.filter((member) => speciesOf(member) !== speciesOf(entry));

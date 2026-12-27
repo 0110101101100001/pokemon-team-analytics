@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { THEME_IDS, THEMES, fxFor } from '../theme/themes';
-import { fxParts, isLiteDevice, seeded } from './ThemeFx';
+import { fxParts, isLiteDevice, seeded, sunLevel } from './ThemeFx';
 
-const SPECIAL = ['wailord', 'zoroark', 'serperior', 'pikachu', 'heracross', 'maushold', 'delibird', 'scorbunny', 'alcremie', 'trevenant-shiny'];
+const SPECIAL = ['wailord', 'zoroark', 'serperior', 'pikachu', 'heracross', 'maushold', 'delibird', 'scorbunny', 'alcremie', 'trevenant-shiny', 'nickit'];
 const fxCss = readFileSync(fileURLToPath(new URL('../theme/theme-fx.css', import.meta.url)), 'utf8');
 
 const markup = (fx, options) => {
@@ -18,7 +18,7 @@ const markup = (fx, options) => {
 const count = (html, className) => [...html.matchAll(/class="([^"]*)"/g)].filter((match) => match[1].split(/\s+/).includes(className)).length;
 
 describe('ThemeFx', () => {
-  it('só os dez especiais têm decoração; os outros 10 não montam nada', () => {
+  it('só os onze especiais têm decoração; os outros 10 não montam nada', () => {
     expect(THEME_IDS.filter((id) => fxFor(id))).toEqual(SPECIAL);
     expect(fxFor('smeargle')).toBeNull();
     expect(fxFor('id-que-nao-existe')).toBeNull();
@@ -169,6 +169,38 @@ describe('ThemeFx', () => {
     expect(count(phone, 'fx-mouse-run')).toBe(0);
     const reduced = markup('namorados', { width: 1280, reduced: true });
     expect(count(reduced, 'fx-heart') + count(reduced, 'fx-mouse-run')).toBe(0);
+  });
+
+  it('petrova: a linha com sol, planeta e nave, 8 astrófagos na linha e 10 na página, a cauda e o filtro infravermelho', () => {
+    const desktop = markup('petrova', { width: 1280, reduced: false });
+    ['fx-petrova-line', 'fx-petrova-sun', 'fx-petrova-planet', 'fx-petrova-ship', 'fx-fox-tail'].forEach((name) => (
+      expect(count(desktop, name), name).toBe(1)
+    ));
+    expect(count(desktop, 'fx-petrova-dot')).toBe(8);
+    expect(count(desktop, 'fx-astrophage')).toBe(10);
+    // Orçamento: os 18 pontinhos, a nave e a cauda.
+    expect(8 + 10 + 2).toBeLessThanOrEqual(24);
+    expect(desktop).toContain('id="infravermelho"');
+    expect(fxCss).toContain("filter: url('#infravermelho')");
+    const phone = markup('petrova', { width: 412, reduced: false });
+    expect(count(phone, 'fx-petrova-dot')).toBe(4);
+    expect(count(phone, 'fx-astrophage')).toBe(5);
+    // Abaixo de 1024px a linha fica embaixo dos filtros, e a cauda sairia atrás deles.
+    expect(count(phone, 'fx-fox-tail') + count(markup('petrova', { width: 820, reduced: false }), 'fx-fox-tail')).toBe(0);
+    const reduced = markup('petrova', { width: 1280, reduced: true });
+    expect(count(reduced, 'fx-petrova-line')).toBe(1);
+    expect(count(reduced, 'fx-petrova-dot') + count(reduced, 'fx-astrophage') + count(reduced, 'fx-fox-tail')).toBe(0);
+  });
+
+  it('petrova: a classe da linha não é a que a raiz recebe (fx-<fx>), que tem a altura do header', () => {
+    expect(fxCss).not.toMatch(/\.fx-petrova\s*[,{]/);
+  });
+
+  it('petrova: o sol enfraquece ao longo de março e fica cheio nos outros meses', () => {
+    expect(sunLevel(new Date(2027, 2, 1))).toBe(1);
+    expect(sunLevel(new Date(2027, 2, 16))).toBeCloseTo(0.75);
+    expect(sunLevel(new Date(2027, 2, 31))).toBeCloseTo(0.5);
+    expect(sunLevel(new Date(2027, 3, 1))).toBe(1);
   });
 
   it('gameboy: só o filtro gb4 de 4 tons; o resto é CSS sobre o <html> marcado', () => {

@@ -588,6 +588,7 @@ function ActiveFiltersComponent({ activeFilters, filterStatus, onRemoveFilter, o
         <button
           type="button"
           onClick={onClear}
+          data-clear-filters=""
           className={`ml-1 shrink-0 cursor-pointer whitespace-nowrap font-reading text-sm text-ink-soft underline decoration-ink-soft/40 underline-offset-2 hover:text-ink hover:decoration-accent-text focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt ${clearOnPhone ? 'max-sm:min-h-11' : 'max-sm:hidden'}`}
         >
           Limpar tudo

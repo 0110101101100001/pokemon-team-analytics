@@ -3,10 +3,11 @@ import { createPortal } from 'react-dom';
 import { fxFor, partyThemeFor } from '../theme/themes';
 import { useActiveTheme } from '../theme/activeTheme';
 import { useThemeFxEnabled } from '../theme/themeFxPreference';
+import { playChord, useInfraredVision, useThemeSound } from '../theme/petrova';
 import { prefersReducedMotion } from '../utils/motion';
 
 /*
-  Decorações animadas dos dez temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 16 temas
+  Decorações animadas dos onze temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 10 temas
   só de cor (ou com "Efeitos do tema" desligado) não renderiza nada.
 
   - Tudo aria-hidden e pointer-events: none, em absolute/fixed: nada muda o layout nem recebe clique.
@@ -409,8 +410,11 @@ const TAIL_MARGIN = 12;
  */
 function freeSpans(slot) {
   const bar = slot.getBoundingClientRect();
-  // Os itens do menu, não a faixa dele (que estica até os botões).
-  const blocks = [...slot.parentElement.querySelectorAll('.header-brand, .header-nav :is(a, button), .header-actions')]
+  // Os itens do menu, não a faixa dele (que estica até os botões). No header compacto, a busca sobe para esta linha.
+  const blocks = [
+    ...slot.parentElement.querySelectorAll('.header-brand, .header-nav :is(a, button), .header-actions, .fx-petrova-sun, .fx-petrova-planet'),
+    ...document.querySelectorAll('.app-header[data-collapsed] [data-toolbar-search]'),
+  ]
     .map((node) => node.getBoundingClientRect())
     .filter((box) => box.width > 0)
     .map((box) => [box.left - bar.left - TAIL_MARGIN, box.right - bar.left + TAIL_MARGIN])
@@ -426,12 +430,13 @@ function freeSpans(slot) {
 }
 
 /**
- * Cauda de baleia: um elemento só. A cada volta (12–18s) sobe da onda em um vão livre sorteado, fica 1s e mergulha,
- * com três gotinhas. Sem vão livre (header estreito), a volta passa em branco.
+ * Uma cauda que espia (a baleia do Verão, a raposa de março): um elemento só. A cada volta espera `wait` segundos,
+ * sobe da borda do header em um vão livre sorteado e se esconde. Sem vão livre (header estreito), a volta passa em
+ * branco.
  */
-function WhaleTail() {
+function PeekingTail({ className = '', seed, wait, children }) {
   const [cycle, setCycle] = useState(() => ({ key: 0, left: null, wait: 1 }));
-  const random = useMemo(() => seeded(97), []);
+  const random = useMemo(() => seeded(seed), [seed]);
   const next = (event) => {
     if (event.target !== event.currentTarget) return;
     const slot = event.currentTarget.closest('[data-fx-slot]');
@@ -440,23 +445,34 @@ function WhaleTail() {
     setCycle((current) => ({
       key: current.key + 1,
       left: span ? Math.round(span[0] + TAIL_MIN_GAP / 2 + random() * (span[1] - span[0] - TAIL_MIN_GAP)) : null,
-      // A volta inteira (espera + 2,8s de animação) fica entre 12 e 18s.
-      wait: between(random, 9.2, 15.2),
+      wait: between(random, ...wait),
     }));
   };
   return (
     <span
       key={cycle.key}
-      className="fx-tail"
+      className={`fx-tail ${className}`}
       data-hidden={cycle.left === null || undefined}
       style={{ left: `${cycle.left ?? 0}px`, '--tail-wait': `${cycle.wait.toFixed(2)}s` }}
       onAnimationEnd={next}
     >
+      {children}
+    </span>
+  );
+}
+
+// A volta inteira (espera + 2,8s de animação) fica entre 12 e 18s.
+const WHALE_WAIT = [9.2, 15.2];
+
+/** Cauda de baleia: sobe da onda, fica 1s e mergulha, com três gotinhas. */
+function WhaleTail() {
+  return (
+    <PeekingTail seed={97} wait={WHALE_WAIT}>
       <svg width="40" height="30" viewBox="0 0 40 30">
         <path d="M20 30 L18.4 15 C12 15 5 10 1 2 C8 6 14 7 20 10 C26 7 32 6 39 2 C35 10 28 15 21.6 15 Z" fill="#0a3550" />
       </svg>
       {[0, 1, 2].map((drop) => <span key={drop} className={`fx-drop fx-drop-${drop}`} />)}
-    </span>
+    </PeekingTail>
   );
 }
 
@@ -558,7 +574,7 @@ function Motes({ count, seed, kind, duration }) {
   return motes.map((mote) => (
     <span
       key={mote.key}
-      className={{ light: 'fx-mote', dust: 'fx-dust', lumafly: 'fx-mote fx-lumafly' }[kind]}
+      className={{ light: 'fx-mote', dust: 'fx-dust', lumafly: 'fx-mote fx-lumafly', astrophage: 'fx-mote fx-astrophage' }[kind]}
       style={{ left: mote.left, width: mote.size, height: mote.size, '--drift': mote.drift, animationDuration: mote.time, animationDelay: mote.delay }}
     />
   ));
@@ -710,6 +726,170 @@ function useFavoriteBite(on) {
   }, [on]);
 }
 
+// ---------- Devoradores de Estrelas (petrova) ----------
+
+/*
+  A linha de Petrova na borda de baixo do header: fina no sol (à esquerda), larga no planeta (à direita). O desenho tem
+  1000 × 18 e estica na largura; o sol e o planeta são elementos à parte, para continuarem redondos. SKY é o preto do
+  header até o meio da linha: abaixo dela já é a barra de filtros.
+*/
+const PETROVA_BEAM = 'M22 8.4C70 5.6 130 4.9 210 5.3C450 6.6 760 5.4 978 2.4V15.6C760 11.8 450 9.2 210 7.4C130 6.9 70 7.5 22 10.2Z';
+const PETROVA_SKY = 'M0 0H1000V9H978C760 8.6 450 7.9 210 6.3C130 5.9 70 6.5 22 9.3H0Z';
+// Os astrófagos em trânsito: tamanho, altura e tempo de cada pontinho.
+const ASTROPHAGES = [
+  { size: 3, top: 7.5, time: 17, delay: -2 },
+  { size: 2, top: 5.5, time: 21, delay: -6.5 },
+  { size: 3, top: 9.5, time: 19, delay: -9 },
+  { size: 2, top: 8, time: 15, delay: -11.5 },
+  { size: 4, top: 6.5, time: 23, delay: -15 },
+  { size: 2, top: 10.5, time: 18, delay: -4.5 },
+  { size: 3, top: 5, time: 20, delay: -17.5 },
+  { size: 2, top: 9, time: 16, delay: -13 },
+];
+
+/**
+ * O brilho do sol da linha, de 1 a 0,5: em março ele enfraquece um pouco a cada dia, como no livro. Nos outros meses
+ * (o tema escolhido à mão), cheio.
+ */
+export const sunLevel = (date = new Date()) => (date.getMonth() === 2 ? 1 - (0.5 * (date.getDate() - 1)) / 30 : 1);
+
+const petrovaShape = (d, fill) => (
+  <svg className="fx-petrova-beam" viewBox="0 0 1000 18" preserveAspectRatio="none">
+    <path d={d} fill={fill} />
+  </svg>
+);
+
+/**
+ * A linha, o sol, o planeta, os astrófagos passando e a nave, que anda com a rolagem da página (só no CSS). A cauda da
+ * raposa sai de trás da linha: por cima do preto, por baixo do vermelho.
+ */
+function PetrovaLine({ mobile, reduced, tail }) {
+  const dots = reduced ? [] : ASTROPHAGES.slice(0, mobile ? 4 : ASTROPHAGES.length);
+  return (
+    <span className="fx-petrova-line">
+      {petrovaShape(PETROVA_SKY, 'var(--header)')}
+      {tail && <span className="fx-fox-den"><FoxTail /></span>}
+      {petrovaShape(PETROVA_BEAM, '#ff4157')}
+      <span className="fx-petrova-space">
+        {dots.map((dot) => (
+          <span key={dot.delay} className="fx-petrova-track fx-petrova-drift" style={{ animationDuration: `${dot.time}s`, animationDelay: `${dot.delay}s` }}>
+            <span className="fx-petrova-dot" style={{ '--top': `${dot.top}px`, width: `${dot.size}px`, height: `${dot.size}px` }} />
+          </span>
+        ))}
+        <span className="fx-petrova-track fx-petrova-trip">
+          <svg className="fx-petrova-ship" width="16" height="7" viewBox="0 0 16 7">
+            <path d="M0 3.5 3.4 1.6v3.8z" fill="#ffc14d" />
+            <path d="M3 .8h6.6C12.6.8 14.8 2 16 3.5 14.8 5 12.6 6.2 9.6 6.2H3z" fill="#f4ecdf" />
+          </svg>
+        </span>
+      </span>
+      <span className="fx-petrova-sun"><span style={{ opacity: sunLevel().toFixed(2) }} /></span>
+      <span className="fx-petrova-planet" />
+    </span>
+  );
+}
+
+// A cauda da logo em pé, para espiar por cima da linha.
+const FOX_WAIT = [14, 24];
+
+function FoxTail() {
+  return (
+    <PeekingTail className="fx-fox-tail" seed={151} wait={FOX_WAIT}>
+      <svg width="28" height="38" viewBox="0 0 28 38">
+        <path d="M12 38C11 30 3 26 4 16 5 7 12 3 20 0c-1 5 5 9 4 18-1 10-8 12-8 20z" fill="#ec6a33" />
+        <path d="M4.4 13.5 8.6 16.5l3-4 3.8 4.5 3.4-4 5.3 3.5C24.4 9 19 5 20 0 12 3 5.8 6.5 4.4 13.5z" fill="#f4ecdf" />
+      </svg>
+    </PeekingTail>
+  );
+}
+
+/* Visão infravermelha dos sprites: luminância e depois uma rampa do preto ao rosa-claro, passando pelo vermelho Petrova. */
+function InfraredFilter() {
+  return (
+    <svg className="fx-gb-defs" width="0" height="0" focusable="false">
+      <filter id="infravermelho" colorInterpolationFilters="sRGB">
+        <feColorMatrix type="matrix" values="0.299 0.587 0.114 0 0 0.299 0.587 0.114 0 0 0.299 0.587 0.114 0 0 0 0 0 1 0" />
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0.06 0.33 0.80 1 1" />
+          <feFuncG type="table" tableValues="0.01 0.03 0.11 0.36 0.91" />
+          <feFuncB type="table" tableValues="0.03 0.09 0.22 0.42 0.88" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
+  );
+}
+const ASTROPHAGE_TIME = [24, 38];
+
+const SWEEP_MS = 430;
+// A cauda da logo, virada para a corrida (base à esquerda, ponta creme à direita).
+const SWEEP_TAIL = '<svg width="150" height="34" viewBox="0 0 150 34"><path d="M0 8C9 12 18 15 27 17C46 23 70 31 97 33C113 34 130 33 143 29C141 28 139 26 137 24C142 22 147 21 150 20C147 18 145 16 143 14C146 12 149 11 150 9C143 4 134 1 123 1C107 1 91 6 74 8C57 10 38 10 24 8C15 7 7 7 0 8Z" fill="#ec6a33"/><path d="M106 2C111 1 117 1 123 1C134 1 143 4 150 9C149 11 146 12 143 14C145 16 147 18 150 20C147 21 142 22 137 24C139 26 141 28 143 29C132 32 118 34 104 33L98 26L107 21L97 16L106 11L98 7Z" fill="#f4ecdf"/></svg>';
+
+/**
+ * Nickit apaga as pegadas com a cauda: em "Limpar tudo" ([data-clear-filters]), ela varre os chips da direita para a
+ * esquerda, e só no fim (430 ms) o clique chega ao botão: antes disso os chips sairiam e o título subiria por baixo da
+ * cauda. A lógica do botão não muda; sem os efeitos do tema ou com movimento reduzido, o clique vale na hora.
+ */
+function useTailSweep(on) {
+  useEffect(() => {
+    if (!on) return undefined;
+    let sweep = null;
+    let replaying = false;
+    const stop = () => {
+      if (!sweep) return;
+      clearTimeout(sweep.timer);
+      sweep.layer.remove();
+      delete sweep.group.dataset.fxSweep;
+      sweep = null;
+    };
+    const onClick = (event) => {
+      const button = event.target.closest?.('[data-clear-filters]');
+      const group = button?.closest('[role="group"]');
+      if (!group || replaying) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (sweep) return;
+      const box = group.getBoundingClientRect();
+      const end = button.getBoundingClientRect().right - box.left;
+      for (const child of group.children) {
+        const { left, right } = child.getBoundingClientRect();
+        const passed = 1 - ((left + right) / 2 - box.left) / end;
+        child.style.setProperty('--sweep-delay', `${Math.round(Math.max(0, passed) * SWEEP_MS * 0.7)}ms`);
+      }
+      group.dataset.fxSweep = '';
+      const layer = document.createElement('div');
+      layer.className = 'fx-root fx-sweep';
+      layer.setAttribute('aria-hidden', 'true');
+      layer.innerHTML = `<span class="fx-sweep-tail">${SWEEP_TAIL}</span>`;
+      Object.assign(layer.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${end}px`, height: `${box.height}px` });
+      document.body.append(layer);
+      const timer = setTimeout(() => {
+        stop();
+        replaying = true;
+        button.click();
+        replaying = false;
+      }, SWEEP_MS);
+      sweep = { group, layer, timer };
+    };
+    document.addEventListener('click', onClick, true);
+    return () => {
+      document.removeEventListener('click', onClick, true);
+      stop();
+    };
+  }, [on]);
+}
+
+/** O acorde do Rocky ao favoritar, com "Sons do tema" ligado na Aparência. Só ao entrar nos favoritos, não ao sair. */
+function useFavoriteChord(on) {
+  useEffect(() => {
+    if (!on) return undefined;
+    const onClick = (event) => {
+      if (event.target.closest?.('[data-favorite]')?.getAttribute('aria-pressed') === 'false') playChord();
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [on]);
+}
+
 // ---------- Montagem por tema ----------
 
 /**
@@ -814,6 +994,16 @@ export function fxParts(fx, { width, reduced, lite = false }) {
       if (width >= 1024) edge.push(<MouseWalk key="mouse" />);
       page = <Hearts count={many(16)} seed={127} />;
     }
+  } else if (fx === 'petrova') {
+    // A cauda só onde a barra do header é a faixa de baixo: em telas menores, ela sairia atrás dos filtros.
+    edge.push(<PetrovaLine key="line" mobile={mobile} reduced={reduced} tail={!reduced && width >= 1024} />);
+    // O infravermelho no hover dos cards é CSS sobre o <html> marcado (ThemeFx); aqui vai o filtro que ele usa.
+    page = (
+      <>
+        <InfraredFilter />
+        {!reduced && <Motes kind="astrophage" count={many(10)} seed={157} duration={ASTROPHAGE_TIME} />}
+      </>
+    );
   } else if (fx === 'gameboy') {
     // Só o filtro dos sprites: o cursor do menu e a tela de ligar são CSS sobre o <html> marcado (ThemeFx).
     page = <GameBoyFilter />;
@@ -848,9 +1038,9 @@ function ThemeFx() {
   const slots = useSlots();
   const fx = enabled ? fxFor(theme) : null;
 
-  // O mar do Verão substitui a borda rasgada do header só enquanto a decoração está montada.
+  // O mar do Verão e a linha de Petrova substituem a borda rasgada do header só enquanto a decoração está montada.
   useEffect(() => {
-    if (fx !== 'verao') return undefined;
+    if (fx !== 'verao' && fx !== 'petrova') return undefined;
     document.documentElement.dataset.fxEdge = fx;
     return () => { delete document.documentElement.dataset.fxEdge; };
   }, [fx]);
@@ -901,7 +1091,17 @@ function ThemeFx() {
     };
   }, [fx, reduced]);
 
+  // Devoradores de Estrelas: o <html> marcado liga o infravermelho dos sprites, no hover ou em todos.
+  const infrared = useInfraredVision();
+  useEffect(() => {
+    if (fx !== 'petrova') return undefined;
+    document.documentElement.dataset.fxInfrared = infrared ? 'all' : '';
+    return () => { delete document.documentElement.dataset.fxInfrared; };
+  }, [fx, infrared]);
+
   useFavoriteBite(fx === 'namorados' && !reduced);
+  useTailSweep(fx === 'petrova' && !reduced);
+  useFavoriteChord(useThemeSound() && fx === 'petrova');
 
   if (!fx) return null;
   const party = partyThemeFor();

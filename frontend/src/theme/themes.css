@@ -589,6 +589,35 @@
   /* Fio opaco de 3:1 com a superfície (os tipos escuros somem no fundo). */
   --chip-edge: color-mix(in srgb, var(--ink) 40%, var(--surface));
 }
+[data-theme='nickit'] {
+  /* Devoradores de Estrelas · Nickit: o preto do espaço na página e no header (quem separa os dois é a linha de Petrova),
+     laranja de raposa nos botões, vermelho infravermelho só em linhas e âmbar de sol nos ícones. */
+  color-scheme: dark;
+  --is-dark: 1;
+  --bg: #0e0c11;
+  --surface: #221c1f;
+  --border: #5a3934;
+  --ink: #f4ecdf;
+  --accent: #ec6a33;
+  --secondary: #ffc14d; /* âmbar do sol: só ícones, coração e sublinhados, nunca texto */
+  --header: #0e0c11;
+  --accent-fill: #ec6a33;
+  --on-accent: #0e0c11;
+  --hover-mix: #ffffff; /* o hover do botão se afasta da cor do texto dele */
+  --accent-text: #f58a55;
+  --secondary-icon: #ffc14d;
+  --header-ink: #f4ecdf;
+  --header-underline: #ff4157; /* vermelho Petrova no item ativo do header: 5,7:1, não é texto */
+  --header-tone: none;
+  --shadow-base: #000000;
+  --shadow-alpha: 70%;
+  /* Aguadas ainda mais fracas que nos outros escuros: o fundo tem de ficar preto de espaço. */
+  --decor-opacity: 0.45;
+  --wash-strong: 4%;
+  --wash-soft: 2%;
+  /* Fio opaco de 3:1 com a superfície (os tipos escuros somem no fundo). */
+  --chip-edge: color-mix(in srgb, var(--ink) 40%, var(--surface));
+}
 
 /*
   Derivados, iguais para todos os temas. Textos derivados têm contraste medido no teste (≥4,5 sobre bg e surface);
@@ -731,6 +760,11 @@
   --status-weak: #306230;
   --status-ok: #6b8f14;
   --status-solid: #9bbc0f;
+}
+
+/* Devoradores de Estrelas · Nickit: sem a trama de pontos do site; no lugar dela, as estrelas (themes-personality.css). */
+[data-theme='nickit'][data-theme] {
+  --dot: transparent;
 }
 
 /*

@@ -160,3 +160,25 @@ export const SHEET_QUOTES = {
   squirtle: 'Praise the dog.',
   vaporeon: 'Sim, eu já sei.',
 };
+
+/*
+  No tema do Nickit (./petrova): as de Devoradores de Estrelas acima, menos as da Taumoeba, que entregam a história, e
+  mais algumas.
+*/
+const { dwebble, crustle, solgaleo, necrozma, vikavolt } = SHEET_QUOTES;
+export const PETROVA_QUOTES = {
+  dwebble,
+  crustle,
+  solgaleo,
+  necrozma,
+  vikavolt,
+  nickit: 'Que pegadas? Não tem pegada nenhuma.',
+  thievul: 'Levou a Berry e ainda varreu o chão.',
+  solrock: 'Sol doente, pergunta?',
+  carbink: 'Não é xenonita, mas é bonita.',
+  roggenrola: 'Rocha com pernas. Amigo, pergunta?',
+  chatot: 'Fala em acordes. Fluente em eridiano.',
+  minior: 'Caiu do lado errado da linha de Petrova.',
+  beheeyem: 'Primeiro contato. Alguém anota tudo.',
+  umbreon: 'No escuro, só o infravermelho acha.',
+};

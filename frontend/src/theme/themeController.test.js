@@ -46,6 +46,11 @@ describe('padrão pela data (defaultThemeFor): o dia ganha do mês', () => {
     [new Date(2027, 1, 14), 'maushold'],
     [new Date(2027, 1, 15), 'smeargle'],
     [new Date(2027, 1, 27), 'pikachu'],
+    [new Date(2027, 1, 28), 'smeargle'],
+    [new Date(2027, 2, 1), 'nickit'],
+    [new Date(2027, 2, 19), 'nickit'],
+    [new Date(2027, 2, 31, 23, 59), 'nickit'],
+    [new Date(2027, 3, 1), 'zoroark'],
     [new Date(2027, 5, 11), 'alcremie'],
     [new Date(2027, 5, 12), 'maushold'],
     [new Date(2027, 5, 13), 'alcremie'],
@@ -57,6 +62,12 @@ describe('padrão pela data (defaultThemeFor): o dia ganha do mês', () => {
     expect(partyThemeFor(new Date(2027, 1, 14))).toBe('maushold');
     expect(partyThemeFor(new Date(2027, 5, 12))).toBe('maushold');
     expect(partyThemeFor(new Date(2027, 5, 13))).toBeNull();
+  });
+
+  it('só 19/3 é dia de festa do Nickit: o resto de março tem o tema, sem convite', () => {
+    expect(partyThemeFor(new Date(2027, 2, 19))).toBe('nickit');
+    expect(partyThemeFor(new Date(2027, 2, 18))).toBeNull();
+    expect(partyThemeFor(new Date(2027, 2, 20))).toBeNull();
   });
 
   it('só 9/10 é dia de festa do Heracross', () => {
@@ -204,7 +215,7 @@ describe('createThemeController', () => {
     [new Date(2026, 8, 30), 'serperior'],
     [new Date(2027, 3, 1), 'zoroark'],
     [new Date(2027, 3, 2), 'scorbunny'],
-    [new Date(2027, 2, 31), 'smeargle'],
+    [new Date(2027, 2, 31), 'nickit'],
     [new Date(2026, 5, 30), 'alcremie'],
     [new Date(2026, 9, 1), 'trevenant-shiny'],
     [new Date(2026, 9, 31), 'trevenant-shiny'],
@@ -212,7 +223,7 @@ describe('createThemeController', () => {
     [new Date(2026, 10, 1), 'smeargle'],
     [new Date(2026, 11, 1), 'delibird'],
     [new Date(2026, 11, 31), 'delibird'],
-    [new Date(2026, 2, 31), 'smeargle'],
+    [new Date(2026, 2, 31), 'nickit'],
   ])('visitante em %s vê o tema %s', async (date, expected) => {
     const { controller, root, storage } = setup({ stored: 'zoroark', date });
     await controller.restore(null);

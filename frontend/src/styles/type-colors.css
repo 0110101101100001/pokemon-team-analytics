@@ -215,3 +215,25 @@
   --type-steel: #5a6b7c;  --type-steel-text: #ffffff;
   --type-fairy: #8f4a9c;  --type-fairy-text: #ffffff;
 }
+
+/* nickit — Devoradores de Estrelas (escuro): Fogo pêssego e Lutador vinho, longe do laranja dos botões e do vermelho da linha de Petrova */
+[data-theme="nickit"] {
+  --type-normal: #b8b6a3;  --type-normal-text: #0e0c11;
+  --type-fire: #feb79f;  --type-fire-text: #0e0c11;
+  --type-water: #7fa8ec;  --type-water-text: #0e0c11;
+  --type-grass: #8fc77a;  --type-grass-text: #0e0c11;
+  --type-electric: #f2d064;  --type-electric-text: #0e0c11;
+  --type-ice: #8fd6da;  --type-ice-text: #0e0c11;
+  --type-fighting: #c36573;  --type-fighting-text: #0e0c11;
+  --type-poison: #c58fd6;  --type-poison-text: #0e0c11;
+  --type-ground: #ddb878;  --type-ground-text: #0e0c11;
+  --type-flying: #a8b6ec;  --type-flying-text: #0e0c11;
+  --type-psychic: #f08fb0;  --type-psychic-text: #0e0c11;
+  --type-bug: #bdd05a;  --type-bug-text: #0e0c11;
+  --type-rock: #cdb977;  --type-rock-text: #0e0c11;
+  --type-ghost: #a99ad6;  --type-ghost-text: #0e0c11;
+  --type-dragon: #9d8cf0;  --type-dragon-text: #0e0c11;
+  --type-dark: #b3a69a;  --type-dark-text: #0e0c11;
+  --type-steel: #b4c2cf;  --type-steel-text: #0e0c11;
+  --type-fairy: #f2a6cf;  --type-fairy-text: #0e0c11;
+}

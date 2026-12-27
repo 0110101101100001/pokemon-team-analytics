@@ -12,6 +12,7 @@ import { usePreferenceSaver, usePreferences } from '../../preferences/usePrefere
 import { setDataSaver, useDataSaver } from '../../hooks/useDataSaver';
 import { setCardReferences, useCardReferences } from '../../hooks/useCardReferences';
 import { BIRTHDAY_THEME } from '../../theme/birthday';
+import { PETROVA_THEME, setInfraredVision, setThemeSound, useInfraredVision, useThemeSound } from '../../theme/petrova';
 
 // A faixa de cores da prévia: os seis papéis da paleta, lidos do próprio tema.
 const SWATCHES = ['bg', 'surface', 'border', 'ink', 'accent', 'secondary'];
@@ -113,6 +114,7 @@ function AppearancePanel({ theme, onChooseTheme }) {
         </RadioGroup.Root>
         {fxFor(theme) && <ThemeFxToggle />}
         {theme === BIRTHDAY_THEME && <CardReferencesToggle />}
+        {theme === PETROVA_THEME && <PetrovaToggles />}
       </section>
       <AccessibilitySection />
       <MotionAndDataSection />
@@ -145,6 +147,30 @@ function CardReferencesToggle() {
         description="Números trocados, legendas e enfeites nos cards de alguns Pokémon. As falas da ficha continuam. Só neste aparelho."
         checked={enabled}
         onChange={setCardReferences}
+      />
+    </div>
+  );
+}
+
+/** Só com o tema do Nickit e os efeitos ligados: a visão infravermelha dos sprites e o som (ficam neste navegador). */
+function PetrovaToggles() {
+  const effects = useThemeFxEnabled();
+  const infrared = useInfraredVision();
+  const sound = useThemeSound();
+  if (!effects) return null;
+  return (
+    <div className="mt-4 space-y-4">
+      <Toggle
+        label="Visão infravermelha"
+        description="Todos os sprites em vermelho e preto, não só com o mouse no card. Só neste aparelho."
+        checked={infrared}
+        onChange={setInfraredVision}
+      />
+      <Toggle
+        label="Sons do tema"
+        description="Um acorde curto ao favoritar. Só neste aparelho."
+        checked={sound}
+        onChange={setThemeSound}
       />
     </div>
   );

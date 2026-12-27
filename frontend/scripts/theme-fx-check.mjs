@@ -71,7 +71,7 @@ const TOUCHES = `(() => {
   const content = [...header.querySelectorAll('*')].filter((el) => !el.closest(skip)
     && (el.childElementCount === 0 || /^(A|BUTTON|INPUT|SELECT|IMG|LABEL)$/.test(el.tagName) || el.getAttribute('role')))
     .map((el) => ({ el, box: el.getBoundingClientRect() })).filter(({ box }) => box.width > 0 && box.height > 0);
-  const decor = [...header.querySelectorAll('[data-fx-slot] :is(.fx-eye, .fx-root-hang, .fx-flag, .fx-egg, .fx-bulb, .fx-flower, .fx-tail:not([data-hidden]))')]
+  const decor = [...header.querySelectorAll('[data-fx-slot] :is(.fx-eye, .fx-root-hang, .fx-flag, .fx-egg, .fx-bulb, .fx-flower, .fx-tail:not([data-hidden]), .fx-petrova-sun, .fx-petrova-planet)')]
     .map((el) => el.getBoundingClientRect()).filter((box) => box.width > 0 || box.height > 0);
   const near = (a, b) => a.left - 6 < b.right && b.left - 6 < a.right && a.top - 6 < b.bottom && b.top - 6 < a.bottom;
   const hits = [];
@@ -163,6 +163,7 @@ try {
     heracross: await scrollPhase('heracross'),
     maushold: await scrollPhase('maushold'),
     wailord: await scrollPhase('wailord'),
+    nickit: await scrollPhase('nickit'),
   };
 
   // Movimento reduzido: nada anima; neve, confete, folhas, vento, cauda e gaivotas nem existem.
@@ -174,7 +175,7 @@ try {
     await sleep(300);
     report.reducedMotion[id] = await evaluate(`({
       animated: [...document.querySelectorAll('.fx-root *')].filter((n) => getComputedStyle(n).animationName !== 'none').length,
-      moving: document.querySelectorAll('.fx-flake, .fx-confetti, .fx-leaf, .fx-tail, .fx-gull, .fx-petal, .fx-mote, .fx-dust, .fx-heart, .fx-mouse-run').length,
+      moving: document.querySelectorAll('.fx-flake, .fx-confetti, .fx-leaf, .fx-tail, .fx-gull, .fx-petal, .fx-mote, .fx-dust, .fx-heart, .fx-mouse-run, .fx-petrova-drift').length,
     })`);
   }
   await send('Emulation.setEmulatedMedia', { features: [] });

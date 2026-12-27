@@ -13,13 +13,14 @@ import LocationFilter from '../components/LocationFilter';
 import { regionalFormsByGeneration } from '../utils/pokedex';
 import { useBaseStats, viewNeedsStats } from '../hooks/usePokedexView';
 import { sortEntries } from '../utils/pokedexView';
-import { useTypeLanguage } from '../i18n/typeLanguage';
-import { MAX_TYPE_FILTERS, typeFilterCount } from '../utils/filters';
+import { useTypeLanguage, useTypeNames } from '../i18n/typeLanguage';
+import { MAX_TYPE_FILTERS, createFilter, typeFilterCount } from '../utils/filters';
 import { setRegistered, usePreferences } from '../preferences/usePreferences';
 import { resolveFormEntry } from '../utils/formEntry';
 import BrushLoader from '../components/BrushLoader';
 import { useChampionsFormats } from '../hooks/useChampionsFormats';
 import { useChampionsRoster } from '../hooks/useChampionsRoster';
+import { isDarkMonth, usePetrovaTheme } from '../theme/petrova';
 
 const MegaGrid = lazy(() => import('../components/MegaGrid'));
 const GmaxGrid = lazy(() => import('../components/GmaxGrid'));
@@ -236,6 +237,12 @@ function PokedexSection({
   const showGenerations = scope === 'national' && collection === 'all' && !searchTerm.trim()
     && pokedex.activeFilters.length === 0 && sort === 'number';
 
+  // Março Sombrio: com o tema do Nickit, um atalho para o tipo dele, na Pokédex sem busca nem filtro.
+  const petrova = usePetrovaTheme();
+  const { typeLabel } = useTypeNames();
+  const { addFilter } = pokedex;
+  const showDarkMonth = petrova && showGenerations && isDarkMonth();
+
   return (
     <div className="space-y-2 font-reading sm:space-y-5 lg:space-y-4">
       <HeaderToolbar>
@@ -315,6 +322,18 @@ function PokedexSection({
             </span>
             <span className="max-sm:hidden">
               <ResultCount count={count} {...countWords} query={searchTerm} />
+              {showDarkMonth && (
+                <span className="text-muted">
+                  {' · Março Sombrio: '}
+                  <button
+                    type="button"
+                    onClick={() => addFilter(createFilter('type', 'dark'))}
+                    className="cursor-pointer font-semibold text-accent-text underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
+                  >
+                    ver só o tipo {typeLabel('dark')}
+                  </button>
+                </span>
+              )}
               {isRegional && !showingSpecial && <span className="text-muted"> · numeração regional</span>}
               {isChampions && !showingSpecial && championsFormat && <span className="text-muted"> · {championsFormat.label}</span>}
             </span>

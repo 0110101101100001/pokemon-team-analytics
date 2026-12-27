@@ -17,6 +17,13 @@ const INVITES = {
     accept: 'Usar o tema para comemorar',
     sprite: 214,
   },
+  nickit: {
+    label: 'Convite de Devoradores de Estrelas',
+    title: 'Amaze! Amaze! Amaze!',
+    text: 'Devoradores de Estrelas estreou no Brasil em um 19 de março. Usar o tema do Nickit hoje?',
+    accept: 'Experimentar',
+    sprite: 827,
+  },
   maushold: { label: 'Convite do Dia dos Namorados', text: 'Hoje é Dia dos Namorados. Experimentar o tema do Maushold?', accept: 'Experimentar' },
 };
 
@@ -39,9 +46,9 @@ function InviteSprite({ id }) {
 }
 
 /*
-  Convite do dia de festa (aniversário do site em 9/10, Dias dos Namorados em 14/2 e 12/6) para quem escolheu outro tema: fixo no topo, logo abaixo
-  do header, sem empurrar a página. O botão principal aplica o tema só hoje e não grava na conta; "Agora não" (ou o X) só fecha.
-  Uma vez no dia (themeController).
+  Convite do dia de festa (aniversário do site em 9/10, Dias dos Namorados em 14/2 e 12/6, estreia de Devoradores de
+  Estrelas em 19/3) para quem escolheu outro tema: fixo no topo, logo abaixo do header, sem empurrar a página. O botão
+  principal aplica o tema só hoje e não grava na conta; "Agora não" (ou o X) só fecha. Uma vez no dia (themeController).
 */
 function PartyNotice() {
   const { offer, accept, decline } = usePartyOffer();
