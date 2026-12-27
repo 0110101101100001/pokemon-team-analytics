@@ -1,8 +1,6 @@
-import { createLocalStore } from '../utils/localStore';
-
 /*
-  Devoradores de Estrelas (Project Hail Mary) no tema do Nickit, março: os textos (quem os usa é ./themeCopy) e a visão
-  infravermelha. As falas da ficha ficam em ./sheetQuotes, que só a ficha carrega; o acorde, em ./themeSound.
+  Devoradores de Estrelas (Project Hail Mary) no tema do Nickit, março: os textos (quem os usa é ./themeCopy). As falas da
+  ficha ficam em ./sheetQuotes, que só a ficha carrega; o acorde, em ./themeSound.
   Sem spoiler: só o começo do livro e o que os trailers mostram. A 404 é a pergunta que o computador da nave faz no começo.
 */
 export const PETROVA_THEME = 'nickit';
@@ -26,13 +24,3 @@ export const PETROVA_COPY = {
   full: (size) => `O time já tem ${size} Pokémon. Em eridiano, ${size.toString(6)}.`,
   saved: 'Build salva. Bom, bom, bom.',
 };
-
-/** Visão infravermelha: todos os sprites em vermelho e preto, não só no hover. Desligada por padrão, neste navegador. */
-const infraredStore = createLocalStore({
-  key: 'smearglepedia-infrared',
-  parse: (stored) => stored === 'on',
-  serialize: (next) => (next ? 'on' : null),
-  fallback: false,
-});
-export const setInfraredVision = infraredStore.set;
-export const useInfraredVision = infraredStore.useValue;

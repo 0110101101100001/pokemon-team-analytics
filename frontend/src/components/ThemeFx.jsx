@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { fxFor, partyThemeFor } from '../theme/themes';
 import { useActiveTheme } from '../theme/activeTheme';
 import { useThemeFxEnabled } from '../theme/themeFxPreference';
-import { useInfraredVision } from '../theme/petrova';
 import { THEME_SOUNDS, useThemeSound } from '../theme/themeSound';
 import { prefersReducedMotion } from '../utils/motion';
 
@@ -711,7 +710,7 @@ function FoxTail() {
   );
 }
 
-/* Visão infravermelha dos sprites: luminância e depois uma rampa do preto ao rosa-claro, passando pelo vermelho Petrova. */
+/* Infravermelho dos sprites: luminância e depois uma rampa do preto ao rosa-claro, passando pelo vermelho Petrova. */
 function InfraredFilter() {
   return (
     <svg className="fx-defs" width="0" height="0" focusable="false">
@@ -1328,13 +1327,12 @@ function ThemeFx() {
     };
   }, [fx, reduced]);
 
-  // Devoradores de Estrelas: o <html> marcado liga o infravermelho dos sprites, no hover ou em todos.
-  const infrared = useInfraredVision();
+  // Devoradores de Estrelas: o <html> marcado liga o infravermelho dos sprites no hover dos cards.
   useEffect(() => {
     if (fx !== 'petrova') return undefined;
-    document.documentElement.dataset.fxInfrared = infrared ? 'all' : '';
+    document.documentElement.dataset.fxInfrared = '';
     return () => { delete document.documentElement.dataset.fxInfrared; };
-  }, [fx, infrared]);
+  }, [fx]);
 
   useFavoriteBite(fx === 'namorados' && !reduced);
   useClearSweep(reduced ? null : SWEEP_OF[fx]);

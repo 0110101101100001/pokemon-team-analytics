@@ -11,8 +11,9 @@ const PETROVA_QUOTES = {
   solgaleo: 'O Sol está esfriando. Culpa do Astrófago.',
   necrozma: 'Nem o Astrófago come tanta luz.',
   vikavolt: 'John, Paul, George e Ringo levam os dados para casa.',
-  nickit: 'Que pegadas? Não tem pegada nenhuma.',
-  thievul: 'Levou a Berry e ainda varreu o chão.',
+  // O Ryland Grace: professor de escola que virou astronauta, e que acorda na nave sem memória.
+  nickit: 'Eu dou aula de ciências! Não sou astronauta!',
+  thievul: 'Acordou em uma nave e não lembra nem o próprio nome.',
   solrock: 'Sol doente, pergunta?',
   carbink: 'Não é xenonita, mas é bonita.',
   roggenrola: 'Rocha com pernas. Amigo, pergunta?',

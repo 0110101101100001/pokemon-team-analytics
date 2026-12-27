@@ -1119,35 +1119,20 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
 }
 
 /*
-  Petrovascópio: no hover do card (só com mouse), o sprite aparece em infravermelho. Com "Visão infravermelha" ligada na
-  Aparência (data-fx-infrared='all'), todos aparecem, e o hover mostra as cores de verdade.
+  Petrovascópio: no hover do card (só com mouse), o sprite aparece em infravermelho.
 */
 @media (hover: hover) and (pointer: fine) {
-  html[data-fx-infrared=''] .print-card:hover .illusion-sprite img {
+  html[data-fx-infrared] .print-card:hover .illusion-sprite img {
     filter: url('#infravermelho');
   }
 
   /* A mancha e a segunda passada da impressão acompanham. */
-  html[data-fx-infrared=''] .print-card:hover .illusion-sprite {
+  html[data-fx-infrared] .print-card:hover .illusion-sprite {
     --riso: #7a1020 !important;
   }
 
-  html[data-fx-infrared=''] .print-card:hover .blob {
+  html[data-fx-infrared] .print-card:hover .blob {
     --blob-dom: #7a1020 !important;
-  }
-}
-
-html[data-fx-infrared='all'] img:is([class*='image-rendering:pixelated'], .profile-photo-pixel, .official-art) {
-  filter: url('#infravermelho');
-}
-
-html[data-fx-infrared='all'] .print-card:not(:hover) .blob {
-  --blob-dom: #7a1020 !important;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  html[data-fx-infrared='all'] .print-card:hover .illusion-sprite img {
-    filter: none;
   }
 }
 

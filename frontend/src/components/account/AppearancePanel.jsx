@@ -10,7 +10,6 @@ import { ChoiceGroup, SaveStatus, Toggle } from './settingsUi';
 import { FONT_SCALES } from '../../preferences/preferences';
 import { usePreferenceSaver, usePreferences } from '../../preferences/usePreferences';
 import { setDataSaver, useDataSaver } from '../../hooks/useDataSaver';
-import { PETROVA_THEME, setInfraredVision, useInfraredVision } from '../../theme/petrova';
 import { THEME_SOUNDS, setThemeSound, useThemeSound } from '../../theme/themeSound';
 
 // A faixa de cores da prévia: os seis papéis da paleta, lidos do próprio tema.
@@ -112,7 +111,6 @@ function AppearancePanel({ theme, onChooseTheme }) {
           ))}
         </RadioGroup.Root>
         {fxFor(theme) && <ThemeFxToggle />}
-        {theme === PETROVA_THEME && <InfraredToggle />}
         {THEME_SOUNDS[theme] && <ThemeSoundToggle description={THEME_SOUNDS[theme].description} />}
       </section>
       <AccessibilitySection />
@@ -131,23 +129,6 @@ function ThemeFxToggle() {
         description="Neve, luzes e outros enfeites que se mexem nos temas especiais. Só neste aparelho."
         checked={enabled}
         onChange={setThemeFxEnabled}
-      />
-    </div>
-  );
-}
-
-/** Só com o tema do Nickit e os efeitos ligados: a visão infravermelha dos sprites (fica neste navegador). */
-function InfraredToggle() {
-  const effects = useThemeFxEnabled();
-  const infrared = useInfraredVision();
-  if (!effects) return null;
-  return (
-    <div className="mt-4">
-      <Toggle
-        label="Visão infravermelha"
-        description="Todos os sprites em vermelho e preto, não só com o mouse no card. Só neste aparelho."
-        checked={infrared}
-        onChange={setInfraredVision}
       />
     </div>
   );
