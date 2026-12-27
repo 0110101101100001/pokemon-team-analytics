@@ -4,6 +4,8 @@
 */
 const MONTH_TYPES = {
   nickit: { month: 2, type: 'dark', label: 'Março Sombrio' },
+  eevee: { month: 4, type: 'normal', label: 'Maio Normal' },
+  chandelure: { month: 7, type: 'ghost', label: 'Agosto Fantasma' },
   'mr-rime': { month: 10, type: 'ice', label: 'Novembro Gelado' },
 };
 

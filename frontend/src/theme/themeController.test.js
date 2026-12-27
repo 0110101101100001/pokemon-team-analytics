@@ -54,6 +54,13 @@ describe('padrão pela data (defaultThemeFor): o dia ganha do mês', () => {
     [new Date(2027, 5, 11), 'alcremie'],
     [new Date(2027, 5, 12), 'maushold'],
     [new Date(2027, 5, 13), 'alcremie'],
+    [new Date(2027, 3, 30, 23, 59), 'scorbunny'],
+    [new Date(2027, 4, 1), 'eevee'],
+    [new Date(2027, 4, 31, 23, 59), 'eevee'],
+    [new Date(2027, 6, 31, 23, 59), 'smeargle'],
+    [new Date(2027, 7, 1), 'chandelure'],
+    [new Date(2027, 7, 31, 23, 59), 'chandelure'],
+    [new Date(2027, 8, 1), 'serperior'],
     [new Date(2027, 9, 31, 23, 59), 'trevenant-shiny'],
     [new Date(2027, 10, 1), 'mr-rime'],
     [new Date(2027, 10, 11), 'mr-rime'],
@@ -73,6 +80,13 @@ describe('padrão pela data (defaultThemeFor): o dia ganha do mês', () => {
     expect(partyThemeFor(new Date(2027, 2, 19))).toBe('nickit');
     expect(partyThemeFor(new Date(2027, 2, 18))).toBeNull();
     expect(partyThemeFor(new Date(2027, 2, 20))).toBeNull();
+  });
+
+  it('só 24/5 é dia de festa da Eevee (o Dia Nacional do Café); o Chandelure não tem um', () => {
+    expect(partyThemeFor(new Date(2027, 4, 24))).toBe('eevee');
+    expect(partyThemeFor(new Date(2027, 4, 23))).toBeNull();
+    expect(partyThemeFor(new Date(2027, 4, 25))).toBeNull();
+    for (let day = 1; day <= 31; day += 1) expect(partyThemeFor(new Date(2027, 7, day))).toBeNull();
   });
 
   it('só 11/11 é dia de festa do Mr. Rime: o resto de novembro tem o tema, sem convite', () => {
@@ -230,7 +244,7 @@ describe('createThemeController', () => {
     [new Date(2026, 5, 30), 'alcremie'],
     [new Date(2026, 9, 1), 'trevenant-shiny'],
     [new Date(2026, 9, 31), 'trevenant-shiny'],
-    [new Date(2026, 4, 31), 'smeargle'],
+    [new Date(2026, 4, 31), 'eevee'],
     [new Date(2026, 10, 1), 'mr-rime'],
     [new Date(2026, 11, 1), 'delibird'],
     [new Date(2026, 11, 31), 'delibird'],

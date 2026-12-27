@@ -24,6 +24,13 @@ const INVITES = {
     accept: 'Experimentar',
     sprite: 827,
   },
+  eevee: {
+    label: 'Convite do Dia Nacional do Café',
+    title: 'O café está na mesa!',
+    text: 'Hoje é o Dia Nacional do Café. Usar o tema da Eevee antes que esfrie?',
+    accept: 'Experimentar',
+    sprite: 133,
+  },
   'mr-rime': {
     label: 'Convite de Noites Brancas',
     title: 'Tiro o chapéu!',
@@ -54,9 +61,9 @@ function InviteSprite({ id }) {
 
 /*
   Convite do dia de festa (aniversário do site em 9/10, Dias dos Namorados em 14/2 e 12/6, estreia de Devoradores de
-  Estrelas em 19/3, aniversário de Dostoiévski em 11/11) para quem escolheu outro tema: fixo no topo, logo abaixo do
-  header, sem empurrar a página. O botão principal aplica o tema só hoje e não grava na conta; "Agora não" (ou o X) só
-  fecha. Uma vez no dia (themeController).
+  Estrelas em 19/3, Dia Nacional do Café em 24/5, aniversário de Dostoiévski em 11/11) para quem escolheu outro tema: fixo
+  no topo, logo abaixo do header, sem empurrar a página. O botão principal aplica o tema só hoje e não grava na conta;
+  "Agora não" (ou o X) só fecha. Uma vez no dia (themeController).
 */
 function PartyNotice() {
   const { offer, accept, decline } = usePartyOffer();

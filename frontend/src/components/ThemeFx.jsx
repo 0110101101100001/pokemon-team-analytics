@@ -8,7 +8,7 @@ import { THEME_SOUNDS, useThemeSound } from '../theme/themeSound';
 import { prefersReducedMotion } from '../utils/motion';
 
 /*
-  Decorações animadas dos doze temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 10 temas
+  Decorações animadas dos quatorze temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 8 temas
   só de cor (ou com "Efeitos do tema" desligado) não renderiza nada.
 
   - Tudo aria-hidden e pointer-events: none, em absolute/fixed: nada muda o layout nem recebe clique.
@@ -877,7 +877,136 @@ function PeekingHat() {
   );
 }
 
-// ---------- "Limpar tudo" (petrova e noites) ----------
+// ---------- Memórias do Subsolo (subsolo) ----------
+
+// Onde fica a vela do "i" na logo, em fração da largura dela: a luz do porão começa embaixo.
+const CANDLE_AT = 0.857;
+// A que distância do mouse, em px, os olhos se fecham.
+const SHY_DISTANCE = 96;
+
+/** Os olhos da fresta fecham com o mouse por perto (data-shy): espiam, mas não gostam de ser vistos. */
+function useShyEyes(ref) {
+  useEffect(() => {
+    if (!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return undefined;
+    let frame = 0;
+    let pointer = null;
+    const look = () => {
+      frame = 0;
+      const eyes = ref.current;
+      if (!eyes) return;
+      const box = eyes.getBoundingClientRect();
+      const away = Math.hypot(pointer.x - box.left - box.width / 2, pointer.y - box.top - box.height / 2);
+      eyes.toggleAttribute('data-shy', away < SHY_DISTANCE);
+    };
+    const onMove = (event) => {
+      pointer = { x: event.clientX, y: event.clientY };
+      // Longe do header nem mede: só abre os olhos, se estavam fechados.
+      if (event.clientY > SHY_DISTANCE * 3) ref.current?.removeAttribute('data-shy');
+      else frame ||= requestAnimationFrame(look);
+    };
+    document.addEventListener('pointermove', onMove, { passive: true });
+    return () => {
+      document.removeEventListener('pointermove', onMove);
+      cancelAnimationFrame(frame);
+    };
+  }, [ref]);
+}
+
+/*
+  O assoalho na borda do header: o site é o porão embaixo dele. O Chandelure anda lá conforme a página rola (só no CSS), e a
+  luz da chama passa pelas frestas entre as tábuas, começando embaixo da vela da logo. De tempos em tempos, uma fresta se
+  abre em cima da luz e os olhos dele espiam. Chama e olhos nas cores do sprite.
+*/
+function FloorLine({ width }) {
+  const ref = useRef(null);
+  const eyes = useRef(null);
+  useShyEyes(eyes);
+  useEffect(() => {
+    const floor = ref.current;
+    const bar = floor.getBoundingClientRect();
+    const logo = floor.closest('[data-fx-slot]')?.parentElement.querySelector('.header-brand img')?.getBoundingClientRect();
+    if (logo?.width) floor.style.setProperty('--candle', `${Math.round(logo.left + logo.width * CANDLE_AT - bar.left)}px`);
+    else floor.style.removeProperty('--candle');
+  }, [width]);
+  return (
+    <span ref={ref} className="fx-floor">
+      <span className="fx-floor-under">
+        <span className="fx-floor-track"><span className="fx-floor-light" /></span>
+      </span>
+      <span className="fx-floor-planks" />
+      <span className="fx-floor-over">
+        <span className="fx-floor-track">
+          <span ref={eyes} className="fx-floor-eyes">
+            <svg width="40" height="11" viewBox="0 0 40 11">
+              <path d="M2 .6 38 0 40 9.6 1 11z" fill="#050205" />
+              <g className="fx-floor-glance" fill="#ffe620"><circle cx="11" cy="5.5" r="3.5" /><circle cx="29" cy="5.5" r="3.5" /></g>
+            </svg>
+          </span>
+        </span>
+      </span>
+    </span>
+  );
+}
+
+// ---------- Antes que o Café Esfrie (cafe) ----------
+
+/*
+  As xícaras do balcão, uma para cada evolução da Eevee, na ordem da Pokédex: a posição no header (%), a cor da louça e a da
+  faixa. `turn`: a vez dela na volta das orelhas.
+*/
+const CUPS = [
+  { id: 'vaporeon', left: 4.5, cup: '#6db9dc', band: '#f4e9bd', turn: 5 },
+  { id: 'jolteon', left: 17, cup: '#f6d54a', band: '#fffaf4', turn: 2 },
+  { id: 'flareon', left: 29, cup: '#e8783a', band: '#f8e2a4', turn: 0 },
+  { id: 'espeon', left: 42.5, cup: '#cfa3dc', band: '#d3163a', turn: 6 },
+  { id: 'umbreon', left: 55, cup: '#2b2933', band: '#f4cf4f', turn: 3 },
+  { id: 'leafeon', left: 68.5, cup: '#f0e2ad', band: '#6fae54', turn: 7 },
+  { id: 'glaceon', left: 81, cup: '#b4e3ee', band: '#4a8fb4', turn: 1 },
+  { id: 'sylveon', left: 94, cup: '#f7b3cb', band: '#7cc8e8', turn: 4 },
+];
+// Quanto cada xícara espera pela vez dela, em segundos: as orelhas saem de uma por vez.
+const EARS_TURN = 6;
+
+/*
+  O balcão na borda do header. O vapor passa de xícara em xícara com a rolagem da página (só no CSS): a que ficou para trás
+  esfriou. Entre uma e outra, duas orelhas saem de uma das xícaras, como no "i" da logo.
+*/
+function CafeCounter({ ears }) {
+  const stops = Object.fromEntries(CUPS.map((cup, index) => [`--cup-${index + 1}`, `${cup.left}%`]));
+  return (
+    <span className="fx-counter" style={stops}>
+      <span className="fx-counter-wall" />
+      {CUPS.map((cup, index) => (
+        <span key={cup.id} className="fx-cup-spot" style={{ '--at': `var(--cup-${index + 1})` }}>
+          <span className="fx-cup">
+            {ears && (
+              <span className="fx-cup-den">
+                <svg className="fx-cup-ears" width="20" height="14" viewBox="0 0 20 14" style={{ animationDelay: `${cup.turn * EARS_TURN + 3}s` }}>
+                  <path d="M3.9 14C2.4 9.5 1.9 4.7 2.9.4 6.7 2.7 9.1 7.7 8.6 14zM16.1 14C17.6 9.5 18.1 4.7 17.1.4 13.3 2.7 10.9 7.7 11.4 14z" fill="#d18d4c" />
+                  <path d="M4.9 14C3.9 10.5 3.5 7.2 4 4 6.3 6 7.3 9.5 7.1 14zM15.1 14C16.1 10.5 16.5 7.2 16 4 13.7 6 12.7 9.5 12.9 14z" fill="#5a2a15" />
+                </svg>
+              </span>
+            )}
+            <svg className="fx-cup-body" width="22" height="13" viewBox="0 0 22 13">
+              <path d="M15.5 2.6h1.7a3 3 0 0 1 0 6h-2.7" fill="none" stroke={cup.cup} strokeWidth="2" />
+              <path d="M0 0h16c0 6.5-2 10.5-4.5 13h-7C2 10.5 0 6.5 0 0z" fill={cup.cup} />
+              <path d="M.4 3.5h15.2q-.2 1.6-.6 3H1q-.4-1.4-.6-3z" fill={cup.band} />
+            </svg>
+          </span>
+        </span>
+      ))}
+      <span className="fx-counter-track">
+        <svg className="fx-steam" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fffaf4" strokeWidth="1.8" strokeLinecap="round">
+          <path className="fx-steam-wisp" d="M4 13C1.5 9.5 6 8 3.8 4" />
+          <path className="fx-steam-wisp" d="M10 13c-2.5-4 2-6 0-11" />
+        </svg>
+      </span>
+      <span className="fx-counter-top" />
+    </span>
+  );
+}
+
+// ---------- "Limpar tudo" (petrova, noites, subsolo e cafe) ----------
 
 // A cauda da logo, virada para a corrida (base à esquerda, ponta creme à direita).
 const SWEEP_TAIL = '<svg width="150" height="34" viewBox="0 0 150 34"><path d="M0 8C9 12 18 15 27 17C46 23 70 31 97 33C113 34 130 33 143 29C141 28 139 26 137 24C142 22 147 21 150 20C147 18 145 16 143 14C146 12 149 11 150 9C143 4 134 1 123 1C107 1 91 6 74 8C57 10 38 10 24 8C15 7 7 7 0 8Z" fill="#ec6a33"/><path d="M106 2C111 1 117 1 123 1C134 1 143 4 150 9C149 11 146 12 143 14C145 16 147 18 150 20C147 21 142 22 137 24C139 26 141 28 143 29C132 32 118 34 104 33L98 26L107 21L97 16L106 11L98 7Z" fill="#f4ecdf"/></svg>';
@@ -901,6 +1030,37 @@ function hookSvg(length, height) {
   return `<svg class="fx-hook" width="${length}" height="${radius * 2 + 16}" fill="none" stroke-linejoin="round">${stroke('#17131c', 12, -14.75)}${stroke('#86cbe2', 8.5, -13)}${stroke('#dcf3fa', 4, -13, -2)}</svg>`;
 }
 
+/** O risco de quem escreveu e se arrependeu: laçadas de caneta de uma ponta à outra dos chips, cada volta um pouco diferente. */
+function scribbleSvg(width, height) {
+  const random = seeded(191);
+  const points = [];
+  const STEPS = 14; // pontos por volta
+  for (let x = 14; x < width - 16; x += between(random, 9, 14)) {
+    const tall = height * between(random, 0.3, 0.44);
+    const wide = between(random, 9, 14);
+    const lift = height * between(random, -0.05, 0.05);
+    for (let step = 0; step < STEPS; step += 1) {
+      const turn = (step / STEPS) * 2 * Math.PI;
+      // A letra é inclinada: em cima, a volta vai para a direita.
+      points.push([x + (step / STEPS) * 11 - wide * Math.cos(turn) + tall * 0.35 * Math.sin(turn), height / 2 + lift - tall * Math.sin(turn)]);
+    }
+  }
+  const line = points.map((point) => point.map((value) => value.toFixed(1)).join(' ')).join('L');
+  return `<svg width="${width}" height="${height}" fill="none" stroke="#e23bab" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M${line}"/></svg>`;
+}
+
+// Um dos três relógios do café, com os ponteiros em um grupo à parte: eles rodam para trás.
+const REWIND_CLOCK = '<svg width="42" height="42" viewBox="0 0 42 42"><circle cx="21" cy="21" r="19" fill="#fffaf5" stroke="#24130c" stroke-width="3.5"/><path d="M21 6v4M21 32v4M6 21h4M32 21h4" stroke="#24130c" stroke-width="2.5"/><g class="fx-rewind-hands" stroke="#24130c" stroke-linecap="round" fill="none"><path d="M21 21v-8" stroke-width="3.5"/><path d="M21 21l9 6" stroke-width="2.5"/></g><circle cx="21" cy="21" r="2.5" fill="#d3163a"/></svg>';
+
+/** Marca em cada chip quando a peça chega nele, indo da direita para a esquerda: em `ms`, do fim (`end`) ao começo. */
+function delayFromRight(group, box, end, ms) {
+  for (const child of group.children) {
+    const { left, right } = child.getBoundingClientRect();
+    const passed = 1 - ((left + right) / 2 - box.left) / end;
+    child.style.setProperty('--sweep-delay', `${Math.round(Math.max(0, passed) * ms)}ms`);
+  }
+}
+
 /*
   Como cada tema limpa os filtros. `prepare` recebe o grupo dos chips, a caixa dele e onde termina o botão, marca o que o CSS
   precisa e devolve a camada: onde ela fica e o desenho.
@@ -910,11 +1070,7 @@ const SWEEPS = {
   tail: {
     ms: 430,
     prepare(group, box, end) {
-      for (const child of group.children) {
-        const { left, right } = child.getBoundingClientRect();
-        const passed = 1 - ((left + right) / 2 - box.left) / end;
-        child.style.setProperty('--sweep-delay', `${Math.round(Math.max(0, passed) * this.ms * 0.7)}ms`);
-      }
+      delayFromRight(group, box, end, this.ms * 0.7);
       return { left: box.left, top: box.top, width: end, height: box.height, html: `<span class="fx-sweep-tail">${SWEEP_TAIL}</span>` };
     },
   },
@@ -927,6 +1083,23 @@ const SWEEPS = {
       const length = Math.round(end + 30);
       group.style.setProperty('--hook-run', `${length + 20}px`);
       return { left: 0, top: box.top - 15, width: length, height: box.height, run: `${length + 20}px`, html: hookSvg(length, box.height) };
+    },
+  },
+  // O homem do subsolo risca o que escreveu: o traço cruza os chips, e só depois eles somem.
+  scribble: {
+    ms: 560,
+    prepare(group, box) {
+      const width = Math.round(Math.max(...[...group.children].map((child) => child.getBoundingClientRect().right)) - box.left + 12);
+      const height = Math.round(box.height);
+      return { left: box.left - 6, top: box.top, width, height, html: `<span class="fx-scribble"><span>${scribbleSvg(width, height)}</span></span>` };
+    },
+  },
+  // A volta no tempo do café: o relógio passa com os ponteiros ao contrário, e o último filtro é o primeiro a sair.
+  rewind: {
+    ms: 620,
+    prepare(group, box, end) {
+      delayFromRight(group, box, end, this.ms * 0.72);
+      return { left: box.left, top: box.top, width: end, height: box.height, html: `<span class="fx-rewind">${REWIND_CLOCK}</span>` };
     },
   },
 };
@@ -982,7 +1155,7 @@ function useClearSweep(kind) {
     };
   }, [kind]);
 }
-const SWEEP_OF = { petrova: 'tail', noites: 'hook' };
+const SWEEP_OF = { petrova: 'tail', noites: 'hook', subsolo: 'scribble', cafe: 'rewind' };
 
 /** O som do tema ao favoritar, com "Sons do tema" ligado na Aparência. Só ao entrar nos favoritos, não ao sair. */
 function useFavoriteSound(play) {
@@ -1113,6 +1286,12 @@ export function fxParts(fx, { width, reduced, lite = false }) {
   } else if (fx === 'noites') {
     // Nada solto na página: o céu dela é o fundo do tema. O sapateado no hover dos cards é CSS sobre o <html> marcado.
     edge.push(<CanalRail key="canal" width={width} hat={!reduced && width >= 1024} />);
+  } else if (fx === 'subsolo') {
+    // A vela que acende no hover dos cards é CSS sobre o <html> marcado, como o vapor do café.
+    edge.push(<FloorLine key="floor" width={width} />);
+  } else if (fx === 'cafe') {
+    // As orelhas só com o menu na mesma linha da logo: abaixo disso ele fica colado na borda, e elas subiriam por trás dele.
+    edge.push(<CafeCounter key="counter" ears={!reduced && width >= 1280} />);
   } else if (fx === 'gameboy') {
     // Só o filtro dos sprites: o cursor do menu e a tela de ligar são CSS sobre o <html> marcado (ThemeFx).
     page = <GameBoyFilter />;
@@ -1139,7 +1318,7 @@ function FxParts({ fx, slots, width, reduced }) {
   );
 }
 
-const OWN_EDGE = new Set(['verao', 'petrova', 'noites']);
+const OWN_EDGE = new Set(['verao', 'petrova', 'noites', 'subsolo', 'cafe']);
 
 function ThemeFx() {
   const theme = useActiveTheme();
@@ -1149,7 +1328,8 @@ function ThemeFx() {
   const slots = useSlots();
   const fx = enabled ? fxFor(theme) : null;
 
-  // O mar do Verão, a linha de Petrova e o canal substituem a borda rasgada do header só enquanto a decoração está montada.
+  // O mar do Verão, a linha de Petrova, o canal, o assoalho e o balcão substituem a borda rasgada do header só enquanto a
+  // decoração está montada.
   useEffect(() => {
     if (!OWN_EDGE.has(fx)) return undefined;
     document.documentElement.dataset.fxEdge = fx;

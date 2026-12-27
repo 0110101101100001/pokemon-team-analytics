@@ -1,17 +1,24 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { STATES } from '../copy/states';
+import { COFFEE_COPY, COFFEE_THEME } from './coffee';
 import { monthTypeFor } from './monthType';
 import { PETROVA_COPY, PETROVA_THEME } from './petrova';
-import { THEME_QUOTES } from './sheetQuotes';
+import { THEME_QUOTES, sheetQuoteFor } from './sheetQuotes';
 import { SEARCH_STATES } from './themeCopy';
 import { THEME_SOUNDS } from './themeSound';
 import { THEME_IDS } from './themes';
+import { UNDERGROUND_COPY, UNDERGROUND_THEME } from './underground';
 import { NIGHTS_COPY, NIGHTS_THEME } from './whiteNights';
 
-const THEMED = [[PETROVA_THEME, PETROVA_COPY], [NIGHTS_THEME, NIGHTS_COPY]];
+const THEMED = [
+  [PETROVA_THEME, PETROVA_COPY],
+  [NIGHTS_THEME, NIGHTS_COPY],
+  [UNDERGROUND_THEME, UNDERGROUND_COPY],
+  [COFFEE_THEME, COFFEE_COPY],
+];
 
-describe('textos dos temas de livros (Nickit e Mr. Rime)', () => {
+describe('textos dos temas de livros (Nickit, Mr. Rime, Chandelure e Eevee)', () => {
   it('o personagem só fala em buscas que existem, nunca onde a dica ensina a usar', () => {
     SEARCH_STATES.forEach((key) => expect(STATES).toHaveProperty(key));
     ['favorites', 'history', 'teams', 'builds', 'networkError', 'notFound', 'pokedexSuggestion']
@@ -35,6 +42,8 @@ describe('textos dos temas de livros (Nickit e Mr. Rime)', () => {
   it.each([
     [PETROVA_THEME, 2, 'dark', 'Março Sombrio'],
     [NIGHTS_THEME, 10, 'ice', 'Novembro Gelado'],
+    [UNDERGROUND_THEME, 7, 'ghost', 'Agosto Fantasma'],
+    [COFFEE_THEME, 4, 'normal', 'Maio Normal'],
   ])('%s: o atalho do tipo do mês só vale no mês dele', (id, month, type, label) => {
     expect(monthTypeFor(id, new Date(2027, month, 1))).toMatchObject({ type, label });
     expect(monthTypeFor(id, new Date(2027, month + 1, 0))).toMatchObject({ type, label });
@@ -52,6 +61,22 @@ describe('textos dos temas de livros (Nickit e Mr. Rime)', () => {
     ['solosis', 'duosion', 'reuniclus'].forEach((name) => expect(THEME_QUOTES[PETROVA_THEME]).not.toHaveProperty(name));
     expect(THEME_QUOTES[PETROVA_THEME].crustle).toBe(THEME_QUOTES.heracross.crustle);
     Object.keys(THEME_QUOTES).forEach((id) => expect(THEME_IDS).toContain(id));
+  });
+
+  it('no subsolo, quem tem fraqueza 4× e não tem fala própria ganha a conta; nos outros temas, não', () => {
+    const own = sheetQuoteFor(UNDERGROUND_THEME, 'nincada', { number: 290, quadruple: true });
+    expect(own).toBe(THEME_QUOTES[UNDERGROUND_THEME].nincada);
+    const lines = [0, 1, 2].map((number) => sheetQuoteFor(UNDERGROUND_THEME, 'garchomp', { number, quadruple: true }));
+    expect(new Set(lines).size).toBe(3);
+    lines.forEach((line) => expect(line.toLowerCase()).toMatch(/dois,? vezes dois|duas vezes dois/));
+    expect(sheetQuoteFor(UNDERGROUND_THEME, 'garchomp', { number: 445 })).toBeUndefined();
+    expect(sheetQuoteFor(COFFEE_THEME, 'garchomp', { number: 445, quadruple: true })).toBeUndefined();
+    expect(sheetQuoteFor('smeargle', 'garchomp', { number: 445, quadruple: true })).toBeUndefined();
+  });
+
+  it('no café, a Eevee e cada evolução dela têm fala', () => {
+    ['eevee', 'vaporeon', 'jolteon', 'flareon', 'espeon', 'umbreon', 'leafeon', 'glaceon', 'sylveon']
+      .forEach((name) => expect(THEME_QUOTES[COFFEE_THEME], name).toHaveProperty(name));
   });
 
   it('os sons são só de temas que existem', () => {

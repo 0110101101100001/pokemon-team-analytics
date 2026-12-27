@@ -165,6 +165,8 @@ try {
     wailord: await scrollPhase('wailord'),
     nickit: await scrollPhase('nickit'),
     'mr-rime': await scrollPhase('mr-rime'),
+    chandelure: await scrollPhase('chandelure'),
+    eevee: await scrollPhase('eevee'),
   };
 
   // Movimento reduzido: nada anima; neve, confete, folhas, vento, cauda e gaivotas nem existem.

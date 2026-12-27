@@ -66,8 +66,8 @@ function EmptyState({ copy = 'pokedexSearch', values, action, role = 'status', c
   const [precept] = useState(() => randomPrecept());
   const died = birthday && copy === 'networkError';
   const showPrecept = birthday && PRECEPT_STATES.has(copy);
-  // Temas de livros (Nickit, Mr. Rime): o personagem fala no lugar da dica das buscas sem resultado, com uma frase sorteada
-  // por estado montado; a 404 e o erro de rede têm textos próprios (theme/themeCopy.js).
+  // Temas de livros (Nickit, Mr. Rime, Chandelure e Eevee): o personagem fala no lugar da dica das buscas sem resultado, com
+  // uma frase sorteada por estado montado; a 404 e o erro de rede têm textos próprios (theme/themeCopy.js).
   const themed = useThemeCopy();
   const [roll] = useState(() => Math.random());
   const line = themed && SEARCH_STATES.has(copy) ? themed.lines[Math.floor(roll * themed.lines.length)] : null;

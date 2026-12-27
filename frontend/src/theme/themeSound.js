@@ -80,7 +80,54 @@ export function playTaps() {
   });
 }
 
+// Duas vezes duas batidas, em segundos e com o volume de cada uma; e mais uma, porque às vezes são cinco.
+const KNOCKS = [[0, 0.5], [0.15, 0.4], [0.46, 0.5], [0.61, 0.4], [1.2, 0.6]];
+const KNOCK_SECONDS = 0.16;
+
+/** Memórias do Subsolo: alguém bate por baixo do assoalho (um tom grave que cai rápido). */
+export function playKnocks() {
+  const context = audioContext();
+  if (!context) return;
+  const start = context.currentTime + 0.01;
+  KNOCKS.forEach(([at, level]) => {
+    const knock = context.createOscillator();
+    knock.frequency.setValueAtTime(170, start + at);
+    knock.frequency.exponentialRampToValueAtTime(62, start + at + 0.07);
+    const volume = context.createGain();
+    volume.gain.setValueAtTime(level, start + at);
+    volume.gain.exponentialRampToValueAtTime(0.0001, start + at + KNOCK_SECONDS);
+    knock.connect(volume).connect(context.destination);
+    knock.start(start + at);
+    knock.stop(start + at + KNOCK_SECONDS);
+  });
+}
+
+// O sino da porta: duas notas, em hertz, cada uma com um harmônico desafinado (o que faz soar como metal).
+const BELL = [[1318.5, 0], [1046.5, 0.24]];
+const BELL_SECONDS = 0.8;
+
+/** Antes que o Café Esfrie: o sino que toca quando alguém entra no café. */
+export function playBell() {
+  const context = audioContext();
+  if (!context) return;
+  const start = context.currentTime + 0.01;
+  BELL.forEach(([frequency, at]) => {
+    [[1, 0.1], [2.76, 0.03]].forEach(([ratio, level]) => {
+      const note = context.createOscillator();
+      note.frequency.value = frequency * ratio;
+      const volume = context.createGain();
+      volume.gain.setValueAtTime(level, start + at);
+      volume.gain.exponentialRampToValueAtTime(0.0001, start + at + BELL_SECONDS);
+      note.connect(volume).connect(context.destination);
+      note.start(start + at);
+      note.stop(start + at + BELL_SECONDS);
+    });
+  });
+}
+
 export const THEME_SOUNDS = {
   nickit: { play: playChord, description: 'Um acorde curto ao favoritar. Só neste aparelho.' },
+  eevee: { play: playBell, description: 'O sino da porta do café ao favoritar. Só neste aparelho.' },
+  chandelure: { play: playKnocks, description: 'Batidas no assoalho ao favoritar. Só neste aparelho.' },
   'mr-rime': { play: playTaps, description: 'Três toques de sapateado ao favoritar. Só neste aparelho.' },
 };

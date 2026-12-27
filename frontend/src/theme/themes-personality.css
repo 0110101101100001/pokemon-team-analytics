@@ -111,6 +111,31 @@
   --page-texture-repeat: no-repeat, repeat;
 }
 
+/* ---------- Memórias do Subsolo · Chandelure ---------- */
+[data-theme="chandelure"] {
+  /* Cada card é um pedaço do porão, com o assoalho em cima: tábuas com frestas, que acendem no hover (abaixo). */
+  --floor-planks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='210' height='8' viewBox='0 0 210 8' preserveAspectRatio='none'%3E%3Cpath fill='%235b1740' d='M0 0H37V8H0zM39 0H78V8H39zM80 0H109V8H80zM111 0H156V8H111zM158 0H183V8H158zM185 0H208V8H185z'/%3E%3Cpath fill='%238a1c67' d='M0 0H37V1.5H0zM39 0H78V1.5H39zM80 0H109V1.5H80zM111 0H156V1.5H111zM158 0H183V1.5H158zM185 0H208V1.5H185z'/%3E%3Cpath fill='%232b0a1d' d='M0 6H37V8H0zM39 6H78V8H39zM80 6H109V8H80zM111 6H156V8H111zM158 6H183V8H158zM185 6H208V8H185z'/%3E%3C/svg%3E") 50% 0 / 210px 8px repeat-x;
+  --card-deco: var(--floor-planks), #050205;
+  --card-deco-height: 8px;
+  /* A sombra dura preta some no fundo preto: aqui ela é o magenta apagado da capa, no mesmo deslocamento. */
+  --card-shadow: 4px 4px 0 #661652;
+  /* A luz que desce do assoalho até o meio da primeira tela; dali para baixo, o preto. Opaco: cobre as aguadas do site. */
+  --page-texture: radial-gradient(ellipse 75% 640px at 50% 60px, #2a1021, #0d080c), none;
+  --page-texture-size: 100% 100%, auto;
+  --page-texture-repeat: no-repeat, repeat;
+}
+
+/* ---------- Antes que o Café Esfrie · Eevee ---------- */
+[data-theme="eevee"] {
+  /* Cada card é uma xícara cheia: o café e, embaixo dele, a linha de creme do nível das letras da logo. */
+  --card-deco: linear-gradient(180deg, #3b170d 0 5px, #dc8c3c 5px);
+  --card-deco-height: 8px;
+  /* O papel liso da capa: cobre as aguadas do site, que aqui seriam vermelhas. */
+  --page-texture: linear-gradient(var(--bg), var(--bg)), none;
+  --page-texture-size: 100% 100%, auto;
+  --page-texture-repeat: no-repeat, repeat;
+}
+
 /* ---------- Primavera · Serperior ---------- */
 [data-theme="serperior"] {
   /* Pokémon Régio: dourado só em ornamentos e linhas; texto dourado só com --royal-gold-text (5,3:1 no branco). No
@@ -248,7 +273,7 @@
   Pokédex e Liga). Nos painéis (.paper-card) ele se repetia em toda parte e pesava. `data-no-deco`: o card fica sem ele.
 */
 :is([data-theme="delibird"], [data-theme="alcremie"], [data-theme="trevenant-shiny"], [data-theme="heracross"],
-  [data-theme="nickit"], [data-theme="mr-rime"])
+  [data-theme="nickit"], [data-theme="mr-rime"], [data-theme="chandelure"], [data-theme="eevee"])
   .print-card:not([data-no-deco])::before {
   content: '';
   position: absolute;
@@ -273,6 +298,56 @@
 /* Noites Brancas: o item ativo do menu no pêssego do horizonte. */
 [data-theme="mr-rime"] .header-nav {
   --ink-paint: #fcdcc8;
+}
+
+/* Memórias do Subsolo: o item ativo do menu na luz da chama, que também passa pelas frestas do card no hover e no foco. */
+[data-theme="chandelure"] .header-nav {
+  --ink-paint: #cbc4ff;
+}
+
+[data-theme="chandelure"] .print-card:is(:hover, :has(> button:focus-visible)) {
+  --card-deco:
+    var(--floor-planks),
+    linear-gradient(90deg, #150e33 10%, #4129b4 0 25%, #7352e6 0 38%, #cbc4ff 0 62%, #7352e6 0 75%, #4129b4 0 90%, #150e33 0);
+}
+
+/* Header recolhido: a borda da barra de busca riscaria o assoalho e o balcão até o canto direito da tela. */
+@media (min-width: 640px) {
+  :is([data-theme="chandelure"], [data-theme="eevee"]) .app-header[data-collapsed] .header-tools {
+    border-bottom-color: transparent;
+  }
+}
+
+/* Antes que o Café Esfrie: o item ativo do menu no café com leite, e a marca de xícara em volta do coração do favorito. */
+[data-theme="eevee"] .header-nav {
+  --ink-paint: #f0cda3;
+}
+
+[data-theme="eevee"] .print-card [data-favorite] {
+  position: relative;
+}
+
+[data-theme="eevee"] .print-card [data-favorite]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath fill='%23c8742e' fill-rule='evenodd' d='M21 2.5C33 1.5 42 10.5 41.7 22.3 41.4 33.7 33 41.8 21.7 41.6 10.5 41.4 2.3 33 2.5 21.7 2.7 11 10.3 3.4 21 2.5zM22.3 5.2C12.3 5 5.3 12 5 21.8 4.7 31.3 11.8 39 21.6 39.3 31 39.6 38.5 32.3 39 22.6 39.5 13 32 5.4 22.3 5.2z'/%3E%3Ccircle cx='37.5' cy='39' r='1.7' fill='%23c8742e'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0;
+  scale: 1.3;
+  rotate: 24deg;
+  transition: opacity 140ms ease-out, scale 140ms ease-out;
+  pointer-events: none;
+}
+
+[data-theme="eevee"] .print-card [data-favorite][aria-pressed="true"]::before {
+  opacity: 1;
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="eevee"] .print-card [data-favorite]::before {
+    transition: none;
+  }
 }
 
 /* Devoradores de Estrelas: separadores viram uma linha de Petrova, do sol ao planeta. */

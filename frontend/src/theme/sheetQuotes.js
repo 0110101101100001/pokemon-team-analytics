@@ -200,5 +200,64 @@ const NIGHTS_QUOTES = {
   snorlax: 'Dorme de dia, de noite e de noite branca.',
 };
 
+// No tema do Chandelure (./underground): o homem do subsolo comenta, com inveja. Só a Parte I.
+const UNDERGROUND_QUOTES = {
+  chandelure: 'Um lustre no porão. Ele reclama da luz.',
+  lampent: 'Ronda hospitais. Ele não vai a nenhum, por despeito.',
+  litwick: 'Mostra o caminho. É sempre para baixo.',
+  // A Pokédex dá uns dez anos debaixo da terra; ele tem vinte de porão, e tentou virar inseto mais de uma vez.
+  nincada: 'Dez anos no subsolo e já é inseto. Ele tentou por vinte.',
+  diglett: 'Ninguém sabe o que há embaixo. Ele sabe e não conta.',
+  // Onde se vê um, há outros quarenta (Pokédex).
+  rattata: 'Quarenta na mesma toca. Ele, quarenta anos e sozinho.',
+  lickitung: 'Mostra a língua para o palácio de cristal.',
+  metagross: 'Quatro cérebros, todos certos de que dois e dois são quatro.',
+  stonjourner: 'Um muro de pedra. Ele não se conforma.',
+  sharpedo: 'Perde um dente e nasce outro na hora. Que desperdício de dor.',
+  spiritomb: 'Cento e oito ressentimentos em uma pedra. Vizinho ideal.',
+  weezing: 'Deve ser o fígado. Ele não vai ao médico.',
+  annihilape: 'A raiva dele transbordou. A do vizinho ainda cabe no porão.',
+  gengar: 'Ri baixinho, bem debaixo da fresta.',
+};
+// Duas vezes dois: a fala de quem tem fraqueza 4× e não tem uma própria.
+const FOUR_TIMES = [
+  'Duas vezes dois são quatro. Que insolência.',
+  'Fraqueza de duas vezes dois. Cinco seria mais simpático.',
+  'Dois, vezes dois, outra vez. O muro ganhou.',
+];
+
+// No tema da Eevee (./coffee): os clientes do café. Só a premissa do livro.
+const COFFEE_QUOTES = {
+  eevee: 'Oito futuros possíveis. Uma xícara só.',
+  vaporeon: 'Cuida da água. Às vezes, é a água.',
+  jolteon: 'Café? Melhor não servir.',
+  flareon: 'Na mesa dele o café não esfria.',
+  espeon: 'Evoluiu de dia, no primeiro café.',
+  umbreon: 'Evoluiu de noite. Foi o último café.',
+  leafeon: 'Perguntou se tem chá.',
+  glaceon: 'Pediu gelado. A regra não se aplica.',
+  sylveon: 'Estica o laço e alcança o açúcar.',
+  celebi: 'Voltou no tempo. O presente continuou igual.',
+  dialga: 'Atrasou os três relógios e pediu a conta.',
+  xatu: 'Vê o passado e o futuro. Dispensa a cadeira.',
+  sinistea: 'Nasceu de um chá que esfriou.',
+  slowpoke: 'Ainda escolhendo. O café já esfriou.',
+  spinda: 'Cada mancha é de um café diferente.',
+  rotom: 'A cafeteira é ele.',
+};
+
 /** As falas de cada tema que tem uma lista: tema → espécie → fala. */
-export const THEME_QUOTES = { heracross: SHEET_QUOTES, nickit: PETROVA_QUOTES, 'mr-rime': NIGHTS_QUOTES };
+export const THEME_QUOTES = {
+  heracross: SHEET_QUOTES,
+  nickit: PETROVA_QUOTES,
+  'mr-rime': NIGHTS_QUOTES,
+  chandelure: UNDERGROUND_QUOTES,
+  eevee: COFFEE_QUOTES,
+};
+
+/** A fala da ficha no tema: a da espécie ou, no subsolo, a de quem tem fraqueza 4× (`quadruple`), pelo nº da Pokédex. */
+export function sheetQuoteFor(theme, species, { number = 0, quadruple = false } = {}) {
+  const own = THEME_QUOTES[theme]?.[species];
+  if (own || theme !== 'chandelure' || !quadruple) return own;
+  return FOUR_TIMES[number % FOUR_TIMES.length];
+}

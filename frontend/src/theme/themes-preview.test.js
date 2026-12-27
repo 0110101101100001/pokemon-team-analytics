@@ -30,10 +30,16 @@ it('cada tema mostra um Pokémon diferente', () => {
   expect(new Set(numbers).size).toBe(numbers.length);
 });
 
-it('os doze especiais ficam só no grupo Especiais, com fx; os outros 10 ficam sem fx', () => {
+it('os quatorze especiais ficam só no grupo Especiais, com fx; os outros 8 ficam sem fx', () => {
   const special = THEMES.filter((theme) => theme.group === 'especial');
-  expect(special.map((theme) => theme.id)).toEqual(['wailord', 'zoroark', 'serperior', 'pikachu', 'heracross', 'maushold', 'delibird', 'scorbunny', 'alcremie', 'trevenant-shiny', 'nickit', 'mr-rime']);
-  expect(special.map((theme) => theme.fx)).toEqual(['verao', 'ilusao', 'primavera', 'gameboy', 'aniversario', 'namorados', 'natal', 'pascoa', 'junina', 'halloween', 'petrova', 'noites']);
+  expect(special.map((theme) => theme.id)).toEqual([
+    'wailord', 'zoroark', 'chandelure', 'serperior', 'pikachu', 'heracross', 'maushold', 'delibird', 'scorbunny', 'alcremie',
+    'trevenant-shiny', 'nickit', 'mr-rime', 'eevee',
+  ]);
+  expect(special.map((theme) => theme.fx)).toEqual([
+    'verao', 'ilusao', 'subsolo', 'primavera', 'gameboy', 'aniversario', 'namorados', 'natal', 'pascoa', 'junina',
+    'halloween', 'petrova', 'noites', 'cafe',
+  ]);
   expect(THEMES.filter((theme) => theme.group !== 'especial').every((theme) => !theme.fx)).toBe(true);
   expect(THEMES).toHaveLength(22);
 });

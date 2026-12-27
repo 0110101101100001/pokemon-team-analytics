@@ -1,5 +1,7 @@
 import { readTheme, useActiveTheme } from './activeTheme';
+import { COFFEE_COPY, COFFEE_THEME } from './coffee';
 import { PETROVA_COPY, PETROVA_THEME } from './petrova';
+import { UNDERGROUND_COPY, UNDERGROUND_THEME } from './underground';
 import { NIGHTS_COPY, NIGHTS_THEME } from './whiteNights';
 
 /*
@@ -9,7 +11,12 @@ import { NIGHTS_COPY, NIGHTS_THEME } from './whiteNights';
   - notFound: título, descrição e, se mudar, o rótulo do botão da 404; networkError: título do erro de rede;
   - favorite, joined, full e saved: avisos ao favoritar, ao pôr no time, com o time cheio e ao salvar uma build.
 */
-const COPY = { [PETROVA_THEME]: PETROVA_COPY, [NIGHTS_THEME]: NIGHTS_COPY };
+const COPY = {
+  [PETROVA_THEME]: PETROVA_COPY,
+  [NIGHTS_THEME]: NIGHTS_COPY,
+  [UNDERGROUND_THEME]: UNDERGROUND_COPY,
+  [COFFEE_THEME]: COFFEE_COPY,
+};
 
 /** Os textos do tema ativo, ou null (fora do React: avisos, cliques). */
 export const themeCopy = () => COPY[readTheme()] ?? null;
