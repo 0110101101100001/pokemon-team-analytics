@@ -30,12 +30,12 @@ it('cada tema mostra um Pokémon diferente', () => {
   expect(new Set(numbers).size).toBe(numbers.length);
 });
 
-it('os onze especiais ficam só no grupo Especiais, com fx; os outros 10 ficam sem fx', () => {
+it('os doze especiais ficam só no grupo Especiais, com fx; os outros 10 ficam sem fx', () => {
   const special = THEMES.filter((theme) => theme.group === 'especial');
-  expect(special.map((theme) => theme.id)).toEqual(['wailord', 'zoroark', 'serperior', 'pikachu', 'heracross', 'maushold', 'delibird', 'scorbunny', 'alcremie', 'trevenant-shiny', 'nickit']);
-  expect(special.map((theme) => theme.fx)).toEqual(['verao', 'ilusao', 'primavera', 'gameboy', 'aniversario', 'namorados', 'natal', 'pascoa', 'junina', 'halloween', 'petrova']);
+  expect(special.map((theme) => theme.id)).toEqual(['wailord', 'zoroark', 'serperior', 'pikachu', 'heracross', 'maushold', 'delibird', 'scorbunny', 'alcremie', 'trevenant-shiny', 'nickit', 'mr-rime']);
+  expect(special.map((theme) => theme.fx)).toEqual(['verao', 'ilusao', 'primavera', 'gameboy', 'aniversario', 'namorados', 'natal', 'pascoa', 'junina', 'halloween', 'petrova', 'noites']);
   expect(THEMES.filter((theme) => theme.group !== 'especial').every((theme) => !theme.fx)).toBe(true);
-  expect(THEMES).toHaveLength(21);
+  expect(THEMES).toHaveLength(22);
 });
 
 it('o Pokémon Day só deixa pixel art: 2D nos cards; 2D animado (ou 2D) na ficha; os outros temas não limitam', () => {

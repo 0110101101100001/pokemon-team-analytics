@@ -100,6 +100,17 @@
   --page-texture-size: 260px 260px, auto;
 }
 
+/* ---------- Noites Brancas · Mr. Rime ---------- */
+[data-theme="mr-rime"] {
+  /* O céu da capa em quatro faixas chapadas no topo do card: as do "pedia" da logo, mais fortes porque têm só 2px. */
+  --card-deco: linear-gradient(180deg, #b9a8dc 0 2px, #d9a9cd 2px 4px, #efb6bf 4px 6px, #fcd3b8 6px);
+  --card-deco-height: 8px;
+  /* O céu na página: do lilás ao pêssego na primeira tela; dali para baixo, o pêssego do horizonte. */
+  --page-texture: linear-gradient(180deg, #dfd7ee, #ecdbe9 360px, #f8e2e0 800px, #feeade 1300px), none;
+  --page-texture-size: 100% 100%, auto;
+  --page-texture-repeat: no-repeat, repeat;
+}
+
 /* ---------- Primavera · Serperior ---------- */
 [data-theme="serperior"] {
   /* Pokémon Régio: dourado só em ornamentos e linhas; texto dourado só com --royal-gold-text (5,3:1 no branco). No
@@ -237,7 +248,7 @@
   Pokédex e Liga). Nos painéis (.paper-card) ele se repetia em toda parte e pesava. `data-no-deco`: o card fica sem ele.
 */
 :is([data-theme="delibird"], [data-theme="alcremie"], [data-theme="trevenant-shiny"], [data-theme="heracross"],
-  [data-theme="nickit"])
+  [data-theme="nickit"], [data-theme="mr-rime"])
   .print-card:not([data-no-deco])::before {
   content: '';
   position: absolute;
@@ -257,6 +268,11 @@
 /* Devoradores de Estrelas: a pincelada e o ícone do item ativo do menu no vermelho Petrova. */
 [data-theme="nickit"] .header-nav {
   --ink-paint: #ff4157;
+}
+
+/* Noites Brancas: o item ativo do menu no pêssego do horizonte. */
+[data-theme="mr-rime"] .header-nav {
+  --ink-paint: #fcdcc8;
 }
 
 /* Devoradores de Estrelas: separadores viram uma linha de Petrova, do sol ao planeta. */

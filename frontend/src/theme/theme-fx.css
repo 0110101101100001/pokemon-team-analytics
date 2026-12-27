@@ -22,8 +22,8 @@
 }
 
 /*
-  A onda e a linha de Petrova trocam a borda rasgada do header enquanto a decoração está montada (ThemeFx marca o
-  <html>).
+  A onda, a linha de Petrova e o canal trocam a borda rasgada do header enquanto a decoração está montada (ThemeFx marca
+  o <html>).
 */
 html[data-fx-edge] .app-header .ink-brush-edge {
   visibility: hidden;
@@ -1057,16 +1057,20 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
 }
 
 /*
-  De onde a cauda sai: o corte de baixo cai no meio do vermelho, que passa por cima dela. Quem corta é o clip-path, em uma
-  caixa de largura zero: uma faixa da largura da tela contaria no CLS quando o header encolhe.
+  A janela de onde a cauda da raposa (e o chapéu, em novembro) sai, cortando embaixo. Só da largura dela: uma faixa da largura
+  da tela contaria no CLS quando o header encolhe.
 */
-.fx-fox-den {
+.fx-den {
   position: absolute;
+  width: 72px;
+  margin-left: -36px;
+  overflow: hidden;
+}
+
+/* O corte cai no meio do vermelho, que passa por cima da cauda. */
+.fx-fox-den {
   bottom: calc(100% - 7px * var(--line));
-  left: 0;
-  width: 0;
-  height: 40px;
-  clip-path: inset(-12px -100vw 0 0);
+  height: 52px;
 }
 
 /* A cauda da raposa sobe da linha, abana e se esconde (o balanço da baleia, mais rápido). */
@@ -1127,11 +1131,168 @@ html[data-fx-infrared='all'] .print-card:not(:hover) .blob {
   }
 }
 
+/* ---------- Noites Brancas (noites) ---------- */
+
 /*
-  "Limpar tudo" nos filtros: a cauda passa da direita para a esquerda, em uma camada fixa por cima, e cada chip some
-  quando ela chega nele. O clique só segue para o botão no fim (ThemeFx, 430 ms).
+  O canal na borda do header, na mesma faixa de 18px da borda rasgada: o céu em quatro faixas chapadas (as do "pedia" da
+  logo), o sol e a grade preta na frente. Tudo é medido em --line (1 = 18px), como a linha de Petrova.
 */
-[data-fx-sweep] > * {
+.fx-canal {
+  --line: 1;
+  --sun: 16px;
+  --sun-rise: 5px; /* quanto ele passa da borda para dentro do header */
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(18px * var(--line));
+}
+
+@media (max-width: 639px) {
+  .fx-canal {
+    --line: 0.67;
+    --sun: 11px;
+    --sun-rise: 0px;
+    top: 2px;
+  }
+}
+
+/* 8px: logo abaixo já vêm os rótulos da barra de gerações. */
+.app-header[data-collapsed] .fx-canal {
+  --line: 0.45;
+  --sun: 11px;
+}
+
+.fx-canal-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #c3b4e0 25%, #dcb6d6 0 50%, #efc4cb 0 75%, #fcdcc8 0);
+}
+
+/* O trilho anda para além da borda direita: o corte é aqui. O sol sobe um pouco para dentro do header. */
+.fx-canal-space {
+  position: absolute;
+  inset: -8px 0 0;
+  overflow: hidden;
+}
+
+/* Sem animação ligada à rolagem no navegador (ou com movimento reduzido), o sol fica parado perto da logo. */
+.fx-canal-track {
+  position: absolute;
+  inset: 8px 0 0;
+  translate: var(--sun-from, 26%) 0;
+}
+
+@supports (animation-timeline: scroll()) {
+  .fx-canal-track {
+    animation: fx-canal-sun linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes fx-canal-sun {
+  0% { translate: var(--sun-from, 26%) 0; }
+  50% { translate: 61% 22%; }
+  100% { translate: 97% 0; }
+}
+
+.fx-canal-sun {
+  position: absolute;
+  top: calc(-1 * var(--sun-rise));
+  left: 0;
+  width: var(--sun);
+  height: var(--sun);
+  margin-left: calc(var(--sun) / -2);
+  border-radius: 50%;
+  background: #fffdfb;
+}
+
+/* O gradil: corrimão, arcos cruzados de ferro e um poste a cada 40px. No celular e no header compacto, um mais baixo. */
+.fx-canal {
+  --rail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12' viewBox='0 0 40 12'%3E%3Cpath fill='%2317131c' d='M0 3h40v1H0zM0 10h40v2H0zM18 0h4v2h-4zM19 2h2v8h-2z'/%3E%3Cpath fill='none' stroke='%2317131c' d='M-1 10a5 5 0 0 1 10 0M4 10a5 5 0 0 1 10 0M9 10a5 5 0 0 1 10 0M21 10a5 5 0 0 1 10 0M26 10a5 5 0 0 1 10 0M31 10a5 5 0 0 1 10 0'/%3E%3C/svg%3E") 50% 0 / 40px 12px repeat-x;
+  --rail-low: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8' viewBox='0 0 32 8'%3E%3Cpath fill='%2317131c' d='M0 2h32v1H0zM0 7h32v1H0zM14 0h4v1h-4zM15 1h2v6h-2z'/%3E%3Cpath fill='none' stroke='%2317131c' d='M0 7a4 4 0 0 1 8 0M7 7a4 4 0 0 1 8 0M17 7a4 4 0 0 1 8 0M24 7a4 4 0 0 1 8 0'/%3E%3C/svg%3E") 50% 0 / 32px 8px repeat-x;
+}
+
+.fx-canal-rail {
+  position: absolute;
+  inset: auto 0 0;
+  height: 12px;
+  background: var(--rail);
+}
+
+.app-header[data-collapsed] .fx-canal-rail {
+  height: 8px;
+  background: var(--rail-low);
+}
+
+@media (max-width: 639px) {
+  .fx-canal-rail {
+    height: 8px;
+    background: var(--rail-low);
+  }
+}
+
+/* A janela do chapéu (.fx-den): o corte de baixo é a beira do canal. */
+.fx-hat-den {
+  bottom: 0;
+  height: 64px;
+}
+
+/* O chapéu e o bigode sobem até passar da grade, o chapéu se levanta em cumprimento, e os dois descem. */
+.fx-hat {
+  width: 36px;
+  height: 31px;
+  margin-left: -18px;
+  animation-name: fx-hat;
+  animation-duration: 3.4s;
+}
+
+.fx-hat-top {
+  transform-origin: 20% 90%;
+  animation: fx-hat-tip 3.4s ease-in-out var(--tail-wait, 4s) 1 both;
+}
+
+.fx-hat-mustache {
+  margin: 3px 0 0 6px;
+}
+
+@keyframes fx-hat {
+  0% { transform: translateY(100%); }
+  16% { transform: translateY(calc(-13px * var(--line))); }
+  84% { transform: translateY(calc(-13px * var(--line))); }
+  100% { transform: translateY(100%); }
+}
+
+@keyframes fx-hat-tip {
+  0%, 30% { transform: translateY(0) rotate(0deg); }
+  42%, 58% { transform: translateY(-5px) rotate(-18deg); }
+  70%, 100% { transform: translateY(0) rotate(0deg); }
+}
+
+/*
+  Sapateado: no hover do card (só com mouse), o sprite dá quatro passos no lugar. Um elemento por vez; o drop-shadow do hover
+  continua nele.
+*/
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion)[data-fx-edge='noites'] .print-card:hover .card-sprite {
+    transform-origin: 50% 88%;
+    animation: fx-tap 760ms ease-in-out;
+  }
+}
+
+@keyframes fx-tap {
+  0%, 24%, 48%, 74%, 100% { translate: 0 0; rotate: 0deg; }
+  12% { translate: -2px -6px; rotate: -7deg; }
+  36% { translate: 2px -6px; rotate: 7deg; }
+  61% { translate: -1px -4px; rotate: -5deg; }
+  87% { translate: 1px -4px; rotate: 5deg; }
+}
+
+/* ---------- "Limpar tudo" (petrova e noites) ---------- */
+
+/*
+  A decoração passa em uma camada fixa por cima, e o clique só segue para o botão no fim (ThemeFx, SWEEPS).
+  A cauda vai da direita para a esquerda, e cada chip some quando ela chega nele.
+*/
+[data-fx-sweep='tail'] > * {
   animation: fx-sweep-out 120ms ease-out var(--sweep-delay, 0ms) both;
 }
 
@@ -1174,6 +1335,32 @@ html[data-fx-infrared='all'] .print-card:not(:hover) .blob {
 @keyframes fx-sweep-wag {
   from { transform: rotate(-9deg); }
   to { transform: rotate(9deg); }
+}
+
+/*
+  A bengala entra da borda da janela em 225 ms, engancha os chips e, depois de uma pausa curta, volta com eles: a mesma
+  animação, com a mesma curva, nos dois, para não se soltarem.
+*/
+.fx-hook {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  animation: fx-hook-in 225ms ease-out both, fx-hook-out 290ms ease-in 270ms forwards;
+}
+
+[data-fx-sweep='hook'] > * {
+  animation: fx-hook-out 290ms ease-in 270ms forwards;
+}
+
+@keyframes fx-hook-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes fx-hook-out {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-1 * var(--hook-run))); }
 }
 
 /* ---------- movimento reduzido ---------- */

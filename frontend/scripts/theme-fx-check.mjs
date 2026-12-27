@@ -71,7 +71,7 @@ const TOUCHES = `(() => {
   const content = [...header.querySelectorAll('*')].filter((el) => !el.closest(skip)
     && (el.childElementCount === 0 || /^(A|BUTTON|INPUT|SELECT|IMG|LABEL)$/.test(el.tagName) || el.getAttribute('role')))
     .map((el) => ({ el, box: el.getBoundingClientRect() })).filter(({ box }) => box.width > 0 && box.height > 0);
-  const decor = [...header.querySelectorAll('[data-fx-slot] :is(.fx-eye, .fx-root-hang, .fx-flag, .fx-egg, .fx-bulb, .fx-flower, .fx-tail:not([data-hidden]), .fx-petrova-sun, .fx-petrova-planet)')]
+  const decor = [...header.querySelectorAll('[data-fx-slot] :is(.fx-eye, .fx-root-hang, .fx-flag, .fx-egg, .fx-bulb, .fx-flower, .fx-tail:not([data-hidden]), .fx-petrova-sun, .fx-petrova-planet, .fx-canal-sun)')]
     .map((el) => el.getBoundingClientRect()).filter((box) => box.width > 0 || box.height > 0);
   const near = (a, b) => a.left - 6 < b.right && b.left - 6 < a.right && a.top - 6 < b.bottom && b.top - 6 < a.bottom;
   const hits = [];
@@ -164,6 +164,7 @@ try {
     maushold: await scrollPhase('maushold'),
     wailord: await scrollPhase('wailord'),
     nickit: await scrollPhase('nickit'),
+    'mr-rime': await scrollPhase('mr-rime'),
   };
 
   // Movimento reduzido: nada anima; neve, confete, folhas, vento, cauda e gaivotas nem existem.

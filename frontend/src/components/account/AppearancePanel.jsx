@@ -12,7 +12,8 @@ import { usePreferenceSaver, usePreferences } from '../../preferences/usePrefere
 import { setDataSaver, useDataSaver } from '../../hooks/useDataSaver';
 import { setCardReferences, useCardReferences } from '../../hooks/useCardReferences';
 import { BIRTHDAY_THEME } from '../../theme/birthday';
-import { PETROVA_THEME, setInfraredVision, setThemeSound, useInfraredVision, useThemeSound } from '../../theme/petrova';
+import { PETROVA_THEME, setInfraredVision, useInfraredVision } from '../../theme/petrova';
+import { THEME_SOUNDS, setThemeSound, useThemeSound } from '../../theme/themeSound';
 
 // A faixa de cores da prévia: os seis papéis da paleta, lidos do próprio tema.
 const SWATCHES = ['bg', 'surface', 'border', 'ink', 'accent', 'secondary'];
@@ -114,7 +115,8 @@ function AppearancePanel({ theme, onChooseTheme }) {
         </RadioGroup.Root>
         {fxFor(theme) && <ThemeFxToggle />}
         {theme === BIRTHDAY_THEME && <CardReferencesToggle />}
-        {theme === PETROVA_THEME && <PetrovaToggles />}
+        {theme === PETROVA_THEME && <InfraredToggle />}
+        {THEME_SOUNDS[theme] && <ThemeSoundToggle description={THEME_SOUNDS[theme].description} />}
       </section>
       <AccessibilitySection />
       <MotionAndDataSection />
@@ -152,26 +154,31 @@ function CardReferencesToggle() {
   );
 }
 
-/** Só com o tema do Nickit e os efeitos ligados: a visão infravermelha dos sprites e o som (ficam neste navegador). */
-function PetrovaToggles() {
+/** Só com o tema do Nickit e os efeitos ligados: a visão infravermelha dos sprites (fica neste navegador). */
+function InfraredToggle() {
   const effects = useThemeFxEnabled();
   const infrared = useInfraredVision();
-  const sound = useThemeSound();
   if (!effects) return null;
   return (
-    <div className="mt-4 space-y-4">
+    <div className="mt-4">
       <Toggle
         label="Visão infravermelha"
         description="Todos os sprites em vermelho e preto, não só com o mouse no card. Só neste aparelho."
         checked={infrared}
         onChange={setInfraredVision}
       />
-      <Toggle
-        label="Sons do tema"
-        description="Um acorde curto ao favoritar. Só neste aparelho."
-        checked={sound}
-        onChange={setThemeSound}
-      />
+    </div>
+  );
+}
+
+/** Só nos temas com som (THEME_SOUNDS) e com os efeitos ligados: o som ao favoritar (fica neste navegador). */
+function ThemeSoundToggle({ description }) {
+  const effects = useThemeFxEnabled();
+  const sound = useThemeSound();
+  if (!effects) return null;
+  return (
+    <div className="mt-4">
+      <Toggle label="Sons do tema" description={description} checked={sound} onChange={setThemeSound} />
     </div>
   );
 }

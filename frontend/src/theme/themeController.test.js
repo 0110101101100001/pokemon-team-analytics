@@ -54,6 +54,11 @@ describe('padrão pela data (defaultThemeFor): o dia ganha do mês', () => {
     [new Date(2027, 5, 11), 'alcremie'],
     [new Date(2027, 5, 12), 'maushold'],
     [new Date(2027, 5, 13), 'alcremie'],
+    [new Date(2027, 9, 31, 23, 59), 'trevenant-shiny'],
+    [new Date(2027, 10, 1), 'mr-rime'],
+    [new Date(2027, 10, 11), 'mr-rime'],
+    [new Date(2027, 10, 30, 23, 59), 'mr-rime'],
+    [new Date(2027, 11, 1), 'delibird'],
   ])('%s → %s', (date, theme) => {
     expect(defaultThemeFor(date)).toBe(theme);
   });
@@ -68,6 +73,12 @@ describe('padrão pela data (defaultThemeFor): o dia ganha do mês', () => {
     expect(partyThemeFor(new Date(2027, 2, 19))).toBe('nickit');
     expect(partyThemeFor(new Date(2027, 2, 18))).toBeNull();
     expect(partyThemeFor(new Date(2027, 2, 20))).toBeNull();
+  });
+
+  it('só 11/11 é dia de festa do Mr. Rime: o resto de novembro tem o tema, sem convite', () => {
+    expect(partyThemeFor(new Date(2027, 10, 11))).toBe('mr-rime');
+    expect(partyThemeFor(new Date(2027, 10, 10))).toBeNull();
+    expect(partyThemeFor(new Date(2027, 10, 12))).toBeNull();
   });
 
   it('só 9/10 é dia de festa do Heracross', () => {
@@ -220,7 +231,7 @@ describe('createThemeController', () => {
     [new Date(2026, 9, 1), 'trevenant-shiny'],
     [new Date(2026, 9, 31), 'trevenant-shiny'],
     [new Date(2026, 4, 31), 'smeargle'],
-    [new Date(2026, 10, 1), 'smeargle'],
+    [new Date(2026, 10, 1), 'mr-rime'],
     [new Date(2026, 11, 1), 'delibird'],
     [new Date(2026, 11, 31), 'delibird'],
     [new Date(2026, 2, 31), 'nickit'],

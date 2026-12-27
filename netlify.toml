@@ -57,7 +57,7 @@
     # connect-src: Supabase (login e tabelas), PokéAPI e o backend no Render. img-src/media-src: sprites e cries
     # (jsDelivr e raw.githubusercontent.com), os treinadores do Showdown e as artes reduzidas pelo wsrv.nl.
     # style-src precisa de 'unsafe-inline' pelos estilos que o React e o Tailwind aplicam direto nos elementos.
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-mALwqub5ncIv+n7V6SlPOzgP+SiODYXp977y7eja1MY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com https://play.pokemonshowdown.com https://wsrv.nl; media-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com; font-src 'self'; connect-src 'self' https://vuuvajofidpkjneasvlx.supabase.co https://pokeapi.co https://pokemon-team-analytics.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-LgKSwrto08NfC3GGGVZuXuCuIzi8IiHSG09bf4RDAlk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.jsdelivr.net https://raw.githubusercontent.com https://play.pokemonshowdown.com https://wsrv.nl; media-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com; font-src 'self'; connect-src 'self' https://vuuvajofidpkjneasvlx.supabase.co https://pokeapi.co https://pokemon-team-analytics.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
 
 # Fallback de SPA
 [[redirects]]

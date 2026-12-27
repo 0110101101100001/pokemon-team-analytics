@@ -6,7 +6,7 @@ import { refreshBuilds } from '../../hooks/accountQueries';
 import { insertBuild, isBuildLimitError } from '../../services/userBuilds';
 import { BUILD_NAME_MAX, defaultBuildName, validateBuild } from '../../utils/builds';
 import { COMMIT_MESSAGE, isBirthdayTheme } from '../../theme/birthday';
-import { goodMessage, isPetrovaTheme } from '../../theme/petrova';
+import { themeCopy } from '../../theme/themeCopy';
 
 /** Mini-modal com o nome da build. Fica acima da ficha e das configurações (z-[80]). */
 function SaveBuildDialog({ build, userId, onClose, notify }) {
@@ -28,7 +28,7 @@ function SaveBuildDialog({ build, userId, onClose, notify }) {
       refreshBuilds(userId);
       // No aniversário, a build sai como um commit.
       if (isBirthdayTheme()) notify(COMMIT_MESSAGE, { flavor: 'commit' });
-      else notify(isPetrovaTheme() ? goodMessage : 'Build salva');
+      else notify(themeCopy()?.saved ?? 'Build salva');
       onClose();
     } catch (saveError) {
       console.warn('Build não salva:', saveError);

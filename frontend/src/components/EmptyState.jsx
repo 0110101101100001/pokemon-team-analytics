@@ -2,9 +2,7 @@ import { memo, useState } from 'react';
 import { SPRITES_BASE, spriteRawUrl } from '../services/sprites';
 import { stateCopy } from '../copy/states';
 import { DEATH_TITLE, NOT_FOUND_TITLE, PRECEPT_STATES, randomPrecept, useBirthdayTheme } from '../theme/birthday';
-import {
-  COMPUTER_ANSWER, COMPUTER_NOTE, COMPUTER_QUESTION, NO_SIGNAL_TITLE, ROCKY_STATES, randomRockyLine, usePetrovaTheme,
-} from '../theme/petrova';
+import { SEARCH_STATES, useThemeCopy } from '../theme/themeCopy';
 import { prefersReducedMotion } from '../utils/motion';
 
 const SMEARGLE_ID = 235;
@@ -68,18 +66,18 @@ function EmptyState({ copy = 'pokedexSearch', values, action, role = 'status', c
   const [precept] = useState(() => randomPrecept());
   const died = birthday && copy === 'networkError';
   const showPrecept = birthday && PRECEPT_STATES.has(copy);
-  // Devoradores de Estrelas (tema do Nickit): o Rocky no lugar da dica das buscas sem resultado; na 404, a pergunta do
-  // computador da nave, com a resposta no botão que volta à Pokédex.
-  const petrova = usePetrovaTheme();
-  const [rockyLine] = useState(() => randomRockyLine());
-  const showRocky = petrova && ROCKY_STATES.has(copy);
-  const computer = petrova && copy === 'notFound';
-  const label = action?.label ?? (computer ? COMPUTER_ANSWER : text.action);
-  const description = computer ? COMPUTER_NOTE : text.description;
+  // Temas de livros (Nickit, Mr. Rime): o personagem fala no lugar da dica das buscas sem resultado, com uma frase sorteada
+  // por estado montado; a 404 e o erro de rede têm textos próprios (theme/themeCopy.js).
+  const themed = useThemeCopy();
+  const [roll] = useState(() => Math.random());
+  const line = themed && SEARCH_STATES.has(copy) ? themed.lines[Math.floor(roll * themed.lines.length)] : null;
+  const notFound = copy === 'notFound' ? themed?.notFound : null;
+  const label = action?.label ?? notFound?.action ?? text.action;
+  const description = notFound?.description ?? text.description;
   let { title } = text;
   if (birthday && copy === 'notFound') title = NOT_FOUND_TITLE;
-  else if (computer) title = COMPUTER_QUESTION;
-  else if (petrova && copy === 'networkError') title = NO_SIGNAL_TITLE;
+  else if (notFound) title = notFound.title;
+  else if (themed && copy === 'networkError') title = themed.networkError;
   return (
     <div role={role} className={`col-span-full flex flex-col items-center justify-center text-center ${className}`}>
       {died ? (
@@ -96,9 +94,9 @@ function EmptyState({ copy = 'pokedexSearch', values, action, role = 'status', c
         <p className="mt-1.5 max-w-sm font-reading text-sm italic text-ink-soft">
           <span className="font-semibold not-italic text-ink">Preceito {precept.number} do Zote:</span> {precept.text}
         </p>
-      ) : showRocky ? (
+      ) : line ? (
         <p className="mt-1.5 max-w-sm font-reading text-sm italic text-ink-soft">
-          <span className="font-semibold not-italic text-ink">Rocky:</span> {rockyLine}
+          <span className="font-semibold not-italic text-ink">{themed.speaker}:</span> {line}
         </p>
       ) : (
         description && <p className="mt-1.5 max-w-sm font-reading text-sm text-ink-soft">{description}</p>

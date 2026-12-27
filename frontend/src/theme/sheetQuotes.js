@@ -166,7 +166,7 @@ export const SHEET_QUOTES = {
   mais algumas.
 */
 const { dwebble, crustle, solgaleo, necrozma, vikavolt } = SHEET_QUOTES;
-export const PETROVA_QUOTES = {
+const PETROVA_QUOTES = {
   dwebble,
   crustle,
   solgaleo,
@@ -182,3 +182,23 @@ export const PETROVA_QUOTES = {
   beheeyem: 'Primeiro contato. Alguém anota tudo.',
   umbreon: 'No escuro, só o infravermelho acha.',
 };
+
+// No tema do Mr. Rime (./whiteNights): a noite que não escurece, o quarto do Sonhador e o palco. Só a Primeira Noite.
+const NIGHTS_QUOTES = {
+  'mr-rime': 'Primeiro o número de dança. Depois, duzentos graus abaixo de zero.',
+  'mr-mime': 'Apoiado na grade do canal. Só ele vê a grade.',
+  'mime-jr': 'Já aprendeu o passo. Falta o bigode.',
+  hoothoot: 'Esperando escurecer desde maio.',
+  noctowl: 'Usa máscara de dormir. Não adianta.',
+  darkrai: 'Procura uma noite escura. Nesta cidade não tem.',
+  lampent: 'Acendedor de lampiões. De férias: aqui não escurece.',
+  lunatone: 'Chegou para o turno da noite. Não teve noite.',
+  solrock: 'Fazendo hora extra.',
+  hypno: 'Ninguém dorme, ninguém contrata.',
+  musharna: 'Sonhador profissional.',
+  spinarak: 'Mora no teto do Sonhador. Ninguém varre.',
+  snorlax: 'Dorme de dia, de noite e de noite branca.',
+};
+
+/** As falas de cada tema que tem uma lista: tema → espécie → fala. */
+export const THEME_QUOTES = { heracross: SHEET_QUOTES, nickit: PETROVA_QUOTES, 'mr-rime': NIGHTS_QUOTES };

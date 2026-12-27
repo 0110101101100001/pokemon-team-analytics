@@ -24,6 +24,13 @@ const INVITES = {
     accept: 'Experimentar',
     sprite: 827,
   },
+  'mr-rime': {
+    label: 'Convite de Noites Brancas',
+    title: 'Tiro o chapéu!',
+    text: 'Dostoiévski nasceu em um 11 de novembro. Usar o tema de Noites Brancas hoje?',
+    accept: 'Experimentar',
+    sprite: 866,
+  },
   maushold: { label: 'Convite do Dia dos Namorados', text: 'Hoje é Dia dos Namorados. Experimentar o tema do Maushold?', accept: 'Experimentar' },
 };
 
@@ -47,8 +54,9 @@ function InviteSprite({ id }) {
 
 /*
   Convite do dia de festa (aniversário do site em 9/10, Dias dos Namorados em 14/2 e 12/6, estreia de Devoradores de
-  Estrelas em 19/3) para quem escolheu outro tema: fixo no topo, logo abaixo do header, sem empurrar a página. O botão
-  principal aplica o tema só hoje e não grava na conta; "Agora não" (ou o X) só fecha. Uma vez no dia (themeController).
+  Estrelas em 19/3, aniversário de Dostoiévski em 11/11) para quem escolheu outro tema: fixo no topo, logo abaixo do
+  header, sem empurrar a página. O botão principal aplica o tema só hoje e não grava na conta; "Agora não" (ou o X) só
+  fecha. Uma vez no dia (themeController).
 */
 function PartyNotice() {
   const { offer, accept, decline } = usePartyOffer();

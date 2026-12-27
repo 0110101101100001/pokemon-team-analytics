@@ -237,3 +237,25 @@
   --type-steel: #b4c2cf;  --type-steel-text: #0e0c11;
   --type-fairy: #f2a6cf;  --type-fairy-text: #0e0c11;
 }
+
+/* mr-rime — Noites Brancas (claro): Fogo mais vermelho, longe do laranja dos botões, e Lutador ferrugem, longe do Fogo */
+[data-theme="mr-rime"] {
+  --type-normal: #6b6a5a;  --type-normal-text: #ffffff;
+  --type-fire: #b8321f;  --type-fire-text: #ffffff;
+  --type-water: #2456a8;  --type-water-text: #ffffff;
+  --type-grass: #3f7d2c;  --type-grass-text: #ffffff;
+  --type-electric: #8a6a00;  --type-electric-text: #ffffff;
+  --type-ice: #25777e;  --type-ice-text: #ffffff;
+  --type-fighting: #7d3a14;  --type-fighting-text: #ffffff;
+  --type-poison: #7e3a8f;  --type-poison-text: #ffffff;
+  --type-ground: #85602d;  --type-ground-text: #ffffff;
+  --type-flying: #5468ad;  --type-flying-text: #ffffff;
+  --type-psychic: #bb3866;  --type-psychic-text: #ffffff;
+  --type-bug: #5a7413;  --type-bug-text: #ffffff;
+  --type-rock: #79672a;  --type-rock-text: #ffffff;
+  --type-ghost: #5a4a86;  --type-ghost-text: #ffffff;
+  --type-dragon: #4f3bb3;  --type-dragon-text: #ffffff;
+  --type-dark: #4e4038;  --type-dark-text: #ffffff;
+  --type-steel: #5a6b7c;  --type-steel-text: #ffffff;
+  --type-fairy: #ab4a80;  --type-fairy-text: #ffffff;
+}

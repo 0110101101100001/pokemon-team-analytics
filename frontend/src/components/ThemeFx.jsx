@@ -1,13 +1,14 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { fxFor, partyThemeFor } from '../theme/themes';
 import { useActiveTheme } from '../theme/activeTheme';
 import { useThemeFxEnabled } from '../theme/themeFxPreference';
-import { playChord, useInfraredVision, useThemeSound } from '../theme/petrova';
+import { useInfraredVision } from '../theme/petrova';
+import { THEME_SOUNDS, useThemeSound } from '../theme/themeSound';
 import { prefersReducedMotion } from '../utils/motion';
 
 /*
-  Decorações animadas dos onze temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 10 temas
+  Decorações animadas dos doze temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 10 temas
   só de cor (ou com "Efeitos do tema" desligado) não renderiza nada.
 
   - Tudo aria-hidden e pointer-events: none, em absolute/fixed: nada muda o layout nem recebe clique.
@@ -430,11 +431,11 @@ function freeSpans(slot) {
 }
 
 /**
- * Uma cauda que espia (a baleia do Verão, a raposa de março): um elemento só. A cada volta espera `wait` segundos,
- * sobe da borda do header em um vão livre sorteado e se esconde. Sem vão livre (header estreito), a volta passa em
- * branco.
+ * Uma cauda que espia (a baleia do Verão, a raposa de março, o chapéu de novembro): um elemento só. A cada volta espera
+ * `wait` segundos, sobe da borda do header em um vão livre sorteado e se esconde. Sem vão livre (header estreito), a volta
+ * passa em branco. `den`: a classe da janela de onde ela sai, para quem não está no encaixe de dentro, que já corta.
  */
-function PeekingTail({ className = '', seed, wait, children }) {
+function PeekingTail({ className = '', den, seed, wait, onto, children }) {
   const [cycle, setCycle] = useState(() => ({ key: 0, left: null, wait: 1 }));
   const random = useMemo(() => seeded(seed), [seed]);
   const next = (event) => {
@@ -442,23 +443,31 @@ function PeekingTail({ className = '', seed, wait, children }) {
     const slot = event.currentTarget.closest('[data-fx-slot]');
     const spans = slot ? freeSpans(slot) : [];
     const span = spans.length ? spans[Math.floor(random() * spans.length)] : null;
+    const spot = span ? Math.round(span[0] + TAIL_MIN_GAP / 2 + random() * (span[1] - span[0] - TAIL_MIN_GAP)) : null;
+    // `onto` (seletor): a peça do encaixe em cima da qual ela sobe, sempre que essa peça estiver em um vão livre.
+    const box = onto && slot?.querySelector(onto)?.getBoundingClientRect();
+    const target = box ? Math.round(box.left + box.width / 2 - slot.getBoundingClientRect().left) : null;
+    const landed = target !== null && spans.some(([start, end]) => target - TAIL_MIN_GAP / 3 >= start && target + TAIL_MIN_GAP / 3 <= end);
     setCycle((current) => ({
       key: current.key + 1,
-      left: span ? Math.round(span[0] + TAIL_MIN_GAP / 2 + random() * (span[1] - span[0] - TAIL_MIN_GAP)) : null,
+      left: landed ? target : spot,
       wait: between(random, ...wait),
     }));
   };
-  return (
+  const left = `${cycle.left ?? 0}px`;
+  const tail = (
     <span
       key={cycle.key}
       className={`fx-tail ${className}`}
       data-hidden={cycle.left === null || undefined}
-      style={{ left: `${cycle.left ?? 0}px`, '--tail-wait': `${cycle.wait.toFixed(2)}s` }}
+      style={{ left: den ? '50%' : left, '--tail-wait': `${cycle.wait.toFixed(2)}s` }}
       onAnimationEnd={next}
     >
       {children}
     </span>
   );
+  // Com a chave da volta, a janela nasce no lugar novo em vez de se deslocar até ele.
+  return den ? <span key={cycle.key} className={`fx-den ${den}`} style={{ left }}>{tail}</span> : tail;
 }
 
 // A volta inteira (espera + 2,8s de animação) fica entre 12 e 18s.
@@ -768,7 +777,7 @@ function PetrovaLine({ mobile, reduced, tail }) {
   return (
     <span className="fx-petrova-line">
       {petrovaShape(PETROVA_SKY, 'var(--header)')}
-      {tail && <span className="fx-fox-den"><FoxTail /></span>}
+      {tail && <FoxTail />}
       {petrovaShape(PETROVA_BEAM, '#ff4157')}
       <span className="fx-petrova-space">
         {dots.map((dot) => (
@@ -794,7 +803,7 @@ const FOX_WAIT = [14, 24];
 
 function FoxTail() {
   return (
-    <PeekingTail className="fx-fox-tail" seed={151} wait={FOX_WAIT}>
+    <PeekingTail className="fx-fox-tail" den="fx-fox-den" seed={151} wait={FOX_WAIT}>
       <svg width="28" height="38" viewBox="0 0 28 38">
         <path d="M12 38C11 30 3 26 4 16 5 7 12 3 20 0c-1 5 5 9 4 18-1 10-8 12-8 20z" fill="#ec6a33" />
         <path d="M4.4 13.5 8.6 16.5l3-4 3.8 4.5 3.4-4 5.3 3.5C24.4 9 19 5 20 0 12 3 5.8 6.5 4.4 13.5z" fill="#f4ecdf" />
@@ -820,18 +829,117 @@ function InfraredFilter() {
 }
 const ASTROPHAGE_TIME = [24, 38];
 
-const SWEEP_MS = 430;
+// ---------- Noites Brancas (noites) ----------
+
+/*
+  O canal de São Petersburgo na borda do header: o céu nas faixas do "pedia" da logo, a grade preta na frente e o sol entre
+  os dois. O sol começa no vão depois da logo, anda com a rolagem da página até o fim do header e não se põe: no meio do
+  caminho só encosta no horizonte (só no CSS). A cada volta, um chapéu-coco sobe de trás da grade, cumprimenta e some;
+  se o sol estiver em um vão livre, sobe em cima dele, e os dois refazem o "i" da logo.
+*/
+function CanalRail({ hat, width }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const rail = ref.current;
+    const slot = rail.closest('[data-fx-slot]');
+    const brand = slot?.parentElement.querySelector('.header-brand')?.getBoundingClientRect();
+    const span = brand?.width ? freeSpans(slot).find(([start]) => start >= brand.right) : null;
+    if (span) rail.style.setProperty('--sun-from', `${Math.round(span[0] + TAIL_MIN_GAP / 2)}px`);
+    else rail.style.removeProperty('--sun-from');
+  }, [width]);
+  return (
+    <span ref={ref} className="fx-canal">
+      <span className="fx-canal-sky" />
+      <span className="fx-canal-space">
+        <span className="fx-canal-track"><span className="fx-canal-sun" /></span>
+      </span>
+      {hat && <PeekingHat />}
+      <span className="fx-canal-rail" />
+    </span>
+  );
+}
+
+const HAT_WAIT = [13, 22];
+
+/** O chapéu e o bigode do "i" da logo, sem ninguém embaixo: é um mímico. */
+function PeekingHat() {
+  return (
+    <PeekingTail className="fx-hat" den="fx-hat-den" seed={173} wait={HAT_WAIT} onto=".fx-canal-sun">
+      <svg className="fx-hat-top" width="36" height="21" viewBox="-30 -29 60 35">
+        <path d="M-17.5 1C-20-15-14-27.5 0-27.5S20-15 17.5 1Z" fill="#17131c" />
+        <path d="M-17.9-1.4C-18.4-4-18.5-6.4-18.2-9C-8-6.6 8-6.6 18.2-9C18.5-6.4 18.4-4 17.9-1.4C8 1.2-8 1.2-17.9-1.4Z" fill="#f16e1e" />
+        <path d="M-29-5.4C-28 1.4-13 5.2 0 5.2S28 1.4 29-5.4C29.3-8 26-8.6 24.6-6.4C21.2-2.6 10-.8 0-.8S-21.2-2.6-24.6-6.4C-26-8.6-29.3-8-29-5.4Z" fill="#17131c" />
+      </svg>
+      <svg className="fx-hat-mustache" width="24" height="7" viewBox="-27 -7.5 54 15.5">
+        <path d="M0-1.6C3-6.4 9.6-7 13.6-3.6C17-.8 20.6-.6 22.6-3.4C23.8-5.2 26.6-4.4 26.4-2.2C26 3.6 19 7.4 11.8 6.4C6.6 5.6 2 3.4 0 .8C-2 3.4-6.6 5.6-11.8 6.4C-19 7.4-26 3.6-26.4-2.2C-26.6-4.4-23.8-5.2-22.6-3.4C-20.6-.6-17-.8-13.6-3.6C-9.6-7-3-6.4 0-1.6Z" fill="#17131c" />
+      </svg>
+    </PeekingTail>
+  );
+}
+
+// ---------- "Limpar tudo" (petrova e noites) ----------
+
 // A cauda da logo, virada para a corrida (base à esquerda, ponta creme à direita).
 const SWEEP_TAIL = '<svg width="150" height="34" viewBox="0 0 150 34"><path d="M0 8C9 12 18 15 27 17C46 23 70 31 97 33C113 34 130 33 143 29C141 28 139 26 137 24C142 22 147 21 150 20C147 18 145 16 143 14C146 12 149 11 150 9C143 4 134 1 123 1C107 1 91 6 74 8C57 10 38 10 24 8C15 7 7 7 0 8Z" fill="#ec6a33"/><path d="M106 2C111 1 117 1 123 1C134 1 143 4 150 9C149 11 146 12 143 14C145 16 147 18 150 20C147 21 142 22 137 24C139 26 141 28 143 29C132 32 118 34 104 33L98 26L107 21L97 16L106 11L98 7Z" fill="#f4ecdf"/></svg>';
 
+/** A bengala de gelo deitada, da borda da janela até passar do último chip, com a volta em quinas em torno dele. */
+function hookSvg(length, height) {
+  const radius = height / 2 + 7;
+  const x = length - radius - 7;
+  const points = [[-20, 9]];
+  // A vara é torta: um cotovelo a cada 150px.
+  for (let at = 110, side = 1; at < x - 50; at += 150, side = -side) points.push([at, 8 + side * 1.7]);
+  for (const angle of [-90, -54, -18, 18, 54, 90]) {
+    const turn = (angle * Math.PI) / 180;
+    points.push([x + radius * Math.cos(turn), 8 + radius + radius * Math.sin(turn)]);
+  }
+  const line = points.map((point) => point.map((value) => value.toFixed(1)).join(' ')).join('L');
+  // A ponta do contorno passa 1,75px da do gelo, para fechar o traço preto em volta dela.
+  const stroke = (color, width, tip, shift = 0) => (
+    `<path d="M${line}h${tip}" transform="translate(0 ${shift})" stroke="${color}" stroke-width="${width}"/>`
+  );
+  return `<svg class="fx-hook" width="${length}" height="${radius * 2 + 16}" fill="none" stroke-linejoin="round">${stroke('#17131c', 12, -14.75)}${stroke('#86cbe2', 8.5, -13)}${stroke('#dcf3fa', 4, -13, -2)}</svg>`;
+}
+
+/*
+  Como cada tema limpa os filtros. `prepare` recebe o grupo dos chips, a caixa dele e onde termina o botão, marca o que o CSS
+  precisa e devolve a camada: onde ela fica e o desenho.
+*/
+const SWEEPS = {
+  // Nickit apaga as pegadas com a cauda: varre os chips da direita para a esquerda, e cada um some quando ela chega nele.
+  tail: {
+    ms: 430,
+    prepare(group, box, end) {
+      for (const child of group.children) {
+        const { left, right } = child.getBoundingClientRect();
+        const passed = 1 - ((left + right) / 2 - box.left) / end;
+        child.style.setProperty('--sweep-delay', `${Math.round(Math.max(0, passed) * this.ms * 0.7)}ms`);
+      }
+      return { left: box.left, top: box.top, width: end, height: box.height, html: `<span class="fx-sweep-tail">${SWEEP_TAIL}</span>` };
+    },
+  },
+  // A bengala do Mr. Rime entra da coxia, engancha os chips e puxa todos para fora do palco (Screen Cleaner, a habilidade).
+  hook: {
+    ms: 560,
+    prepare(group, box) {
+      // Em mais de uma linha, "Limpar tudo" pode não ser o que chega mais longe.
+      const end = Math.max(...[...group.children].map((child) => child.getBoundingClientRect().right));
+      const length = Math.round(end + 30);
+      group.style.setProperty('--hook-run', `${length + 20}px`);
+      return { left: 0, top: box.top - 15, width: length, height: box.height, run: `${length + 20}px`, html: hookSvg(length, box.height) };
+    },
+  },
+};
+
 /**
- * Nickit apaga as pegadas com a cauda: em "Limpar tudo" ([data-clear-filters]), ela varre os chips da direita para a
- * esquerda, e só no fim (430 ms) o clique chega ao botão: antes disso os chips sairiam e o título subiria por baixo da
- * cauda. A lógica do botão não muda; sem os efeitos do tema ou com movimento reduzido, o clique vale na hora.
+ * A limpeza dos filtros com a decoração do tema (`kind`, uma das de SWEEPS): o clique em "Limpar tudo"
+ * ([data-clear-filters]) espera a animação e só no fim chega ao botão; antes disso os chips sairiam e o título subiria por
+ * baixo dela. A lógica do botão não muda; sem os efeitos do tema ou com movimento reduzido, o clique vale na hora.
  */
-function useTailSweep(on) {
+function useClearSweep(kind) {
   useEffect(() => {
-    if (!on) return undefined;
+    if (!kind) return undefined;
+    const { ms } = SWEEPS[kind];
     let sweep = null;
     let replaying = false;
     const stop = () => {
@@ -850,24 +958,21 @@ function useTailSweep(on) {
       if (sweep) return;
       const box = group.getBoundingClientRect();
       const end = button.getBoundingClientRect().right - box.left;
-      for (const child of group.children) {
-        const { left, right } = child.getBoundingClientRect();
-        const passed = 1 - ((left + right) / 2 - box.left) / end;
-        child.style.setProperty('--sweep-delay', `${Math.round(Math.max(0, passed) * SWEEP_MS * 0.7)}ms`);
-      }
-      group.dataset.fxSweep = '';
+      const { left, top, width, height, run, html } = SWEEPS[kind].prepare(group, box, end);
+      group.dataset.fxSweep = kind;
       const layer = document.createElement('div');
       layer.className = 'fx-root fx-sweep';
       layer.setAttribute('aria-hidden', 'true');
-      layer.innerHTML = `<span class="fx-sweep-tail">${SWEEP_TAIL}</span>`;
-      Object.assign(layer.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${end}px`, height: `${box.height}px` });
+      layer.innerHTML = html;
+      Object.assign(layer.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
+      if (run) layer.style.setProperty('--hook-run', run);
       document.body.append(layer);
       const timer = setTimeout(() => {
         stop();
         replaying = true;
         button.click();
         replaying = false;
-      }, SWEEP_MS);
+      }, ms);
       sweep = { group, layer, timer };
     };
     document.addEventListener('click', onClick, true);
@@ -875,19 +980,20 @@ function useTailSweep(on) {
       document.removeEventListener('click', onClick, true);
       stop();
     };
-  }, [on]);
+  }, [kind]);
 }
+const SWEEP_OF = { petrova: 'tail', noites: 'hook' };
 
-/** O acorde do Rocky ao favoritar, com "Sons do tema" ligado na Aparência. Só ao entrar nos favoritos, não ao sair. */
-function useFavoriteChord(on) {
+/** O som do tema ao favoritar, com "Sons do tema" ligado na Aparência. Só ao entrar nos favoritos, não ao sair. */
+function useFavoriteSound(play) {
   useEffect(() => {
-    if (!on) return undefined;
+    if (!play) return undefined;
     const onClick = (event) => {
-      if (event.target.closest?.('[data-favorite]')?.getAttribute('aria-pressed') === 'false') playChord();
+      if (event.target.closest?.('[data-favorite]')?.getAttribute('aria-pressed') === 'false') play();
     };
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
-  }, [on]);
+  }, [play]);
 }
 
 // ---------- Montagem por tema ----------
@@ -1004,6 +1110,9 @@ export function fxParts(fx, { width, reduced, lite = false }) {
         {!reduced && <Motes kind="astrophage" count={many(10)} seed={157} duration={ASTROPHAGE_TIME} />}
       </>
     );
+  } else if (fx === 'noites') {
+    // Nada solto na página: o céu dela é o fundo do tema. O sapateado no hover dos cards é CSS sobre o <html> marcado.
+    edge.push(<CanalRail key="canal" width={width} hat={!reduced && width >= 1024} />);
   } else if (fx === 'gameboy') {
     // Só o filtro dos sprites: o cursor do menu e a tela de ligar são CSS sobre o <html> marcado (ThemeFx).
     page = <GameBoyFilter />;
@@ -1030,6 +1139,8 @@ function FxParts({ fx, slots, width, reduced }) {
   );
 }
 
+const OWN_EDGE = new Set(['verao', 'petrova', 'noites']);
+
 function ThemeFx() {
   const theme = useActiveTheme();
   const enabled = useThemeFxEnabled();
@@ -1038,9 +1149,9 @@ function ThemeFx() {
   const slots = useSlots();
   const fx = enabled ? fxFor(theme) : null;
 
-  // O mar do Verão e a linha de Petrova substituem a borda rasgada do header só enquanto a decoração está montada.
+  // O mar do Verão, a linha de Petrova e o canal substituem a borda rasgada do header só enquanto a decoração está montada.
   useEffect(() => {
-    if (fx !== 'verao' && fx !== 'petrova') return undefined;
+    if (!OWN_EDGE.has(fx)) return undefined;
     document.documentElement.dataset.fxEdge = fx;
     return () => { delete document.documentElement.dataset.fxEdge; };
   }, [fx]);
@@ -1100,8 +1211,8 @@ function ThemeFx() {
   }, [fx, infrared]);
 
   useFavoriteBite(fx === 'namorados' && !reduced);
-  useTailSweep(fx === 'petrova' && !reduced);
-  useFavoriteChord(useThemeSound() && fx === 'petrova');
+  useClearSweep(reduced ? null : SWEEP_OF[fx]);
+  useFavoriteSound(useThemeSound() && fx ? THEME_SOUNDS[theme]?.play : null);
 
   if (!fx) return null;
   const party = partyThemeFor();

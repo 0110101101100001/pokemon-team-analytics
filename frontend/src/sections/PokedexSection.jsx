@@ -20,7 +20,8 @@ import { resolveFormEntry } from '../utils/formEntry';
 import BrushLoader from '../components/BrushLoader';
 import { useChampionsFormats } from '../hooks/useChampionsFormats';
 import { useChampionsRoster } from '../hooks/useChampionsRoster';
-import { isDarkMonth, usePetrovaTheme } from '../theme/petrova';
+import { useActiveTheme } from '../theme/activeTheme';
+import { monthTypeFor } from '../theme/monthType';
 
 const MegaGrid = lazy(() => import('../components/MegaGrid'));
 const GmaxGrid = lazy(() => import('../components/GmaxGrid'));
@@ -237,11 +238,11 @@ function PokedexSection({
   const showGenerations = scope === 'national' && collection === 'all' && !searchTerm.trim()
     && pokedex.activeFilters.length === 0 && sort === 'number';
 
-  // Março Sombrio: com o tema do Nickit, um atalho para o tipo dele, na Pokédex sem busca nem filtro.
-  const petrova = usePetrovaTheme();
+  // Março Sombrio, Novembro Gelado: no mês do tema, um atalho para o tipo dele, na Pokédex sem busca nem filtro.
+  const theme = useActiveTheme();
   const { typeLabel } = useTypeNames();
   const { addFilter } = pokedex;
-  const showDarkMonth = petrova && showGenerations && isDarkMonth();
+  const monthType = showGenerations ? monthTypeFor(theme) : null;
 
   return (
     <div className="space-y-2 font-reading sm:space-y-5 lg:space-y-4">
@@ -322,15 +323,15 @@ function PokedexSection({
             </span>
             <span className="max-sm:hidden">
               <ResultCount count={count} {...countWords} query={searchTerm} />
-              {showDarkMonth && (
+              {monthType && (
                 <span className="text-muted">
-                  {' · Março Sombrio: '}
+                  {` · ${monthType.label}: `}
                   <button
                     type="button"
-                    onClick={() => addFilter(createFilter('type', 'dark'))}
+                    onClick={() => addFilter(createFilter('type', monthType.type))}
                     className="cursor-pointer font-semibold text-accent-text underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
                   >
-                    ver só o tipo {typeLabel('dark')}
+                    ver só o tipo {typeLabel(monthType.type)}
                   </button>
                 </span>
               )}

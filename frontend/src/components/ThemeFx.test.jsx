@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { THEME_IDS, THEMES, fxFor } from '../theme/themes';
 import { fxParts, isLiteDevice, seeded, sunLevel } from './ThemeFx';
 
-const SPECIAL = ['wailord', 'zoroark', 'serperior', 'pikachu', 'heracross', 'maushold', 'delibird', 'scorbunny', 'alcremie', 'trevenant-shiny', 'nickit'];
+const SPECIAL = ['wailord', 'zoroark', 'serperior', 'pikachu', 'heracross', 'maushold', 'delibird', 'scorbunny', 'alcremie', 'trevenant-shiny', 'nickit', 'mr-rime'];
 const fxCss = readFileSync(fileURLToPath(new URL('../theme/theme-fx.css', import.meta.url)), 'utf8');
 
 const markup = (fx, options) => {
@@ -18,7 +18,7 @@ const markup = (fx, options) => {
 const count = (html, className) => [...html.matchAll(/class="([^"]*)"/g)].filter((match) => match[1].split(/\s+/).includes(className)).length;
 
 describe('ThemeFx', () => {
-  it('só os onze especiais têm decoração; os outros 10 não montam nada', () => {
+  it('só os doze especiais têm decoração; os outros 10 não montam nada', () => {
     expect(THEME_IDS.filter((id) => fxFor(id))).toEqual(SPECIAL);
     expect(fxFor('smeargle')).toBeNull();
     expect(fxFor('id-que-nao-existe')).toBeNull();
@@ -194,6 +194,22 @@ describe('ThemeFx', () => {
 
   it('petrova: a classe da linha não é a que a raiz recebe (fx-<fx>), que tem a altura do header', () => {
     expect(fxCss).not.toMatch(/\.fx-petrova\s*[,{]/);
+  });
+
+  it('noites: o canal com céu, sol e gradil, e o chapéu só onde ele não sai atrás dos filtros; nada solto na página', () => {
+    const desktop = markup('noites', { width: 1280, reduced: false });
+    ['fx-canal', 'fx-canal-sky', 'fx-canal-sun', 'fx-canal-rail', 'fx-hat-top', 'fx-hat-mustache'].forEach((name) => (
+      expect(count(desktop, name), name).toBe(1)
+    ));
+    expect(fxParts('noites', { width: 1280, reduced: false }).page).toBeNull();
+    [412, 820].forEach((width) => {
+      const small = markup('noites', { width, reduced: false });
+      expect(count(small, 'fx-canal-sun')).toBe(1);
+      expect(count(small, 'fx-hat-top'), `${width}px`).toBe(0);
+    });
+    const reduced = markup('noites', { width: 1280, reduced: true });
+    expect(count(reduced, 'fx-canal-sun')).toBe(1);
+    expect(count(reduced, 'fx-hat-top')).toBe(0);
   });
 
   it('petrova: o sol enfraquece ao longo de março e fica cheio nos outros meses', () => {

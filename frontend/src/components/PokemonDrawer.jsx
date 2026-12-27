@@ -64,8 +64,7 @@ import { useAccurateHeight, useHeightMode } from '../hooks/useHeightMode';
 import { spriteStyleFor, useDataSaver } from '../hooks/useDataSaver';
 import { useActiveTheme } from '../theme/activeTheme';
 import { BIRTHDAY_NOTE, BIRTHDAY_SPECIES, HUNTER_NOTE, useBirthdayTheme } from '../theme/birthday';
-import { usePetrovaTheme } from '../theme/petrova';
-import { PETROVA_QUOTES, SHEET_QUOTES } from '../theme/sheetQuotes';
+import { THEME_QUOTES } from '../theme/sheetQuotes';
 import { KnightMaskIcon, SheetQuote } from './BirthdayIcons';
 import { isGifUrl, useFirstFrame, useReducedMotion } from '../hooks/useReducedMotion';
 import EffectTranslationToggle from './EffectTranslationToggle';
@@ -749,12 +748,10 @@ export default function PokemonDrawer({
   // As estatísticas são buscadas pelo nome exato da variedade na Smogon ("Urshifu-Rapid-Strike").
   // Uma forma sem nome próprio na Smogon fica sem dados; nunca recebe os da espécie base.
   const speciesName = species?.name ?? detail?.species?.name;
-  // Aniversário: a fala da espécie (SHEET_QUOTES) e, no Heracross, o Diário do Caçador (Hollow Knight).
+  // A fala da espécie, nos temas que têm uma lista (THEME_QUOTES), e, no Heracross do aniversário, o Diário do Caçador
+  // (Hollow Knight).
   const birthday = useBirthdayTheme();
-  // Tema do Nickit: as falas de Devoradores de Estrelas (PETROVA_QUOTES).
-  const petrova = usePetrovaTheme();
-  const quotes = birthday ? SHEET_QUOTES : petrova ? PETROVA_QUOTES : null;
-  const sheetQuote = quotes?.[speciesName];
+  const sheetQuote = THEME_QUOTES[useActiveTheme()]?.[speciesName];
   const birthdayStar = birthday && speciesName === BIRTHDAY_SPECIES;
   const variety = useMemo(
     () => ({ name: currentFormName, species: speciesName, isForm: currentFormName !== baseFormName }),

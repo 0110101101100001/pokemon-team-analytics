@@ -105,7 +105,7 @@ Sem conta, favoritos e histórico ficam no navegador e sobem para a conta no pri
 
 O modo Pokédex põe nos cards um botão para registrar o Pokémon na sua dex, e a aba Minha dex mostra o progresso por geração.
 
-São 21 temas, cada um com a sua logo: 10 de cor e 11 especiais, com decoração (Verão, Dia dos Namorados, Pokémon Day, Devoradores de Estrelas, 1º de abril, Páscoa, Festa Junina, Primavera, Aniversário, Halloween e Natal). O Pokémon Day usa 4 tons de Game Boy, fontes próprias e só pixel art. Quem não entrou vê o tema especial da data (o de Natal em dezembro, por exemplo) e o do Smeargle fora delas; o calendário fica em `frontend/src/theme/`. No aniversário do dev (9 de outubro), nos Dias dos Namorados e no da estreia de Devoradores de Estrelas (19 de março), quem usa outro tema recebe um convite para trocar só naquele dia.
+São 22 temas, cada um com a sua logo: 10 de cor e 12 especiais, com decoração (Verão, Dia dos Namorados, Pokémon Day, Devoradores de Estrelas, 1º de abril, Páscoa, Festa Junina, Primavera, Aniversário, Halloween, Noites Brancas e Natal). O Pokémon Day usa 4 tons de Game Boy, fontes próprias e só pixel art. Quem não entrou vê o tema especial da data (o de Natal em dezembro, por exemplo) e o do Smeargle fora delas; o calendário fica em `frontend/src/theme/`. No aniversário do dev (9 de outubro), nos Dias dos Namorados, no da estreia de Devoradores de Estrelas (19 de março) e no aniversário de Dostoiévski (11 de novembro), quem usa outro tema recebe um convite para trocar só naquele dia.
 
 ### Busca do site
 

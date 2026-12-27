@@ -619,6 +619,35 @@
   --chip-edge: color-mix(in srgb, var(--ink) 40%, var(--surface));
 }
 
+[data-theme='mr-rime'] {
+  /* Noites Brancas · Mr. Rime: o céu de São Petersburgo em junho, na ordem da capa. O header é o alto (azul), a página
+     desce do lilás ao pêssego (themes-personality.css), a tinta é o preto da faixa e o laranja fica nos botões. */
+  color-scheme: light;
+  --bg: #dfd7ee; /* o ponto mais escuro do céu da página: o contraste medido aqui vale para o resto */
+  --surface: #fffdfb;
+  --border: #c9b4d3;
+  --ink: #17131c;
+  --accent: #c84b04; /* linhas e contornos: o laranja da capa fica em 2,2:1 sobre o lilás */
+  --secondary: #00708f; /* azul da capa, mais fechado: ícones, coração e sublinhados */
+  --header: #00799c;
+  --accent-fill: #f16e1e; /* o laranja da capa, só em botão, com o texto preto */
+  --on-accent: #17131c;
+  --hover-mix: #ffffff; /* o hover do botão se afasta da cor do texto dele */
+  --accent-text: #9c3f06; /* o laranja só passa de 4,5:1 sobre o lilás bem mais escuro */
+  --secondary-icon: #00708f;
+  --header-ink: #ffffff;
+  --header-underline: #fcdcc8; /* pêssego do horizonte no item ativo do header: 3,9:1, não é texto */
+  --header-placeholder-tone: #ffffff; /* 90% do branco ficaria em 4,35:1 */
+  --header-tone: none;
+  --shadow-base: var(--ink);
+  --shadow-alpha: 80%;
+  --decor-opacity: 0.8;
+  --wash-strong: 12%;
+  --wash-soft: 6%;
+  --chip-edge: transparent;
+  --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
+}
+
 /*
   Derivados, iguais para todos os temas. Textos derivados têm contraste medido no teste (≥4,5 sobre bg e surface);
   bordas fortes, ≥3. As cores com matiz fixo (erro, magenta) se misturam à tinta do tema: escurecem nos temas
@@ -762,9 +791,18 @@
   --status-solid: #9bbc0f;
 }
 
-/* Devoradores de Estrelas · Nickit: sem a trama de pontos do site; no lugar dela, as estrelas (themes-personality.css). */
-[data-theme='nickit'][data-theme] {
+/*
+  Devoradores de Estrelas · Nickit e Noites Brancas · Mr. Rime: sem a trama de pontos do site; no lugar dela, as estrelas e
+  o céu (themes-personality.css).
+*/
+[data-theme='nickit'][data-theme],
+[data-theme='mr-rime'][data-theme] {
   --dot: transparent;
+}
+
+/* Noites Brancas: a barra de gerações na cor que o céu da página tem naquela altura. */
+[data-theme='mr-rime'][data-theme] {
+  --bar-bg: #e8daea;
 }
 
 /*
