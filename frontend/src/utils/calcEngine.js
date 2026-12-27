@@ -37,9 +37,6 @@ export function loadCalcEngine() {
   return loading;
 }
 
-/** Se a biblioteca já carregou e calculateDamage pode ser chamada. */
-export const calcEngineReady = () => engine !== null;
-
 const NO_SIDE_CONDITIONS = { tailwind: false };
 // Arredondamento dos jogos: metade para baixo.
 const pokeRound = (value) => (value % 1 > 0.5 ? Math.ceil(value) : Math.floor(value));

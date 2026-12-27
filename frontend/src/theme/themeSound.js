@@ -125,40 +125,6 @@ export function playBell() {
   });
 }
 
-// O zumbido da lâmina, em hertz: duas ondas quase iguais, que batem uma contra a outra, e uma oitava acima.
-const HUM = [[92, 'sawtooth', 0.5], [93.6, 'sawtooth', 0.5], [184, 'sine', 0.7]];
-const HUM_SECONDS = 0.95;
-
-/** Dia de Star Wars: o sabre acende (o tom sobe rápido) e zumbe um instante. */
-export function playIgnition() {
-  const context = audioContext();
-  if (!context) return;
-  const start = context.currentTime + 0.01;
-  const volume = context.createGain();
-  volume.gain.setValueAtTime(0.0001, start);
-  volume.gain.exponentialRampToValueAtTime(0.13, start + 0.09);
-  volume.gain.setValueAtTime(0.13, start + 0.45);
-  volume.gain.exponentialRampToValueAtTime(0.0001, start + HUM_SECONDS);
-  // Sem os agudos da onda serrilhada, sobra o zumbido.
-  const muffle = context.createBiquadFilter();
-  muffle.type = 'lowpass';
-  muffle.frequency.setValueAtTime(2400, start);
-  muffle.frequency.exponentialRampToValueAtTime(520, start + 0.3);
-  volume.connect(muffle).connect(context.destination);
-  HUM.forEach(([frequency, type, level]) => {
-    const wave = context.createOscillator();
-    wave.type = type;
-    wave.frequency.setValueAtTime(frequency * 0.45, start);
-    wave.frequency.exponentialRampToValueAtTime(frequency * 1.18, start + 0.14);
-    wave.frequency.exponentialRampToValueAtTime(frequency, start + 0.32);
-    const share = context.createGain();
-    share.gain.value = level;
-    wave.connect(share).connect(volume);
-    wave.start(start);
-    wave.stop(start + HUM_SECONDS);
-  });
-}
-
 // A campainha do telefone de disco: o badalo bate em dois sinos, um de cada vez, em dois toques curtos.
 const RING_BELLS = [1510, 1890];
 const RING_BURSTS = [0, 0.62];
@@ -187,7 +153,6 @@ export function playRing() {
 
 export const THEME_SOUNDS = {
   nickit: { play: playChord, description: 'Um acorde curto ao favoritar. Só neste aparelho.' },
-  serperior: { play: playIgnition, description: 'O sabre acende ao favoritar. Só neste aparelho.' },
   eevee: { play: playBell, description: 'O sino da porta do café ao favoritar. Só neste aparelho.' },
   chandelure: { play: playKnocks, description: 'Batidas no assoalho ao favoritar. Só neste aparelho.' },
   mimikyu: { play: playRing, description: 'O telefone toca ao favoritar. Só neste aparelho.' },

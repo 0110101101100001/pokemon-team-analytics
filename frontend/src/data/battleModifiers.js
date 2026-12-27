@@ -296,43 +296,14 @@ const MISSING_SECONDARY = new Set([
   'stone-axe', 'syrup-bomb', 'torch-song', 'trailblaze', 'triple-arrows', 'upper-hand', 'wicked-torque',
   'wildbolt-storm',
 ]);
-// Ganham o bônus do Sheer Force sem perder o efeito.
-const BOOST_ONLY = new Set(['electro-shot', 'order-up']);
 
 export const hasSecondaryEffect = (move) => !move.powered
   && (MISSING_SECONDARY.has(move.slug) || (Boolean(move.effectChance) && !NOT_SECONDARY.has(move.slug)));
-export const boostedBySheerForce = (move) => hasSecondaryEffect(move) || BOOST_ONLY.has(move.slug);
-
-const PUNCH_MOVES = new Set([
-  'sky-uppercut', 'hammer-arm', 'ice-hammer', 'meteor-mash', 'double-iron-bash', 'rage-fist',
-  'headlong-rush', 'surging-strikes', 'wicked-blow',
-]);
-export const isPunch = (slug) => slug.includes('punch') || PUNCH_MOVES.has(slug);
-
-export const BITE_MOVES = new Set([
-  'bite', 'crunch', 'fire-fang', 'ice-fang', 'thunder-fang', 'poison-fang', 'psychic-fangs',
-  'hyper-fang', 'jaw-lock', 'fishious-rend',
-]);
-
-export const PULSE_MOVES = new Set(['aura-sphere', 'dark-pulse', 'dragon-pulse', 'water-pulse', 'origin-pulse', 'terrain-pulse']);
 
 export const SOUND_MOVES = new Set([
   'boomburst', 'hyper-voice', 'bug-buzz', 'clanging-scales', 'disarming-voice', 'echoed-voice', 'overdrive',
   'relic-song', 'round', 'snarl', 'sparkling-aria', 'uproar', 'chatter', 'psychic-noise', 'alluring-voice',
   'torch-song', 'eerie-spell', 'snore',
-]);
-
-export const SLICING_MOVES = new Set([
-  'aerial-ace', 'air-cutter', 'air-slash', 'aqua-cutter', 'behemoth-blade', 'bitter-blade', 'ceaseless-edge',
-  'cross-poison', 'cut', 'fury-cutter', 'kowtow-cleave', 'leaf-blade', 'night-slash', 'population-bomb',
-  'psycho-cut', 'razor-leaf', 'razor-shell', 'sacred-sword', 'secret-sword', 'slash', 'solar-blade',
-  'stone-axe', 'x-scissor', 'tachyon-cutter', 'mighty-cleave', 'psyblade',
-]);
-
-export const RECOIL_MOVES = new Set([
-  'brave-bird', 'double-edge', 'flare-blitz', 'head-charge', 'head-smash', 'high-jump-kick', 'jump-kick',
-  'light-of-ruin', 'submission', 'take-down', 'volt-tackle', 'wave-crash', 'wild-charge', 'wood-hammer',
-  'supercell-slam', 'axe-kick',
 ]);
 
 // Bombas e esferas, barradas por Bulletproof.
@@ -347,10 +318,6 @@ export const WIND_MOVES = new Set([
   'aeroblast', 'air-cutter', 'bleakwind-storm', 'blizzard', 'fairy-wind', 'gust', 'heat-wave', 'hurricane',
   'icy-wind', 'petal-blizzard', 'sandsear-storm', 'springtide-storm', 'twister', 'wildbolt-storm',
 ]);
-
-// Golpes que perdem metade do poder contra alvos no chão em Grassy Terrain.
-export const GRASSY_HALVED = new Set(['earthquake', 'bulldoze', 'magnitude']);
-
 
 /* ---------------------------------------------------------------- campo */
 

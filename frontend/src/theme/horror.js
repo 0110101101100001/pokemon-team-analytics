@@ -22,8 +22,8 @@ export const HORROR_COPY = {
   // O clássico do telefone: quem liga já está dentro de casa.
   notFound: { title: 'A ligação vem de dentro do site', description: 'E este endereço não existe. Então, quem ligou?', action: 'Desligar' },
   networkError: 'Cortaram o fio do telefone',
-  // Obsessão: o desejo é um só, e é atendido ao pé da letra. A última frase não se parte: sem espaço, desce inteira.
-  favorite: (name) => `Desejo atendido: ${name} está nos favoritos. E\u00a0obcecado\u00a0por\u00a0você.`,
+  // Obsessão: o desejo é um só, e é atendido ao pé da letra.
+  favorite: (name) => `Desejo atendido: ${name} está obcecado por você.`,
   joined: (name, place) => `Elenco confirmado: ${name} entrou no time (${place}).`,
   full: (size) => `O time já tem ${size} Pokémon. Um deles está mentindo.`,
   saved: 'Build salva. Ela volta na sequência.',

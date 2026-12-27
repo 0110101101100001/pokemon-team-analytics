@@ -1585,11 +1585,11 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
 }
 
 /*
-  No hover do card (só com mouse): no subsolo ele é uma vela, e acende em cima do assoalho; no café, uma xícara, e solta vapor;
-  no Halloween, alguém solta um balão vermelho atrás dele. Fica no vão entre as linhas da grade; a Lista não tem esse vão.
+  No hover do card (só com mouse): no subsolo ele é uma vela, e acende em cima do assoalho; no café, uma xícara, e solta vapor.
+  Fica no vão entre as linhas da grade; a Lista não tem esse vão.
 */
 @media (hover: hover) and (pointer: fine) {
-  html:is([data-fx-edge='subsolo'], [data-fx-edge='cafe'], [data-fx-edge='halloween']) .print-card:not(.list-row):hover::after {
+  html:is([data-fx-edge='subsolo'], [data-fx-edge='cafe']) .print-card:not(.list-row):hover::after {
     content: '';
     position: absolute;
     bottom: 100%;
@@ -1611,14 +1611,6 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
     margin-left: -18px;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='17' viewBox='0 0 36 17' fill='none' stroke='%23a3715a' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M8 15.5C4.5 11.5 11 9.5 8 4.5M18 15.5c-4-5 3.5-7.5 0-14M28 15.5c-3.5-4 3-6 0-11'/%3E%3C/svg%3E") center / contain no-repeat;
   }
-
-  html[data-fx-edge='halloween'] .print-card:not(.list-row):hover::after {
-    width: 14px;
-    height: 26px;
-    margin-left: -7px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='34' viewBox='0 0 18 34'%3E%3Cpath d='M9 21.5C7 25.5 11 29.5 9 34' fill='none' stroke='%23f3ede2' stroke-width='1.2'/%3E%3Cpath d='M9 20C4 18.7 1 13.6 1 9.2 1 4.3 4.6 1 9 1s8 3.3 8 8.2C17 13.6 14 18.7 9 20zM9 19l2.3 3.2H6.7z' fill='%23d3202b'/%3E%3C/svg%3E") center / contain no-repeat;
-    transform-origin: 50% 100%;
-  }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -1629,20 +1621,6 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
   html:not(.reduce-motion)[data-fx-edge='cafe'] .print-card:not(.list-row):hover::after {
     animation: fx-steam-rise 1.8s ease-in-out infinite both;
   }
-
-  html:not(.reduce-motion)[data-fx-edge='halloween'] .print-card:not(.list-row):hover::after {
-    animation: fx-balloon-up 260ms ease-out both, fx-balloon-sway 1.7s ease-in-out 260ms infinite alternate;
-  }
-}
-
-@keyframes fx-balloon-up {
-  from { transform: translateY(22px); opacity: 0; }
-  to { transform: translateY(0) rotate(-5deg); opacity: 1; }
-}
-
-@keyframes fx-balloon-sway {
-  from { transform: rotate(-5deg); }
-  to { transform: rotate(6deg); }
 }
 
 @keyframes fx-card-flame {

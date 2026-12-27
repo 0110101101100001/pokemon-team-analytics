@@ -142,9 +142,6 @@ function targetHpScaled({ defender }) {
   return { power, note: hpNote('alvo', defender) };
 }
 
-/** Golpes cujo poder a calculadora sabe resolver. */
-export const VARIABLE_POWER_MOVES = new Set(Object.keys(RULES));
-
 /**
  * Poder do golpe na batalha: { power, note } ou { reason } se falta um dado ou o golpe não tem regra.
  * Contexto: { attacker, defender, attackerSpeed, defenderSpeed, attackerItem }.
@@ -216,9 +213,6 @@ function ohkoDamage(slug, { attacker, defender, defenderAbility }) {
   const accuracy = 30 + attacker.level - defender.level;
   return { rolls: same(currentHp(defender)), note: `nocaute se acertar (precisão de ${accuracy}%)` };
 }
-
-/** Golpes que causam dano sem a fórmula. */
-export const FIXED_DAMAGE_MOVES = new Set([...Object.keys(FIXED), ...Object.keys(COUNTERS), ...OHKO_MOVES]);
 
 /**
  * Dano de um golpe de dano fixo: { rolls, note } ou { reason }; null quando o golpe usa a fórmula normal.

@@ -33,7 +33,9 @@ describe('textos dos temas de livros (Nickit, Mr. Rime, Chandelure e Eevee) e de
     expect(THEME_IDS).toContain(id);
     expect(copy.lines.length).toBeGreaterThanOrEqual(4);
     [copy.speaker, copy.networkError, copy.notFound.title, copy.notFound.description].forEach((text) => expect(text).toBeTruthy());
-    expect(copy.favorite('Snom')).toMatch(/Snom.*favoritos/);
+    // No Halloween a frase é só a do desejo; o coração do card já mostra que entrou nos favoritos.
+    if (id === HORROR_THEME) expect(copy.favorite('Snom')).toBe('Desejo atendido: Snom está obcecado por você.');
+    else expect(copy.favorite('Snom')).toMatch(/Snom.*favoritos/);
     expect(copy.joined('Snom', '2/6')).toContain('Snom entrou no time (2/6)');
     expect(copy.full(6)).toContain('time já tem 6 Pokémon');
     expect(copy.saved).toContain('Build salva');

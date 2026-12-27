@@ -31,8 +31,6 @@ export function usePreferences() {
   return useSyncExternalStore(preferencesStore.subscribe, preferencesStore.getState);
 }
 
-export const savePreferences = (patch) => preferencesStore.save(patch);
-
 /** Registra (`on`) ou tira um Pokémon da dex da conta. Lê o estado na hora: os cards não re-renderizam por ele. */
 export function setRegistered(name, on) {
   const { userId, status, values } = preferencesStore.getState();

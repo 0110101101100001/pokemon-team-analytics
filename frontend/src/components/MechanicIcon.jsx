@@ -24,5 +24,3 @@ export default function MechanicIcon({ mechanic, className = 'h-5 w-5' }) {
     />
   );
 }
-
-export const MECHANIC_NAMES = Object.fromEntries(Object.entries(MECHANICS).map(([key, item]) => [key, item.name]));

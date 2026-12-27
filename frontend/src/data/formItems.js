@@ -22,6 +22,3 @@ export function formTypes(species, item) {
   const type = OWNERS[species][item];
   return type ? [type] : null;
 }
-
-/** Se o item não sai da mão da espécie: Knock Off não ganha bônus. */
-export const heldForGood = (species, item) => Boolean(OWNERS[species]?.[item]);

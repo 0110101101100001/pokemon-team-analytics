@@ -1,6 +1,6 @@
 /*
   Dia de Star Wars (4 de maio) no tema do Serperior: os textos (quem os usa é ./themeCopy). As falas da ficha ficam em
-  ./sheetQuotes, que só a ficha carrega; a lâmina que acende, em ./themeSound.
+  ./sheetQuotes, que só a ficha carrega.
   Quem fala é o Qui-Gon de A Ameaça Fantasma: o peixe maior, o foco que determina a realidade, os midi-chlorians e o
   Conselho. Uma das frases é de Duna, de propósito: quem anda com ritmo na areia chama os vermes.
 */

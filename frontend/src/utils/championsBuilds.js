@@ -21,7 +21,6 @@ const SORTS = {
   coverage: (a, b) => b.super_effective.length - a.super_effective.length
     || a.resisted.length - b.resisted.length || b.teams - a.teams,
 };
-export const BUILD_SORTS = Object.keys(SORTS);
 
 export const sortBuilds = (builds, key) => [...builds].sort(SORTS[key] ?? SORTS.teams);
 
