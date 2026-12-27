@@ -76,26 +76,26 @@
 }
 
 
-/* trevenant-shiny (escuro): Fogo puxado para o salmão, longe do laranja de Halloween */
-[data-theme="trevenant-shiny"] {
-  --type-normal: #b8b6a3;  --type-normal-text: #120e14;
-  --type-fire: #fba693;  --type-fire-text: #120e14;
-  --type-water: #7fa8ec;  --type-water-text: #120e14;
-  --type-grass: #8fc77a;  --type-grass-text: #120e14;
-  --type-electric: #f2d064;  --type-electric-text: #120e14;
-  --type-ice: #8fd6da;  --type-ice-text: #120e14;
-  --type-fighting: #e7837a;  --type-fighting-text: #120e14;
-  --type-poison: #c58fd6;  --type-poison-text: #120e14;
-  --type-ground: #ddb878;  --type-ground-text: #120e14;
-  --type-flying: #a8b6ec;  --type-flying-text: #120e14;
-  --type-psychic: #f08fb0;  --type-psychic-text: #120e14;
-  --type-bug: #bdd05a;  --type-bug-text: #120e14;
-  --type-rock: #cdb977;  --type-rock-text: #120e14;
-  --type-ghost: #a99ad6;  --type-ghost-text: #120e14;
-  --type-dragon: #9d8cf0;  --type-dragon-text: #120e14;
-  --type-dark: #b3a69a;  --type-dark-text: #120e14;
-  --type-steel: #b4c2cf;  --type-steel-text: #120e14;
-  --type-fairy: #f2a6cf;  --type-fairy-text: #120e14;
+/* mimikyu — Halloween (escuro): o conjunto do Nickit, com Fogo pêssego e Lutador vinho, longe do vermelho dos botões */
+[data-theme="mimikyu"] {
+  --type-normal: #b8b6a3;  --type-normal-text: #0e0a0d;
+  --type-fire: #feb79f;  --type-fire-text: #0e0a0d;
+  --type-water: #7fa8ec;  --type-water-text: #0e0a0d;
+  --type-grass: #8fc77a;  --type-grass-text: #0e0a0d;
+  --type-electric: #f2d064;  --type-electric-text: #0e0a0d;
+  --type-ice: #8fd6da;  --type-ice-text: #0e0a0d;
+  --type-fighting: #c36573;  --type-fighting-text: #0e0a0d;
+  --type-poison: #c58fd6;  --type-poison-text: #0e0a0d;
+  --type-ground: #ddb878;  --type-ground-text: #0e0a0d;
+  --type-flying: #a8b6ec;  --type-flying-text: #0e0a0d;
+  --type-psychic: #f08fb0;  --type-psychic-text: #0e0a0d;
+  --type-bug: #bdd05a;  --type-bug-text: #0e0a0d;
+  --type-rock: #cdb977;  --type-rock-text: #0e0a0d;
+  --type-ghost: #a99ad6;  --type-ghost-text: #0e0a0d;
+  --type-dragon: #9d8cf0;  --type-dragon-text: #0e0a0d;
+  --type-dark: #b3a69a;  --type-dark-text: #0e0a0d;
+  --type-steel: #b4c2cf;  --type-steel-text: #0e0a0d;
+  --type-fairy: #f2a6cf;  --type-fairy-text: #0e0a0d;
 }
 
 
@@ -146,26 +146,26 @@
   --type-fairy: #ab4a80;  --type-fairy-text: #ffffff;
 }
 
-/* serperior — Primavera (claro): Planta #3f5b0a, verde-oliva escuro, longe do verde do tema */
+/* serperior — Dia de Star Wars (escuro): o conjunto do Nickit; Elétrico e Pedra mais claros, longe do dourado dos botões */
 [data-theme="serperior"] {
-  --type-normal: #6b6a5a;  --type-normal-text: #ffffff;
-  --type-fire: #c4452a;  --type-fire-text: #ffffff;
-  --type-water: #2f62b8;  --type-water-text: #ffffff;
-  --type-grass: #3f5b0a;  --type-grass-text: #ffffff;
-  --type-electric: #8a6a00;  --type-electric-text: #ffffff;
-  --type-ice: #25777e;  --type-ice-text: #ffffff;
-  --type-fighting: #a3302b;  --type-fighting-text: #ffffff;
-  --type-poison: #7e3a8f;  --type-poison-text: #ffffff;
-  --type-ground: #85602d;  --type-ground-text: #ffffff;
-  --type-flying: #5468ad;  --type-flying-text: #ffffff;
-  --type-psychic: #bb3866;  --type-psychic-text: #ffffff;
-  --type-bug: #5a7413;  --type-bug-text: #ffffff;
-  --type-rock: #79672a;  --type-rock-text: #ffffff;
-  --type-ghost: #5a4a86;  --type-ghost-text: #ffffff;
-  --type-dragon: #4f3bb3;  --type-dragon-text: #ffffff;
-  --type-dark: #4e4038;  --type-dark-text: #ffffff;
-  --type-steel: #5a6b7c;  --type-steel-text: #ffffff;
-  --type-fairy: #ab4a80;  --type-fairy-text: #ffffff;
+  --type-normal: #b8b6a3;  --type-normal-text: #0f120c;
+  --type-fire: #feb79f;  --type-fire-text: #0f120c;
+  --type-water: #7fa8ec;  --type-water-text: #0f120c;
+  --type-grass: #8fc77a;  --type-grass-text: #0f120c;
+  --type-electric: #fbe88f;  --type-electric-text: #0f120c;
+  --type-ice: #8fd6da;  --type-ice-text: #0f120c;
+  --type-fighting: #c36573;  --type-fighting-text: #0f120c;
+  --type-poison: #c58fd6;  --type-poison-text: #0f120c;
+  --type-ground: #ddb878;  --type-ground-text: #0f120c;
+  --type-flying: #a8b6ec;  --type-flying-text: #0f120c;
+  --type-psychic: #f08fb0;  --type-psychic-text: #0f120c;
+  --type-bug: #bdd05a;  --type-bug-text: #0f120c;
+  --type-rock: #d6c89a;  --type-rock-text: #0f120c;
+  --type-ghost: #a99ad6;  --type-ghost-text: #0f120c;
+  --type-dragon: #9d8cf0;  --type-dragon-text: #0f120c;
+  --type-dark: #b3a69a;  --type-dark-text: #0f120c;
+  --type-steel: #b4c2cf;  --type-steel-text: #0f120c;
+  --type-fairy: #f2a6cf;  --type-fairy-text: #0f120c;
 }
 
 /* heracross — Aniversário (escuro): Elétrico #fff799, amarelo-limão claro, longe do dourado dos botões */

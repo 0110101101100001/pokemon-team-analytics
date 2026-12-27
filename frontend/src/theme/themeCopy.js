@@ -1,5 +1,7 @@
 import { readTheme, useActiveTheme } from './activeTheme';
 import { COFFEE_COPY, COFFEE_THEME } from './coffee';
+import { FORCE_COPY, FORCE_THEME } from './force';
+import { HORROR_COPY, HORROR_THEME } from './horror';
 import { PETROVA_COPY, PETROVA_THEME } from './petrova';
 import { UNDERGROUND_COPY, UNDERGROUND_THEME } from './underground';
 import { NIGHTS_COPY, NIGHTS_THEME } from './whiteNights';
@@ -16,6 +18,8 @@ const COPY = {
   [NIGHTS_THEME]: NIGHTS_COPY,
   [UNDERGROUND_THEME]: UNDERGROUND_COPY,
   [COFFEE_THEME]: COFFEE_COPY,
+  [FORCE_THEME]: FORCE_COPY,
+  [HORROR_THEME]: HORROR_COPY,
 };
 
 /** Os textos do tema ativo, ou null (fora do React: avisos, cliques). */

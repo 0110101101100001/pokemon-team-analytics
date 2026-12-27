@@ -2,7 +2,7 @@
   Decorações dos temas especiais (src/components/ThemeFx.jsx). Só transform e opacity animam (o brilho das luzes é
   um halo cuja opacidade sobe no pico; `translate` e `rotate` também rodam no compositor) e nada que se mexe leva filter: brilhos são box-shadow, esfumados são
   gradientes. Tudo pointer-events: none. Com movimento reduzido nada se mexe: o JS marca
-  data-reduced na raiz e ainda nem cria neve ou vento; a media query cobre o resto.
+  data-reduced na raiz e ainda nem cria a neve e o confete; a media query cobre o resto.
 */
 
 .fx-root {
@@ -180,7 +180,7 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   98% { transform: rotate(-3deg); }
 }
 
-/* ---------- queda genérica (confete e folhas) ---------- */
+/* ---------- queda genérica (confete) ---------- */
 
 /* A queda e o balanço são do .fx-piece (como a neve); a camada de dentro só gira, em `rotate`. */
 .fx-piece-spin {
@@ -266,95 +266,94 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   to { opacity: 1; }
 }
 
-/* ---------- halloween ---------- */
+/* ---------- Halloween (halloween) ---------- */
 
-.fx-leaf {
-  display: block;
-}
-
-/* Raízes: penduradas na borda de baixo do header, balançando a partir do topo. */
-.fx-root-hang {
+/*
+  A prateleira da locadora na borda do header, na mesma faixa de 18px da borda rasgada: a fileira de fitas sem nome, as dos
+  filmes e a tábua. --line (1 = 18px) mede a faixa; --tape, as fitas; --pull, quanto a da vez sai.
+*/
+.fx-shelf {
+  --line: 1;
+  --tape: 1;
+  --pull: -6px;
   position: absolute;
-  top: -2px;
-  translate: -50% 0;
-  transform-origin: 50% 0;
-  animation: fx-root-sway ease-in-out infinite alternate;
+  inset: 0 0 auto;
+  height: calc(18px * var(--line));
 }
 
-.fx-root-hang svg {
-  display: block;
+/* Até 1023px os filtros ficam no header, logo acima da borda: fitas menores, e a da vez não chega neles. */
+@media (max-width: 1023px) {
+  .fx-shelf {
+    --tape: 0.8;
+    --pull: -3px;
+  }
 }
 
-/* Header compacto: a busca desce até a borda e a raiz entraria no campo (como os ovos das pontas da Páscoa). */
-.app-header[data-collapsed] .fx-root-hang {
-  display: none;
-}
-
-/* Celular: a raiz começa um pouco abaixo da borda, longe dos botões da barra logo acima. */
 @media (max-width: 639px) {
-  .fx-root-hang {
+  .fx-shelf {
+    --line: 0.67;
+    --tape: 0.68;
+    --pull: -2px;
     top: 2px;
   }
+}
 
-  .fx-eyes-left {
-    left: 6px;
+/* 8px: logo abaixo já vêm os rótulos da barra de gerações. */
+.app-header[data-collapsed] .fx-shelf {
+  --line: 0.45;
+  --tape: 0.45;
+  --pull: -3px;
+}
+
+.fx-shelf-row {
+  position: absolute;
+  inset: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='154' height='18' viewBox='0 0 154 18' preserveAspectRatio='none'%3E%3Cpath fill='%231b1318' d='M0 0H154V18H0z'/%3E%3Cpath fill='%23352831' d='M1 3H12V16H1zM27 3H38V16H27zM66 3H77V16H66zM105 3H116V16H105zM131 3H142V16H131z'/%3E%3Cpath fill='%23442a31' d='M14 2H25V16H14zM53 2H64V16H53zM92 3H103V16H92zM144 2H153V16H144z'/%3E%3Cpath fill='%23291f27' d='M40 2H51V16H40zM79 3H90V16H79zM118 2H129V16H118z'/%3E%3Cpath fill='%23746671' d='M3 6H10V8H3zM29 10H36V12H29zM42 5H49V7H42zM55 9H62V11H55zM81 6H88V8H81zM107 5H114V7H107zM133 9H140V11H133z'/%3E%3Cpath fill='%238a5a5f' d='M16 5H23V7H16zM94 9H101V11H94zM68 6H75V8H68zM120 5H127V7H120zM146 6H151V8H146z'/%3E%3C/svg%3E") 0 0 / calc(154px * var(--tape)) 100% repeat-x;
+}
+
+.fx-shelf-board {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(3px * var(--line));
+  background: #6d2027;
+}
+
+/* O lugar de cada fita: uma caixa da largura do header, deslocada. */
+.fx-tape-spot {
+  position: absolute;
+  inset: 0;
+  translate: var(--at) 0;
+}
+
+/* A da vez sai da fileira: cada fita tem a sua parte da rolagem. Sem animação ligada a ela, fica fora só a primeira. */
+.fx-tape {
+  position: absolute;
+  bottom: calc(3px * var(--line));
+  left: 0;
+  width: calc(16px * var(--tape));
+  height: calc(14px * var(--tape));
+  margin-left: calc(-8px * var(--tape));
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.fx-tape-spot:nth-child(2) .fx-tape {
+  transform: translateY(var(--pull));
+}
+
+@supports (animation-timeline: scroll()) and (animation-range: 0% 10%) {
+  .fx-tape {
+    --part: calc(100% / var(--tapes));
+    animation: fx-tape-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: calc(var(--part) * var(--turn) - 1.5%) calc(var(--part) * (var(--turn) + 1) + 1.5%);
   }
 }
 
-@keyframes fx-root-sway {
-  from { transform: rotate(-4deg); }
-  to { transform: rotate(4deg); }
-}
-
-/* Olhos no escuro, nos cantos do header (fora da logo, do menu e dos botões). */
-.fx-eyes {
-  position: absolute;
-  top: 26px;
-  display: flex;
-  gap: 4px;
-}
-
-.fx-eyes-left {
-  left: 10px;
-}
-
-.fx-eyes-right {
-  right: 10px;
-}
-
-.fx-eye {
-  display: block;
-  width: 6px;
-  height: 4px;
-  border-radius: 50%;
-  background: #b98cff;
-  /* Brilho em box-shadow (pintado uma vez), não em filter: o filter seria refeito a cada quadro da piscada. */
-  box-shadow: 0 0 4px 1px #b98cff;
-  animation: fx-blink-eye ease-in-out infinite;
-}
-
-/* Abertos quase o tempo todo; uma piscada de ~180ms no fim de cada volta (5–9s). */
-@keyframes fx-blink-eye {
-  0%, 97.5%, 100% { transform: scaleY(1); }
-  98.75% { transform: scaleY(0.1); }
-}
-
-/* Fogo-fátuo: brilho roxo subindo e descendo atrás do conteúdo. */
-.fx-wisp {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #b98cff;
-  box-shadow: 0 0 10px 3px #b98cff;
-  /* Parado (movimento reduzido), fica no meio do caminho entre 0,3 e 0,7. */
-  opacity: 0.5;
-  animation: fx-wisp ease-in-out infinite alternate;
-}
-
-@keyframes fx-wisp {
-  from { transform: translateY(-20px); opacity: 0.3; }
-  to { transform: translateY(20px); opacity: 0.7; }
+@keyframes fx-tape-out {
+  0%, 100% { transform: translateY(0); }
+  12%, 88% { transform: translateY(var(--pull)); }
 }
 
 /* ---------- verão ---------- */
@@ -554,55 +553,188 @@ html[data-gb-boot] .header-brand img {
   }
 }
 
-/* ---------- primavera ---------- */
+/* ---------- Dia de Star Wars (forca) ---------- */
 
-/* Pétala: elipse de 6 × 4px (a branca com fio de folha, para aparecer no fundo claro). */
-.fx-petal {
-  display: block;
-  width: 6px;
-  height: 4px;
-  border: 1px solid transparent;
-  border-radius: 50%;
-}
-
-/* Flores na borda de baixo do header: abrem uma vez (escala 0 → 1, escalonadas) e depois balançam. */
-.fx-flower {
+/*
+  O pântano na borda do header, na mesma faixa de 18px da borda rasgada: a serpente, as raízes na frente dela, a água e, no
+  canto direito, a areia. --line (1 = 18px) mede a faixa; --bulk, a serpente e as raízes.
+*/
+.fx-swamp {
+  --line: 1;
+  --bulk: 1;
   position: absolute;
-  top: -9px;
-  translate: -50% 0;
-  transform: scale(0);
-  animation: fx-bloom 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  inset: 0 0 auto;
+  height: calc(18px * var(--line));
 }
 
-.fx-flower-sway {
-  display: block;
-  animation: fx-flower-sway ease-in-out infinite alternate;
-}
-
-.fx-flower svg {
-  display: block;
-}
-
-/* No celular a barra de filtros fica logo acima da borda: as flores descem para fora dela. */
-@media (max-width: 639px) {
-  .fx-flower {
-    top: -2px;
+/* Até 1023px os filtros ficam no header, logo acima da borda: raízes e serpente cabem na faixa. */
+@media (max-width: 1023px) {
+  .fx-swamp {
+    --bulk: 0.74;
   }
 }
 
-@keyframes fx-bloom {
-  from { transform: scale(0); }
-  to { transform: scale(1); }
+@media (max-width: 639px) {
+  .fx-swamp {
+    --line: 0.67;
+    --bulk: 0.5;
+    top: 2px;
+  }
 }
 
-@keyframes fx-flower-sway {
-  from { transform: rotate(-4deg); }
-  to { transform: rotate(4deg); }
+/* 8px: logo abaixo já vêm os rótulos da barra de gerações. */
+.app-header[data-collapsed] .fx-swamp {
+  --line: 0.45;
+  --bulk: 0.45;
 }
 
-/* Movimento reduzido: as flores já abertas e paradas. */
-.fx-root[data-reduced] .fx-flower {
-  transform: none;
+/* A margem de lá, na sombra; a serpente aparece por cima dela e some na linha d'água, mesmo passando um pouco do alto. */
+.fx-swamp-deep {
+  position: absolute;
+  inset: 0;
+  background: #1b2411;
+  /* 2px antes do fim, já debaixo da água: um arredondamento não deixa a serpente aparecer embaixo dela. */
+  clip-path: inset(-8px 0 2px);
+}
+
+/* Trilho da largura do header: quem está nele anda com a rolagem. Sem animação ligada a ela, fica embaixo do sabre da logo. */
+.fx-swamp-track {
+  position: absolute;
+  inset: 0;
+  translate: var(--saber, 17%) 0;
+}
+
+@supports (animation-timeline: scroll()) {
+  .fx-swamp-track {
+    animation: fx-swamp-swim linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+/* Perto da areia, a serpente mergulha; do outro lado, o monte se levanta. */
+@supports (animation-timeline: scroll()) {
+  .fx-serpent {
+    animation: fx-serpent-dive linear both;
+    animation-timeline: scroll(root block);
+  }
+
+  .fx-swamp-mound {
+    animation: fx-mound-rise linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes fx-serpent-dive {
+  0%, 82% { transform: translateY(0); }
+  90%, 100% { transform: translateY(110%); }
+}
+
+@keyframes fx-mound-rise {
+  0%, 89% { transform: translateY(110%); }
+  96%, 100% { transform: translateY(0); }
+}
+
+@keyframes fx-swamp-swim {
+  from { translate: var(--saber, 17%) 0; }
+  to { translate: 94.5% 0; }
+}
+
+.fx-serpent {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(104px * var(--bulk));
+  height: calc(20px * var(--bulk));
+  margin-left: calc(-64px * var(--bulk));
+  overflow: visible;
+}
+
+/* As corcovas sobem e descem uma depois da outra: a onda vai da cabeça para a cauda. */
+.fx-serpent-hump {
+  animation: fx-serpent-wave 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes fx-serpent-wave {
+  from { transform: translateY(0); }
+  to { transform: translateY(5px); }
+}
+
+.fx-serpent-tail {
+  transform-origin: 16px 18px;
+  animation: fx-serpent-flick 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes fx-serpent-flick {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(9deg); }
+}
+
+.fx-swamp-spot {
+  position: absolute;
+  inset: 0;
+  translate: var(--at) 0;
+}
+
+.fx-swamp-root {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(104px * var(--bulk));
+  height: calc(24px * var(--bulk));
+  margin-left: calc(-52px * var(--bulk));
+}
+
+/* Header compacto: a busca e o menu descem até a borda, e as raízes passariam por trás deles. */
+.app-header[data-collapsed] .fx-swamp-spot {
+  display: none;
+}
+
+.fx-swamp-water {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(7px * var(--line));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='7' viewBox='0 0 180 7' preserveAspectRatio='none'%3E%3Cpath fill='%23394a20' d='M0 0H180V7H0z'/%3E%3Cpath fill='%23627d32' d='M0 0H180V1.2H0zM14 3H44V4H14zM76 4.5H92V5.5H76zM112 2.8H150V3.8H112zM160 5H172V6H160zM50 5.2H60V6.2H50z'/%3E%3C/svg%3E") 0 0 / 180px 100% repeat-x;
+}
+
+/* A areia: o monte anda no mesmo trilho da serpente, com a largura do header inteiro, e só aparece aqui, atrás da duna. */
+.fx-swamp-sand {
+  position: absolute;
+  inset: calc(-4px * var(--line)) 0 0 auto;
+  width: 12.5%;
+  overflow: hidden;
+}
+
+.fx-swamp-dune {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: calc(18px * var(--line));
+}
+
+.fx-swamp-sand .fx-swamp-track {
+  left: auto;
+  width: 800%;
+}
+
+.fx-swamp-mound {
+  position: absolute;
+  bottom: calc(6.5px * var(--line)); /* a base fica atrás da duna */
+  left: 0;
+  width: calc(60px * var(--line));
+  height: calc(9px * var(--line));
+  margin-left: calc(-30px * var(--line));
+  transform: translateY(110%);
+}
+
+/* Os troncos, atrás do conteúdo e parados: a página passa na frente. */
+.fx-trunk {
+  position: absolute;
+  inset-block: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='900' viewBox='0 0 100 900' preserveAspectRatio='none'%3E%3Cpath fill='%23161a10' d='M14 0C10 90 19 170 15 270 11 360 20 440 16 540 12 640 17 720 9 800 6 840 3 870 0 900H100C96 860 90 820 87 770 82 680 90 590 86 490 82 380 91 300 87 190 84 120 89 60 86 0z'/%3E%3Cpath fill='%23283317' d='M14 0C10 90 19 170 15 270 11 360 20 440 16 540 12 640 17 720 9 800 6 840 3 870 0 900H16C20 860 26 800 25 740 23 690 28 660 25 600 22 540 30 500 26 430 23 370 29 320 25 250 22 190 28 130 24 70 23 40 24 20 23 0z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+
+.fx-trunk[data-far] {
+  opacity: 0.55;
 }
 
 /* ---------- 1º de abril (ilusao) ---------- */
@@ -1580,11 +1712,11 @@ html[data-fx-infrared='all'] .print-card:not(:hover) .blob {
 }
 
 /*
-  No hover do card (só com mouse): no subsolo ele é uma vela, e acende em cima do assoalho; no café, uma xícara, e solta vapor.
-  Fica no vão entre as linhas da grade; a Lista não tem esse vão.
+  No hover do card (só com mouse): no subsolo ele é uma vela, e acende em cima do assoalho; no café, uma xícara, e solta vapor;
+  no Halloween, alguém solta um balão vermelho atrás dele. Fica no vão entre as linhas da grade; a Lista não tem esse vão.
 */
 @media (hover: hover) and (pointer: fine) {
-  html:is([data-fx-edge='subsolo'], [data-fx-edge='cafe']) .print-card:not(.list-row):hover::after {
+  html:is([data-fx-edge='subsolo'], [data-fx-edge='cafe'], [data-fx-edge='halloween']) .print-card:not(.list-row):hover::after {
     content: '';
     position: absolute;
     bottom: 100%;
@@ -1606,6 +1738,14 @@ html[data-fx-infrared='all'] .print-card:not(:hover) .blob {
     margin-left: -18px;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='17' viewBox='0 0 36 17' fill='none' stroke='%23a3715a' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M8 15.5C4.5 11.5 11 9.5 8 4.5M18 15.5c-4-5 3.5-7.5 0-14M28 15.5c-3.5-4 3-6 0-11'/%3E%3C/svg%3E") center / contain no-repeat;
   }
+
+  html[data-fx-edge='halloween'] .print-card:not(.list-row):hover::after {
+    width: 14px;
+    height: 26px;
+    margin-left: -7px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='34' viewBox='0 0 18 34'%3E%3Cpath d='M9 21.5C7 25.5 11 29.5 9 34' fill='none' stroke='%23f3ede2' stroke-width='1.2'/%3E%3Cpath d='M9 20C4 18.7 1 13.6 1 9.2 1 4.3 4.6 1 9 1s8 3.3 8 8.2C17 13.6 14 18.7 9 20zM9 19l2.3 3.2H6.7z' fill='%23d3202b'/%3E%3C/svg%3E") center / contain no-repeat;
+    transform-origin: 50% 100%;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -1616,6 +1756,20 @@ html[data-fx-infrared='all'] .print-card:not(:hover) .blob {
   html:not(.reduce-motion)[data-fx-edge='cafe'] .print-card:not(.list-row):hover::after {
     animation: fx-steam-rise 1.8s ease-in-out infinite both;
   }
+
+  html:not(.reduce-motion)[data-fx-edge='halloween'] .print-card:not(.list-row):hover::after {
+    animation: fx-balloon-up 260ms ease-out both, fx-balloon-sway 1.7s ease-in-out 260ms infinite alternate;
+  }
+}
+
+@keyframes fx-balloon-up {
+  from { transform: translateY(22px); opacity: 0; }
+  to { transform: translateY(0) rotate(-5deg); opacity: 1; }
+}
+
+@keyframes fx-balloon-sway {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(6deg); }
 }
 
 @keyframes fx-card-flame {
@@ -1623,7 +1777,7 @@ html[data-fx-infrared='all'] .print-card:not(:hover) .blob {
   to { transform: scale(0.9, 1.08) rotate(3deg); }
 }
 
-/* ---------- "Limpar tudo" (petrova, noites, subsolo e cafe) ---------- */
+/* ---------- "Limpar tudo" (petrova, noites, subsolo, cafe, forca e halloween) ---------- */
 
 /*
   A decoração passa em uma camada fixa por cima, e o clique só segue para o botão no fim (ThemeFx, SWEEPS).
@@ -1770,6 +1924,103 @@ html[data-fx-infrared='all'] .print-card:not(:hover) .blob {
 @keyframes fx-rewind-hands {
   from { transform: rotate(0deg); }
   to { transform: rotate(-1080deg); }
+}
+
+/* A cortina de Star Wars: a lâmina, em pé, cruza da esquerda para a direita, e cada chip some quando ela passa por ele. */
+[data-fx-sweep='wipe'] > * {
+  animation: fx-sweep-fade 60ms linear var(--sweep-delay, 0ms) both;
+}
+
+.fx-wipe {
+  position: absolute;
+  inset: 0;
+  animation: fx-wipe-run 520ms linear both;
+}
+
+.fx-wipe > span {
+  position: absolute;
+  inset: -12px auto -12px -8px;
+  width: 16px;
+  rotate: 7deg;
+}
+
+.fx-wipe svg {
+  display: block;
+}
+
+/* O punho, embaixo. */
+.fx-wipe i {
+  position: absolute;
+  top: 100%;
+  left: 2px;
+  width: 12px;
+  height: 20px;
+  background: linear-gradient(180deg, #c8c9ba 4px, #1c1f17 0 6px, #c8c9ba 0 8px, #1c1f17 0 10px, #c8c9ba 0 12px, #1c1f17 0 14px, #c8c9ba 0 16px, #dca92f 0);
+}
+
+@keyframes fx-wipe-run {
+  0% { transform: translateX(-1%); opacity: 0; }
+  6%, 88% { opacity: 1; }
+  100% { transform: translateX(103%); opacity: 0; }
+}
+
+/* A facada: um risco claro cruza os chips; as metades de cima e de baixo (cópias) se soltam, e a de baixo cai. */
+[data-fx-sweep='slash'] > * {
+  opacity: 0;
+}
+
+.fx-slash-half {
+  position: absolute;
+  inset: -4px 0;
+}
+
+.fx-slash-half > span {
+  position: absolute;
+  top: 4px;
+  left: 0;
+}
+
+.fx-slash-half[data-side='top'] {
+  clip-path: polygon(0 0, var(--cut) 0, var(--cut) 34%, 0 66%);
+  animation: fx-slash-top 400ms ease-in 110ms both;
+}
+
+.fx-slash-half[data-side='bottom'] {
+  clip-path: polygon(0 66%, var(--cut) 34%, var(--cut) 100%, 0 100%);
+  animation: fx-slash-bottom 400ms ease-in 110ms both;
+}
+
+.fx-slash-line {
+  position: absolute;
+  inset: -4px auto;
+  animation: fx-slash-line 210ms ease-out both;
+}
+
+.fx-slash-line::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #f3ede2;
+  clip-path: polygon(0 calc(66% + 1px), 100% calc(34% - 1px), 100% calc(34% + 1px), 0 calc(66% + 2px));
+}
+
+@keyframes fx-slash-top {
+  0% { transform: translate(0, 0); opacity: 1; }
+  18%, 55% { transform: translate(-5px, -3px); opacity: 1; }
+  100% { transform: translate(-9px, -6px); opacity: 0; }
+}
+
+@keyframes fx-slash-bottom {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  18% { transform: translate(4px, 3px) rotate(0deg); opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: translate(8px, 26px) rotate(2deg); opacity: 0; }
+}
+
+@keyframes fx-slash-line {
+  0% { transform: translateX(-100%); opacity: 1; }
+  45% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(0); opacity: 0; }
 }
 
 /* ---------- movimento reduzido ---------- */

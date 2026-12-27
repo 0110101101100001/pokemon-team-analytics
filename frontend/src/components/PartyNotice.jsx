@@ -24,12 +24,26 @@ const INVITES = {
     accept: 'Experimentar',
     sprite: 827,
   },
+  serperior: {
+    label: 'Convite do Dia de Star Wars',
+    title: 'Que a Força esteja com o seu time!',
+    text: 'Hoje é o Dia de Star Wars. Usar o tema do Serperior?',
+    accept: 'Experimentar',
+    sprite: 497,
+  },
   eevee: {
     label: 'Convite do Dia Nacional do Café',
     title: 'O café está na mesa!',
     text: 'Hoje é o Dia Nacional do Café. Usar o tema da Eevee antes que esfrie?',
     accept: 'Experimentar',
     sprite: 133,
+  },
+  mimikyu: {
+    label: 'Convite de Halloween',
+    title: 'Alô? É Halloween.',
+    text: 'Qual é o seu filme de terror favorito? Pense nele e use o tema do Mimikyu hoje.',
+    accept: 'Experimentar',
+    sprite: 778,
   },
   'mr-rime': {
     label: 'Convite de Noites Brancas',
@@ -61,9 +75,9 @@ function InviteSprite({ id }) {
 
 /*
   Convite do dia de festa (aniversário do site em 9/10, Dias dos Namorados em 14/2 e 12/6, estreia de Devoradores de
-  Estrelas em 19/3, Dia Nacional do Café em 24/5, aniversário de Dostoiévski em 11/11) para quem escolheu outro tema: fixo
-  no topo, logo abaixo do header, sem empurrar a página. O botão principal aplica o tema só hoje e não grava na conta;
-  "Agora não" (ou o X) só fecha. Uma vez no dia (themeController).
+  Estrelas em 19/3, Dia de Star Wars em 4/5, Dia Nacional do Café em 24/5, Halloween em 31/10, aniversário de Dostoiévski em
+  11/11) para quem escolheu outro tema: fixo no topo, logo abaixo do header, sem empurrar a página. O botão principal aplica
+  o tema só hoje e não grava na conta; "Agora não" (ou o X) só fecha. Uma vez no dia (themeController).
 */
 function PartyNotice() {
   const { offer, accept, decline } = usePartyOffer();

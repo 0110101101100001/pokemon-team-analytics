@@ -185,31 +185,33 @@
 
 /* Os seis temas da segunda leva (tabela do brief, contraste já conferido). */
 [data-theme='serperior'] {
-  /* Primavera · Serperior: header claro de folha nova, flor rosa só em ícones. */
-  color-scheme: light;
-  --bg: #f6faef;
-  --surface: #ffffff;
-  --border: #cfe3bd;
-  --ink: #1f3a22;
-  --accent: #2f7a3a;
-  --secondary: #d9467e; /* rosa de flor: só ícones, coração e sublinhados, nunca texto */
-  --header: #e6f2d8;
-  --accent-fill: #2f7a3a;
-  --on-accent: #ffffff;
-  --hover-mix: #000000; /* o hover do botão se afasta da cor do texto dele */
-  --accent-text: #2f7a3a;
-  --secondary-icon: #d9467e;
-  --header-ink: #234a2a;
-  --header-underline: #3a7f37;
+  /* Dia de Star Wars · Serperior: o pântano de Dagobah. O header é a mata fechada e a página, o fundo dela; o musgo vai nas
+     linhas e nos links, o dourado da República nos botões, ícones e coração, e o verde vivo é só a lâmina do Qui-Gon. */
+  color-scheme: dark;
+  --is-dark: 1;
+  --bg: #0f120c;
+  --surface: #1c2117;
+  --border: #3f4b2c;
+  --ink: #edefdc;
+  --accent: #9cbd46;
+  --secondary: #e2b13a;
+  --header: #243018;
+  --accent-fill: #dca92f;
+  --on-accent: #14170e;
+  --hover-mix: #ffffff; /* o hover do botão se afasta da cor do texto dele */
+  --accent-text: #b5d15c;
+  --secondary-icon: #e2b13a;
+  --header-ink: #f1f3e2;
+  --header-underline: #86ff83; /* a lâmina no item ativo do header */
   --header-tone: none;
-  --shadow-base: var(--ink);
-  --shadow-alpha: 80%;
-  --decor-opacity: 1;
-  --wash-strong: 22%;
-  --wash-soft: 12%;
-  --chip-edge: transparent;
-  /* Electric e Ice ficam abaixo de 3:1 na superfície clara: só eles ganham um fio (≥3:1). */
-  --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
+  --shadow-base: #000000;
+  --shadow-alpha: 70%;
+  --decor-opacity: 0.45;
+  /* Sem aguadas: o dourado delas deixaria a névoa amarela. */
+  --wash-strong: 0%;
+  --wash-soft: 0%;
+  /* Fio opaco de 3:1 com a superfície (os tipos escuros somem no fundo). */
+  --chip-edge: color-mix(in srgb, var(--ink) 40%, var(--surface));
 }
 
 [data-theme='pikachu'] {
@@ -532,30 +534,32 @@
   --chip-edge: transparent;
   --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
 }
-[data-theme='trevenant-shiny'] {
+[data-theme='mimikyu'] {
+  /* Halloween · Mimikyu: a noite de Pânico. Preto no header e na página, vermelho nos botões e nas linhas, e o amarelo do pano
+     do Mimikyu nos textos de destaque e nos ícones. */
   color-scheme: dark;
   --is-dark: 1;
-  --bg: #120e14;
-  --surface: #221a24;
-  --border: #3e3140;
-  --ink: #f1ece4;
-  --accent: #ff7a33;
-  --secondary: #b98cff; /* roxo do olho: só para ícones, coração e sublinhados, nunca em texto */
-  --header: #19141c;
-  --accent-fill: #ff7a33;
-  --on-accent: #120e14;
-  --hover-mix: #ffffff; /* o hover do botão se afasta da cor do texto dele */
-  --accent-text: #ff8a4a;
-  --secondary-icon: #b98cff;
-  --header-ink: #f1ece4;
-  --header-underline: #ff7a33; /* o sublinhado do item ativo do header */
+  --bg: #0e0a0d;
+  --surface: #1d151a;
+  --border: #4d262d;
+  --ink: #f3ede2;
+  --accent: #e5545c; /* linhas e contornos: o vermelho dos botões fica abaixo de 3:1 no preto */
+  --secondary: #e5545c;
+  --header: #120d11;
+  --accent-fill: #c91f2a;
+  --on-accent: #ffffff;
+  --hover-mix: #000000; /* o hover do botão se afasta da cor do texto dele */
+  --accent-text: #ecd078;
+  --secondary-icon: #ecd078;
+  --header-ink: #f3ede2;
+  --header-underline: #e5545c;
   --header-tone: none;
   --shadow-base: #000000;
   --shadow-alpha: 70%;
-  /* Decoração mais contida no escuro: aguadas e pinceladas claras demais apagariam o texto. */
   --decor-opacity: 0.45;
-  --wash-strong: 9%;
-  --wash-soft: 5%;
+  /* Sem aguadas: o preto tem de ficar preto. */
+  --wash-strong: 0%;
+  --wash-soft: 0%;
   /* Fio opaco de 3:1 com a superfície (os tipos escuros somem no fundo). */
   --chip-edge: color-mix(in srgb, var(--ink) 40%, var(--surface));
 }
@@ -790,13 +794,16 @@
 }
 
 /*
-  Os temas de livros (Nickit, Mr. Rime, Chandelure e Eevee): sem a trama de pontos do site. No lugar dela, as estrelas, o céu
-  e a luz do porão (themes-personality.css); no café, o papel liso.
+  Os temas de livros e filmes (Nickit, Mr. Rime, Chandelure, Eevee, Serperior e Mimikyu): sem a trama de pontos do site. No
+  lugar dela, as estrelas, o céu, a luz do porão e a névoa do pântano (themes-personality.css); no café e no Halloween, o
+  fundo liso.
 */
 [data-theme='nickit'][data-theme],
 [data-theme='mr-rime'][data-theme],
 [data-theme='chandelure'][data-theme],
-[data-theme='eevee'][data-theme] {
+[data-theme='eevee'][data-theme],
+[data-theme='serperior'][data-theme],
+[data-theme='mimikyu'][data-theme] {
   --dot: transparent;
 }
 

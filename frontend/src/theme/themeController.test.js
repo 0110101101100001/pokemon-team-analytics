@@ -37,11 +37,11 @@ function setup({ stored, saved = {}, saveError = null, date = JULY } = {}) {
 
 describe('padrão pela data (defaultThemeFor): o dia ganha do mês', () => {
   it.each([
-    [new Date(2026, 9, 8), 'trevenant-shiny'],
+    [new Date(2026, 9, 8), 'mimikyu'],
     [new Date(2026, 9, 9, 0, 0), 'heracross'],
     [new Date(2026, 9, 9, 23, 59), 'heracross'],
-    [new Date(2026, 9, 10), 'trevenant-shiny'],
-    [new Date(2026, 9, 31), 'trevenant-shiny'],
+    [new Date(2026, 9, 10), 'mimikyu'],
+    [new Date(2026, 9, 31), 'mimikyu'],
     [new Date(2027, 1, 13), 'smeargle'],
     [new Date(2027, 1, 14), 'maushold'],
     [new Date(2027, 1, 15), 'smeargle'],
@@ -56,12 +56,18 @@ describe('padrão pela data (defaultThemeFor): o dia ganha do mês', () => {
     [new Date(2027, 5, 13), 'alcremie'],
     [new Date(2027, 3, 30, 23, 59), 'scorbunny'],
     [new Date(2027, 4, 1), 'eevee'],
+    [new Date(2027, 4, 3, 23, 59), 'eevee'],
+    [new Date(2027, 4, 4), 'serperior'],
+    [new Date(2027, 4, 4, 23, 59), 'serperior'],
+    [new Date(2027, 4, 5), 'eevee'],
     [new Date(2027, 4, 31, 23, 59), 'eevee'],
     [new Date(2027, 6, 31, 23, 59), 'smeargle'],
     [new Date(2027, 7, 1), 'chandelure'],
     [new Date(2027, 7, 31, 23, 59), 'chandelure'],
-    [new Date(2027, 8, 1), 'serperior'],
-    [new Date(2027, 9, 31, 23, 59), 'trevenant-shiny'],
+    [new Date(2027, 8, 1), 'smeargle'],
+    [new Date(2027, 8, 30, 23, 59), 'smeargle'],
+    [new Date(2027, 9, 1), 'mimikyu'],
+    [new Date(2027, 9, 31, 23, 59), 'mimikyu'],
     [new Date(2027, 10, 1), 'mr-rime'],
     [new Date(2027, 10, 11), 'mr-rime'],
     [new Date(2027, 10, 30, 23, 59), 'mr-rime'],
@@ -95,6 +101,18 @@ describe('padrão pela data (defaultThemeFor): o dia ganha do mês', () => {
     expect(partyThemeFor(new Date(2027, 10, 12))).toBeNull();
   });
 
+  it('só 4/5 é dia de festa do Serperior (o Dia de Star Wars)', () => {
+    expect(partyThemeFor(new Date(2027, 4, 4))).toBe('serperior');
+    expect(partyThemeFor(new Date(2027, 4, 3))).toBeNull();
+    expect(partyThemeFor(new Date(2027, 4, 5))).toBeNull();
+  });
+
+  it('só 31/10 é dia de festa do Mimikyu: o resto de outubro tem o tema, sem convite', () => {
+    expect(partyThemeFor(new Date(2027, 9, 31))).toBe('mimikyu');
+    expect(partyThemeFor(new Date(2027, 9, 30))).toBeNull();
+    expect(partyThemeFor(new Date(2027, 10, 1))).toBeNull();
+  });
+
   it('só 9/10 é dia de festa do Heracross', () => {
     expect(partyThemeFor(new Date(2026, 9, 9))).toBe('heracross');
     expect(partyThemeFor(new Date(2026, 9, 8))).toBeNull();
@@ -113,7 +131,7 @@ describe('dia de festa (9/10)', () => {
     expect(party.controller.partyOffer()).toBe(false);
     const after = setup({ date: AFTER });
     await after.controller.restore(null);
-    expect(after.root.dataset.theme).toBe('trevenant-shiny');
+    expect(after.root.dataset.theme).toBe('mimikyu');
   });
 
   it('logado sem escolha: vê o Heracross, sem convite e sem gravar nada', async () => {
@@ -236,14 +254,15 @@ describe('createThemeController', () => {
     [new Date(2027, 1, 26), 'smeargle'],
     [new Date(2027, 1, 28), 'smeargle'],
     [new Date(2026, 5, 1), 'alcremie'],
-    [new Date(2026, 8, 1), 'serperior'],
-    [new Date(2026, 8, 30), 'serperior'],
+    [new Date(2026, 4, 4), 'serperior'],
+    [new Date(2026, 8, 1), 'smeargle'],
+    [new Date(2026, 8, 30), 'smeargle'],
     [new Date(2027, 3, 1), 'zoroark'],
     [new Date(2027, 3, 2), 'scorbunny'],
     [new Date(2027, 2, 31), 'nickit'],
     [new Date(2026, 5, 30), 'alcremie'],
-    [new Date(2026, 9, 1), 'trevenant-shiny'],
-    [new Date(2026, 9, 31), 'trevenant-shiny'],
+    [new Date(2026, 9, 1), 'mimikyu'],
+    [new Date(2026, 9, 31), 'mimikyu'],
     [new Date(2026, 4, 31), 'eevee'],
     [new Date(2026, 10, 1), 'mr-rime'],
     [new Date(2026, 11, 1), 'delibird'],

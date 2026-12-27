@@ -17,8 +17,8 @@ import { prefersReducedMotion } from '../utils/motion';
     vai para o <body>, em uma camada fixa atrás do conteúdo (z-index -1): aparecem só nos vãos.
   - Animação só em CSS (theme-fx.css, transform e opacity). O JS só gera os elementos, com posições e atrasos
     sorteados por uma semente fixa, e refaz as quantidades no resize (ResizeObserver, 150 ms de espera).
-  - Movimento reduzido (sistema ou "Reduzir animações" da conta): data-reduced na raiz; o que cai (neve, confete,
-    folhas) e o vento nem são criados, e o resto fica parado.
+  - Movimento reduzido (sistema ou "Reduzir animações" da conta): data-reduced na raiz; o que cai (neve e confete) nem é
+    criado, e o resto fica parado.
 */
 
 /**
@@ -90,7 +90,7 @@ function useSlots() {
   return slots;
 }
 
-// ---------- Queda (neve, confete, folhas e pétalas) ----------
+// ---------- Queda (neve e confete) ----------
 
 const SNOW_SWAY = { width: 12, time: [2, 4] };
 const WIDE_SWAY = { width: 18, time: [2.5, 4.5] };
@@ -217,7 +217,7 @@ function Eggs({ mobile }) {
   });
 }
 
-// ---------- Queda genérica (confete junino e folhas de Halloween) ----------
+// ---------- Queda genérica (confete junino) ----------
 
 /**
  * Peças caindo que também giram: duas camadas por peça, a de fora cai e balança, a de dentro gira (e o confete ainda
@@ -308,79 +308,39 @@ const CONFETTI_PAGE = { duration: [10, 18], spin: [3, 6] };
 
 // ---------- Halloween (halloween) ----------
 
-const LEAF_COLORS = ['#ff5a26', '#e63b1e', '#ff8a3d', '#c92e1a'];
-// Folha pontuda com o talo, a mesma silhueta das folhas da logo.
-const LEAF_PATH = 'M6 0C10.5 3.5 11 9.5 6 15.5 1 9.5 1.5 3.5 6 0z';
-
-const leafPiece = (random, index) => {
-  const size = between(random, 10, 18);
-  return {
-    style: { opacity: between(random, 0.6, 0.9).toFixed(2) },
-    content: (
-      <svg className="fx-leaf" width={(size * 0.75).toFixed(1)} height={size.toFixed(1)} viewBox="0 0 12 18">
-        <path d={LEAF_PATH} fill={LEAF_COLORS[index % LEAF_COLORS.length]} />
-        <path d="M6 15.5V18" stroke={LEAF_COLORS[index % LEAF_COLORS.length]} strokeWidth="1.2" />
-      </svg>
-    ),
-  };
-};
-const LEAVES_HEADER = { duration: [9, 14], spin: [4, 8] };
-const LEAVES_PAGE = { duration: [12, 18], spin: [4, 8] };
-
 /*
-  Raízes penduradas na borda do header: posição (% da largura), comprimento e galhinhos (y de saída e lado).
-  Entre a borda e os controles da barra de filtros há uns 25px: com mais que 22px a raiz encostava em "Nacional",
-  "Geração" e "Ordenar" (o brief pedia 26–44px).
+  A prateleira da locadora na borda do header (em Pânico, quem sabe as regras trabalha em uma): fitas sem nome e, entre
+  elas, uma de cada filme, só com formas e cores. A da vez sai um pouco da fileira conforme a página rola.
+  `left`: a posição no header (%); `art`: a lombada, em 16 × 14.
 */
-const ROOTS = [
-  { left: 10, length: 18, twigs: [{ y: 7, side: -1 }], duration: 7.4, delay: -1.2 },
-  { left: 47, length: 15, twigs: [{ y: 6, side: 1 }], duration: 8.6, delay: -4.1 },
-  { left: 88, length: 22, twigs: [{ y: 6, side: 1 }, { y: 13, side: -1 }], duration: 8.1, delay: -2.7 },
-];
-// No celular a borda fica logo abaixo dos botões da barra e logo acima dos da página: só a raiz da direita, com 12px.
-const MOBILE_ROOT = { left: 88, length: 12, twigs: [{ y: 5, side: 1 }], duration: 8.1, delay: -2.7 };
-
-function Root({ root }) {
-  const { length, twigs } = root;
-  return (
-    <span className="fx-root-hang" style={{ left: `${root.left}%`, animationDuration: `${root.duration}s`, animationDelay: `${root.delay}s` }}>
-      <svg width="16" height={length} viewBox={`0 0 16 ${length}`}>
-        <g fill="none" stroke="#e4dfd6" strokeWidth="2.5" strokeLinecap="round">
-          <path d={`M8 0 C7 ${length * 0.4} 9.5 ${length * 0.7} 8 ${length - 1.5}`} />
-          {twigs.map((twig) => (
-            <path key={twig.y} d={`M8 ${twig.y} q${twig.side * 3} 1.5 ${twig.side * 5} 4.5`} strokeWidth="1.6" />
-          ))}
-        </g>
-        {/* Faixa preta de casca no meio. */}
-        <path d={`M6.6 ${length * 0.48} h3 v2.4 h-3z`} fill="#120e14" />
-      </svg>
-    </span>
-  );
-}
-
-// Olhos no escuro: um par à esquerda da logo e outro à direita do menu, cada um com seu ritmo de piscada. No celular
-// fica só o da esquerda: à direita, o cartão da conta encosta na borda da tela.
-const EYE_PAIRS = [
-  { side: 'left', duration: 6.2, delay: -1.5 },
-  { side: 'right', duration: 8.4, delay: -5.2 },
+const TAPES = [
+  { film: 'Pânico', left: 5, art: <><rect width="16" height="14" fill="#f3ede2" /><path d="M0 9.5L16 3v3.2L0 12.7z" fill="#c91f2a" /></> },
+  { film: 'A Hora do Pesadelo', left: 13, art: <><rect width="16" height="14" fill="#c22f38" /><path d="M0 2.8h16v2.8H0zM0 8.4h16v2.8H0z" fill="#4d6b3c" /></> },
+  { film: 'It: A Coisa', left: 21, art: <><rect width="16" height="14" fill="#ecd078" /><circle cx="8" cy="5.6" r="3.8" fill="#c91f2a" /><path d="M8 9.4V14" stroke="#4a2f22" strokeWidth="0.9" /></> },
+  { film: 'O Chamado', left: 29, art: <><rect width="16" height="14" fill="#24303a" /><circle cx="8" cy="7" r="4.2" fill="none" stroke="#dfe8ea" strokeWidth="1.6" /></> },
+  { film: 'O Iluminado', left: 37, art: <><rect width="16" height="14" fill="#d9722a" /><path d="M0 7L4 3.5 8 7l4-3.5L16 7v3.5L12 7l-4 3.5L4 7 0 10.5z" fill="#6b2a1c" /></> },
+  { film: 'Psicose', left: 45, art: <><rect width="16" height="14" fill="#e6eaec" /><path d="M1 2.5h14" stroke="#7d8a92" strokeWidth="1.2" /><path d="M4 3v11M8 3v11M12 3v11" stroke="#b9c3c8" strokeWidth="1.4" /></> },
+  { film: 'Halloween', left: 53, art: <><rect width="16" height="14" fill="#1f1a24" /><circle cx="8" cy="7.5" r="5" fill="#f08a24" /><path d="M4.8 6.5l2.4-1.5v2.2zM11.2 6.5L8.8 5v2.2zM4.8 9h6.4L9.8 10.8 8 9.8l-1.8 1z" fill="#1f1a24" /></> },
+  { film: 'Tubarão', left: 61, art: <><rect width="16" height="14" fill="#cfe3ea" /><path d="M0 8.5h16V14H0z" fill="#2b6d94" /><path d="M5 8.5C6.5 5 8.5 3 11 2.5c-.8 2-.8 4 .2 6z" fill="#4b545c" /></> },
+  { film: 'Obsessão', left: 69, art: <><rect width="16" height="14" fill="#f1c9c4" /><path d="M8 11.5C4.5 9 3 7.2 3 5.3 3 3.7 4.1 2.7 5.5 2.7c1.1 0 2 .6 2.5 1.6.5-1 1.4-1.6 2.5-1.6 1.4 0 2.5 1 2.5 2.6 0 1.9-1.5 3.7-5 6.2z" fill="#c91f2a" /><path d="M1 10l6-2.6M9 7.8l6-3.8" stroke="#5b3b20" strokeWidth="1.2" strokeLinecap="round" /></> },
+  { film: 'Poltergeist', left: 77, art: <><rect width="16" height="14" fill="#8d9094" /><path d="M0 1h5v1.5H0zM8 0h6v1.5H8zM3 4h7v1.5H3zM12 3.5h4V5h-4zM0 7h4v1.5H0zM7 7h9v1.5H7zM2 10h8v1.5H2zM12 10.5h4V12h-4zM5 12.8h7V14H5z" fill="#2a2a2f" /><path d="M5 2.5h4V4H5zM0 5.5h3V7H0zM10 5.5h4V7h-4zM4 8.5h5V10H4zM0 11.5h2V13H0z" fill="#eceeef" /></> },
+  { film: 'Sexta-Feira 13', left: 85, art: <><rect width="16" height="14" fill="#1b3550" /><circle cx="11" cy="4.2" r="2.3" fill="#e6eaec" /><path d="M0 9.5l3-4.5 3 4.5 2.5-3.5L11 9.5l2.5-3L16 9.5V14H0z" fill="#0f2017" /></> },
+  { film: 'Alien', left: 93, art: <><rect width="16" height="14" fill="#101310" /><path d="M8 12.5C5 12.5 4 9.5 4.5 7 5 4.5 6.5 2 8 2s3 2.5 3.5 5c.5 2.5-.5 5.5-3.5 5.5z" fill="#27401f" /><path d="M8 4.5v5" stroke="#b9f04a" strokeWidth="1.6" strokeLinecap="round" /></> },
 ];
 
-function EyePair({ pair }) {
+function VideoShelf() {
   return (
-    <span className={`fx-eyes fx-eyes-${pair.side}`}>
-      {[0, 1].map((eye) => (
-        <span key={eye} className="fx-eye" style={{ animationDuration: `${pair.duration}s`, animationDelay: `${pair.delay}s` }} />
+    <span className="fx-shelf" style={{ '--tapes': TAPES.length }}>
+      <span className="fx-shelf-row" />
+      {TAPES.map((tape, index) => (
+        <span key={tape.film} className="fx-tape-spot" style={{ '--at': `${tape.left}%`, '--turn': index }}>
+          <svg className="fx-tape" viewBox="0 0 16 14">{tape.art}</svg>
+        </span>
       ))}
+      <span className="fx-shelf-board" />
     </span>
   );
 }
-
-// Fogos-fátuos: só de 1024px para cima, atrás do conteúdo da página.
-const WISPS = [
-  { left: 6, top: 38, duration: 7.5, delay: -2 },
-  { left: 94, top: 62, duration: 9.5, delay: -5 },
-  { left: 52, top: 84, duration: 6.5, delay: -3.4 },
-];
 
 // ---------- Verão (verao) ----------
 
@@ -505,44 +465,6 @@ function GameBoyFilter() {
 
 const GB_BOOT_KEY = 'smearglepedia-gb-boot';
 const GB_BOOT_MS = 900;
-
-// ---------- Primavera (primavera) ----------
-
-const PETAL_COLORS = ['#f49ac1', '#ffffff', '#ffd23f'];
-// Pétala: elipse de 6 × 4px; a branca leva um fio de folha para aparecer no fundo claro.
-const petalPiece = (random, index) => {
-  const color = PETAL_COLORS[index % PETAL_COLORS.length];
-  return {
-    className: 'fx-petal',
-    style: { opacity: between(random, 0.75, 0.95).toFixed(2), backgroundColor: color, borderColor: color === '#ffffff' ? '#cfe3bd' : color },
-  };
-};
-const PETALS = { duration: [10, 18], spin: [3, 6] };
-
-// Flores na borda de baixo do header: abrem (escalonadas) ao ativar o tema e depois balançam.
-const FLOWERS = [
-  { left: 8, size: 16, sway: 4.6 },
-  { left: 27, size: 20, sway: 5.4 },
-  { left: 55, size: 14, sway: 4.2 },
-  { left: 74, size: 18, sway: 5.8 },
-  { left: 93, size: 16, sway: 5.0 },
-];
-const MOBILE_FLOWERS = new Set([8, 55, 93]);
-
-function Flowers({ mobile }) {
-  return FLOWERS.filter((flower) => !mobile || MOBILE_FLOWERS.has(flower.left)).map((flower, index) => (
-    <span key={flower.left} className="fx-flower" style={{ left: `${flower.left}%`, animationDelay: `${index * 120}ms` }}>
-      <span className="fx-flower-sway" style={{ animationDuration: `${flower.sway}s`, animationDelay: `${-index * 0.9}s` }}>
-        <svg width={flower.size} height={flower.size} viewBox="-10 -10 20 20">
-          {[0, 72, 144, 216, 288].map((angle) => (
-            <ellipse key={angle} cx="0" cy="-5" rx="3.6" ry="4.6" fill="#f49ac1" stroke="#d9467e" strokeWidth="0.6" transform={`rotate(${angle})`} />
-          ))}
-          <circle r="2.6" fill="#ffd23f" />
-        </svg>
-      </span>
-    </span>
-  ));
-}
 
 // ---------- 1º de abril (ilusao) ----------
 
@@ -879,7 +801,18 @@ function PeekingHat() {
 
 // ---------- Memórias do Subsolo (subsolo) ----------
 
-// Onde fica a vela do "i" na logo, em fração da largura dela: a luz do porão começa embaixo.
+/** Guarda em `name` onde, na borda do header, cai um ponto da logo (`at`, em fração da largura dela). */
+function useLogoAnchor(ref, name, at, width) {
+  useEffect(() => {
+    const line = ref.current;
+    const bar = line.getBoundingClientRect();
+    const logo = line.closest('[data-fx-slot]')?.parentElement.querySelector('.header-brand img')?.getBoundingClientRect();
+    if (logo?.width) line.style.setProperty(name, `${Math.round(logo.left + logo.width * at - bar.left)}px`);
+    else line.style.removeProperty(name);
+  }, [ref, name, at, width]);
+}
+
+// Onde fica a vela do "i" na logo: a luz do porão começa embaixo.
 const CANDLE_AT = 0.857;
 // A que distância do mouse, em px, os olhos se fecham.
 const SHY_DISTANCE = 96;
@@ -921,13 +854,7 @@ function FloorLine({ width }) {
   const ref = useRef(null);
   const eyes = useRef(null);
   useShyEyes(eyes);
-  useEffect(() => {
-    const floor = ref.current;
-    const bar = floor.getBoundingClientRect();
-    const logo = floor.closest('[data-fx-slot]')?.parentElement.querySelector('.header-brand img')?.getBoundingClientRect();
-    if (logo?.width) floor.style.setProperty('--candle', `${Math.round(logo.left + logo.width * CANDLE_AT - bar.left)}px`);
-    else floor.style.removeProperty('--candle');
-  }, [width]);
+  useLogoAnchor(ref, '--candle', CANDLE_AT, width);
   return (
     <span ref={ref} className="fx-floor">
       <span className="fx-floor-under">
@@ -1006,7 +933,85 @@ function CafeCounter({ ears }) {
   );
 }
 
-// ---------- "Limpar tudo" (petrova, noites, subsolo e cafe) ----------
+// ---------- Dia de Star Wars (forca) ----------
+
+// Onde fica o punho do sabre na logo: a serpente começa embaixo dele.
+const SABER_AT = 0.78;
+
+// As corcovas da serpente, da cauda para a cabeça, que vai na frente, debaixo d'água: o centro, o raio e o atraso.
+const HUMPS = [{ x: 28, r: 7, delay: -0.2 }, { x: 54, r: 9, delay: -1 }, { x: 86, r: 11, delay: -1.8 }];
+
+// As raízes na beira do pântano, com musgo em cima, como no "pedia" da logo: a posição no header (%) e a virada.
+const SWAMP_ROOTS = [{ left: 6 }, { left: 33, flip: true }, { left: 63 }];
+const MOBILE_SWAMP_ROOTS = new Set([33, 63]);
+
+/*
+  O pântano na borda do header. Uma serpente nada nele conforme a página rola (só no CSS): é o Serperior, e é o bicho que
+  mora no lago de Dagobah. No canto direito o pântano acaba em areia; no fim da página ela passa por baixo, e o que se vê é um
+  monte andando, como os vermes de Duna.
+*/
+function SwampLine({ width, mobile }) {
+  const ref = useRef(null);
+  useLogoAnchor(ref, '--saber', SABER_AT, width);
+  return (
+    <span ref={ref} className="fx-swamp">
+      <span className="fx-swamp-deep">
+        <span className="fx-swamp-track">
+          <svg className="fx-serpent" width="104" height="20" viewBox="0 0 104 20">
+            <path className="fx-serpent-tail" d="M13 21C11 13 8 7 1 3.5c8-1.5 15 2.5 17 9.5l3 8z" fill="#4f9a3c" />
+            {HUMPS.map(({ x, r, delay }) => (
+              <g key={x} className="fx-serpent-hump" style={{ animationDelay: `${delay}s` }}>
+                <path d={`M${x - r} 26V${r + 6}a${r} ${r + 2} 0 0 1 ${r * 2} 0V26`} fill="none" stroke="#4f9a3c" strokeWidth="6.5" />
+                <path d={`M${x - r + 2} 26V${r + 6}a${r - 2} ${r} 0 0 1 ${r * 2 - 4} 0V26`} fill="none" stroke="#e8e3b0" strokeWidth="2" />
+              </g>
+            ))}
+          </svg>
+        </span>
+      </span>
+      {SWAMP_ROOTS.filter((root) => !mobile || MOBILE_SWAMP_ROOTS.has(root.left)).map((root) => (
+        <span key={root.left} className="fx-swamp-spot" style={{ '--at': `${root.left}%` }}>
+          <svg className="fx-swamp-root" width="104" height="24" viewBox="0 0 104 24" style={root.flip ? { transform: 'scaleX(-1)' } : undefined}>
+            <path d="M0 24C5 15 11 6 23 3.5 34 1.5 43 7 47 24H42C38.5 13 33 8.5 25 9 15 9.7 9 16 6 24zM27 6C36-1 53-1.5 64 4c13 6.5 24 10 40 20H91C79 17 69 12.5 58 9.5 54 8.5 50 8 47 8.5 52 12 55 17 57 24H52.5C50 17 46 12.5 40 10.5 36 9 31 9 27 6z" fill="#6b523b" />
+            <path d="M4.5 16.5C8.5 9 14 5 23 3.5c6-1 11 .3 15 3.5-5-1-9-.8-12 .2-6 1.9-8 6-12 5.8-3 0-6 5.5-9.5 3.5zM27 6C36-1 53-1.5 64 4c6 3 11.5 5.3 17.5 7.8-4 1.2-7-2-11.5-2.3-4-.3-5-3.5-10-4C52 4.7 44 3 36 7.5 33 9 29 8.5 27 6z" fill="#8fae3a" />
+          </svg>
+        </span>
+      ))}
+      <span className="fx-swamp-water" />
+      <span className="fx-swamp-sand">
+        <span className="fx-swamp-track">
+          <svg className="fx-swamp-mound" width="60" height="9" viewBox="0 0 60 9">
+            <path d="M0 9C12 8.5 17 1 29 1s18 7 31 8z" fill="#d6a867" />
+            <path d="M29 1c12 0 18 7 31 8H40C38 5 35 2 29 1z" fill="#b98a4c" />
+          </svg>
+        </span>
+        <svg className="fx-swamp-dune" width="100" height="18" viewBox="0 0 100 18" preserveAspectRatio="none">
+          <path d="M0 18C14 17 22 11 36 9.5 52 8 60 12 74 9c12-2.6 18-3 26-2v11z" fill="#b98a4c" />
+          <path d="M8 18c16-1 26-5.5 42-5.5S76 15 100 11.5V18z" fill="#d6a867" />
+        </svg>
+      </span>
+    </span>
+  );
+}
+
+// Os troncos atrás do conteúdo da página: a posição (%), a largura em px e se fica mais longe (mais claro na névoa).
+const TRUNKS = [
+  { left: -1, size: 118 }, { left: 13, size: 46, far: true }, { left: 30, size: 60, far: true }, { left: 52, size: 40, far: true },
+  { left: 69, size: 66, far: true }, { left: 84, size: 44, far: true }, { left: 94, size: 132, flip: true },
+];
+
+/** A mata de Dagobah: troncos parados atrás do conteúdo, com musgo de um lado só. */
+function Woods() {
+  return TRUNKS.map((trunk) => (
+    <span
+      key={trunk.left}
+      className="fx-trunk"
+      data-far={trunk.far || undefined}
+      style={{ left: `${trunk.left}%`, width: `${trunk.size}px`, transform: trunk.flip ? 'scaleX(-1)' : undefined }}
+    />
+  ));
+}
+
+// ---------- "Limpar tudo" (petrova, noites, subsolo, cafe, forca e halloween) ----------
 
 // A cauda da logo, virada para a corrida (base à esquerda, ponta creme à direita).
 const SWEEP_TAIL = '<svg width="150" height="34" viewBox="0 0 150 34"><path d="M0 8C9 12 18 15 27 17C46 23 70 31 97 33C113 34 130 33 143 29C141 28 139 26 137 24C142 22 147 21 150 20C147 18 145 16 143 14C146 12 149 11 150 9C143 4 134 1 123 1C107 1 91 6 74 8C57 10 38 10 24 8C15 7 7 7 0 8Z" fill="#ec6a33"/><path d="M106 2C111 1 117 1 123 1C134 1 143 4 150 9C149 11 146 12 143 14C145 16 147 18 150 20C147 21 142 22 137 24C139 26 141 28 143 29C132 32 118 34 104 33L98 26L107 21L97 16L106 11L98 7Z" fill="#f4ecdf"/></svg>';
@@ -1052,14 +1057,20 @@ function scribbleSvg(width, height) {
 // Um dos três relógios do café, com os ponteiros em um grupo à parte: eles rodam para trás.
 const REWIND_CLOCK = '<svg width="42" height="42" viewBox="0 0 42 42"><circle cx="21" cy="21" r="19" fill="#fffaf5" stroke="#24130c" stroke-width="3.5"/><path d="M21 6v4M21 32v4M6 21h4M32 21h4" stroke="#24130c" stroke-width="2.5"/><g class="fx-rewind-hands" stroke="#24130c" stroke-linecap="round" fill="none"><path d="M21 21v-8" stroke-width="3.5"/><path d="M21 21l9 6" stroke-width="2.5"/></g><circle cx="21" cy="21" r="2.5" fill="#d3163a"/></svg>';
 
-/** Marca em cada chip quando a peça chega nele, indo da direita para a esquerda: em `ms`, do fim (`end`) ao começo. */
-function delayFromRight(group, box, end, ms) {
+/** Marca em cada chip quando a peça chega nele, em `ms` para a largura toda (`end`): da direita para a esquerda ou o contrário. */
+function delayBy(group, box, end, ms, fromLeft = false) {
   for (const child of group.children) {
     const { left, right } = child.getBoundingClientRect();
-    const passed = 1 - ((left + right) / 2 - box.left) / end;
-    child.style.setProperty('--sweep-delay', `${Math.round(Math.max(0, passed) * ms)}ms`);
+    const at = ((left + right) / 2 - box.left) / end;
+    child.style.setProperty('--sweep-delay', `${Math.round(Math.max(0, fromLeft ? at : 1 - at) * ms)}ms`);
   }
 }
+
+/** Até onde vão os chips, da ponta esquerda do grupo ao fim do último. */
+const chipsWidth = (group, box) => Math.round(Math.max(...[...group.children].map((child) => child.getBoundingClientRect().right)) - box.left);
+
+// A lâmina do Qui-Gon em pé, com o punho embaixo: as três cores da logo, sem brilho em volta.
+const WIPE_SABER = '<svg width="16" height="100%" viewBox="0 0 16 100" preserveAspectRatio="none"><path d="M3 100V6Q8-4 13 6V100z" fill="#2fa644"/><path d="M4.5 100V7Q8 0 11.5 7V100z" fill="#86ff83"/><path d="M6.5 100V9Q8 5 9.5 9V100z" fill="#f6ffee"/></svg><i></i>';
 
 /*
   Como cada tema limpa os filtros. `prepare` recebe o grupo dos chips, a caixa dele e onde termina o botão, marca o que o CSS
@@ -1070,7 +1081,7 @@ const SWEEPS = {
   tail: {
     ms: 430,
     prepare(group, box, end) {
-      delayFromRight(group, box, end, this.ms * 0.7);
+      delayBy(group, box, end, this.ms * 0.7);
       return { left: box.left, top: box.top, width: end, height: box.height, html: `<span class="fx-sweep-tail">${SWEEP_TAIL}</span>` };
     },
   },
@@ -1089,7 +1100,7 @@ const SWEEPS = {
   scribble: {
     ms: 560,
     prepare(group, box) {
-      const width = Math.round(Math.max(...[...group.children].map((child) => child.getBoundingClientRect().right)) - box.left + 12);
+      const width = chipsWidth(group, box) + 12;
       const height = Math.round(box.height);
       return { left: box.left - 6, top: box.top, width, height, html: `<span class="fx-scribble"><span>${scribbleSvg(width, height)}</span></span>` };
     },
@@ -1098,8 +1109,26 @@ const SWEEPS = {
   rewind: {
     ms: 620,
     prepare(group, box, end) {
-      delayFromRight(group, box, end, this.ms * 0.72);
+      delayBy(group, box, end, this.ms * 0.72);
       return { left: box.left, top: box.top, width: end, height: box.height, html: `<span class="fx-rewind">${REWIND_CLOCK}</span>` };
+    },
+  },
+  // A troca de cena em cortina de Star Wars, com a lâmina na beira: passa da esquerda para a direita e leva os chips.
+  wipe: {
+    ms: 520,
+    prepare(group, box, end) {
+      delayBy(group, box, end, this.ms * 0.78, true);
+      return { left: box.left, top: box.top, width: end, height: box.height, html: `<span class="fx-wipe"><span>${WIPE_SABER}</span></span>` };
+    },
+  },
+  // A facada de Pânico, na mesma direção do corte da logo: os chips se partem em duas metades (cópias deles) e caem.
+  slash: {
+    ms: 540,
+    prepare(group, box) {
+      const copy = `<span inert class="${group.className}" style="width:${box.width}px;height:${box.height}px;margin:0">${group.innerHTML}</span>`;
+      const width = chipsWidth(group, box);
+      const half = (side) => `<span class="fx-slash-half" data-side="${side}" style="--cut:${width}px">${copy}</span>`;
+      return { left: box.left, top: box.top, width: box.width, height: box.height, html: `${half('top')}${half('bottom')}<span class="fx-slash-line" style="width:${width}px"></span>` };
     },
   },
 };
@@ -1155,7 +1184,7 @@ function useClearSweep(kind) {
     };
   }, [kind]);
 }
-const SWEEP_OF = { petrova: 'tail', noites: 'hook', subsolo: 'scribble', cafe: 'rewind' };
+const SWEEP_OF = { petrova: 'tail', noites: 'hook', subsolo: 'scribble', cafe: 'rewind', forca: 'wipe', halloween: 'slash' };
 
 /** O som do tema ao favoritar, com "Sons do tema" ligado na Aparência. Só ao entrar nos favoritos, não ao sair. */
 function useFavoriteSound(play) {
@@ -1204,26 +1233,8 @@ export function fxParts(fx, { width, reduced, lite = false }) {
       </>
     );
   } else if (fx === 'halloween') {
-    edge.push(...(mobile ? [MOBILE_ROOT] : ROOTS).map((root) => <Root key={root.left} root={root} />));
-    inside.push(...EYE_PAIRS.filter((pair) => !mobile || pair.side === 'left').map((pair) => <EyePair key={pair.side} pair={pair} />));
-    if (!reduced) {
-      inside.push(<Falling key="leaves" className="fx-snow-header" count={many(10)} seed={71} piece={leafPiece} {...LEAVES_HEADER} />);
-    }
-    const wisps = width >= 1024 ? WISPS : [];
-    if (!reduced || wisps.length) {
-      page = (
-        <>
-          {wisps.map((wisp) => (
-            <span
-              key={wisp.left}
-              className="fx-wisp"
-              style={{ left: `${wisp.left}%`, top: `${wisp.top}%`, animationDuration: `${wisp.duration}s`, animationDelay: `${wisp.delay}s` }}
-            />
-          ))}
-          {!reduced && <Falling className="fx-snow-page" count={many(18)} seed={83} piece={leafPiece} {...LEAVES_PAGE} />}
-        </>
-      );
-    }
+    // O balão que sobe no hover dos cards é CSS sobre o <html> marcado, como a chama do subsolo e o vapor do café.
+    edge.push(<VideoShelf key="shelf" />);
   } else if (fx === 'verao') {
     edge.push(
       <span key="sea" className="fx-waves">
@@ -1246,12 +1257,10 @@ export function fxParts(fx, { width, reduced, lite = false }) {
         <span className="fx-sun-core" />
       </span>
     );
-  } else if (fx === 'primavera') {
-    edge.push(<Flowers key="flowers" mobile={mobile} />);
-    if (!reduced) {
-      inside.push(<Falling key="petals" className="fx-snow-header" count={many(10)} seed={89} piece={petalPiece} {...PETALS} />);
-      page = <Falling className="fx-snow-page" count={many(18)} seed={97} piece={petalPiece} {...PETALS} />;
-    }
+  } else if (fx === 'forca') {
+    // O sabre que acende no alto dos cards é CSS do tema (themes-personality.css).
+    edge.push(<SwampLine key="swamp" width={width} mobile={mobile} />);
+    page = <Woods />;
   } else if (fx === 'ilusao') {
     // A troca dos sprites e o tremor da logo são CSS sobre o <html> marcado (ThemeFx); aqui, só a neblina.
     page = <Fog />;
@@ -1318,7 +1327,7 @@ function FxParts({ fx, slots, width, reduced }) {
   );
 }
 
-const OWN_EDGE = new Set(['verao', 'petrova', 'noites', 'subsolo', 'cafe']);
+const OWN_EDGE = new Set(['verao', 'petrova', 'noites', 'subsolo', 'cafe', 'forca', 'halloween']);
 
 function ThemeFx() {
   const theme = useActiveTheme();
@@ -1328,8 +1337,8 @@ function ThemeFx() {
   const slots = useSlots();
   const fx = enabled ? fxFor(theme) : null;
 
-  // O mar do Verão, a linha de Petrova, o canal, o assoalho e o balcão substituem a borda rasgada do header só enquanto a
-  // decoração está montada.
+  // O mar do Verão, a linha de Petrova, o canal, o assoalho, o balcão, o pântano e a prateleira substituem a borda rasgada do
+  // header só enquanto a decoração está montada.
   useEffect(() => {
     if (!OWN_EDGE.has(fx)) return undefined;
     document.documentElement.dataset.fxEdge = fx;

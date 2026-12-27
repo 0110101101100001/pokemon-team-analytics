@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { STATES } from '../copy/states';
 import { COFFEE_COPY, COFFEE_THEME } from './coffee';
+import { FORCE_COPY, FORCE_THEME } from './force';
+import { HORROR_COPY, HORROR_THEME } from './horror';
 import { monthTypeFor } from './monthType';
 import { PETROVA_COPY, PETROVA_THEME } from './petrova';
 import { THEME_QUOTES, sheetQuoteFor } from './sheetQuotes';
@@ -16,9 +18,11 @@ const THEMED = [
   [NIGHTS_THEME, NIGHTS_COPY],
   [UNDERGROUND_THEME, UNDERGROUND_COPY],
   [COFFEE_THEME, COFFEE_COPY],
+  [FORCE_THEME, FORCE_COPY],
+  [HORROR_THEME, HORROR_COPY],
 ];
 
-describe('textos dos temas de livros (Nickit, Mr. Rime, Chandelure e Eevee)', () => {
+describe('textos dos temas de livros (Nickit, Mr. Rime, Chandelure e Eevee) e de filmes (Serperior e Mimikyu)', () => {
   it('o personagem só fala em buscas que existem, nunca onde a dica ensina a usar', () => {
     SEARCH_STATES.forEach((key) => expect(STATES).toHaveProperty(key));
     ['favorites', 'history', 'teams', 'builds', 'networkError', 'notFound', 'pokedexSuggestion']
@@ -44,12 +48,17 @@ describe('textos dos temas de livros (Nickit, Mr. Rime, Chandelure e Eevee)', ()
     [NIGHTS_THEME, 10, 'ice', 'Novembro Gelado'],
     [UNDERGROUND_THEME, 7, 'ghost', 'Agosto Fantasma'],
     [COFFEE_THEME, 4, 'normal', 'Maio Normal'],
+    [HORROR_THEME, 9, 'ghost', 'Outubro Fantasma'],
   ])('%s: o atalho do tipo do mês só vale no mês dele', (id, month, type, label) => {
     expect(monthTypeFor(id, new Date(2027, month, 1))).toMatchObject({ type, label });
     expect(monthTypeFor(id, new Date(2027, month + 1, 0))).toMatchObject({ type, label });
     expect(monthTypeFor(id, new Date(2027, month, 0))).toBeNull();
     expect(monthTypeFor(id, new Date(2027, month + 1, 1))).toBeNull();
     expect(monthTypeFor('smeargle', new Date(2027, month, 1))).toBeNull();
+  });
+
+  it('o Dia de Star Wars dura um dia: não tem tipo do mês', () => {
+    expect(monthTypeFor(FORCE_THEME, new Date(2027, 4, 4))).toBeNull();
   });
 
   it('as falas da ficha são de Pokémon que existem; as da Taumoeba, que entregam a história, ficam de fora', () => {

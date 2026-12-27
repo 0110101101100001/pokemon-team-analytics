@@ -11,28 +11,32 @@ export const DEFAULT_THEME = 'smeargle';
 
 /*
   Tema padrão pela data (de quem não está logado ou nunca escolheu um): o Pokémon Day (27 de fevereiro) tem o Pikachu,
-  o 1º de abril, o Zoroark, o aniversário do site (9 de outubro), o Heracross, e os dois Dias dos Namorados
-  (14 de fevereiro e 12 de junho), o Maushold; um dia ganha do mês (e o 14/2 é outro dia que o 27/2). Por mês, Verão em
-  janeiro, Devoradores de Estrelas em março (o filme estreou no Brasil em 19/3/2026), Páscoa em abril, Antes que o Café
-  Esfrie em maio (o Dia Nacional do Café é 24/5), Festa Junina em junho, Memórias do Subsolo em agosto (o mês do
-  desgosto), Primavera em setembro, Halloween em outubro, Noites Brancas em novembro (Dostoiévski nasceu em 11/11/1821) e
-  Natal em dezembro; no resto, o Smeargle. Mês (0 = janeiro) e dia são os do relógio do navegador. O script do <head> de
+  o 1º de abril, o Zoroark, o Dia de Star Wars (4 de maio), o Serperior, o aniversário do site (9 de outubro), o Heracross,
+  e os dois Dias dos Namorados (14 de fevereiro e 12 de junho), o Maushold; um dia ganha do mês (e o 14/2 é outro dia que o
+  27/2). Por mês, Verão em janeiro, Devoradores de Estrelas em março (o filme estreou no Brasil em 19/3/2026), Páscoa em
+  abril, Antes que o Café Esfrie em maio (o Dia Nacional do Café é 24/5), Festa Junina em junho, Memórias do Subsolo em
+  agosto (o mês do desgosto), Halloween em outubro, Noites Brancas em novembro (Dostoiévski nasceu em 11/11/1821) e Natal
+  em dezembro; no resto, o Smeargle. Mês (0 = janeiro) e dia são os do relógio do navegador. O script do <head> de
   index.html repete a regra.
 */
-export const SEASONAL_DAYS = { '1-14': 'maushold', '1-27': 'pikachu', '3-1': 'zoroark', '5-12': 'maushold', '9-9': 'heracross' };
+export const SEASONAL_DAYS = {
+  '1-14': 'maushold', '1-27': 'pikachu', '3-1': 'zoroark', '4-4': 'serperior', '5-12': 'maushold', '9-9': 'heracross',
+};
 export const SEASONAL_THEMES = {
-  0: 'wailord', 2: 'nickit', 3: 'scorbunny', 4: 'eevee', 5: 'alcremie', 7: 'chandelure', 8: 'serperior', 9: 'trevenant-shiny',
-  10: 'mr-rime', 11: 'delibird',
+  0: 'wailord', 2: 'nickit', 3: 'scorbunny', 4: 'eevee', 5: 'alcremie', 7: 'chandelure', 9: 'mimikyu', 10: 'mr-rime',
+  11: 'delibird',
 };
 
 /** O tema padrão na data dada (hoje, sem argumento). A única regra de precedência: dia > mês > Smeargle. */
 export const defaultThemeFor = (date = new Date()) =>
   SEASONAL_DAYS[`${date.getMonth()}-${date.getDate()}`] ?? SEASONAL_THEMES[date.getMonth()] ?? DEFAULT_THEME;
 
-// Dias de festa (aniversário do site, Dias dos Namorados, a estreia de Devoradores de Estrelas, o Dia Nacional do Café e o
-// aniversário de Dostoiévski): quem escolheu outro tema recebe, uma vez no dia, o convite para experimentar o do dia.
+// Dias de festa (aniversário do site, Dias dos Namorados, a estreia de Devoradores de Estrelas, o Dia de Star Wars, o Dia
+// Nacional do Café, o Halloween e o aniversário de Dostoiévski): quem escolheu outro tema recebe, uma vez no dia, o convite
+// para experimentar o do dia.
 const PARTY_DAYS = {
-  '1-14': 'maushold', '2-19': 'nickit', '4-24': 'eevee', '5-12': 'maushold', '9-9': 'heracross', '10-11': 'mr-rime',
+  '1-14': 'maushold', '2-19': 'nickit', '4-4': 'serperior', '4-24': 'eevee', '5-12': 'maushold', '9-9': 'heracross',
+  '9-31': 'mimikyu', '10-11': 'mr-rime',
 };
 
 /** O tema da festa na data dada, ou null fora do dia. */
@@ -96,8 +100,10 @@ export const THEMES = [
     pokemon: pokemon(609, ['ghost', 'fire']), ...logos('chandelure', 1),
   },
   {
-    id: 'serperior', name: 'Primavera · Serperior', group: 'especial', mode: 'light', fx: 'primavera',
-    pokemon: pokemon(497, ['grass']), ...logos('serperior', 3),
+    // 4 de maio, o Dia de Star Wars: o sabre verde do Qui-Gon, o dourado da República e o pântano de Dagobah, que no fim
+    // da página vira o deserto de Duna.
+    id: 'serperior', name: 'Dia de Star Wars · Serperior', group: 'especial', mode: 'dark', fx: 'forca',
+    pokemon: pokemon(497, ['grass']), ...logos('serperior', 4),
   },
   {
     // O único tema que muda fontes e formato (cantos, borda de pixel, botões): themes-personality.css.
@@ -149,8 +155,9 @@ export const THEMES = [
     pokemon: pokemon(869, ['fairy'], false, 'alcremie'), ...logos('alcremie'),
   },
   {
-    id: 'trevenant-shiny', name: 'Halloween · Trevenant Shiny', group: 'especial', mode: 'dark', fx: 'halloween',
-    pokemon: pokemon(709, ['ghost', 'grass'], true, 'trevenant'), ...logos('trevenant-shiny'),
+    // Outubro: o pano do Mimikyu no lugar da máscara de Pânico, e uma prateleira de locadora com outros filmes de terror.
+    id: 'mimikyu', name: 'Halloween · Mimikyu', group: 'especial', mode: 'dark', fx: 'halloween',
+    pokemon: pokemon(778, ['ghost', 'fairy']), ...logos('mimikyu'),
   },
   {
     // Março: a linha de Petrova que vira cauda de raposa (Devoradores de Estrelas, o Project Hail Mary).

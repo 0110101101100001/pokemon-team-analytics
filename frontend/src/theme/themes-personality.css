@@ -33,9 +33,9 @@
   misturada com a superfície, um cinza médio no tom do tema, ainda acima de 3:1 com o fundo. O hover continua na cor
   de destaque (.print-card:hover).
 */
-:is([data-theme="groudon"], [data-theme="zoroark"], [data-theme="chandelure"], [data-theme="haxorus"],
-  [data-theme="heracross"], [data-theme="darkrai"], [data-theme="aggron"],
-  [data-theme="trevenant-shiny"], [data-theme="nickit"]) {
+:is([data-theme="groudon"], [data-theme="zoroark"], [data-theme="chandelure"], [data-theme="serperior"],
+  [data-theme="haxorus"], [data-theme="heracross"], [data-theme="darkrai"], [data-theme="aggron"],
+  [data-theme="mimikyu"], [data-theme="nickit"]) {
   --card-border: 1.5px solid color-mix(in srgb, var(--ink) 55%, var(--surface));
 }
 
@@ -72,16 +72,16 @@
   --page-texture-size: 48px 48px, auto;
 }
 
-/* ---------- Halloween · Trevenant Shiny ---------- */
-[data-theme="trevenant-shiny"] {
-  /* Casca de bétula: faixa clara com manchas pretas irregulares. */
-  --card-deco:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='4' viewBox='0 0 96 4'%3E%3Cg fill='%23120e14'%3E%3Cpath d='M9 0h11l-2 2.4 1 1.6H8.5l1.5-2z'/%3E%3Cpath d='M41 1.2h6.5l1.5 1.8-2 1h-7z'/%3E%3Cpath d='M63 0h4l1 1.5-1.5 1H62z'/%3E%3Cpath d='M80 2h9l1.5 2H78.5z'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 96px 4px repeat-x,
-    #e4dfd6;
-  /* Névoa roxa parada no rodapé da página. */
-  --page-texture: radial-gradient(ellipse 70% 40% at 50% 100%, rgb(185 140 255 / 0.06), transparent 70%), none;
+/* ---------- Halloween · Mimikyu ---------- */
+[data-theme="mimikyu"] {
+  /* Cada card é uma fita da locadora: dez lombadas, uma embaixo da outra (120 × 8 cada). Qual delas aparece depende do card. */
+  --card-deco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80' viewBox='0 0 120 80'%3E%3Cg transform='translate(0 0)'%3E%3Cpath fill='%23ecd078' d='M0 0H120V8H0z'/%3E%3Cpath stroke='%234a2f22' stroke-width='1.3' d='M8 1.5l3 5M16 1.5l3 5M24 1.5l3 5M68 1.5l3 5M76 1.5l3 5M84 1.5l3 5'/%3E%3C/g%3E%3Cg transform='translate(0 8)'%3E%3Cpath fill='%23c22f38' d='M0 0H120V8H0z'/%3E%3Cpath fill='%234d6b3c' d='M0 0h12v8H0zM24 0h12v8H24zM48 0h12v8H48zM72 0h12v8H72zM96 0h12v8H96z'/%3E%3C/g%3E%3Cg transform='translate(0 16)'%3E%3Cpath fill='%23e9e3d6' d='M0 0H120V8H0z'/%3E%3Cpath fill='%23c91f2a' d='M15 .8a3.2 3.2 0 1 0 .01 0zM45 .8a3.2 3.2 0 1 0 .01 0zM75 .8a3.2 3.2 0 1 0 .01 0zM105 .8a3.2 3.2 0 1 0 .01 0z'/%3E%3C/g%3E%3Cg transform='translate(0 24)'%3E%3Cpath fill='%2324303a' d='M0 0H120V8H0z'/%3E%3Cpath fill='none' stroke='%23dfe8ea' stroke-width='1.2' d='M20 1.3a2.7 2.7 0 1 0 .01 0zM60 1.3a2.7 2.7 0 1 0 .01 0zM100 1.3a2.7 2.7 0 1 0 .01 0z'/%3E%3C/g%3E%3Cg transform='translate(0 32)'%3E%3Cpath fill='%23d9722a' d='M0 0H120V8H0z'/%3E%3Cpath fill='%236b2a1c' d='M0 4L10 0 20 4 30 0 40 4 50 0 60 4 70 0 80 4 90 0 100 4 110 0 120 4V8L110 4 100 8 90 4 80 8 70 4 60 8 50 4 40 8 30 4 20 8 10 4 0 8z'/%3E%3C/g%3E%3Cg transform='translate(0 40)'%3E%3Cpath fill='%23e6eaec' d='M0 0H120V8H0z'/%3E%3Cpath fill='%237d8a92' d='M0 1H120V2H0z'/%3E%3Cpath stroke='%23b9c3c8' stroke-width='1.5' d='M6 1V8M18 1V8M30 1V8M42 1V8M54 1V8M66 1V8M78 1V8M90 1V8M102 1V8M114 1V8'/%3E%3C/g%3E%3Cg transform='translate(0 48)'%3E%3Cpath fill='%23f08a24' d='M0 0H120V8H0z'/%3E%3Cpath fill='%231f1a24' d='M0 8V3l5 3.5L10 3l5 3.5L20 3l5 3.5L30 3l5 3.5L40 3l5 3.5L50 3l5 3.5L60 3l5 3.5L70 3l5 3.5L80 3l5 3.5L90 3l5 3.5L100 3l5 3.5L110 3l5 3.5L120 3V8z'/%3E%3C/g%3E%3Cg transform='translate(0 56)'%3E%3Cpath fill='%23cfe3ea' d='M0 0H120V8H0z'/%3E%3Cpath fill='%232b6d94' d='M0 5.5H120V8H0z'/%3E%3Cpath fill='%234b545c' d='M22 5.5C23 3 25 1 28 .5c-1 1.5-1 3.5 0 5zM82 5.5C83 3 85 1 88 .5c-1 1.5-1 3.5 0 5z'/%3E%3C/g%3E%3Cg transform='translate(0 64)'%3E%3Cpath fill='%23f1c9c4' d='M0 0H120V8H0z'/%3E%3Cpath fill='%23c91f2a' d='M20 7.3C17 5.2 16 4 16 2.7c0-2 3-2.5 4-.5 1-2 4-1.5 4 .5 0 1.3-1 2.5-4 4.6zM60 7.3C57 5.2 56 4 56 2.7c0-2 3-2.5 4-.5 1-2 4-1.5 4 .5 0 1.3-1 2.5-4 4.6zM100 7.3C97 5.2 96 4 96 2.7c0-2 3-2.5 4-.5 1-2 4-1.5 4 .5 0 1.3-1 2.5-4 4.6z'/%3E%3Cpath stroke='%235b3b20' stroke-width='1.1' stroke-linecap='round' d='M34 6l6-2M42 4.5l5-2.5M74 6l6-2M82 4.5l5-2.5'/%3E%3C/g%3E%3Cg transform='translate(0 72)'%3E%3Cpath fill='%238d9094' d='M0 0H120V8H0z'/%3E%3Cpath fill='%232a2a2f' d='M0 0h9v2H0zM16 0h12v2H16zM40 0h6v2h-6zM58 0h14v2H58zM84 0h8v2h-8zM102 0h11v2h-11zM6 2h8v2H6zM24 2h10v2H24zM50 2h9v2h-9zM76 2h12v2H76zM98 2h6v2h-6zM0 4h5v2H0zM14 4h12v2H14zM38 4h10v2H38zM64 4h9v2h-9zM92 4h13v2H92zM8 6h9v2H8zM30 6h8v2h-8zM52 6h14v2H52zM80 6h8v2h-8zM108 6h12v2h-12z'/%3E%3Cpath fill='%23eceeef' d='M10 0h5v2h-5zM30 0h8v2h-8zM74 0h8v2h-8zM16 2h7v2h-7zM62 2h11v2H62zM106 2h9v2h-9zM28 4h8v2h-8zM50 4h12v2H50zM76 4h13v2H76zM20 6h8v2h-8zM42 6h8v2h-8zM70 6h8v2h-8zM92 6h13v2H92z'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 120px 80px repeat;
+  --card-deco-height: 8px;
+  /* A sombra dura preta some no fundo preto: aqui ela é o vermelho-escuro da logo, no mesmo deslocamento. */
+  --card-shadow: 4px 4px 0 #5c0b13;
+  /* Um clarão de vermelho embaixo do header; dali para baixo, preto. Opaco: cobre as aguadas do site. */
+  --page-texture: radial-gradient(ellipse 80% 560px at 50% 40px, #241018, #0e0a0d), none;
   --page-texture-size: 100% 100%, auto;
-  --page-texture-position: 0 0, 0 0;
   --page-texture-repeat: no-repeat, repeat;
 }
 
@@ -136,15 +136,17 @@
   --page-texture-repeat: no-repeat, repeat;
 }
 
-/* ---------- Primavera · Serperior ---------- */
+/* ---------- Dia de Star Wars · Serperior ---------- */
 [data-theme="serperior"] {
-  /* Pokémon Régio: dourado só em ornamentos e linhas; texto dourado só com --royal-gold-text (5,3:1 no branco). No
-     header, que é verde-claro, os ornamentos usam --royal-gold-deep (3,6:1; o --royal-gold some ali). */
+  /* O dourado da República: só em ornamentos e linhas; em texto, --royal-gold-text. */
   --royal-gold: #c9a227;
-  --royal-gold-deep: #9a7614;
-  --royal-gold-text: #846410;
-  /* Fundo só com a trama de pontos do site (o damasco do brief ficou manchado e saiu). */
-  --page-texture: none, none;
+  --royal-gold-text: #e2b13a;
+  /* A sombra dura preta some no fundo escuro: aqui ela é a casca das letras da logo, no mesmo deslocamento. */
+  --card-shadow: 4px 4px 0 #33291d;
+  /* A névoa clara entre os troncos, no alto da página; dali para baixo, a mata fechada. Opaco: cobre as aguadas do site. */
+  --page-texture: radial-gradient(ellipse 70% 760px at 58% 120px, #2c3522, #0f120c), none;
+  --page-texture-size: 100% 100%, auto;
+  --page-texture-repeat: no-repeat, repeat;
 }
 
 /* ---------- 1º de abril · Zoroark ---------- */
@@ -272,7 +274,7 @@
   O enfeite do topo (faixa de --card-deco-height), só onde o tema define um e só nos cards da grade (.print-card:
   Pokédex e Liga). Nos painéis (.paper-card) ele se repetia em toda parte e pesava. `data-no-deco`: o card fica sem ele.
 */
-:is([data-theme="delibird"], [data-theme="alcremie"], [data-theme="trevenant-shiny"], [data-theme="heracross"],
+:is([data-theme="delibird"], [data-theme="alcremie"], [data-theme="mimikyu"], [data-theme="heracross"],
   [data-theme="nickit"], [data-theme="mr-rime"], [data-theme="chandelure"], [data-theme="eevee"])
   .print-card:not([data-no-deco])::before {
   content: '';
@@ -311,11 +313,25 @@
     linear-gradient(90deg, #150e33 10%, #4129b4 0 25%, #7352e6 0 38%, #cbc4ff 0 62%, #7352e6 0 75%, #4129b4 0 90%, #150e33 0);
 }
 
-/* Header recolhido: a borda da barra de busca riscaria o assoalho e o balcão até o canto direito da tela. */
+/* Header recolhido: a borda da barra de busca riscaria o assoalho, o balcão, o pântano e a prateleira até o canto da tela. */
 @media (min-width: 640px) {
-  :is([data-theme="chandelure"], [data-theme="eevee"]) .app-header[data-collapsed] .header-tools {
+  :is([data-theme="chandelure"], [data-theme="eevee"], [data-theme="serperior"], [data-theme="mimikyu"]) .app-header[data-collapsed] .header-tools {
     border-bottom-color: transparent;
   }
+}
+
+/* Dia de Star Wars: o item ativo do menu no verde da lâmina. */
+[data-theme="serperior"] .header-nav {
+  --ink-paint: #86ff83;
+}
+
+/* Halloween: o item ativo do menu no vermelho do telefone, e a pincelada do título da página em sangue. */
+[data-theme="mimikyu"] .header-nav {
+  --ink-paint: #e5545c;
+}
+
+[data-theme="mimikyu"] h1 {
+  --ink-paint: #c91f2a;
 }
 
 /* Antes que o Café Esfrie: o item ativo do menu no café com leite, e a marca de xícara em volta do coração do favorito. */
@@ -367,30 +383,79 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='12' viewBox='0 0 60 12'%3E%3Cpath d='M0 1 H60' stroke='%237a4a2a' stroke-width='1.2'/%3E%3Cpath d='M3 1 h9 l-4.5 9z' fill='%23e63946'/%3E%3Cpath d='M18 1 h9 l-4.5 9z' fill='%23f6c445'/%3E%3Cpath d='M33 1 h9 l-4.5 9z' fill='%232a9d8f'/%3E%3Cpath d='M48 1 h9 l-4.5 9z' fill='%23e86fa6'/%3E%3C/svg%3E") 0 0 / 60px 12px repeat-x;
 }
 
-/* Halloween: marcadores de lista viram folhas (as numeradas seguem com o número). */
-[data-theme="trevenant-shiny"] .list-disc {
-  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5 0.5C8 2.5 9 6 5 9.5 1 6 2 2.5 5 0.5z' fill='%23ff5a26'/%3E%3C/svg%3E");
+/* Halloween: a lombada do card, pelo último algarismo da posição dele na grade. */
+[data-theme="mimikyu"] .print-card[data-card-index$="1"]::before { background-position-y: -8px; }
+[data-theme="mimikyu"] .print-card[data-card-index$="2"]::before { background-position-y: -16px; }
+[data-theme="mimikyu"] .print-card[data-card-index$="3"]::before { background-position-y: -24px; }
+[data-theme="mimikyu"] .print-card[data-card-index$="4"]::before { background-position-y: -32px; }
+[data-theme="mimikyu"] .print-card[data-card-index$="5"]::before { background-position-y: -40px; }
+[data-theme="mimikyu"] .print-card[data-card-index$="6"]::before { background-position-y: -48px; }
+[data-theme="mimikyu"] .print-card[data-card-index$="7"]::before { background-position-y: -56px; }
+[data-theme="mimikyu"] .print-card[data-card-index$="8"]::before { background-position-y: -64px; }
+[data-theme="mimikyu"] .print-card[data-card-index$="9"]::before { background-position-y: -72px; }
+
+/*
+  Halloween, Obsessão: o coração do favorito fica em cima de um galhinho quebrado, o do desejo. O botão isola a camada, e o
+  galho vai para trás do coração.
+*/
+[data-theme="mimikyu"] .print-card [data-favorite] {
+  isolation: isolate;
+}
+
+[data-theme="mimikyu"] .print-card [data-favorite][aria-pressed="true"]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%239a6b3f' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 33C9 32 14 29 19 24'/%3E%3Cpath d='M25 23C30 21 35 16 40 13'/%3E%3C/g%3E%3Cpath d='M9 31.5C6 28 6.5 24 8.5 21.5 11.5 24.5 11.5 28.5 9 31.5zM35 16.5C39 19 42.5 18.5 44 16 40.5 13.5 37 14 35 16.5z' fill='%238aa650'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* Halloween: os separadores são o fio do telefone. */
+[data-theme="mimikyu"] hr {
+  height: 10px;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='10' viewBox='0 0 11 10'%3E%3Cpath d='M0 7.5C2 7.5 6.5 7 7.5 4 8.3 1.2 4.7 .6 4.2 3.5 3.8 6 7 7.5 11 7.5' fill='none' stroke='%23d3202b' stroke-width='1.4'/%3E%3C/svg%3E") 0 50% / 11px 10px repeat-x;
+}
+
+/* Halloween: marcadores de lista viram rolos de fita (as numeradas seguem com o número). */
+[data-theme="mimikyu"] .list-disc {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='3.7' fill='none' stroke='%23ecd078' stroke-width='1.6'/%3E%3Cpath d='M5 2.5v1.5M5 6v1.5M2.5 5H4M6 5h1.5' stroke='%23ecd078' stroke-width='1'/%3E%3C/svg%3E");
 }
 
 /*
-  Primavera: um raminho na quina superior direita do card (talo, 2 folhas e uma flor de 5 pétalas), meio para fora,
-  acima do coração de favoritar.
+  Dia de Star Wars: um sabre deitado na borda de cima do card. Desligado, só o punho aparece; a lâmina acende no hover e no
+  foco, e fica acesa nos favoritos.
 */
-[data-theme="serperior"] :is(.print-card, .paper-card)::after {
+[data-theme="serperior"] .print-card:not(.list-row)::after {
   content: '';
   position: absolute;
-  top: -11px;
-  right: -9px;
-  width: 22px;
-  height: 22px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M24 2 C17 6 11 12 5 23' fill='none' stroke='%234f9a4a' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M15 9c-3-4-7-3-7-3s1 4 5 5z' fill='%234f9a4a'/%3E%3Cpath d='M11 15c4-1 6 2 6 2s-3 2-6 0z' fill='%234f9a4a'/%3E%3Cg fill='%23f49ac1' transform='translate(22 4)'%3E%3Ccircle cx='0' cy='-2.4' r='1.8'/%3E%3Ccircle cx='2.3' cy='-0.7' r='1.8'/%3E%3Ccircle cx='1.4' cy='2' r='1.8'/%3E%3Ccircle cx='-1.4' cy='2' r='1.8'/%3E%3Ccircle cx='-2.3' cy='-0.7' r='1.8'/%3E%3Ccircle r='1.2' fill='%23ffd23f'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  top: -5px;
+  left: 12px;
+  right: 12px;
+  height: 8px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='8' viewBox='0 0 28 8'%3E%3Cpath d='M0 1.5h3l1-1h1.5v7H4l-1-1H0z' fill='%23dca92f'/%3E%3Cpath d='M5.5 .5H22v7H5.5z' fill='%23c8c9ba'/%3E%3Cpath d='M8 .5h2v7H8zM12 .5h2v7h-2zM16 .5h2v7h-2zM22 1.5h2.5v5H22z' fill='%231c1f17'/%3E%3Cpath d='M24.5 .5L28 0v8l-3.5-.5z' fill='%23c8c9ba'/%3E%3C/svg%3E") 0 0 / 28px 8px no-repeat,
+    linear-gradient(180deg, transparent 0.5px, #2fa644 0 1.5px, #86ff83 0 3px, #f6ffee 0 5px, #86ff83 0 6.5px, #2fa644 0 7.5px, transparent 0) 27px 0 / calc(100% - 27px) 8px no-repeat;
+  clip-path: inset(0 calc(100% - 28px) 0 0);
+  transition: clip-path 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
   pointer-events: none;
-  z-index: 1;
+  z-index: 2;
 }
 
-/* Primavera: marcadores de lista viram florzinhas (as numeradas seguem com o número). */
+[data-theme="serperior"] .print-card:not(.list-row):is(:hover, :has(> button:focus-visible), :has([data-favorite][aria-pressed="true"]))::after {
+  clip-path: inset(0 0 0 0 round 0 4px 4px 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="serperior"] .print-card:not(.list-row)::after {
+    transition: none;
+  }
+}
+
+/* Dia de Star Wars: marcadores de lista viram o selo da logo (as numeradas seguem com o número). */
 [data-theme="serperior"] .list-disc {
-  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='-5 -5 10 10'%3E%3Cg fill='%23f49ac1'%3E%3Ccircle cx='0' cy='-2.6' r='1.9'/%3E%3Ccircle cx='2.5' cy='-0.8' r='1.9'/%3E%3Ccircle cx='1.5' cy='2.1' r='1.9'/%3E%3Ccircle cx='-1.5' cy='2.1' r='1.9'/%3E%3Ccircle cx='-2.5' cy='-0.8' r='1.9'/%3E%3C/g%3E%3Ccircle r='1.3' fill='%23ffd23f'/%3E%3C/svg%3E");
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5 0C5.7 1 6.7 1.1 7.9 .9 7.9 2 8.5 2.9 9.6 3.5 8.9 4.4 8.9 5.5 9.6 6.5 8.5 7.1 7.9 8 7.9 9.1 6.7 8.9 5.7 9.1 5 10 4.3 9.1 3.3 8.9 2.1 9.1 2.1 8 1.5 7.1 .4 6.5 1.1 5.5 1.1 4.4 .4 3.5 1.5 2.9 2.1 2 2.1 .9 3.3 1.1 4.3 1 5 0zM5 3A2 2 0 1 0 5 7 2 2 0 1 0 5 3z' fill='%23c9a227' fill-rule='evenodd'/%3E%3C/svg%3E");
 }
 
 /*
@@ -420,17 +485,17 @@
 }
 
 /*
-  ---------- Primavera · Serperior: acabamento de realeza ----------
+  ---------- Dia de Star Wars · Serperior: o acabamento da República ----------
   Só camadas por cima (pseudo-elementos e fundos): formato, borda, sombra e fontes dos cards e do header ficam os do
   site. Tudo é decorativo (sem clique, fora do fluxo).
 */
 
-/* Card: filete dourado interno (moldura dupla) a 4px da borda, com cantoneiras no par diagonal (sem no celular). */
+/* Card: filete dourado interno (moldura dupla) a 4px da borda, com uma cantoneira embaixo, à direita (sem no celular). */
 [data-theme="serperior"] .print-card::before {
   content: '';
   position: absolute;
   inset: 4px;
-  border: 1px solid color-mix(in srgb, var(--royal-gold) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--royal-gold) 45%, transparent);
   border-radius: inherit;
   background: none;
   pointer-events: none;
@@ -440,7 +505,6 @@
 @media (min-width: 640px) {
   [data-theme="serperior"] .print-card::before {
     background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='1.4' stroke-linecap='round' transform='rotate(0 9 9)'%3E%3Cpath d='M1.5 17V5.5Q1.5 1.5 5.5 1.5H17'/%3E%3Cpath d='M4.5 9.5Q4.5 4.5 9.5 4.5Q7 7 4.5 9.5Z'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 18px 18px no-repeat,
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='1.4' stroke-linecap='round' transform='rotate(180 9 9)'%3E%3Cpath d='M1.5 17V5.5Q1.5 1.5 5.5 1.5H17'/%3E%3Cpath d='M4.5 9.5Q4.5 4.5 9.5 4.5Q7 7 4.5 9.5Z'/%3E%3C/g%3E%3C/svg%3E") 100% 100% / 18px 18px no-repeat;
   }
 }
@@ -485,16 +549,16 @@
 
 /* Favoritado: o coração cheio segue no secondary, com um contorno fino dourado. */
 [data-theme="serperior"] [data-favorite][aria-pressed='true'] svg path {
-  stroke: var(--royal-gold-deep);
+  stroke: var(--royal-gold);
   stroke-width: 1.8;
 }
 
-/* Divisórias: linha dourada a 50% com um losango no centro. */
+/* Divisórias: linha dourada a 50% com o selo da logo no centro. */
 [data-theme="serperior"] hr {
   height: 12px;
   border: 0;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 1L11 6L6 11L1 6Z' fill='%23c9a227'/%3E%3C/svg%3E") 50% 50% / 12px 12px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='-1 -1 12 12'%3E%3Cpath d='M5 0C5.7 1 6.7 1.1 7.9 .9 7.9 2 8.5 2.9 9.6 3.5 8.9 4.4 8.9 5.5 9.6 6.5 8.5 7.1 7.9 8 7.9 9.1 6.7 8.9 5.7 9.1 5 10 4.3 9.1 3.3 8.9 2.1 9.1 2.1 8 1.5 7.1 .4 6.5 1.1 5.5 1.1 4.4 .4 3.5 1.5 2.9 2.1 2 2.1 .9 3.3 1.1 4.3 1 5 0zM5 3A2 2 0 1 0 5 7 2 2 0 1 0 5 3z' fill='%23c9a227' fill-rule='evenodd'/%3E%3C/svg%3E") 50% 50% / 12px 12px no-repeat,
     linear-gradient(color-mix(in srgb, var(--royal-gold) 50%, transparent), color-mix(in srgb, var(--royal-gold) 50%, transparent)) 0 50% / 100% 1px no-repeat;
 }
 
@@ -512,14 +576,14 @@
   pointer-events: none;
 }
 
-/* ---------- Header (ornamentos em --royal-gold-deep) ---------- */
+/* ---------- Header ---------- */
 
 /* Fio dourado de 2px acompanhando a borda rasgada, 3px acima dela: a própria forma da borda, deslocada, em XOR. */
 [data-theme="serperior"] .ink-brush-edge::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--royal-gold-deep);
+  background: var(--royal-gold);
   -webkit-mask:
     var(--ink-edge-shape) 0 -3px / var(--ink-edge-size) repeat-x,
     var(--ink-edge-shape) 0 -5px / var(--ink-edge-size) repeat-x;
@@ -535,14 +599,14 @@
 /* Avatar: anel de medalhão (dourado, vão na cor do header, dourado fraco). */
 [data-theme="serperior"] .app-header .profile-avatar {
   box-shadow:
-    0 0 0 1.5px color-mix(in srgb, var(--royal-gold-deep) 60%, transparent),
+    0 0 0 1.5px color-mix(in srgb, var(--royal-gold) 60%, transparent),
     0 0 0 4.5px var(--header),
-    0 0 0 5.5px color-mix(in srgb, var(--royal-gold-deep) 30%, transparent),
+    0 0 0 5.5px color-mix(in srgb, var(--royal-gold) 30%, transparent),
     0 1px 4px color-mix(in srgb, var(--shadow-base) 30%, transparent);
 }
 
 [data-theme="serperior"] .account-card .lucide-chevron-down {
-  color: var(--royal-gold-deep);
+  color: var(--royal-gold);
 }
 
 @media (min-width: 640px) {
@@ -553,9 +617,9 @@
     inset: 4px 6px auto;
     height: 18px;
     background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cg fill='none' stroke='%239a7614' stroke-width='1.4' stroke-linecap='round' transform='rotate(0 9 9)'%3E%3Cpath d='M1.5 17V5.5Q1.5 1.5 5.5 1.5H17'/%3E%3Cpath d='M4.5 9.5Q4.5 4.5 9.5 4.5Q7 7 4.5 9.5Z'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 18px 18px no-repeat,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cg fill='none' stroke='%239a7614' stroke-width='1.4' stroke-linecap='round' transform='rotate(90 9 9)'%3E%3Cpath d='M1.5 17V5.5Q1.5 1.5 5.5 1.5H17'/%3E%3Cpath d='M4.5 9.5Q4.5 4.5 9.5 4.5Q7 7 4.5 9.5Z'/%3E%3C/g%3E%3C/svg%3E") 100% 0 / 18px 18px no-repeat,
-      linear-gradient(color-mix(in srgb, var(--royal-gold-deep) 60%, transparent), color-mix(in srgb, var(--royal-gold-deep) 60%, transparent)) 0 0 / 100% 1px no-repeat;
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='1.4' stroke-linecap='round' transform='rotate(0 9 9)'%3E%3Cpath d='M1.5 17V5.5Q1.5 1.5 5.5 1.5H17'/%3E%3Cpath d='M4.5 9.5Q4.5 4.5 9.5 4.5Q7 7 4.5 9.5Z'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 18px 18px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='1.4' stroke-linecap='round' transform='rotate(90 9 9)'%3E%3Cpath d='M1.5 17V5.5Q1.5 1.5 5.5 1.5H17'/%3E%3Cpath d='M4.5 9.5Q4.5 4.5 9.5 4.5Q7 7 4.5 9.5Z'/%3E%3C/g%3E%3C/svg%3E") 100% 0 / 18px 18px no-repeat,
+      linear-gradient(color-mix(in srgb, var(--royal-gold) 60%, transparent), color-mix(in srgb, var(--royal-gold) 60%, transparent)) 0 0 / 100% 1px no-repeat;
   }
 
   /* Volutas de 14px dos dois lados da logo, sem encostar nela. */
@@ -572,17 +636,17 @@
 
   [data-theme="serperior"] .header-brand::before {
     left: -20px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath transform='translate(14 0) scale(-1 1)' d='M13 7H6Q2 7 2 4Q2 1.5 4.5 1.5Q6.5 1.5 6.5 3.5Q6.5 5 5 5M6 7Q2 7 2 10Q2 12.5 4.5 12.5Q6.5 12.5 6.5 10.5Q6.5 9 5 9' fill='none' stroke='%239a7614' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath transform='translate(14 0) scale(-1 1)' d='M13 7H6Q2 7 2 4Q2 1.5 4.5 1.5Q6.5 1.5 6.5 3.5Q6.5 5 5 5M6 7Q2 7 2 10Q2 12.5 4.5 12.5Q6.5 12.5 6.5 10.5Q6.5 9 5 9' fill='none' stroke='%23c9a227' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
   }
 
   [data-theme="serperior"] .header-brand::after {
     right: -20px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M13 7H6Q2 7 2 4Q2 1.5 4.5 1.5Q6.5 1.5 6.5 3.5Q6.5 5 5 5M6 7Q2 7 2 10Q2 12.5 4.5 12.5Q6.5 12.5 6.5 10.5Q6.5 9 5 9' fill='none' stroke='%239a7614' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M13 7H6Q2 7 2 4Q2 1.5 4.5 1.5Q6.5 1.5 6.5 3.5Q6.5 5 5 5M6 7Q2 7 2 10Q2 12.5 4.5 12.5Q6.5 12.5 6.5 10.5Q6.5 9 5 9' fill='none' stroke='%23c9a227' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
   }
 
   /* Header compacto: sem cantoneiras e volutas, para não apertar. */
   [data-theme="serperior"] .app-header[data-collapsed] .header-bar > [data-fx-slot='inside']::before {
-    background: linear-gradient(color-mix(in srgb, var(--royal-gold-deep) 60%, transparent), color-mix(in srgb, var(--royal-gold-deep) 60%, transparent)) 0 0 / 100% 1px no-repeat;
+    background: linear-gradient(color-mix(in srgb, var(--royal-gold) 60%, transparent), color-mix(in srgb, var(--royal-gold) 60%, transparent)) 0 0 / 100% 1px no-repeat;
   }
 
   [data-theme="serperior"] .app-header[data-collapsed] .header-brand::before,
@@ -603,7 +667,7 @@
     width: 5px;
     height: 5px;
     translate: 0 -50%;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%239a7614'/%3E%3C/svg%3E") center / 5px 5px no-repeat;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='5' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23c9a227'/%3E%3C/svg%3E") center / 5px 5px no-repeat;
     pointer-events: none;
   }
 
@@ -614,7 +678,7 @@
 
   [data-theme="serperior"] .header-nav [data-nav-item]:is(:hover, [data-nav-item='active']) > svg.lucide:first-child,
   [data-theme="serperior"] .header-text-link:hover .header-action-icon {
-    color: var(--royal-gold-deep) !important;
+    color: var(--royal-gold) !important;
   }
 
   /* As abas do menu ficam com o sublinhado de pincel padrão; os links de texto ganham um filete dourado no hover. */
@@ -633,7 +697,7 @@
   }
 
   [data-theme="serperior"] .header-text-link:hover::after {
-    background: linear-gradient(var(--royal-gold-deep), var(--royal-gold-deep)) 0 100% / 100% 1px no-repeat;
+    background: linear-gradient(var(--royal-gold), var(--royal-gold)) 0 100% / 100% 1px no-repeat;
   }
 }
 

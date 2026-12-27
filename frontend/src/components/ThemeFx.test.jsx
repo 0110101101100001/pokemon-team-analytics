@@ -9,7 +9,7 @@ import { fxParts, isLiteDevice, seeded, sunLevel } from './ThemeFx';
 
 const SPECIAL = [
   'wailord', 'zoroark', 'chandelure', 'serperior', 'pikachu', 'heracross', 'maushold', 'delibird', 'scorbunny', 'alcremie',
-  'trevenant-shiny', 'nickit', 'mr-rime', 'eevee',
+  'mimikyu', 'nickit', 'mr-rime', 'eevee',
 ];
 const fxCss = readFileSync(fileURLToPath(new URL('../theme/theme-fx.css', import.meta.url)), 'utf8');
 
@@ -59,33 +59,27 @@ describe('ThemeFx', () => {
     expect(count(phone, 'fx-confetti')).toBe(4 + 10);
   });
 
-  it('halloween: 10 folhas no header e 18 na página, 3 raízes, 2 pares de olhos e 3 fogos-fátuos; no celular, a metade', () => {
-    const desktop = markup('halloween', { width: 1280, reduced: false });
-    expect(count(desktop, 'fx-leaf')).toBe(10 + 18);
-    expect(count(desktop, 'fx-root-hang')).toBe(3);
-    expect(count(desktop, 'fx-eye')).toBe(4);
-    expect(count(desktop, 'fx-wisp')).toBe(3);
-    const phone = markup('halloween', { width: 412, reduced: false });
-    expect(count(phone, 'fx-leaf')).toBe(5 + 9);
-    expect(count(phone, 'fx-root-hang')).toBe(1);
-    expect(count(phone, 'fx-eye')).toBe(2);
-    expect(count(phone, 'fx-wisp')).toBe(0);
+  it('halloween: 12 fitas na prateleira, em qualquer largura, uma por vez fora da fileira; nada solto na página', () => {
+    [[1280, false], [412, false], [1280, true]].forEach(([width, reduced]) => {
+      const html = markup('halloween', { width, reduced });
+      expect(count(html, 'fx-shelf')).toBe(1);
+      expect(count(html, 'fx-tape'), `${width}px`).toBe(12);
+      // A fatia da rolagem de cada uma sai destes dois números, na ordem da prateleira.
+      expect(html).toContain('--tapes:12');
+      expect([...html.matchAll(/--turn:(\d+)/g)].map((match) => Number(match[1]))).toEqual(Array.from({ length: 12 }, (_, index) => index));
+      const places = [...html.matchAll(/--at:([\d.]+)%/g)].map((match) => Number(match[1]));
+      expect(places).toEqual([...places].sort((a, b) => a - b));
+    });
+    const { inside, page } = fxParts('halloween', { width: 1280, reduced: false });
+    expect(inside).toHaveLength(0);
+    expect(page).toBeNull();
   });
 
-  it('halloween: fogos-fátuos só de 1024px para cima', () => {
-    expect(count(markup('halloween', { width: 1023, reduced: false }), 'fx-wisp')).toBe(0);
-    expect(count(markup('halloween', { width: 1024, reduced: false }), 'fx-wisp')).toBe(3);
-  });
-
-  it('movimento reduzido: sem confete nem folhas; bandeirinhas, fogueira, raízes, olhos e fogos-fátuos ficam parados', () => {
+  it('movimento reduzido: sem confete; bandeirinhas e fogueira ficam paradas', () => {
     const junina = markup('junina', { width: 1280, reduced: true });
     expect(count(junina, 'fx-confetti')).toBe(0);
     expect(count(junina, 'fx-flag')).toBe(40);
     expect(count(junina, 'fx-bonfire')).toBe(1);
-    const halloween = markup('halloween', { width: 1280, reduced: true });
-    expect(count(halloween, 'fx-leaf')).toBe(0);
-    expect(count(halloween, 'fx-root-hang')).toBe(3);
-    expect(count(halloween, 'fx-eye')).toBe(4);
   });
 
   it('movimento reduzido: sem neve; luzes e ovos ficam (parados pelo CSS)', () => {
@@ -125,16 +119,20 @@ describe('ThemeFx', () => {
     expect(count(html, 'fx-sun')).toBe(1);
   });
 
-  it('primavera: 5 flores na borda e pétalas (10 no header, 18 na página); no celular, 3 flores e a metade das pétalas', () => {
-    const desktop = markup('primavera', { width: 1280, reduced: false });
-    expect(count(desktop, 'fx-flower')).toBe(5);
-    expect(count(desktop, 'fx-petal')).toBe(10 + 18);
-    const phone = markup('primavera', { width: 412, reduced: false });
-    expect(count(phone, 'fx-flower')).toBe(3);
-    expect(count(phone, 'fx-petal')).toBe(5 + 9);
-    const reduced = markup('primavera', { width: 1280, reduced: true });
-    expect(count(reduced, 'fx-petal')).toBe(0);
-    expect(count(reduced, 'fx-flower')).toBe(5);
+  it('forca: o pântano com a serpente, a água, a areia e o monte; 3 raízes (2 no celular) e 7 troncos parados na página', () => {
+    [[1280, false, 3], [412, false, 2], [1280, true, 3]].forEach(([width, reduced, roots]) => {
+      const html = markup('forca', { width, reduced });
+      ['fx-swamp', 'fx-serpent', 'fx-swamp-water', 'fx-swamp-sand', 'fx-swamp-mound', 'fx-swamp-dune'].forEach((name) => (
+        expect(count(html, name), `${name} em ${width}px`).toBe(1)
+      ));
+      expect(count(html, 'fx-serpent-hump')).toBe(3);
+      // A serpente e o monte andam juntos: cada um no seu trilho, com a mesma animação.
+      expect(count(html, 'fx-swamp-track')).toBe(2);
+      expect(count(html, 'fx-swamp-root')).toBe(roots);
+      expect(count(html, 'fx-trunk')).toBe(7);
+    });
+    // Parados: a página passa na frente deles.
+    expect(fxCss.match(/\n\.fx-trunk \{([\s\S]*?)\n\}/)[1]).not.toContain('animation');
   });
 
   it('ilusão: só a neblina (2 manchas); a troca dos sprites e o tremor da logo são CSS sobre o <html> marcado', () => {
@@ -195,8 +193,8 @@ describe('ThemeFx', () => {
     expect(count(reduced, 'fx-petrova-dot') + count(reduced, 'fx-astrophage') + count(reduced, 'fx-fox-tail')).toBe(0);
   });
 
-  it('petrova, subsolo e cafe: a classe da faixa não é a que a raiz recebe (fx-<fx>), que tem a altura do header', () => {
-    expect(fxCss).not.toMatch(/\.fx-(petrova|subsolo|cafe)\s*[,{]/);
+  it('petrova, subsolo, cafe, forca e halloween: a classe da faixa não é a que a raiz recebe (fx-<fx>), que tem a altura do header', () => {
+    expect(fxCss).not.toMatch(/\.fx-(petrova|subsolo|cafe|forca|halloween)\s*[,{]/);
   });
 
   it('noites: o canal com céu, sol e gradil, e o chapéu só onde ele não sai atrás dos filtros; nada solto na página', () => {
@@ -281,7 +279,7 @@ describe('ThemeFx', () => {
 
   it('aparelho fraco: metade das partículas (e um quarto no celular)', () => {
     expect(count(markup('natal', { width: 1280, reduced: false, lite: true }), 'fx-flake')).toBe(7 + 14);
-    expect(count(markup('primavera', { width: 412, reduced: false, lite: true }), 'fx-petal')).toBe(3 + 5);
+    expect(count(markup('junina', { width: 412, reduced: false, lite: true }), 'fx-confetti')).toBe(2 + 5);
     expect(count(markup('aniversario', { width: 1280, reduced: false, lite: true }), 'fx-dust')).toBe(6);
   });
 

@@ -71,7 +71,7 @@ const TOUCHES = `(() => {
   const content = [...header.querySelectorAll('*')].filter((el) => !el.closest(skip)
     && (el.childElementCount === 0 || /^(A|BUTTON|INPUT|SELECT|IMG|LABEL)$/.test(el.tagName) || el.getAttribute('role')))
     .map((el) => ({ el, box: el.getBoundingClientRect() })).filter(({ box }) => box.width > 0 && box.height > 0);
-  const decor = [...header.querySelectorAll('[data-fx-slot] :is(.fx-eye, .fx-root-hang, .fx-flag, .fx-egg, .fx-bulb, .fx-flower, .fx-tail:not([data-hidden]), .fx-petrova-sun, .fx-petrova-planet, .fx-canal-sun)')]
+  const decor = [...header.querySelectorAll('[data-fx-slot] :is(.fx-flag, .fx-egg, .fx-bulb, .fx-tail:not([data-hidden]), .fx-petrova-sun, .fx-petrova-planet, .fx-canal-sun, .fx-swamp-root, .fx-tape)')]
     .map((el) => el.getBoundingClientRect()).filter((box) => box.width > 0 || box.height > 0);
   const near = (a, b) => a.left - 6 < b.right && b.left - 6 < a.right && a.top - 6 < b.bottom && b.top - 6 < a.bottom;
   const hits = [];
@@ -155,7 +155,7 @@ try {
     smeargle: await scrollPhase('smeargle'),
     delibird: await scrollPhase('delibird'),
     alcremie: await scrollPhase('alcremie'),
-    'trevenant-shiny': await scrollPhase('trevenant-shiny'),
+    mimikyu: await scrollPhase('mimikyu'),
     // O filtro gb4 nos sprites não pode travar a rolagem da Pokédex.
     pikachu: await scrollPhase('pikachu'),
     serperior: await scrollPhase('serperior'),
@@ -169,7 +169,7 @@ try {
     eevee: await scrollPhase('eevee'),
   };
 
-  // Movimento reduzido: nada anima; neve, confete, folhas, vento, cauda e gaivotas nem existem.
+  // Movimento reduzido: nada anima; neve, confete, luzes, corações, cauda e gaivotas nem existem.
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await sleep(300);
   report.reducedMotion = {};
@@ -178,7 +178,7 @@ try {
     await sleep(300);
     report.reducedMotion[id] = await evaluate(`({
       animated: [...document.querySelectorAll('.fx-root *')].filter((n) => getComputedStyle(n).animationName !== 'none').length,
-      moving: document.querySelectorAll('.fx-flake, .fx-confetti, .fx-leaf, .fx-tail, .fx-gull, .fx-petal, .fx-mote, .fx-dust, .fx-heart, .fx-mouse-run, .fx-petrova-drift').length,
+      moving: document.querySelectorAll('.fx-flake, .fx-confetti, .fx-tail, .fx-gull, .fx-mote, .fx-dust, .fx-heart, .fx-mouse-run, .fx-petrova-drift').length,
     })`);
   }
   await send('Emulation.setEmulatedMedia', { features: [] });

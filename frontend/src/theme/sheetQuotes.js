@@ -246,6 +246,49 @@ const COFFEE_QUOTES = {
   rotom: 'A cafeteira é ele.',
 };
 
+// No tema do Serperior (./force): o Qui-Gon comenta. As três do fim são de Duna.
+const FORCE_QUOTES = {
+  serperior: 'Paralisa só com o olhar. Nem precisou da Força.',
+  snivy: 'Ainda é Padawan e já olha de cima.',
+  wailord: 'Sempre há um peixe maior. É este.',
+  wishiwashi: 'Sozinho, é lanche. Em cardume, é o peixe maior.',
+  chatot: 'Aprendeu a falar. Isso não o torna inteligente.',
+  gallade: 'Cavaleiro de dois sabres. Saem dos cotovelos.',
+  lucario: 'Sente a aura de tudo. No Templo, o nome é outro.',
+  swampert: 'Reboca até navio. Tirar uma nave do pântano é fácil.',
+  porygon: 'Não é este o droide que você procura.',
+  ninjask: 'Venceria a corrida de pods sem o pod.',
+  sudowoodo: 'Finge que é árvore. Neste pântano, quase funciona.',
+  // A regra dos Sith: sempre dois. As cabeças dele não se dão bem (Pokédex).
+  zweilous: 'Sempre dois. Estes nem se dão bem.',
+  snorlax: 'Tem a pose de um Hutt e deve bem menos.',
+  steelix: 'Sinal de verme. Ande sem ritmo.',
+  orthworm: 'Verme do deserto. Falta só quem monte nele.',
+  cacturne: 'Cruza o deserto à noite. Sem ritmo, por garantia.',
+};
+
+// No tema do Mimikyu (./horror): cada fala é um filme de terror, sempre pela premissa.
+const HORROR_QUOTES = {
+  mimikyu: 'Por baixo do pano pode ser qualquer um.', // Pânico
+  zoroark: 'O principal suspeito é sempre outro.', // Pânico
+  gourgeist: 'Bateu à porta na noite das bruxas. Não abra.', // Halloween
+  hypno: 'Ele come sonhos. Não durma.', // A Hora do Pesadelo
+  drifloon: 'Um balão na boca do bueiro? Não aceite.', // It: A Coisa
+  banette: 'Brinquedo jogado fora. Voltou para procurar o dono.', // Brinquedo Assassino
+  sharpedo: 'Você vai precisar de um time maior.', // Tubarão
+  froslass: 'Hotel vazio, inverno inteiro. Procura-se zelador.', // O Iluminado
+  rotom: 'A televisão ligou sozinha. Não responda.', // Poltergeist
+  ditto: 'Um de nós não é um de nós.', // O Enigma de Outro Mundo
+  parasect: 'O inseto já não está aí. Quem pensa é o cogumelo.', // Os Invasores de Corpos
+  houndstone: 'Foi enterrado com carinho. Voltou.', // Cemitério Maldito
+  murkrow: 'Um no fio. Dez no fio. Entre em casa.', // Os Pássaros
+  beedrill: 'Não repita o nome cinco vezes no espelho.', // Candyman
+  nihilego: 'Não deixe chegar perto do seu rosto.', // Alien
+  audino: 'Escuta uma pedrinha a um quilômetro. Fale baixo.', // Um Lugar Silencioso
+  trevenant: 'Floresta, cabana e nenhum sinal de celular.', // A Morte do Demônio
+  jirachi: 'Realiza o desejo ao pé da letra. Cuidado com a letra.', // Obsessão
+};
+
 /** As falas de cada tema que tem uma lista: tema → espécie → fala. */
 export const THEME_QUOTES = {
   heracross: SHEET_QUOTES,
@@ -253,6 +296,8 @@ export const THEME_QUOTES = {
   'mr-rime': NIGHTS_QUOTES,
   chandelure: UNDERGROUND_QUOTES,
   eevee: COFFEE_QUOTES,
+  serperior: FORCE_QUOTES,
+  mimikyu: HORROR_QUOTES,
 };
 
 /** A fala da ficha no tema: a da espécie ou, no subsolo, a de quem tem fraqueza 4× (`quadruple`), pelo nº da Pokédex. */

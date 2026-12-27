@@ -15,28 +15,31 @@
     -->
     <script>
       (function () {
-        var THEMES = ['smeargle', 'wailord', 'empoleon', 'groudon', 'zoroark', 'chandelure', 'serperior', 'pikachu', 'sylveon', 'haxorus', 'heracross', 'darkrai', 'aggron', 'ninetales-shiny', 'maushold', 'delibird', 'scorbunny', 'alcremie', 'trevenant-shiny', 'nickit', 'mr-rime', 'eevee'];
+        var THEMES = ['smeargle', 'wailord', 'empoleon', 'groudon', 'zoroark', 'chandelure', 'serperior', 'pikachu', 'sylveon', 'haxorus', 'heracross', 'darkrai', 'aggron', 'ninetales-shiny', 'maushold', 'delibird', 'scorbunny', 'alcremie', 'mimikyu', 'nickit', 'mr-rime', 'eevee'];
         var HEADERS = {
           smeargle: '#7a5f4e', wailord: '#17739e', empoleon: '#223256', groudon: '#2a1915', zoroark: '#222028', chandelure: '#a40c79',
-          serperior: '#e6f2d8', pikachu: '#9bbc0f', sylveon: '#f3c6d6', haxorus: '#221f14', heracross: '#0d1220', darkrai: '#231a2f',
+          serperior: '#243018', pikachu: '#9bbc0f', sylveon: '#f3c6d6', haxorus: '#221f14', heracross: '#0d1220', darkrai: '#231a2f',
           aggron: '#1c1e21', 'ninetales-shiny': '#22212b', maushold: '#f6e3e6',
-          delibird: '#c3343b', scorbunny: '#c9452b', alcremie: '#f7ead0', 'trevenant-shiny': '#19141c', nickit: '#0e0c11', 'mr-rime': '#00799c',
+          delibird: '#c3343b', scorbunny: '#c9452b', alcremie: '#f7ead0', mimikyu: '#120d11', nickit: '#0e0c11', 'mr-rime': '#00799c',
           eevee: '#884e38'
         };
         // Padrão pela data (SEASONAL_DAYS e SEASONAL_THEMES em themes.js): Pikachu no Pokémon Day (27/2), Zoroark no
-        // 1º de abril, Heracross no aniversário (9/10) e Maushold nos Dias dos Namorados (14/2 e 12/6), que ganham do
-        // mês; Verão em janeiro, Devoradores de Estrelas em março, Páscoa em abril, Antes que o Café Esfrie em maio,
-        // Festa Junina em junho, Memórias do Subsolo em agosto, Primavera em setembro, Halloween em outubro, Noites
-        // Brancas em novembro, Natal em dezembro; Smeargle no resto.
+        // 1º de abril, Serperior no Dia de Star Wars (4/5), Heracross no aniversário (9/10) e Maushold nos Dias dos
+        // Namorados (14/2 e 12/6), que ganham do mês; Verão em janeiro, Devoradores de Estrelas em março, Páscoa em abril,
+        // Antes que o Café Esfrie em maio, Festa Junina em junho, Memórias do Subsolo em agosto, Halloween em outubro,
+        // Noites Brancas em novembro, Natal em dezembro; Smeargle no resto.
         var today = new Date();
-        var DAYS = { '1-14': 'maushold', '1-27': 'pikachu', '3-1': 'zoroark', '5-12': 'maushold', '9-9': 'heracross' };
-        var SEASONAL = { 0: 'wailord', 2: 'nickit', 3: 'scorbunny', 4: 'eevee', 5: 'alcremie', 7: 'chandelure', 8: 'serperior', 9: 'trevenant-shiny', 10: 'mr-rime', 11: 'delibird' };
+        var DAYS = { '1-14': 'maushold', '1-27': 'pikachu', '3-1': 'zoroark', '4-4': 'serperior', '5-12': 'maushold', '9-9': 'heracross' };
+        var SEASONAL = { 0: 'wailord', 2: 'nickit', 3: 'scorbunny', 4: 'eevee', 5: 'alcremie', 7: 'chandelure', 9: 'mimikyu', 10: 'mr-rime', 11: 'delibird' };
         var theme = DAYS[today.getMonth() + '-' + today.getDate()] || SEASONAL[today.getMonth()] || 'smeargle';
         try {
           var saved = window.localStorage.getItem('smearglepedia-theme');
           if (THEMES.indexOf(saved) !== -1) theme = saved;
           // Quem aceitou experimentar o tema da festa hoje (themeController, smearglepedia-festa = "AAAA-M-D|try").
-          var PARTY = { '1-14': 'maushold', '2-19': 'nickit', '4-24': 'eevee', '5-12': 'maushold', '9-9': 'heracross', '10-11': 'mr-rime' };
+          var PARTY = {
+            '1-14': 'maushold', '2-19': 'nickit', '4-4': 'serperior', '4-24': 'eevee', '5-12': 'maushold', '9-9': 'heracross',
+            '9-31': 'mimikyu', '10-11': 'mr-rime'
+          };
           var party = PARTY[today.getMonth() + '-' + today.getDate()] || null;
           var day = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
           if (party && window.localStorage.getItem('smearglepedia-festa') === day + '|try') theme = party;

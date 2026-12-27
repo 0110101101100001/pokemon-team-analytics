@@ -34,10 +34,10 @@ it('os quatorze especiais ficam só no grupo Especiais, com fx; os outros 8 fica
   const special = THEMES.filter((theme) => theme.group === 'especial');
   expect(special.map((theme) => theme.id)).toEqual([
     'wailord', 'zoroark', 'chandelure', 'serperior', 'pikachu', 'heracross', 'maushold', 'delibird', 'scorbunny', 'alcremie',
-    'trevenant-shiny', 'nickit', 'mr-rime', 'eevee',
+    'mimikyu', 'nickit', 'mr-rime', 'eevee',
   ]);
   expect(special.map((theme) => theme.fx)).toEqual([
-    'verao', 'ilusao', 'subsolo', 'primavera', 'gameboy', 'aniversario', 'namorados', 'natal', 'pascoa', 'junina',
+    'verao', 'ilusao', 'subsolo', 'forca', 'gameboy', 'aniversario', 'namorados', 'natal', 'pascoa', 'junina',
     'halloween', 'petrova', 'noites', 'cafe',
   ]);
   expect(THEMES.filter((theme) => theme.group !== 'especial').every((theme) => !theme.fx)).toBe(true);

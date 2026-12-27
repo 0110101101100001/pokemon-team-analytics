@@ -67,7 +67,7 @@ async function opaqueBox(source) {
 }
 
 /*
-  Recorte de uma arte: o comum do tipo, ou, se a arte passar dele (a folha no alto do Trevenant), um maior na mesma
+  Recorte de uma arte: o comum do tipo, ou, se a arte passar dele (a ponta direita do Wailord), um maior na mesma
   proporção, centrado no comum e completado com transparência. A caixa no header não muda; só essa logo fica menor.
 */
 function cropFor(box, crop) {
