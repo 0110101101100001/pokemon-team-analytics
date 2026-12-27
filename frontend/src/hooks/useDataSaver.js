@@ -1,6 +1,4 @@
 import { createLocalStore } from '../utils/localStore';
-import { readTheme } from '../theme/activeTheme';
-import { spriteStyleInTheme } from '../theme/themes';
 
 /*
   Economia de dados: com ela, a grade usa sempre a pixel art, a ficha abre no sprite 2D parado e o shiny e as costas
@@ -22,9 +20,6 @@ export const setDataSaver = store.set;
 export const useDataSaver = store.useValue;
 
 /**
- * O estilo de sprite que vale de fato: com a economia de dados, sempre a pixel art ('2d'); senão, o escolhido, dentro
- * do que o tema ativo deixa (o Pokémon Day só usa pixel art). `kind`: 'grid' (cards e Lista) ou 'hero' (ficha).
+ * O estilo de sprite que vale de fato: com a economia de dados, sempre a pixel art ('2d'); senão, o escolhido.
  */
-export const spriteStyleFor = (chosen, saver = isDataSaverOn(), kind = 'grid', theme = readTheme()) => (
-  saver ? '2d' : spriteStyleInTheme(chosen, theme, kind)
-);
+export const spriteStyleFor = (chosen, saver = isDataSaverOn()) => (saver ? '2d' : chosen);

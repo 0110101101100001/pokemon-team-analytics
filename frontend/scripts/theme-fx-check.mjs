@@ -156,11 +156,8 @@ try {
     delibird: await scrollPhase('delibird'),
     alcremie: await scrollPhase('alcremie'),
     mimikyu: await scrollPhase('mimikyu'),
-    // O filtro gb4 nos sprites não pode travar a rolagem da Pokédex.
-    pikachu: await scrollPhase('pikachu'),
     serperior: await scrollPhase('serperior'),
     zoroark: await scrollPhase('zoroark'),
-    heracross: await scrollPhase('heracross'),
     maushold: await scrollPhase('maushold'),
     wailord: await scrollPhase('wailord'),
     nickit: await scrollPhase('nickit'),
@@ -178,7 +175,7 @@ try {
     await sleep(300);
     report.reducedMotion[id] = await evaluate(`({
       animated: [...document.querySelectorAll('.fx-root *')].filter((n) => getComputedStyle(n).animationName !== 'none').length,
-      moving: document.querySelectorAll('.fx-flake, .fx-confetti, .fx-tail, .fx-gull, .fx-mote, .fx-dust, .fx-heart, .fx-mouse-run, .fx-petrova-drift').length,
+      moving: document.querySelectorAll('.fx-flake, .fx-confetti, .fx-tail, .fx-gull, .fx-mote, .fx-heart, .fx-mouse-run, .fx-petrova-drift').length,
     })`);
   }
   await send('Emulation.setEmulatedMedia', { features: [] });

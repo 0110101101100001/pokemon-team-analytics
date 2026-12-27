@@ -87,7 +87,7 @@ const SavedTeamRow = memo(function SavedTeamRow({ team, onLoad, onDelete }) {
   );
 });
 
-export default function TeamManagerModal({ open, onClose, session, team = [], rules, onLoadTeam, onSaved }) {
+export default function TeamManagerModal({ open, onClose, session, team = [], rules, onLoadTeam }) {
   const userId = session?.user?.id ?? null;
   const { data: teams, error: loadError, isPending } = useQuery(
     { ...savedTeamsQuery(userId), enabled: Boolean(open && userId) },
@@ -121,8 +121,7 @@ export default function TeamManagerModal({ open, onClose, session, team = [], ru
       setSaving(false);
     }
     setName('');
-    onSaved?.(trimmed);
-  }, [name, team, rules, userId, onSaved]);
+  }, [name, team, rules, userId]);
 
   const handleDelete = useCallback(async (id) => {
     setActionError(null);

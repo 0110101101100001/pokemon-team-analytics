@@ -2,7 +2,6 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { computeScale, humanFor, opaqueBounds } from '../utils/heightScale';
 import { formatHeight, formatScaleBar } from '../utils/units';
 import { usePreferences } from '../preferences/usePreferences';
-import { SHORT_LIMIT_M, SHORT_MESSAGE, useBirthdayTheme } from '../theme/birthday';
 import { resizedSources } from '../services/sprites';
 
 // Altura mínima do quadro, em px; no card ele cresce até ocupar a altura que sobra.
@@ -147,7 +146,6 @@ function Lens({ lens, plate, url, crop, color, className = '' }) {
  */
 function HeightScale({ measureM, pokedexM = null, ready = true, artworkUrl, name, color = 'var(--ink)', lengthMeasured = false }) {
   const { units, gender, height_cm: heightCm } = usePreferences().values;
-  const birthday = useBirthdayTheme();
   const reference = humanFor(gender, heightCm);
   const humanLabel = reference.own ? 'Você' : reference.name;
   const height = (value, digits) => formatHeight(value, units, digits);
@@ -196,10 +194,6 @@ function HeightScale({ measureM, pokedexM = null, ready = true, artworkUrl, name
           {magnified ? ` (${magnified})` : ''}
         </span>
       </figcaption>
-      {/* Aniversário: o Pokémon pequeno reclama como o Ed (Fullmetal Alchemist). */}
-      {birthday && measureM < SHORT_LIMIT_M && (
-        <p className="mt-1.5 font-serif text-sm font-bold italic text-ink">{name}: “{SHORT_MESSAGE}”</p>
-      )}
       {lengthMeasured && (
         <p className="mt-1.5 text-xs text-ink-soft">
           Para este Pokémon, a medida oficial indica o comprimento do corpo, não a altura em pé.

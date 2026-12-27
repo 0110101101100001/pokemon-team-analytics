@@ -1,6 +1,7 @@
 // A prévia de cada tema (Configurações → Aparência) mostra o próprio Pokémon: número (ou nenhum), tipos e sprite.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { THEMES, THEME_GROUPS, spriteStyleInTheme, themeSpriteSources } from './themes';
+import { THEMES, THEME_GROUPS, themeSpriteUrl } from './themes';
 
 const TYPES = new Set([
   'normal', 'fire', 'water', 'grass', 'electric', 'ice', 'fighting', 'poison', 'ground',
@@ -16,10 +17,8 @@ describe.each(THEMES)('prévia do tema $id', (theme) => {
     types.forEach((type) => expect(TYPES.has(type), type).toBe(true));
   });
 
-  it('tem sprite em um dos formatos aceitos, com modo claro ou escuro e grupo conhecido', () => {
-    const { srcs } = themeSpriteSources(theme, 'https://cdn.exemplo');
-    expect(srcs.length).toBeGreaterThanOrEqual(1);
-    srcs.forEach((src) => expect(src).toMatch(/^(https:\/\/cdn\.exemplo\/pokemon\/(shiny\/)?\d+\.png|\/sprites\/temas\/[a-z-]+\.png)$/));
+  it('tem o sprite da PokéAPI, com modo claro ou escuro e grupo conhecido', () => {
+    expect(themeSpriteUrl(theme, 'https://cdn.exemplo')).toMatch(/^https:\/\/cdn\.exemplo\/pokemon\/(shiny\/)?\d+\.png$/);
     expect(['light', 'dark']).toContain(theme.mode);
     expect(THEME_GROUPS.map((group) => group.id)).toContain(theme.group);
   });
@@ -30,24 +29,22 @@ it('cada tema mostra um Pokémon diferente', () => {
   expect(new Set(numbers).size).toBe(numbers.length);
 });
 
-it('os quatorze especiais ficam só no grupo Especiais, com fx; os outros 8 ficam sem fx', () => {
+it('os doze especiais ficam só no grupo Especiais, com fx; os outros 8 ficam sem fx', () => {
   const special = THEMES.filter((theme) => theme.group === 'especial');
   expect(special.map((theme) => theme.id)).toEqual([
-    'wailord', 'zoroark', 'chandelure', 'serperior', 'pikachu', 'heracross', 'maushold', 'delibird', 'scorbunny', 'alcremie',
+    'wailord', 'zoroark', 'chandelure', 'serperior', 'maushold', 'delibird', 'scorbunny', 'alcremie',
     'mimikyu', 'nickit', 'mr-rime', 'eevee',
   ]);
   expect(special.map((theme) => theme.fx)).toEqual([
-    'verao', 'ilusao', 'subsolo', 'forca', 'gameboy', 'aniversario', 'namorados', 'natal', 'pascoa', 'junina',
+    'verao', 'ilusao', 'subsolo', 'forca', 'namorados', 'natal', 'pascoa', 'junina',
     'halloween', 'petrova', 'noites', 'cafe',
   ]);
   expect(THEMES.filter((theme) => theme.group !== 'especial').every((theme) => !theme.fx)).toBe(true);
-  expect(THEMES).toHaveLength(22);
+  expect(THEMES).toHaveLength(20);
 });
 
-it('o Pokémon Day só deixa pixel art: 2D nos cards; 2D animado (ou 2D) na ficha; os outros temas não limitam', () => {
-  expect(['2d', 'official', 'home'].map((style) => spriteStyleInTheme(style, 'pikachu', 'grid'))).toEqual(['2d', '2d', '2d']);
-  expect(['2d', '2d-animated', '3d-animated', 'home', 'static'].map((style) => spriteStyleInTheme(style, 'pikachu', 'hero')))
-    .toEqual(['2d', '2d-animated', '2d-animated', '2d-animated', '2d-animated']);
-  expect(spriteStyleInTheme('home', 'smeargle', 'grid')).toBe('home');
-  expect(spriteStyleInTheme('3d-animated', 'wailord', 'hero')).toBe('3d-animated');
+it('o número do card tem a classe que os temas pintam (Star Wars, dourado)', () => {
+  const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  expect(read('./themes-personality.css')).toContain('.card-number');
+  expect(read('../components/PokemonCard.jsx')).toMatch(/className="card-number /);
 });

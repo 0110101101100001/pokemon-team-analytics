@@ -8,7 +8,7 @@ export const TERA_ICON_TYPES = new Set([
 
 /**
  * Ícone do tipo Tera. Sem `label`, é decorativo (o nome vem escrito ao lado); com `label`, o próprio
- * ícone diz o tipo. Não é pixel art: a classe official-art leva o filtro do tema Pikachu (theme-fx.css).
+ * ícone diz o tipo. Não é pixel art: a classe official-art leva o infravermelho do tema do Nickit (theme-fx.css).
  */
 export default function TeraIcon({ type, label = false, className = 'h-5 w-5' }) {
   const { typeLabel } = useTypeNames();

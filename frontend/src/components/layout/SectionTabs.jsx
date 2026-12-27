@@ -41,7 +41,7 @@ function ReferenceMenu({ activeId }) {
 
   const trigger = (open, props) => (
     <button
-      // data-nav-item: item do menu principal (o cursor do tema Pokémon Day marca o ativo, theme-fx.css).
+      // data-nav-item: item do menu principal (o Dia de Star Wars marca o ativo, theme-fx.css).
       data-nav-item={active ? 'active' : ''}
       className={`${LINK_CLASS} cursor-pointer ${stateClass(Boolean(active))}`}
       {...props}

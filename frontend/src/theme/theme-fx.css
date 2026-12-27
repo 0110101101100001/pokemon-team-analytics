@@ -502,55 +502,11 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   }
 }
 
-/* ---------- Pokémon Day (gameboy) ---------- */
-
-.fx-gb-defs {
+/* Caixa vazia dos filtros SVG: o filtro só é usado pelo url(#id). */
+.fx-defs {
   position: absolute;
   width: 0;
   height: 0;
-}
-
-/*
-  Sprites pixelados (os do botão "pixel"/"arte" seguem a escolha: arte não leva o filtro) em 4 tons de verde, e as
-  imagens oficiais que não são pixel art (.official-art: joias Tera, insígnias, Tera Orb). A logo e os selos de tipo
-  não são <img> e ficam de fora.
-*/
-html[data-fx-gb] img:is([class*='image-rendering:pixelated'], .profile-photo-pixel, .official-art) {
-  filter: url('#gb4');
-}
-
-/* Cursor "▶" piscando no item ativo do menu principal. */
-html[data-fx-gb] [data-nav-item='active']::before {
-  content: '▶';
-  position: absolute;
-  left: 1px;
-  top: 50%;
-  margin-top: -5px;
-  font-size: 8px;
-  line-height: 10px;
-  color: var(--header-ink);
-  animation: fx-gb-blink 1s steps(1) infinite;
-}
-
-@keyframes fx-gb-blink {
-  50% { opacity: 0; }
-}
-
-/* Tela de ligar: a logo desce em 8 degraus, uma vez por sessão (ThemeFx marca e desmarca o <html>). */
-html[data-gb-boot] .header-brand img {
-  animation: fx-gb-boot 900ms steps(8) both;
-}
-
-@keyframes fx-gb-boot {
-  from { transform: translateY(-32px); }
-  to { transform: translateY(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html[data-fx-gb] [data-nav-item='active']::before,
-  html[data-gb-boot] .header-brand img {
-    animation: none;
-  }
 }
 
 /* ---------- Dia de Star Wars (forca) ---------- */
@@ -840,7 +796,7 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
   20%, 75% { opacity: 1; }
 }
 
-/* ---------- aniversário ---------- */
+/* ---------- partículas de luz (petrova) e dia de festa ---------- */
 
 /* Partículas de luz: sobem devagar, com deriva lateral e opacidade subindo e descendo. */
 .fx-mote {
@@ -872,21 +828,6 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
   100% { transform: translate(var(--drift), -160px); opacity: 0; }
 }
 
-/* Poeira: grãos de 1–2px caindo devagar. */
-.fx-dust {
-  position: absolute;
-  top: -4px;
-  border-radius: 50%;
-  background: #b9c4dc;
-  opacity: 0.4;
-  animation: fx-dust linear infinite;
-}
-
-@keyframes fx-dust {
-  from { transform: translate(0, 0); }
-  to { transform: translate(var(--drift), 110vh); }
-}
-
 /* Enfeite do dia de festa (os corações): fixo logo abaixo do header, desce, fica e sobe (6s); não empurra a página. */
 .fx-ribbon-layer {
   position: fixed;
@@ -901,59 +842,6 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
   0% { transform: translateY(-140%); opacity: 0; }
   10%, 90% { transform: translateY(8px); opacity: 1; }
   100% { transform: translateY(-140%); opacity: 0; }
-}
-
-/* Referências do aniversário (theme/birthday.js). */
-
-/* Lumimosca (Hollow Knight): a luz ganha duas asas pálidas, batendo. */
-.fx-lumafly {
-  background: #fff6c8;
-  box-shadow: 0 0 0 3px rgb(255 240 170 / 0.18), 0 0 8px 2px rgb(255 240 170 / 0.25);
-}
-
-.fx-lumafly::before,
-.fx-lumafly::after {
-  content: '';
-  position: absolute;
-  top: -3px;
-  width: 5px;
-  height: 4px;
-  border-radius: 50%;
-  background: rgb(230 240 255 / 0.55);
-  animation: fx-lumafly-wing 0.18s ease-in-out infinite alternate;
-}
-
-.fx-lumafly::before {
-  right: 60%;
-  transform-origin: 100% 100%;
-}
-
-.fx-lumafly::after {
-  left: 60%;
-  transform-origin: 0 100%;
-}
-
-@keyframes fx-lumafly-wing {
-  from { transform: scaleY(1); }
-  to { transform: scaleY(0.35); }
-}
-
-/* "VOCÊ MORREU" (Dark Souls) no erro de carregamento: letras vermelhas finas sobre uma faixa escura que se esvai. */
-.you-died {
-  color: #b3221d;
-  background: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.65) 20% 80%, transparent);
-  text-shadow: 0 0 12px rgb(179 34 29 / 0.35);
-  animation: you-died 2.4s ease-out both;
-}
-
-@keyframes you-died {
-  from { opacity: 0; transform: scale(0.94); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .you-died { animation: none; }
-  .fx-lumafly::before, .fx-lumafly::after { animation: none; }
 }
 
 /* ---------- Dia dos Namorados ---------- */
@@ -1224,7 +1112,7 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
   100% { transform: translateY(100%) rotate(0deg); }
 }
 
-/* Astrófagos soltos na página: a luz do aniversário em vermelho infravermelho. */
+/* Astrófagos soltos na página: a partícula de luz em vermelho infravermelho. */
 .fx-astrophage {
   background: #ff4157;
   box-shadow: 0 0 0 3px rgb(255 65 87 / 0.16);

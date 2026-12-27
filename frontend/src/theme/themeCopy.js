@@ -8,7 +8,7 @@ import { NIGHTS_COPY, NIGHTS_THEME } from './whiteNights';
 
 /*
   Textos dos temas especiais que vêm de livros. Valem só com o tema ativo e trocam o texto normal, sem somar frases; tema
-  sem entrada aqui usa os de sempre. O aniversário tem os dele em ./birthday. Cada entrada:
+  sem entrada aqui usa os de sempre. Cada entrada:
   - speaker e lines: quem fala no lugar da dica das buscas sem resultado, e as falas (uma sorteada);
   - notFound: título, descrição e, se mudar, o rótulo do botão da 404; networkError: título do erro de rede;
   - favorite, joined, full e saved: avisos ao favoritar, ao pôr no time, com o time cheio e ao salvar uma build.

@@ -10,13 +10,6 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 // O convite de cada festa (partyThemeFor). `title` em destaque acima do texto; `sprite`: o nº da Pokédex do Pokémon
 // que aparece ao lado (o GIF de Black/White; parado com movimento reduzido ou economia de dados).
 const INVITES = {
-  heracross: {
-    label: 'Convite do aniversário',
-    title: 'Hey, listen!',
-    text: 'Hoje é aniversário do dev.',
-    accept: 'Usar o tema para comemorar',
-    sprite: 214,
-  },
   nickit: {
     label: 'Convite de Devoradores de Estrelas',
     title: 'Amaze! Amaze! Amaze!',
@@ -74,7 +67,7 @@ function InviteSprite({ id }) {
 }
 
 /*
-  Convite do dia de festa (aniversário do site em 9/10, Dias dos Namorados em 14/2 e 12/6, estreia de Devoradores de
+  Convite do dia de festa (Dias dos Namorados em 14/2 e 12/6, estreia de Devoradores de
   Estrelas em 19/3, Dia de Star Wars em 4/5, Dia Nacional do Café em 24/5, Halloween em 31/10, aniversário de Dostoiévski em
   11/11) para quem escolheu outro tema: fixo no topo, logo abaixo do header, sem empurrar a página. O botão principal aplica
   o tema só hoje e não grava na conta; "Agora não" (ou o X) só fecha. Uma vez no dia (themeController).

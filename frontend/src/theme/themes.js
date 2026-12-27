@@ -1,6 +1,6 @@
 /*
-  Os 22 temas, em um objeto só: id, nome, grupo (claro, escuro ou especial), modo (claro ou escuro), o Pokémon da
-  prévia, o sprite e os arquivos de logo em public/. Os quatorze especiais têm ainda `fx` (a decoração animada de
+  Os 20 temas, em um objeto só: id, nome, grupo (claro, escuro ou especial), modo (claro ou escuro), o Pokémon da
+  prévia, o sprite e os arquivos de logo em public/. Os doze especiais têm ainda `fx` (a decoração animada de
   ThemeFx); além da cor, mudam textura e enfeites (themes-personality.css).
   As cores moram em themes.css (a fonte única); a lista de ids se repete no script do <head> de index.html,
   que roda antes de qualquer módulo. O nome do arquivo de logo é a fonte da verdade: o Darkrai usa os de
@@ -10,17 +10,16 @@
 export const DEFAULT_THEME = 'smeargle';
 
 /*
-  Tema padrão pela data (de quem não está logado ou nunca escolheu um): o Pokémon Day (27 de fevereiro) tem o Pikachu,
-  o 1º de abril, o Zoroark, o Dia de Star Wars (4 de maio), o Serperior, o aniversário do site (9 de outubro), o Heracross,
-  e os dois Dias dos Namorados (14 de fevereiro e 12 de junho), o Maushold; um dia ganha do mês (e o 14/2 é outro dia que o
-  27/2). Por mês, Verão em janeiro, Devoradores de Estrelas em março (o filme estreou no Brasil em 19/3/2026), Páscoa em
-  abril, Antes que o Café Esfrie em maio (o Dia Nacional do Café é 24/5), Festa Junina em junho, Memórias do Subsolo em
-  agosto (o mês do desgosto), Halloween em outubro, Noites Brancas em novembro (Dostoiévski nasceu em 11/11/1821) e Natal
-  em dezembro; no resto, o Smeargle. Mês (0 = janeiro) e dia são os do relógio do navegador. O script do <head> de
-  index.html repete a regra.
+  Tema padrão pela data (de quem não está logado ou nunca escolheu um): o 1º de abril tem o Zoroark, o Dia de Star
+  Wars (4 de maio), o Serperior, e os dois Dias dos Namorados (14 de fevereiro e 12 de junho), o Maushold; um dia
+  ganha do mês. Por mês, Verão em janeiro, Devoradores de Estrelas em março (o filme estreou no Brasil em 19/3/2026),
+  Páscoa em abril, Antes que o Café Esfrie em maio (o Dia Nacional do Café é 24/5), Festa Junina em junho, Memórias do
+  Subsolo em agosto (o mês do desgosto), Halloween em outubro, Noites Brancas em novembro (Dostoiévski nasceu em
+  11/11/1821) e Natal em dezembro; no resto, o Smeargle. Mês (0 = janeiro) e dia são os do relógio do navegador. O
+  script do <head> de index.html repete a regra.
 */
 export const SEASONAL_DAYS = {
-  '1-14': 'maushold', '1-27': 'pikachu', '3-1': 'zoroark', '4-4': 'serperior', '5-12': 'maushold', '9-9': 'heracross',
+  '1-14': 'maushold', '3-1': 'zoroark', '4-4': 'serperior', '5-12': 'maushold',
 };
 export const SEASONAL_THEMES = {
   0: 'wailord', 2: 'nickit', 3: 'scorbunny', 4: 'eevee', 5: 'alcremie', 7: 'chandelure', 9: 'mimikyu', 10: 'mr-rime',
@@ -31,11 +30,11 @@ export const SEASONAL_THEMES = {
 export const defaultThemeFor = (date = new Date()) =>
   SEASONAL_DAYS[`${date.getMonth()}-${date.getDate()}`] ?? SEASONAL_THEMES[date.getMonth()] ?? DEFAULT_THEME;
 
-// Dias de festa (aniversário do site, Dias dos Namorados, a estreia de Devoradores de Estrelas, o Dia de Star Wars, o Dia
+// Dias de festa (Dias dos Namorados, a estreia de Devoradores de Estrelas, o Dia de Star Wars, o Dia
 // Nacional do Café, o Halloween e o aniversário de Dostoiévski): quem escolheu outro tema recebe, uma vez no dia, o convite
 // para experimentar o do dia.
 const PARTY_DAYS = {
-  '1-14': 'maushold', '2-19': 'nickit', '4-4': 'serperior', '4-24': 'eevee', '5-12': 'maushold', '9-9': 'heracross',
+  '1-14': 'maushold', '2-19': 'nickit', '4-4': 'serperior', '4-24': 'eevee', '5-12': 'maushold',
   '9-31': 'mimikyu', '10-11': 'mr-rime',
 };
 
@@ -66,15 +65,10 @@ const logos = (file, version = 0) => {
 const pokemon = (number, types, shiny = false, species = null) => ({ number, types, shiny, species });
 
 /*
-  Sprite do tema (prévia do seletor e onde mais aparecer o Pokémon do tema): um destes formatos, nunca um id solto
-  no componente.
-    { pokeapiId, shiny? }  pixel art da PokéAPI pelo número;
-    { src, aspect? } | { srcs }   arquivos locais em public/sprites/temas/ (srcs: lado a lado; aspect: largura/altura
-                           de uma imagem larga; pixelated: pixel art, sem suavizar).
-  Sem `sprite`, o tema usa o número do `pokemon` (abaixo, em THEMES).
+  Sprite do tema (prévia do seletor e onde mais aparecer o Pokémon do tema): { pokeapiId, shiny? }, a pixel art da
+  PokéAPI pelo número, nunca um id solto no componente. Sem `sprite`, o tema usa o número do `pokemon` (abaixo, em
+  THEMES).
 */
-const LOCAL_SPRITES = '/sprites/temas';
-
 export const THEMES = [
   {
     id: 'smeargle', name: 'Smeargle', group: 'light', pokemon: pokemon(235, ['normal']), ...logos('smeargle'),
@@ -106,25 +100,10 @@ export const THEMES = [
     pokemon: pokemon(497, ['grass']), ...logos('serperior', 4),
   },
   {
-    // O único tema que muda fontes e formato (cantos, borda de pixel, botões): themes-personality.css.
-    id: 'pikachu', name: 'Pokémon Day · Pikachu', group: 'especial', mode: 'light', fx: 'gameboy',
-    pokemon: pokemon(25, ['electric']), ...logos('pikachu', 2),
-    // O Pikachu do Pokémon Yellow (PokéAPI, generation-i/yellow/transparent/25.png) nos 4 verdes do Game Boy.
-    sprite: { src: `${LOCAL_SPRITES}/pikachu-yellow.png`, pixelated: true },
-    // Só pixel art: nos cards, o 2D parado; na ficha, o 2D animado ou o parado (o primeiro é o que vale no lugar dos
-    // outros estilos escolhidos nas Preferências).
-    spriteStyles: { grid: ['2d'], hero: ['2d-animated', '2d'] },
-  },
-  {
     id: 'sylveon', name: 'Sylveon', group: 'light', pokemon: pokemon(700, ['fairy']), ...logos('sylveon', 2),
   },
   {
     id: 'haxorus', name: 'Haxorus', group: 'dark', pokemon: pokemon(612, ['dragon']), ...logos('haxorus'),
-  },
-  {
-    // Aniversário da Smearglepedia (9 de outubro): reino de insetos à noite, velas de alma e bolo.
-    id: 'heracross', name: 'Aniversário · Heracross', group: 'especial', mode: 'dark', fx: 'aniversario',
-    pokemon: pokemon(214, ['bug', 'fighting']), ...logos('heracross', 3),
   },
   {
     id: 'darkrai', name: 'Darkrai Shiny', group: 'dark', pokemon: pokemon(491, ['dark'], true), ...logos('darkraishiny'),
@@ -180,13 +159,8 @@ export const THEMES = [
   ...theme,
 }));
 
-/** URLs do sprite de um tema (uma ou mais), se é pixel art e a proporção (largura/altura) de cada imagem; `base` é o endereço dos sprites da PokéAPI. */
-export function themeSpriteSources(theme, base) {
-  const { sprite } = theme;
-  if (sprite.srcs) return { srcs: sprite.srcs, pixelated: Boolean(sprite.pixelated), aspect: 1 };
-  if (sprite.src) return { srcs: [sprite.src], pixelated: Boolean(sprite.pixelated), aspect: sprite.aspect ?? 1 };
-  return { srcs: [`${base}/pokemon/${sprite.shiny ? 'shiny/' : ''}${sprite.pokeapiId}.png`], pixelated: true, aspect: 1 };
-}
+/** URL do sprite de um tema, sempre pixel art; `base` é o endereço dos sprites da PokéAPI. */
+export const themeSpriteUrl = ({ sprite }, base) => `${base}/pokemon/${sprite.shiny ? 'shiny/' : ''}${sprite.pokeapiId}.png`;
 
 export const THEME_IDS = THEMES.map((theme) => theme.id);
 
@@ -197,15 +171,6 @@ export const THEME_GROUPS = [
 ];
 
 export const MODE_LABELS = { light: 'modo claro', dark: 'modo escuro' };
-
-/**
- * O estilo de sprite que o tema deixa usar (`kind`: 'grid', cards e Lista; 'hero', o alto da ficha): o escolhido, se
- * o tema não limita ou se ele está na lista; senão, o primeiro da lista do tema.
- */
-export function spriteStyleInTheme(style, theme, kind) {
-  const allowed = THEMES.find((candidate) => candidate.id === theme)?.spriteStyles?.[kind];
-  return !allowed || allowed.includes(style) ? style : allowed[0];
-}
 
 /** Decoração animada do tema (ThemeFx), ou null nos 8 temas só de cor. */
 export const fxFor = (theme) => THEMES.find((candidate) => candidate.id === theme)?.fx ?? null;

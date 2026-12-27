@@ -38,14 +38,12 @@ function setup({ stored, saved = {}, saveError = null, date = JULY } = {}) {
 describe('padrão pela data (defaultThemeFor): o dia ganha do mês', () => {
   it.each([
     [new Date(2026, 9, 8), 'mimikyu'],
-    [new Date(2026, 9, 9, 0, 0), 'heracross'],
-    [new Date(2026, 9, 9, 23, 59), 'heracross'],
-    [new Date(2026, 9, 10), 'mimikyu'],
+    [new Date(2026, 9, 9), 'mimikyu'],
     [new Date(2026, 9, 31), 'mimikyu'],
     [new Date(2027, 1, 13), 'smeargle'],
     [new Date(2027, 1, 14), 'maushold'],
     [new Date(2027, 1, 15), 'smeargle'],
-    [new Date(2027, 1, 27), 'pikachu'],
+    [new Date(2027, 1, 27), 'smeargle'],
     [new Date(2027, 1, 28), 'smeargle'],
     [new Date(2027, 2, 1), 'nickit'],
     [new Date(2027, 2, 19), 'nickit'],
@@ -113,31 +111,30 @@ describe('padrão pela data (defaultThemeFor): o dia ganha do mês', () => {
     expect(partyThemeFor(new Date(2027, 10, 1))).toBeNull();
   });
 
-  it('só 9/10 é dia de festa do Heracross', () => {
-    expect(partyThemeFor(new Date(2026, 9, 9))).toBe('heracross');
-    expect(partyThemeFor(new Date(2026, 9, 8))).toBeNull();
-    expect(partyThemeFor(new Date(2026, 9, 10))).toBeNull();
+  it('27/2 e 9/10 não são dias de festa', () => {
+    expect(partyThemeFor(new Date(2027, 1, 27))).toBeNull();
+    expect(partyThemeFor(new Date(2027, 9, 9))).toBeNull();
   });
 });
 
-describe('dia de festa (9/10)', () => {
-  const PARTY = new Date(2026, 9, 9, 15);
-  const AFTER = new Date(2026, 9, 10, 9);
+describe('dia de festa (4/5)', () => {
+  const PARTY = new Date(2027, 4, 4, 15);
+  const AFTER = new Date(2027, 4, 5, 9);
 
-  it('visitante: vê o Heracross e não recebe convite; no dia seguinte, o padrão do mês', async () => {
+  it('visitante: vê o Serperior e não recebe convite; no dia seguinte, o padrão do mês', async () => {
     const party = setup({ date: PARTY });
     await party.controller.restore(null);
-    expect(party.root.dataset.theme).toBe('heracross');
+    expect(party.root.dataset.theme).toBe('serperior');
     expect(party.controller.partyOffer()).toBe(false);
     const after = setup({ date: AFTER });
     await after.controller.restore(null);
-    expect(after.root.dataset.theme).toBe('mimikyu');
+    expect(after.root.dataset.theme).toBe('eevee');
   });
 
-  it('logado sem escolha: vê o Heracross, sem convite e sem gravar nada', async () => {
+  it('logado sem escolha: vê o Serperior, sem convite e sem gravar nada', async () => {
     const { controller, root, api, storage } = setup({ date: PARTY });
     await controller.restore('u1');
-    expect(root.dataset.theme).toBe('heracross');
+    expect(root.dataset.theme).toBe('serperior');
     expect(controller.partyOffer()).toBe(false);
     expect(api.save).not.toHaveBeenCalled();
     expect(storage.data.has(THEME_STORAGE_KEY)).toBe(false);
@@ -153,24 +150,24 @@ describe('dia de festa (9/10)', () => {
     expect(root.dataset.theme).toBe('zoroark');
   });
 
-  it('"Experimentar": Heracross só hoje, sem gravar na conta nem na chave do tema; amanhã volta o salvo', async () => {
+  it('"Experimentar": Serperior só hoje, sem gravar na conta nem na chave do tema; amanhã volta o salvo', async () => {
     const saved = { u1: 'zoroark' };
     const today = setup({ date: PARTY, saved });
     await today.controller.restore('u1');
     today.controller.acceptParty();
-    expect(today.root.dataset.theme).toBe('heracross');
+    expect(today.root.dataset.theme).toBe('serperior');
     expect(today.controller.partyOffer()).toBe(false);
     expect(today.api.save).not.toHaveBeenCalled();
     expect(today.storage.getItem(THEME_STORAGE_KEY)).toBe('zoroark');
-    expect(today.storage.getItem(PARTY_STORAGE_KEY)).toBe('2026-10-9|try');
+    expect(today.storage.getItem(PARTY_STORAGE_KEY)).toBe('2027-5-4|try');
 
     // Recarregando no mesmo dia, o "experimentar" continua; no dia seguinte, o tema salvo volta.
     const reload = setup({ date: PARTY, saved });
-    reload.storage.setItem(PARTY_STORAGE_KEY, '2026-10-9|try');
+    reload.storage.setItem(PARTY_STORAGE_KEY, '2027-5-4|try');
     await reload.controller.restore('u1');
-    expect(reload.root.dataset.theme).toBe('heracross');
+    expect(reload.root.dataset.theme).toBe('serperior');
     const tomorrow = setup({ date: AFTER, saved });
-    tomorrow.storage.setItem(PARTY_STORAGE_KEY, '2026-10-9|try');
+    tomorrow.storage.setItem(PARTY_STORAGE_KEY, '2027-5-4|try');
     await tomorrow.controller.restore('u1');
     expect(tomorrow.root.dataset.theme).toBe('zoroark');
     expect(tomorrow.controller.partyOffer()).toBe(false);
@@ -180,13 +177,13 @@ describe('dia de festa (9/10)', () => {
     const { controller, storage, root } = setup({ date: PARTY, saved: { u1: 'zoroark' } });
     await controller.restore('u1');
     controller.acceptParty();
-    await controller.choose('serperior');
-    expect(root.dataset.theme).toBe('serperior');
-    expect(storage.getItem(PARTY_STORAGE_KEY)).toBe('2026-10-9|no');
+    await controller.choose('darkrai');
+    expect(root.dataset.theme).toBe('darkrai');
+    expect(storage.getItem(PARTY_STORAGE_KEY)).toBe('2027-5-4|no');
   });
 
-  it('quem já tem o Heracross salvo não recebe convite', async () => {
-    const { controller } = setup({ date: PARTY, saved: { u1: 'heracross' } });
+  it('quem já tem o Serperior salvo não recebe convite', async () => {
+    const { controller } = setup({ date: PARTY, saved: { u1: 'serperior' } });
     await controller.restore('u1');
     expect(controller.partyOffer()).toBe(false);
   });
@@ -211,10 +208,10 @@ describe('Dia dos Namorados (12/6)', () => {
   });
 
   it('logado com escolha: convite; "Experimentar" vale só hoje, sem gravar', async () => {
-    const saved = { u1: 'heracross' };
+    const saved = { u1: 'haxorus' };
     const today = setup({ date: DAY, saved });
     await today.controller.restore('u1');
-    expect(today.root.dataset.theme).toBe('heracross');
+    expect(today.root.dataset.theme).toBe('haxorus');
     expect(today.controller.partyOffer()).toBe(true);
     today.controller.acceptParty();
     expect(today.root.dataset.theme).toBe('maushold');
@@ -223,7 +220,7 @@ describe('Dia dos Namorados (12/6)', () => {
     const tomorrow = setup({ date: AFTER, saved });
     tomorrow.storage.setItem(PARTY_STORAGE_KEY, '2027-6-12|try');
     await tomorrow.controller.restore('u1');
-    expect(tomorrow.root.dataset.theme).toBe('heracross');
+    expect(tomorrow.root.dataset.theme).toBe('haxorus');
   });
 });
 
@@ -250,7 +247,7 @@ describe('createThemeController', () => {
     [new Date(2026, 3, 30), 'scorbunny'],
     [new Date(2027, 0, 1), 'wailord'],
     [new Date(2027, 0, 31), 'wailord'],
-    [new Date(2027, 1, 27), 'pikachu'],
+    [new Date(2027, 1, 27), 'smeargle'],
     [new Date(2027, 1, 26), 'smeargle'],
     [new Date(2027, 1, 28), 'smeargle'],
     [new Date(2026, 5, 1), 'alcremie'],

@@ -24,7 +24,6 @@ import { buildFromSet, speciesName } from '../../utils/builds';
 import { useTypeNames } from '../../i18n/typeLanguage';
 import { useDataSaver } from '../../hooks/useDataSaver';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { CHECKING_MESSAGE, useBirthdayTheme } from '../../theme/birthday';
 import Hint from '../ui/Hint';
 
 const SELECT = 'paper-field h-9 min-w-0 cursor-pointer px-2 text-[13px]';
@@ -141,7 +140,6 @@ const toggleClass = (on, onClass) => `inline-flex h-9 w-full cursor-pointer item
  * nome só do xl em diante, onde o placar some. `facing`: 'right' vira o sprite para o oponente.
  */
 function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMove, moveTypes, ownTypes, hpPreview, ability, speed, faster, airborne, conditions = null, facing = 'left', pool, teams, loggedIn, teamsOpen, userId = null, onLoadBuild, onLoadReserveBuild, extraSource, planned, inBattle, onBring, onAddReserve, onRemoveReserve, onChange, onMoveChange, onPick, onLogin, className = '' }) {
-  const birthday = useBirthdayTheme();
   const { language: typeLanguage, typeLabel } = useTypeNames();
   const { pokemon, set, boosts } = side;
   // Tipo Tera escolhido; lados antigos só tinham `tera` (o ativo).
@@ -201,10 +199,6 @@ function CombatantPanel({ title, pickerPlaceholder, side, battle, forms, gmaxMov
                   </p>
                   <LevelInput level={set.level} onChange={(level) => patchSet({ level })} />
                 </div>
-                {/* Aniversário: a estratégia da Ferrari enquanto os atributos carregam. */}
-                {battle.status === 'loading' && birthday && (
-                  <p className="font-reading text-xs italic text-ink-soft">{CHECKING_MESSAGE}</p>
-                )}
                 <div className="mt-1.5 flex flex-wrap items-center gap-1">
                   {shownTypes.map((type) => (
                     <PokemonTypeBadge key={type} type={type} className={side.tera && side.tera !== 'stellar' ? 'line-through opacity-50' : ''} />

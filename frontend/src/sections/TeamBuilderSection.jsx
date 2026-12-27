@@ -28,7 +28,6 @@ import { formatSlug } from '../utils/filters';
 import { TEAM_SIZE, speciesOf, teamSlotFor } from '../utils/teamScore';
 import { SHARE_PARAM, decodeTeam, membersFromBuilds } from '../utils/teamShare';
 import { useConsumeHashParam } from '../hooks/useHashParam';
-import { ALONE_MESSAGE, BENCH_MESSAGE, isBirthdayTheme, useBirthdayTheme } from '../theme/birthday';
 import { Tab, TabBar } from '../components/ui/Tabs';
 
 const OUTLINE_BUTTON = 'btn-outline cursor-pointer font-serif disabled:cursor-not-allowed disabled:opacity-50';
@@ -210,11 +209,6 @@ export default function TeamBuilderSection({
   }, []);
   const openManager = useCallback(() => setManagerOpen(true), []);
   const closeManager = useCallback(() => setManagerOpen(false), []);
-  // Time salvo em Meus times: no aniversário, o banco do Hollow Knight avisa; nos outros temas, a própria lista basta.
-  const benchRest = useCallback(() => {
-    if (isBirthdayTheme()) notify(BENCH_MESSAGE, { flavor: 'bench' });
-  }, [notify]);
-  const birthday = useBirthdayTheme();
 
   // Com o time completo não há o que sugerir nem esboçar; com o time vazio, o esboço começa do zero.
   // Comparar precisa de um time para comparar contra; com o time cheio, o candidato entra no lugar de alguém.
@@ -352,17 +346,9 @@ export default function TeamBuilderSection({
           {blockedReason && <p role="status" className="-mt-2 mb-3 font-reading text-sm text-ink-soft">{blockedReason}</p>}
 
           {team.length === 0 && activePanel !== 'sketch' ? (
-            birthday ? (
-              // Aniversário: o velho da caverna da Zelda. "Isto" é o Esboço, que monta um time.
-              <div className="flex flex-col items-center gap-3 py-8 text-center">
-                <p className="font-reading text-sm text-ink-soft">{ALONE_MESSAGE}</p>
-                <button type="button" onClick={() => setPanel('sketch')} className="btn-action">Abrir o Esboço</button>
-              </div>
-            ) : (
-              <p className="py-8 text-center font-reading text-sm text-ink-soft">
-                Nenhum Pokémon no time ainda.
-              </p>
-            )
+            <p className="py-8 text-center font-reading text-sm text-ink-soft">
+              Nenhum Pokémon no time ainda.
+            </p>
           ) : activePanel === 'coverage' ? (
             <MoveCoverage team={team} />
           ) : activePanel === 'defense' ? (
@@ -382,7 +368,7 @@ export default function TeamBuilderSection({
         </section>
       </div>
 
-      <TeamManagerModal open={managerOpen} onClose={closeManager} session={session} team={team} rules={rules} onLoadTeam={loadTeam} onSaved={benchRest} />
+      <TeamManagerModal open={managerOpen} onClose={closeManager} session={session} team={team} rules={rules} onLoadTeam={loadTeam} />
     </div>
   );
 }

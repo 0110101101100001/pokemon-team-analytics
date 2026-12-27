@@ -7,9 +7,6 @@ import { useGridSprite } from '../hooks/useGridSprite';
 import { useSpriteSource } from '../hooks/useSpriteSource';
 import { cachedSpriteBounds, measureSpriteBounds, spriteScale } from '../utils/spriteFit';
 import { blobStyle } from '../utils/blob';
-import { CardReference, CheckeredFlagIcon, KnightMaskIcon } from './BirthdayIcons';
-import { BIRTHDAY_ID, CARD_REFS, RACE_NUMBER_ID } from '../theme/birthday';
-import { useCardReferences } from '../hooks/useCardReferences';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 
 // Tinta da segunda passada da impressão fora de registro (hover do card, index.css): o token do tipo no tema.
@@ -139,31 +136,20 @@ function PokemonCard({
   onToggleFavorite,
   onToggleCompare,
   onToggleRegistered,
-  pole = false,
 }) {
   const gridSprite = useGridSprite();
   const name = displayName(pokemon);
   const tablet = useMediaQuery(TABLET_QUERY);
   // Com o modo Pokédex ligado (`registered` booleano), quem não está registrado aparece a lápis.
   const sketched = registered === false;
-  // Aniversário: o enfeite de referência deste Pokémon, se tiver (só o CSS do tema mostra).
-  // Desligado na Aparência, o card fica como nos outros cards do tema.
-  const refs = useCardReferences();
-  const cardRef = refs ? CARD_REFS[id] : undefined;
 
   return (
     <article
       data-selected={isSelected}
       data-sketched={sketched || undefined}
       data-card-index={index}
-      // Aniversário (theme/birthday.js): o nº 16 do Leclerc no Pidgey, a bandeira da pole e a máscara do Cavaleiro no
-      // Heracross. Só o CSS do tema os mostra.
-      data-race-number={(refs && id === RACE_NUMBER_ID) || undefined}
-      data-birthday-star={(refs && id === BIRTHDAY_ID) || undefined}
       className="print-card select-none p-2 sm:p-4 lg:p-3"
     >
-      {refs && pole && <CheckeredFlagIcon className="pole-flag" />}
-      {refs && id === BIRTHDAY_ID && <KnightMaskIcon className="star-mask" />}
       {/*
         O card inteiro abre a ficha por este botão, esticado sobre ele. Favorito e comparar ficam acima (z-20) como irmãos,
         e não dentro: controle interativo aninhado em outro é HTML inválido e confunde leitores de tela.
@@ -181,10 +167,7 @@ function PokemonCard({
 
       {/* Linha de cima com 40px: as áreas de toque dos botões (40 × 40) entram sem mudar a altura do card. */}
       <div className="-mx-1 -mt-1 flex h-11 items-center justify-between gap-1 pl-1.5 sm:-mx-1.5 sm:-mt-1.5 sm:h-10 lg:h-9">
-        <span
-          data-alt-number={cardRef?.number}
-          data-alt-tone={cardRef?.tone}
-          className={`card-number race-number-host whitespace-nowrap font-reading text-xs font-semibold text-ink-soft tabular-nums`}>
+        <span className="card-number whitespace-nowrap font-reading text-xs font-semibold text-ink-soft tabular-nums">
           Nº {String(number).padStart(4, '0')}
         </span>
         <div className="flex items-center">
@@ -202,13 +185,11 @@ function PokemonCard({
         dentro); pointer-events-none deixa o clique no sprite passar para o botão que abre a ficha.
       */}
       <div
-        data-mimic={cardRef?.mimic || undefined}
         className="illusion-sprite pointer-events-none relative isolate z-20 my-1 flex h-[104px] items-center justify-center sm:h-[150px] lg:my-0 lg:h-[96px]"
         style={risoStyleFor(types[0] ?? 'normal')}
       >
         <span aria-hidden="true" className="blob absolute -z-10 h-[80%] aspect-[1.1]" style={blobStyle(id ?? number, types[0])} />
         <FittedSprite {...gridSprite(id ?? number)} priority={priority} blob={desktop ? DESKTOP_BLOB : tablet ? TABLET_BLOB : PHONE_BLOB} />
-        {cardRef && <CardReference entry={cardRef} />}
         {onToggleRegistered && registered !== null && (
           <DexRegisterButton
             className="pointer-events-auto absolute -bottom-1 -right-1.5"

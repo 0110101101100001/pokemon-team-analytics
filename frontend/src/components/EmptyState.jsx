@@ -1,7 +1,6 @@
 import { memo, useState } from 'react';
 import { SPRITES_BASE, spriteRawUrl } from '../services/sprites';
 import { stateCopy } from '../copy/states';
-import { DEATH_TITLE, NOT_FOUND_TITLE, PRECEPT_STATES, randomPrecept, useBirthdayTheme } from '../theme/birthday';
 import { SEARCH_STATES, useThemeCopy } from '../theme/themeCopy';
 import { prefersReducedMotion } from '../utils/motion';
 
@@ -59,13 +58,6 @@ function Illustration() {
  */
 function EmptyState({ copy = 'pokedexSearch', values, action, role = 'status', className = 'py-16', titleAs: Title = 'p', children }) {
   const text = stateCopy(copy, values);
-  // Aniversário: o texto troca pela referência, sem somar frases. No erro de rede, o "VOCÊ MORREU" do Dark Souls no
-  // lugar do título; na 404, o "funciona na minha máquina"; nas buscas vazias, um preceito do Zote (Hollow Knight) no
-  // lugar da dica, sorteado uma vez por estado montado.
-  const birthday = useBirthdayTheme();
-  const [precept] = useState(() => randomPrecept());
-  const died = birthday && copy === 'networkError';
-  const showPrecept = birthday && PRECEPT_STATES.has(copy);
   // Temas de livros e filmes: o personagem fala no lugar da dica das buscas sem resultado, com uma frase sorteada por
   // estado montado; a 404 e o erro de rede têm textos próprios (theme/themeCopy.js).
   const themed = useThemeCopy();
@@ -75,26 +67,13 @@ function EmptyState({ copy = 'pokedexSearch', values, action, role = 'status', c
   const label = action?.label ?? notFound?.action ?? text.action;
   const description = notFound?.description ?? text.description;
   let { title } = text;
-  if (birthday && copy === 'notFound') title = NOT_FOUND_TITLE;
-  else if (notFound) title = notFound.title;
+  if (notFound) title = notFound.title;
   else if (themed && copy === 'networkError') title = themed.networkError;
   return (
     <div role={role} className={`col-span-full flex flex-col items-center justify-center text-center ${className}`}>
-      {died ? (
-        <Title className="you-died w-full py-4 font-serif text-4xl font-normal uppercase tracking-[0.25em] sm:text-5xl">
-          {DEATH_TITLE}
-        </Title>
-      ) : (
-        <>
-          <Illustration />
-          <Title className="mt-4 font-serif text-xl font-bold leading-tight text-ink">{title}</Title>
-        </>
-      )}
-      {showPrecept ? (
-        <p className="mt-1.5 max-w-sm font-reading text-sm italic text-ink-soft">
-          <span className="font-semibold not-italic text-ink">Preceito {precept.number} do Zote:</span> {precept.text}
-        </p>
-      ) : line ? (
+      <Illustration />
+      <Title className="mt-4 font-serif text-xl font-bold leading-tight text-ink">{title}</Title>
+      {line ? (
         <p className="mt-1.5 max-w-sm font-reading text-sm italic text-ink-soft">
           <span className="font-semibold not-italic text-ink">{themed.speaker}:</span> {line}
         </p>

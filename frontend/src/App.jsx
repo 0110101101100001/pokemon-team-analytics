@@ -48,7 +48,6 @@ import { applyChampionsSet, applyDefaultSpread, newMemberSet } from "./utils/def
 import { SMOGON_RULES, championsRules, isChampions, rulesOfSaved, toChampionsSet } from "./utils/teamRules";
 import { useChampionsLegality } from "./hooks/useChampionsLegality";
 import { TEAM_SIZE, speciesOf, teamSlotFor } from "./utils/teamSlots";
-import { isBirthdayTheme, obtainedMessage, scienceMessage, teamFullMessage } from "./theme/birthday";
 import { themeCopy } from "./theme/themeCopy";
 
 // A Pokédex é a tela de entrada; as outras seções só são baixadas quando a aba é aberta (ou quando o site abre
@@ -277,27 +276,24 @@ export default function App() {
     navigateHash(sectionHref(DEFAULT_SECTION));
   }, [setPokedexSearch, setCollection]);
 
-  // `flavor`: o ícone de uma referência do tema de aniversário (Toast, theme/birthday.js).
   // `persistent`: o aviso fica até a pessoa agir ou fechar (o da versão nova).
-  const notify = useCallback((message, { tone = "success", action = null, flavor = null, persistent = false } = {}) => {
-    setToast({ id: Date.now(), message, tone, action, flavor, persistent });
+  const notify = useCallback((message, { tone = "success", action = null, persistent = false } = {}) => {
+    setToast({ id: Date.now(), message, tone, action, persistent });
   }, []);
   const dismissToast = useCallback(() => setToast(null), []);
   // App instalado: deploy novo pronto vira um aviso com o botão de atualizar (hooks/useAppUpdate).
   useAppUpdate(useCallback((apply) => {
     notify("Saiu uma versão nova do site.", { tone: "info", persistent: true, action: { label: "Atualizar", onClick: apply } });
   }, [notify]));
-  // Sem login, o favorito fica no navegador (useUserCollections) e sobe para a conta ao entrar. No aniversário, quem
-  // entra nos favoritos sai do baú da Zelda ("Você obteve <nome>!"); nos temas de livros, o aviso é o do personagem
-  // (theme/themeCopy.js); nos outros, sem aviso.
+  // Sem login, o favorito fica no navegador (useUserCollections) e sobe para a conta ao entrar. Nos temas de livros
+  // e filmes, o aviso é o do personagem (theme/themeCopy.js); nos outros, sem aviso.
   // O conjunto vai por ref: a função fica estável e os cards memorizados não re-renderizam a cada favorito.
   const favoriteSetRef = useRef(collections.favoriteSet);
   favoriteSetRef.current = collections.favoriteSet;
   const handleToggleFavorite = useCallback((name) => {
     if (!favoriteSetRef.current?.has(name)) {
       const themed = themeCopy();
-      if (isBirthdayTheme()) notify(obtainedMessage(formatSlug(name)), { flavor: "chest" });
-      else if (themed) notify(themed.favorite(formatSlug(name)));
+      if (themed) notify(themed.favorite(formatSlug(name)));
     }
     return toggleFavorite(name);
   }, [toggleFavorite, notify]);
@@ -396,19 +392,11 @@ export default function App() {
     }
     if (slot === "taken") notify(`${name} saiu do time.`, { tone: "info" });
     else if (slot === "ok") {
-      // No aniversário, o baú da Zelda: "Você obteve <nome>!".
-      const birthday = isBirthdayTheme();
       const place = `${team.length + 1}/${TEAM_SIZE}`;
       const joined = themeCopy()?.joined(name, place) ?? `${name} entrou no time (${place}).`;
-      notify(
-        birthday ? obtainedMessage(name, place) : joined,
-        { action: { label: "Ver time", href: "#/times" }, flavor: birthday ? "chest" : null },
-      );
+      notify(joined, { action: { label: "Ver time", href: "#/times" } });
     }
-    else {
-      const full = themeCopy()?.full(TEAM_SIZE) ?? `O time já tem ${TEAM_SIZE} Pokémon.`;
-      notify(isBirthdayTheme() ? teamFullMessage(TEAM_SIZE) : full, { tone: "info" });
-    }
+    else notify(themeCopy()?.full(TEAM_SIZE) ?? `O time já tem ${TEAM_SIZE} Pokémon.`, { tone: "info" });
     setTeam((current) => {
       const slot = teamSlotFor(current, entry);
       if (slot === 'taken') return current.filter((member) => speciesOf(member) !== speciesOf(entry));
@@ -437,9 +425,7 @@ export default function App() {
       notify(`A comparação já tem ${COMPARE_LIMIT} Pokémon.`, { tone: "info" });
     } else {
       const count = compared.length + 1;
-      // No aniversário, a comparação é um teste do Portal 2.
-      const slot = `${count}/${COMPARE_LIMIT}`;
-      notify(isBirthdayTheme() ? scienceMessage(name, slot) : `${name} na comparação (${slot}).`, {
+      notify(`${name} na comparação (${count}/${COMPARE_LIMIT}).`, {
         action: count >= 2 ? { label: "Comparar", onClick: openCompareFromToast } : null,
       });
     }
@@ -594,7 +580,7 @@ export default function App() {
         <Suspense fallback={null}>
           <ThemeFx />
         </Suspense>
-        {/* Só no dia de festa, para quem tem outro tema salvo: o convite para experimentar o de aniversário. */}
+        {/* Só no dia de festa, para quem tem outro tema salvo: o convite para experimentar o do dia. */}
         <PartyNotice />
 
         {/*

@@ -68,7 +68,7 @@ describe('textos dos temas de livros (Nickit, Mr. Rime, Chandelure e Eevee) e de
       expect(typeof quote).toBe('string');
     }));
     ['solosis', 'duosion', 'reuniclus'].forEach((name) => expect(THEME_QUOTES[PETROVA_THEME]).not.toHaveProperty(name));
-    expect(THEME_QUOTES[PETROVA_THEME].crustle).toBe(THEME_QUOTES.heracross.crustle);
+    expect(THEME_QUOTES[PETROVA_THEME].crustle).toBe('Amaze! Amaze! Amaze!');
     Object.keys(THEME_QUOTES).forEach((id) => expect(THEME_IDS).toContain(id));
   });
 

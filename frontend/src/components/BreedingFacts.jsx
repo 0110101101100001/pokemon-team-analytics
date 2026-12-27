@@ -14,7 +14,7 @@ const NOTE = 'font-reading text-sm text-ink-soft';
 const MALE = 'var(--gender-male)';
 const FEMALE = 'var(--gender-female)';
 // Na barra, o tema pode dar à fêmea um tom só dela (o Pokémon Day, em que ♂ e ♀ têm a mesma cor de texto).
-const FEMALE_BAR = 'var(--gender-female-bar, var(--gender-female))';
+const FEMALE_BAR = 'var(--gender-female)';
 
 const percent = (value) => `${value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
 

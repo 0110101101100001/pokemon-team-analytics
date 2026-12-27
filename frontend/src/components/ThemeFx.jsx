@@ -8,7 +8,7 @@ import { THEME_SOUNDS, useThemeSound } from '../theme/themeSound';
 import { prefersReducedMotion } from '../utils/motion';
 
 /*
-  Decorações animadas dos quatorze temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 8 temas
+  Decorações animadas dos doze temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 8 temas
   só de cor (ou com "Efeitos do tema" desligado) não renderiza nada.
 
   - Tudo aria-hidden e pointer-events: none, em absolute/fixed: nada muda o layout nem recebe clique.
@@ -445,27 +445,6 @@ function WhaleTail() {
   );
 }
 
-// ---------- Pokémon Day (gameboy) ----------
-
-/* Filtro de 4 tons do Game Boy: luminância e depois um degrau por tom (#0f380f, #306230, #8bac0f, #9bbc0f). */
-function GameBoyFilter() {
-  return (
-    <svg className="fx-gb-defs" width="0" height="0" focusable="false">
-      <filter id="gb4" colorInterpolationFilters="sRGB">
-        <feColorMatrix type="matrix" values="0.299 0.587 0.114 0 0 0.299 0.587 0.114 0 0 0.299 0.587 0.114 0 0 0 0 0 1 0" />
-        <feComponentTransfer>
-          <feFuncR type="discrete" tableValues="0.059 0.188 0.545 0.608" />
-          <feFuncG type="discrete" tableValues="0.220 0.384 0.675 0.737" />
-          <feFuncB type="discrete" tableValues="0.059 0.188 0.059 0.059" />
-        </feComponentTransfer>
-      </filter>
-    </svg>
-  );
-}
-
-const GB_BOOT_KEY = 'smearglepedia-gb-boot';
-const GB_BOOT_MS = 900;
-
 // ---------- 1º de abril (ilusao) ----------
 
 const TREMOR_MS = 300;
@@ -480,18 +459,18 @@ function Fog() {
   );
 }
 
-// ---------- Aniversário (aniversario) ----------
+// ---------- Partículas de luz (petrova) e dia de festa ----------
 
 /**
- * Partículas de luz (subindo) ou poeira (caindo): um elemento por grão, em um trajeto só (sobe ou desce com deriva
- * lateral e opacidade no próprio keyframe), para caber no orçamento de animação.
+ * Partículas de luz subindo: um elemento por grão, em um trajeto só (deriva lateral e opacidade no próprio keyframe),
+ * para caber no orçamento de animação.
  */
-function Motes({ count, seed, kind, duration }) {
+function Motes({ count, seed, duration }) {
   const motes = useMemo(() => {
     const random = seeded(seed);
     return Array.from({ length: count }, (_, index) => {
       const time = between(random, ...duration);
-      const size = kind === 'dust' ? between(random, 1, 2) : between(random, 2, 4);
+      const size = between(random, 2, 4);
       return {
         key: index,
         left: `${between(random, 0, 100).toFixed(2)}%`,
@@ -501,17 +480,15 @@ function Motes({ count, seed, kind, duration }) {
         delay: `${(-random() * time).toFixed(2)}s`,
       };
     });
-  }, [count, seed, kind, duration]);
+  }, [count, seed, duration]);
   return motes.map((mote) => (
     <span
       key={mote.key}
-      className={{ light: 'fx-mote', dust: 'fx-dust', lumafly: 'fx-mote fx-lumafly', astrophage: 'fx-mote fx-astrophage' }[kind]}
+      className="fx-mote fx-astrophage"
       style={{ left: mote.left, width: mote.size, height: mote.size, '--drift': mote.drift, animationDuration: mote.time, animationDelay: mote.delay }}
     />
   ));
 }
-const LIGHT_TIME = [20, 35];
-const DUST_TIME = [25, 40];
 
 const RIBBON_MS = 6000;
 
@@ -737,7 +714,7 @@ function FoxTail() {
 /* Visão infravermelha dos sprites: luminância e depois uma rampa do preto ao rosa-claro, passando pelo vermelho Petrova. */
 function InfraredFilter() {
   return (
-    <svg className="fx-gb-defs" width="0" height="0" focusable="false">
+    <svg className="fx-defs" width="0" height="0" focusable="false">
       <filter id="infravermelho" colorInterpolationFilters="sRGB">
         <feColorMatrix type="matrix" values="0.299 0.587 0.114 0 0 0.299 0.587 0.114 0 0 0.299 0.587 0.114 0 0 0 0 0 1 0" />
         <feComponentTransfer>
@@ -1264,18 +1241,6 @@ export function fxParts(fx, { width, reduced, lite = false }) {
   } else if (fx === 'ilusao') {
     // A troca dos sprites e o tremor da logo são CSS sobre o <html> marcado (ThemeFx); aqui, só a neblina.
     page = <Fog />;
-  } else if (fx === 'aniversario') {
-    if (!reduced) {
-      inside.push(<Motes key="motes" kind="light" count={many(6)} seed={101} duration={LIGHT_TIME} />);
-      // Algumas luzes da página são lumimoscas (Hollow Knight): corpo e asas, subindo como as outras.
-      page = (
-        <>
-          <Motes kind="light" count={many(14)} seed={103} duration={LIGHT_TIME} />
-          <Motes kind="lumafly" count={many(4)} seed={109} duration={LIGHT_TIME} />
-          <Motes kind="dust" count={many(12)} seed={107} duration={DUST_TIME} />
-        </>
-      );
-    }
   } else if (fx === 'namorados') {
     if (!reduced) {
       inside.push(<Hearts key="hearts" count={many(8)} seed={113} />);
@@ -1289,7 +1254,7 @@ export function fxParts(fx, { width, reduced, lite = false }) {
     page = (
       <>
         <InfraredFilter />
-        {!reduced && <Motes kind="astrophage" count={many(10)} seed={157} duration={ASTROPHAGE_TIME} />}
+        {!reduced && <Motes count={many(10)} seed={157} duration={ASTROPHAGE_TIME} />}
       </>
     );
   } else if (fx === 'noites') {
@@ -1301,9 +1266,6 @@ export function fxParts(fx, { width, reduced, lite = false }) {
   } else if (fx === 'cafe') {
     // As orelhas só com o menu na mesma linha da logo: abaixo disso ele fica colado na borda, e elas subiriam por trás dele.
     edge.push(<CafeCounter key="counter" ears={!reduced && width >= 1280} />);
-  } else if (fx === 'gameboy') {
-    // Só o filtro dos sprites: o cursor do menu e a tela de ligar são CSS sobre o <html> marcado (ThemeFx).
-    page = <GameBoyFilter />;
   }
 
   return { inside, edge, page };
@@ -1344,31 +1306,6 @@ function ThemeFx() {
     document.documentElement.dataset.fxEdge = fx;
     return () => { delete document.documentElement.dataset.fxEdge; };
   }, [fx]);
-
-  // Pokémon Day: o <html> marcado liga o filtro dos sprites e o cursor do menu; desmontado (outro tema ou "Efeitos
-  // do tema" desligado), tudo volta ao normal. Na primeira vez na sessão, a logo desce como na tela de ligar.
-  useEffect(() => {
-    if (fx !== 'gameboy') return undefined;
-    const root = document.documentElement;
-    root.dataset.fxGb = '';
-    let timer = 0;
-    let booted = true;
-    try {
-      booted = window.sessionStorage.getItem(GB_BOOT_KEY) === '1';
-      window.sessionStorage.setItem(GB_BOOT_KEY, '1');
-    } catch {
-      // Sem sessionStorage, a tela de ligar fica de fora.
-    }
-    if (!booted && !reduced) {
-      root.dataset.gbBoot = '';
-      timer = setTimeout(() => { delete root.dataset.gbBoot; }, GB_BOOT_MS);
-    }
-    return () => {
-      clearTimeout(timer);
-      delete root.dataset.fxGb;
-      delete root.dataset.gbBoot;
-    };
-  }, [fx]); // eslint-disable-line react-hooks/exhaustive-deps -- a tela de ligar só olha o movimento reduzido na montagem
 
   // 1º de abril: o <html> marcado liga a troca dos sprites pelo Zoroark no hover. A logo treme a cada 15–25s
   // (300 ms), menos com movimento reduzido.

@@ -8,9 +8,6 @@ import { FittedSprite } from './PokemonCard';
 import { blobStyle } from '../utils/blob';
 import { useGridSprite } from '../hooks/useGridSprite';
 import { STAT_KEYS, STAT_LABELS, STAT_SHORT } from '../utils/pokedexView';
-import { CheckeredFlagIcon } from './BirthdayIcons';
-import { RACE_NUMBER_ID } from '../theme/birthday';
-import { useCardReferences } from '../hooks/useCardReferences';
 
 // As barras vão até 150 (quase todo atributo base fica abaixo disso); acima, a barra enche e ganha uma ponta escura.
 const STAT_SCALE = 150;
@@ -109,20 +106,17 @@ export function PokemonListHeader({ sort, onSortChange, className = '', style })
  */
 function PokemonListRow({
   pokemon, id, number, types = [], index, stats, isSelected, registered = null, selecting = false,
-  isFavorite, isCompared, compareFull, onSelect, onToggleFavorite, onToggleCompare, onToggleRegistered, pole = false,
+  isFavorite, isCompared, compareFull, onSelect, onToggleFavorite, onToggleCompare, onToggleRegistered,
 }) {
   const gridSprite = useGridSprite();
   const name = pokemon.replace(/-/g, ' ');
   const sketched = registered === false;
-  // Aniversário: o 16 do Pidgey e a bandeira da pole, desligáveis na Aparência.
-  const refs = useCardReferences();
   return (
     <article
       data-selected={isSelected}
       data-sketched={sketched || undefined}
       data-card-index={index}
       data-no-deco
-      data-race-number={(refs && id === RACE_NUMBER_ID) || undefined}
       className={`print-card list-row grid h-16 select-none items-center pl-2 pr-0.5 lg:pl-3 ${LIST_COLUMNS} ${LIST_GAP}`}
     >
       <button
@@ -132,9 +126,8 @@ function PokemonListRow({
         aria-label={`Abrir a ficha de ${name}${sketched ? ' (fora da sua dex)' : ''}`}
         className="absolute inset-0 z-10 cursor-pointer rounded-md focus:outline-none"
       />
-      <span className="race-number-host relative font-reading text-xs font-semibold tabular-nums text-ink-soft">
+      <span className="font-reading text-xs font-semibold tabular-nums text-ink-soft">
         {String(number).padStart(4, '0')}
-        {refs && pole && <CheckeredFlagIcon className="pole-flag" />}
       </span>
       {/* A mesma mancha do card, em miniatura, atrás do sprite. */}
       <span className="illusion-sprite relative isolate flex h-14 w-14 items-center justify-center">

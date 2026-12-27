@@ -34,7 +34,7 @@
   de destaque (.print-card:hover).
 */
 :is([data-theme="groudon"], [data-theme="zoroark"], [data-theme="chandelure"], [data-theme="serperior"],
-  [data-theme="haxorus"], [data-theme="heracross"], [data-theme="darkrai"], [data-theme="aggron"],
+  [data-theme="haxorus"], [data-theme="darkrai"], [data-theme="aggron"],
   [data-theme="mimikyu"], [data-theme="nickit"]) {
   --card-border: 1.5px solid color-mix(in srgb, var(--ink) 55%, var(--surface));
 }
@@ -174,69 +174,6 @@
   --page-texture-repeat: repeat, no-repeat;
 }
 
-/* ---------- Aniversário · Heracross ---------- */
-[data-theme="heracross"] {
-  /* "Cobertura de bolo" no topo do card: faixa ondulada de 4px no branco pálido a 85%. */
-  --card-deco:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='4' viewBox='0 0 16 4'%3E%3Cpath d='M0 0H16V2Q12 4.4 8 2T0 2Z' fill='%23eef2fb' fill-opacity='0.85'/%3E%3C/svg%3E") 0 0 / 16px 4px repeat-x,
-    transparent;
-  /* Vinheta escurecendo as bordas da página e névoa de alma parada no rodapé. */
-  --page-texture:
-    radial-gradient(ellipse 85% 75% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.35) 100%),
-    radial-gradient(ellipse 80% 30% at 50% 100%, rgb(159 212 255 / 0.04), transparent 70%);
-  --page-texture-size: 100% 100%, 100% 100%;
-  --page-texture-position: 0 0, 0 0;
-  --page-texture-repeat: no-repeat, no-repeat;
-}
-
-/*
-  Referências do aniversário (theme/birthday.js), só neste tema. Pidgey, o nº 16 (Charles Leclerc): o número vira o
-  "16" de carro de corrida; o resto do card segue o tema. Bandeira quadriculada no primeiro da ordem
-  por Velocidade (pole position).
-*/
-.pole-flag {
-  display: none;
-}
-
-[data-theme="heracross"] .pole-flag {
-  position: absolute;
-  display: block;
-  z-index: 20;
-  width: 18px;
-  height: 18px;
-  color: var(--ink);
-  pointer-events: none;
-}
-
-[data-theme="heracross"] .print-card > .pole-flag {
-  left: 50%;
-  top: 6px;
-  translate: -50% 0;
-}
-
-[data-theme="heracross"] .race-number-host > .pole-flag {
-  left: calc(100% + 4px);
-  top: 50%;
-  translate: 0 -50%;
-}
-
-/* O "Nº 0016" some e fica só o 16 do carro (o texto continua para leitor de tela). */
-[data-theme="heracross"] [data-race-number] .race-number-host {
-  font-size: 0;
-}
-
-[data-theme="heracross"] [data-race-number] .race-number-host::after {
-  content: '16' / '';
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-  padding: 0 6px;
-  border-radius: 3px;
-  background: #e10600;
-  color: #ffffff;
-  font-style: italic;
-  font-weight: 800;
-}
-
 /* ---------- Verão · Wailord ---------- */
 [data-theme="wailord"] {
   /* Areia: grão fino e parado, pontos de 1px no dourado a 8% em um ladrilho de 64px. */
@@ -244,24 +181,6 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='%23c9a46a' fill-opacity='0.08'%3E%3Crect x='5' y='7' width='1' height='1'/%3E%3Crect x='23' y='3' width='1' height='1'/%3E%3Crect x='41' y='12' width='1' height='1'/%3E%3Crect x='58' y='5' width='1' height='1'/%3E%3Crect x='14' y='22' width='1' height='1'/%3E%3Crect x='33' y='27' width='1' height='1'/%3E%3Crect x='52' y='24' width='1' height='1'/%3E%3Crect x='7' y='40' width='1' height='1'/%3E%3Crect x='27' y='44' width='1' height='1'/%3E%3Crect x='46' y='38' width='1' height='1'/%3E%3Crect x='61' y='47' width='1' height='1'/%3E%3Crect x='17' y='56' width='1' height='1'/%3E%3Crect x='38' y='60' width='1' height='1'/%3E%3Crect x='55' y='58' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E"),
     none;
   --page-texture-size: 64px 64px, auto;
-}
-
-/* ---------- Pokémon Day · Pikachu ---------- */
-/* O único tema que muda fonte e formato: cantos retos, borda de pixel, botões de contorno e Pixelify Sans nos títulos. */
-[data-theme="pikachu"] {
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  /* Borda "pixel" de 3px: quatro sombras sem desfoque, uma por lado; os cantos ficam vazios, em degrau. */
-  --card-border: 0 none;
-  --card-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink);
-  --card-shadow-hover: var(--card-shadow);
-  /* Manchas de tinta (pinceladas, respingos e a mancha atrás dos sprites) no verde médio do Game Boy. */
-  --ink-paint: #306230;
-  /* Grade de LCD: um ponto de 1px a cada 3px, a 5%, parada. */
-  --page-texture:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3'%3E%3Crect width='1' height='1' fill='%230f380f' fill-opacity='0.05'/%3E%3C/svg%3E"),
-    none;
-  --page-texture-size: 3px 3px, auto;
 }
 
 /*
@@ -274,7 +193,7 @@
   O enfeite do topo (faixa de --card-deco-height), só onde o tema define um e só nos cards da grade (.print-card:
   Pokédex e Liga). Nos painéis (.paper-card) ele se repetia em toda parte e pesava. `data-no-deco`: o card fica sem ele.
 */
-:is([data-theme="delibird"], [data-theme="alcremie"], [data-theme="mimikyu"], [data-theme="heracross"],
+:is([data-theme="delibird"], [data-theme="alcremie"], [data-theme="mimikyu"],
   [data-theme="nickit"], [data-theme="mr-rime"], [data-theme="chandelure"], [data-theme="eevee"])
   .print-card:not([data-no-deco])::before {
   content: '';
@@ -735,132 +654,6 @@
   text-shadow: 3px 0 0 rgb(63 192 196 / 0.55);
 }
 
-/*
-  Aniversário: cantoneiras góticas (espirais finas) nos 4 cantos do card, em uma camada só por cima do contorno. O topo
-  já leva a cobertura (::before); as cantoneiras ficam no ::after.
-*/
-[data-theme="heracross"] :is(.print-card, .paper-card)::after {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M1 13V5Q1 1 5 1H13M4 13V7Q4 4 7 4H10Q12 4 12 6Q12 8 10 8Q8.5 8 8.5 6.5' fill='none' stroke='%23b9c4dc' stroke-opacity='0.6' stroke-width='1' stroke-linecap='round' transform='rotate(0 7 7)'/%3E%3C/svg%3E") 0 0 / 14px 14px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M1 13V5Q1 1 5 1H13M4 13V7Q4 4 7 4H10Q12 4 12 6Q12 8 10 8Q8.5 8 8.5 6.5' fill='none' stroke='%23b9c4dc' stroke-opacity='0.6' stroke-width='1' stroke-linecap='round' transform='rotate(90 7 7)'/%3E%3C/svg%3E") 100% 0 / 14px 14px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M1 13V5Q1 1 5 1H13M4 13V7Q4 4 7 4H10Q12 4 12 6Q12 8 10 8Q8.5 8 8.5 6.5' fill='none' stroke='%23b9c4dc' stroke-opacity='0.6' stroke-width='1' stroke-linecap='round' transform='rotate(180 7 7)'/%3E%3C/svg%3E") 100% 100% / 14px 14px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M1 13V5Q1 1 5 1H13M4 13V7Q4 4 7 4H10Q12 4 12 6Q12 8 10 8Q8.5 8 8.5 6.5' fill='none' stroke='%23b9c4dc' stroke-opacity='0.6' stroke-width='1' stroke-linecap='round' transform='rotate(270 7 7)'/%3E%3C/svg%3E") 0 100% / 14px 14px no-repeat;
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* Aniversário: separadores viram ornamento gótico (linha fina com losango e espirais no centro). */
-[data-theme="heracross"] hr {
-  height: 14px;
-  border: 0;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14' viewBox='0 0 60 14'%3E%3Cg fill='none' stroke='%23b9c4dc' stroke-opacity='0.7' stroke-width='1'%3E%3Cpath d='M30 2L35 7L30 12L25 7Z' fill='%23f0c94a' fill-opacity='0.8' stroke='none'/%3E%3Cpath d='M23 7Q19 3 16 6Q14 8 16.5 9'/%3E%3Cpath d='M37 7Q41 3 44 6Q46 8 43.5 9'/%3E%3C/g%3E%3C/svg%3E") 50% 50% / 60px 14px no-repeat,
-    linear-gradient(rgb(185 196 220 / 0.5), rgb(185 196 220 / 0.5)) 0 50% / 100% 1px no-repeat;
-}
-
-/* Aniversário, Heracross: a máscara do Cavaleiro (Hollow Knight) no topo do card, entre o número e o favorito. */
-.star-mask {
-  display: none;
-}
-
-[data-theme="heracross"] .print-card > .star-mask {
-  position: absolute;
-  display: block;
-  z-index: 20;
-  left: 50%;
-  top: 8px;
-  width: 22px;
-  height: 22px;
-  translate: -50% 0;
-  pointer-events: none;
-}
-
-/*
-  Aniversário: os enfeites de referência dos cards (CARD_REFS em theme/birthday.js). Fora do tema, nenhum aparece.
-*/
-.card-ref {
-  display: none;
-}
-
-[data-theme="heracross"] .card-ref {
-  display: block;
-}
-
-[data-theme="heracross"] .card-note {
-  display: block;
-}
-
-/* Legenda curta embaixo do sprite. */
-[data-theme="heracross"] .card-note {
-  position: absolute;
-  bottom: 2px;
-  inset-inline: 0;
-  width: fit-content;
-  max-width: 100%;
-  margin-inline: auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding: 1px 7px;
-  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  color: var(--ink);
-  font: italic 600 11px/16px 'Newsreader', Georgia, serif;
-  white-space: nowrap;
-}
-
-[data-theme="heracross"] .card-note[data-mono] {
-  font: 500 10.5px/16px ui-monospace, 'Cascadia Code', Consolas, monospace;
-  color: #8fd6a0;
-}
-
-/* No celular o card é estreito: o comentário de código cabe inteiro em letra menor. */
-@media (max-width: 639px) {
-  [data-theme="heracross"] .card-note[data-mono] {
-    padding-inline: 5px;
-    font-size: 9px;
-  }
-}
-
-/* Número trocado (o "Yahaha!" do Rowlet, os códigos HTTP...): o "Nº 0000" dá lugar ao texto. */
-[data-theme="heracross"] .card-number[data-alt-number] {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 0;
-}
-
-[data-theme="heracross"] .card-number[data-alt-number]::after {
-  content: attr(data-alt-number);
-  font-size: 0.75rem;
-  font-style: italic;
-  color: #f0c94a;
-}
-
-[data-theme="heracross"] .card-number[data-alt-tone="korok"]::after {
-  color: #a8d672;
-}
-
-[data-theme="heracross"] .card-number[data-alt-tone="code"]::after {
-  font: 500 0.7rem/1 ui-monospace, 'Cascadia Code', Consolas, monospace;
-  color: #8fd6a0;
-}
-
-/* Dark Souls: o Gimmighoul é o baú-mímico e "morde" quando o mouse passa no card. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  [data-theme="heracross"] .print-card:hover [data-mimic] .card-sprite {
-    animation: mimic-bite 0.5s ease-in-out 2;
-  }
-}
-
-@keyframes mimic-bite {
-  0%, 100% { scale: 1 1; rotate: 0deg; }
-  35% { scale: 1.08 1.18; rotate: -5deg; }
-  65% { scale: 1.04 0.92; rotate: 4deg; }
-}
-
 /* Verão: faixa de onda clara no pé do card (o card não muda de forma). */
 [data-theme="wailord"] :is(.print-card, .paper-card)::after {
   content: '';
@@ -877,58 +670,6 @@
   height: 8px;
   border: 0;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath fill='none' stroke='%236fd6e0' stroke-width='1.5' d='M0 4 Q10 1 20 4 T40 4'/%3E%3C/svg%3E") 0 50% / 40px 8px repeat-x;
-}
-
-/* Pokémon Day: a mancha atrás do sprite sai do verde, não da cor dominante do Pokémon (que vem inline). */
-[data-theme="pikachu"] .blob {
-  --blob-dom: var(--ink-paint) !important;
-}
-
-/* Pokémon Day: a amostra da cor da espécie também vira um tom de verde (o nome da cor continua escrito ao lado). */
-[data-theme="pikachu"] [data-species-swatch] {
-  filter: grayscale(1) sepia(1) hue-rotate(40deg) saturate(3);
-}
-
-/* Pokémon Day: Pixelify Sans nos títulos (Playfair no resto dos temas). */
-[data-theme="pikachu"] :is(.font-serif, .font-display, .section-title) {
-  font-family: 'Pixelify Sans', ui-monospace, monospace;
-}
-
-/* Card dentro de card ou de modal perde a sombra (index.css); aqui a sombra é a própria borda, então ela volta. */
-[data-theme="pikachu"] :is(.paper-card, .print-card, .shadow-panel, [role='dialog']) :is(.paper-card, .print-card),
-[data-theme="pikachu"] .paper-card.shadow-panel {
-  box-shadow: var(--card-shadow);
-}
-
-/* Botões: contorno de 2px; o hover inverte as cores, sem transição nem deslocamento. */
-[data-theme="pikachu"] :is(.btn-action, .btn-outline):not(:disabled) {
-  border: 2px solid var(--ink);
-  background-color: transparent;
-  color: var(--ink);
-  box-shadow: none;
-  transition: none;
-  transform: none;
-}
-
-[data-theme="pikachu"] :is(.btn-action, .btn-outline):not(:disabled):is(:hover, :active) {
-  background-color: var(--ink);
-  color: #9bbc0f;
-  box-shadow: none;
-  transform: none;
-}
-
-/* Foco: contorno de 2px na tinta, afastado 2px, sem arredondar. */
-[data-theme="pikachu"] :focus-visible {
-  --tw-ring-color: var(--ink);
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
-/* O destaque é da cor da tinta: link de texto só se distingue pelo sublinhado. */
-[data-theme="pikachu"] :is(a, button, [role='link']):is(.text-accent-text, .text-accent-text),
-[data-theme="pikachu"] :is(main, [role='dialog']) :is(p, li) a {
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 
 /* A prévia do seletor tem um "Entrar" preenchido dentro do header: no vermelho do Delibird e do Scorbunny ele some. */

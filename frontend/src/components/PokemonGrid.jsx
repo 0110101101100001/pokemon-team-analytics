@@ -437,7 +437,6 @@ function PokemonGrid({
                     isCompared={comparedSet?.has(name) ?? false}
                     compareFull={compareFull}
                     onToggleCompare={onToggleCompare}
-                    pole={sort === 'speed' && first + offset === 0}
                   />
                 ) : (
                   <PokemonCard
@@ -458,7 +457,6 @@ function PokemonGrid({
                     isCompared={comparedSet?.has(name) ?? false}
                     compareFull={compareFull}
                     onToggleCompare={onToggleCompare}
-                    pole={sort === 'speed' && first + offset === 0}
                   />
                 )))}
               </div>

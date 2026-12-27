@@ -10,8 +10,6 @@ import { ChoiceGroup, SaveStatus, Toggle } from './settingsUi';
 import { FONT_SCALES } from '../../preferences/preferences';
 import { usePreferenceSaver, usePreferences } from '../../preferences/usePreferences';
 import { setDataSaver, useDataSaver } from '../../hooks/useDataSaver';
-import { setCardReferences, useCardReferences } from '../../hooks/useCardReferences';
-import { BIRTHDAY_THEME } from '../../theme/birthday';
 import { PETROVA_THEME, setInfraredVision, useInfraredVision } from '../../theme/petrova';
 import { THEME_SOUNDS, setThemeSound, useThemeSound } from '../../theme/themeSound';
 
@@ -114,7 +112,6 @@ function AppearancePanel({ theme, onChooseTheme }) {
           ))}
         </RadioGroup.Root>
         {fxFor(theme) && <ThemeFxToggle />}
-        {theme === BIRTHDAY_THEME && <CardReferencesToggle />}
         {theme === PETROVA_THEME && <InfraredToggle />}
         {THEME_SOUNDS[theme] && <ThemeSoundToggle description={THEME_SOUNDS[theme].description} />}
       </section>
@@ -134,21 +131,6 @@ function ThemeFxToggle() {
         description="Neve, luzes e outros enfeites que se mexem nos temas especiais. Só neste aparelho."
         checked={enabled}
         onChange={setThemeFxEnabled}
-      />
-    </div>
-  );
-}
-
-/** Só com o tema de aniversário: liga ou desliga as referências nos cards da Pokédex (fica neste navegador). */
-function CardReferencesToggle() {
-  const enabled = useCardReferences();
-  return (
-    <div className="mt-4">
-      <Toggle
-        label="Referências nos cards"
-        description="Números trocados, legendas e enfeites nos cards de alguns Pokémon. As falas da ficha continuam. Só neste aparelho."
-        checked={enabled}
-        onChange={setCardReferences}
       />
     </div>
   );
