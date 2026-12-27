@@ -512,8 +512,8 @@ html[data-fx-edge] .app-header .ink-brush-edge {
 /* ---------- Dia de Star Wars (forca) ---------- */
 
 /*
-  O pântano na borda do header, na mesma faixa de 18px da borda rasgada: a serpente, as raízes na frente dela, a água e, no
-  canto direito, a areia. --line (1 = 18px) mede a faixa; --bulk, a serpente e as raízes.
+  O pântano na borda do header, na mesma faixa de 18px da borda rasgada: a margem na sombra, as raízes e a água, tudo parado.
+  --line (1 = 18px) mede a faixa; --bulk, as raízes.
 */
 .fx-swamp {
   --line: 1;
@@ -521,9 +521,10 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   position: absolute;
   inset: 0 0 auto;
   height: calc(18px * var(--line));
+  background: #1b2411;
 }
 
-/* Até 1023px os filtros ficam no header, logo acima da borda: raízes e serpente cabem na faixa. */
+/* Até 1023px os filtros ficam no header, logo acima da borda: as raízes cabem na faixa. */
 @media (max-width: 1023px) {
   .fx-swamp {
     --bulk: 0.74;
@@ -542,87 +543,6 @@ html[data-fx-edge] .app-header .ink-brush-edge {
 .app-header[data-collapsed] .fx-swamp {
   --line: 0.45;
   --bulk: 0.45;
-}
-
-/* A margem de lá, na sombra; a serpente aparece por cima dela e some na linha d'água, mesmo passando um pouco do alto. */
-.fx-swamp-deep {
-  position: absolute;
-  inset: 0;
-  background: #1b2411;
-  /* 2px antes do fim, já debaixo da água: um arredondamento não deixa a serpente aparecer embaixo dela. */
-  clip-path: inset(-8px 0 2px);
-}
-
-/* Trilho da largura do header: quem está nele anda com a rolagem. Sem animação ligada a ela, fica embaixo do sabre da logo. */
-.fx-swamp-track {
-  position: absolute;
-  inset: 0;
-  translate: var(--saber, 17%) 0;
-}
-
-@supports (animation-timeline: scroll()) {
-  .fx-swamp-track {
-    animation: fx-swamp-swim linear both;
-    animation-timeline: scroll(root block);
-  }
-}
-
-/* Perto da areia, a serpente mergulha; do outro lado, o monte se levanta. */
-@supports (animation-timeline: scroll()) {
-  .fx-serpent {
-    animation: fx-serpent-dive linear both;
-    animation-timeline: scroll(root block);
-  }
-
-  .fx-swamp-mound {
-    animation: fx-mound-rise linear both;
-    animation-timeline: scroll(root block);
-  }
-}
-
-@keyframes fx-serpent-dive {
-  0%, 82% { transform: translateY(0); }
-  90%, 100% { transform: translateY(110%); }
-}
-
-@keyframes fx-mound-rise {
-  0%, 89% { transform: translateY(110%); }
-  96%, 100% { transform: translateY(0); }
-}
-
-@keyframes fx-swamp-swim {
-  from { translate: var(--saber, 17%) 0; }
-  to { translate: 94.5% 0; }
-}
-
-.fx-serpent {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: calc(104px * var(--bulk));
-  height: calc(20px * var(--bulk));
-  margin-left: calc(-64px * var(--bulk));
-  overflow: visible;
-}
-
-/* As corcovas sobem e descem uma depois da outra: a onda vai da cabeça para a cauda. */
-.fx-serpent-hump {
-  animation: fx-serpent-wave 1.6s ease-in-out infinite alternate;
-}
-
-@keyframes fx-serpent-wave {
-  from { transform: translateY(0); }
-  to { transform: translateY(5px); }
-}
-
-.fx-serpent-tail {
-  transform-origin: 16px 18px;
-  animation: fx-serpent-flick 2.4s ease-in-out infinite alternate;
-}
-
-@keyframes fx-serpent-flick {
-  from { transform: rotate(-7deg); }
-  to { transform: rotate(9deg); }
 }
 
 .fx-swamp-spot {
@@ -650,36 +570,6 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   inset: auto 0 0;
   height: calc(7px * var(--line));
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='7' viewBox='0 0 180 7' preserveAspectRatio='none'%3E%3Cpath fill='%23394a20' d='M0 0H180V7H0z'/%3E%3Cpath fill='%23627d32' d='M0 0H180V1.2H0zM14 3H44V4H14zM76 4.5H92V5.5H76zM112 2.8H150V3.8H112zM160 5H172V6H160zM50 5.2H60V6.2H50z'/%3E%3C/svg%3E") 0 0 / 180px 100% repeat-x;
-}
-
-/* A areia: o monte anda no mesmo trilho da serpente, com a largura do header inteiro, e só aparece aqui, atrás da duna. */
-.fx-swamp-sand {
-  position: absolute;
-  inset: calc(-4px * var(--line)) 0 0 auto;
-  width: 12.5%;
-  overflow: hidden;
-}
-
-.fx-swamp-dune {
-  position: absolute;
-  inset: auto 0 0;
-  width: 100%;
-  height: calc(18px * var(--line));
-}
-
-.fx-swamp-sand .fx-swamp-track {
-  left: auto;
-  width: 800%;
-}
-
-.fx-swamp-mound {
-  position: absolute;
-  bottom: calc(6.5px * var(--line)); /* a base fica atrás da duna */
-  left: 0;
-  width: calc(60px * var(--line));
-  height: calc(9px * var(--line));
-  margin-left: calc(-30px * var(--line));
-  transform: translateY(110%);
 }
 
 /* Os troncos, atrás do conteúdo e parados: a página passa na frente. */
@@ -1628,7 +1518,7 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
   to { transform: scale(0.9, 1.08) rotate(3deg); }
 }
 
-/* ---------- "Limpar tudo" (petrova, noites, subsolo, cafe, forca e halloween) ---------- */
+/* ---------- "Limpar tudo" (petrova, noites, subsolo, cafe e halloween) ---------- */
 
 /*
   A decoração passa em uma camada fixa por cima, e o clique só segue para o botão no fim (ThemeFx, SWEEPS).
@@ -1775,44 +1665,6 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
 @keyframes fx-rewind-hands {
   from { transform: rotate(0deg); }
   to { transform: rotate(-1080deg); }
-}
-
-/* A cortina de Star Wars: a lâmina, em pé, cruza da esquerda para a direita, e cada chip some quando ela passa por ele. */
-[data-fx-sweep='wipe'] > * {
-  animation: fx-sweep-fade 60ms linear var(--sweep-delay, 0ms) both;
-}
-
-.fx-wipe {
-  position: absolute;
-  inset: 0;
-  animation: fx-wipe-run 520ms linear both;
-}
-
-.fx-wipe > span {
-  position: absolute;
-  inset: -12px auto -12px -8px;
-  width: 16px;
-  rotate: 7deg;
-}
-
-.fx-wipe svg {
-  display: block;
-}
-
-/* O punho, embaixo. */
-.fx-wipe i {
-  position: absolute;
-  top: 100%;
-  left: 2px;
-  width: 12px;
-  height: 20px;
-  background: linear-gradient(180deg, #c8c9ba 4px, #1c1f17 0 6px, #c8c9ba 0 8px, #1c1f17 0 10px, #c8c9ba 0 12px, #1c1f17 0 14px, #c8c9ba 0 16px, #dca92f 0);
-}
-
-@keyframes fx-wipe-run {
-  0% { transform: translateX(-1%); opacity: 0; }
-  6%, 88% { opacity: 1; }
-  100% { transform: translateX(103%); opacity: 0; }
 }
 
 /* A facada: um risco claro cruza os chips; as metades de cima e de baixo (cópias) se soltam, e a de baixo cai. */

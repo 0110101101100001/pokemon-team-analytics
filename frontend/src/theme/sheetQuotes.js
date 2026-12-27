@@ -88,7 +88,7 @@ const COFFEE_QUOTES = {
 
 // No tema do Serperior (./force): o Qui-Gon comenta. As três do fim são de Duna.
 const FORCE_QUOTES = {
-  serperior: 'Paralisa só com o olhar. Nem precisou da Força.',
+  serperior: 'Tem a calma de quem treinou o Obi-Wan.',
   snivy: 'Ainda é Padawan e já olha de cima.',
   wailord: 'Sempre há um peixe maior. É este.',
   wishiwashi: 'Sozinho, é lanche. Em cardume, é o peixe maior.',

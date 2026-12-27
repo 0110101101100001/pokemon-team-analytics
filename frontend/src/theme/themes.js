@@ -94,8 +94,7 @@ export const THEMES = [
     pokemon: pokemon(609, ['ghost', 'fire']), ...logos('chandelure', 1),
   },
   {
-    // 4 de maio, o Dia de Star Wars: o sabre verde do Qui-Gon, o dourado da República e o pântano de Dagobah, que no fim
-    // da página vira o deserto de Duna.
+    // 4 de maio, o Dia de Star Wars: o sabre verde do Qui-Gon, o dourado da República e o pântano de Dagobah.
     id: 'serperior', name: 'Dia de Star Wars · Serperior', group: 'especial', mode: 'dark', fx: 'forca',
     pokemon: pokemon(497, ['grass']), ...logos('serperior', 4),
   },

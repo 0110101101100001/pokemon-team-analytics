@@ -911,39 +911,14 @@ function CafeCounter({ ears }) {
 
 // ---------- Dia de Star Wars (forca) ----------
 
-// Onde fica o punho do sabre na logo: a serpente começa embaixo dele.
-const SABER_AT = 0.78;
-
-// As corcovas da serpente, da cauda para a cabeça, que vai na frente, debaixo d'água: o centro, o raio e o atraso.
-const HUMPS = [{ x: 28, r: 7, delay: -0.2 }, { x: 54, r: 9, delay: -1 }, { x: 86, r: 11, delay: -1.8 }];
-
 // As raízes na beira do pântano, com musgo em cima, como no "pedia" da logo: a posição no header (%) e a virada.
 const SWAMP_ROOTS = [{ left: 6 }, { left: 33, flip: true }, { left: 63 }];
 const MOBILE_SWAMP_ROOTS = new Set([33, 63]);
 
-/*
-  O pântano na borda do header. Uma serpente nada nele conforme a página rola (só no CSS): é o Serperior, e é o bicho que
-  mora no lago de Dagobah. No canto direito o pântano acaba em areia; no fim da página ela passa por baixo, e o que se vê é um
-  monte andando, como os vermes de Duna.
-*/
-function SwampLine({ width, mobile }) {
-  const ref = useRef(null);
-  useLogoAnchor(ref, '--saber', SABER_AT, width);
+/** O pântano de Dagobah na borda do header: a margem na sombra, as raízes e a água, tudo parado. */
+function SwampLine({ mobile }) {
   return (
-    <span ref={ref} className="fx-swamp">
-      <span className="fx-swamp-deep">
-        <span className="fx-swamp-track">
-          <svg className="fx-serpent" width="104" height="20" viewBox="0 0 104 20">
-            <path className="fx-serpent-tail" d="M13 21C11 13 8 7 1 3.5c8-1.5 15 2.5 17 9.5l3 8z" fill="#4f9a3c" />
-            {HUMPS.map(({ x, r, delay }) => (
-              <g key={x} className="fx-serpent-hump" style={{ animationDelay: `${delay}s` }}>
-                <path d={`M${x - r} 26V${r + 6}a${r} ${r + 2} 0 0 1 ${r * 2} 0V26`} fill="none" stroke="#4f9a3c" strokeWidth="6.5" />
-                <path d={`M${x - r + 2} 26V${r + 6}a${r - 2} ${r} 0 0 1 ${r * 2 - 4} 0V26`} fill="none" stroke="#e8e3b0" strokeWidth="2" />
-              </g>
-            ))}
-          </svg>
-        </span>
-      </span>
+    <span className="fx-swamp">
       {SWAMP_ROOTS.filter((root) => !mobile || MOBILE_SWAMP_ROOTS.has(root.left)).map((root) => (
         <span key={root.left} className="fx-swamp-spot" style={{ '--at': `${root.left}%` }}>
           <svg className="fx-swamp-root" width="104" height="24" viewBox="0 0 104 24" style={root.flip ? { transform: 'scaleX(-1)' } : undefined}>
@@ -953,26 +928,13 @@ function SwampLine({ width, mobile }) {
         </span>
       ))}
       <span className="fx-swamp-water" />
-      <span className="fx-swamp-sand">
-        <span className="fx-swamp-track">
-          <svg className="fx-swamp-mound" width="60" height="9" viewBox="0 0 60 9">
-            <path d="M0 9C12 8.5 17 1 29 1s18 7 31 8z" fill="#d6a867" />
-            <path d="M29 1c12 0 18 7 31 8H40C38 5 35 2 29 1z" fill="#b98a4c" />
-          </svg>
-        </span>
-        <svg className="fx-swamp-dune" width="100" height="18" viewBox="0 0 100 18" preserveAspectRatio="none">
-          <path d="M0 18C14 17 22 11 36 9.5 52 8 60 12 74 9c12-2.6 18-3 26-2v11z" fill="#b98a4c" />
-          <path d="M8 18c16-1 26-5.5 42-5.5S76 15 100 11.5V18z" fill="#d6a867" />
-        </svg>
-      </span>
     </span>
   );
 }
 
 // Os troncos atrás do conteúdo da página: a posição (%), a largura em px e se fica mais longe (mais claro na névoa).
 const TRUNKS = [
-  { left: -1, size: 118 }, { left: 13, size: 46, far: true }, { left: 30, size: 60, far: true }, { left: 52, size: 40, far: true },
-  { left: 69, size: 66, far: true }, { left: 84, size: 44, far: true }, { left: 94, size: 132, flip: true },
+  { left: -1, size: 118 }, { left: 30, size: 60, far: true }, { left: 69, size: 66, far: true }, { left: 94, size: 132, flip: true },
 ];
 
 /** A mata de Dagobah: troncos parados atrás do conteúdo, com musgo de um lado só. */
@@ -987,7 +949,7 @@ function Woods() {
   ));
 }
 
-// ---------- "Limpar tudo" (petrova, noites, subsolo, cafe, forca e halloween) ----------
+// ---------- "Limpar tudo" (petrova, noites, subsolo, cafe e halloween) ----------
 
 // A cauda da logo, virada para a corrida (base à esquerda, ponta creme à direita).
 const SWEEP_TAIL = '<svg width="150" height="34" viewBox="0 0 150 34"><path d="M0 8C9 12 18 15 27 17C46 23 70 31 97 33C113 34 130 33 143 29C141 28 139 26 137 24C142 22 147 21 150 20C147 18 145 16 143 14C146 12 149 11 150 9C143 4 134 1 123 1C107 1 91 6 74 8C57 10 38 10 24 8C15 7 7 7 0 8Z" fill="#ec6a33"/><path d="M106 2C111 1 117 1 123 1C134 1 143 4 150 9C149 11 146 12 143 14C145 16 147 18 150 20C147 21 142 22 137 24C139 26 141 28 143 29C132 32 118 34 104 33L98 26L107 21L97 16L106 11L98 7Z" fill="#f4ecdf"/></svg>';
@@ -1033,20 +995,17 @@ function scribbleSvg(width, height) {
 // Um dos três relógios do café, com os ponteiros em um grupo à parte: eles rodam para trás.
 const REWIND_CLOCK = '<svg width="42" height="42" viewBox="0 0 42 42"><circle cx="21" cy="21" r="19" fill="#fffaf5" stroke="#24130c" stroke-width="3.5"/><path d="M21 6v4M21 32v4M6 21h4M32 21h4" stroke="#24130c" stroke-width="2.5"/><g class="fx-rewind-hands" stroke="#24130c" stroke-linecap="round" fill="none"><path d="M21 21v-8" stroke-width="3.5"/><path d="M21 21l9 6" stroke-width="2.5"/></g><circle cx="21" cy="21" r="2.5" fill="#d3163a"/></svg>';
 
-/** Marca em cada chip quando a peça chega nele, em `ms` para a largura toda (`end`): da direita para a esquerda ou o contrário. */
-function delayBy(group, box, end, ms, fromLeft = false) {
+/** Marca em cada chip quando a peça chega nele, em `ms` para a largura toda (`end`): da direita para a esquerda. */
+function delayBy(group, box, end, ms) {
   for (const child of group.children) {
     const { left, right } = child.getBoundingClientRect();
     const at = ((left + right) / 2 - box.left) / end;
-    child.style.setProperty('--sweep-delay', `${Math.round(Math.max(0, fromLeft ? at : 1 - at) * ms)}ms`);
+    child.style.setProperty('--sweep-delay', `${Math.round(Math.max(0, 1 - at) * ms)}ms`);
   }
 }
 
 /** Até onde vão os chips, da ponta esquerda do grupo ao fim do último. */
 const chipsWidth = (group, box) => Math.round(Math.max(...[...group.children].map((child) => child.getBoundingClientRect().right)) - box.left);
-
-// A lâmina do Qui-Gon em pé, com o punho embaixo: as três cores da logo, sem brilho em volta.
-const WIPE_SABER = '<svg width="16" height="100%" viewBox="0 0 16 100" preserveAspectRatio="none"><path d="M3 100V6Q8-4 13 6V100z" fill="#2fa644"/><path d="M4.5 100V7Q8 0 11.5 7V100z" fill="#86ff83"/><path d="M6.5 100V9Q8 5 9.5 9V100z" fill="#f6ffee"/></svg><i></i>';
 
 /*
   Como cada tema limpa os filtros. `prepare` recebe o grupo dos chips, a caixa dele e onde termina o botão, marca o que o CSS
@@ -1087,14 +1046,6 @@ const SWEEPS = {
     prepare(group, box, end) {
       delayBy(group, box, end, this.ms * 0.72);
       return { left: box.left, top: box.top, width: end, height: box.height, html: `<span class="fx-rewind">${REWIND_CLOCK}</span>` };
-    },
-  },
-  // A troca de cena em cortina de Star Wars, com a lâmina na beira: passa da esquerda para a direita e leva os chips.
-  wipe: {
-    ms: 520,
-    prepare(group, box, end) {
-      delayBy(group, box, end, this.ms * 0.78, true);
-      return { left: box.left, top: box.top, width: end, height: box.height, html: `<span class="fx-wipe"><span>${WIPE_SABER}</span></span>` };
     },
   },
   // A facada de Pânico, na mesma direção do corte da logo: os chips se partem em duas metades (cópias deles) e caem.
@@ -1160,7 +1111,7 @@ function useClearSweep(kind) {
     };
   }, [kind]);
 }
-const SWEEP_OF = { petrova: 'tail', noites: 'hook', subsolo: 'scribble', cafe: 'rewind', forca: 'wipe', halloween: 'slash' };
+const SWEEP_OF = { petrova: 'tail', noites: 'hook', subsolo: 'scribble', cafe: 'rewind', halloween: 'slash' };
 
 /** O som do tema ao favoritar, com "Sons do tema" ligado na Aparência. Só ao entrar nos favoritos, não ao sair. */
 function useFavoriteSound(play) {
@@ -1209,7 +1160,6 @@ export function fxParts(fx, { width, reduced, lite = false }) {
       </>
     );
   } else if (fx === 'halloween') {
-    // O balão que sobe no hover dos cards é CSS sobre o <html> marcado, como a chama do subsolo e o vapor do café.
     edge.push(<VideoShelf key="shelf" />);
   } else if (fx === 'verao') {
     edge.push(
@@ -1234,8 +1184,7 @@ export function fxParts(fx, { width, reduced, lite = false }) {
       </span>
     );
   } else if (fx === 'forca') {
-    // O sabre que acende no alto dos cards é CSS do tema (themes-personality.css).
-    edge.push(<SwampLine key="swamp" width={width} mobile={mobile} />);
+    edge.push(<SwampLine key="swamp" mobile={mobile} />);
     page = <Woods />;
   } else if (fx === 'ilusao') {
     // A troca dos sprites e o tremor da logo são CSS sobre o <html> marcado (ThemeFx); aqui, só a neblina.

@@ -119,20 +119,16 @@ describe('ThemeFx', () => {
     expect(count(html, 'fx-sun')).toBe(1);
   });
 
-  it('forca: o pântano com a serpente, a água, a areia e o monte; 3 raízes (2 no celular) e 7 troncos parados na página', () => {
+  it('forca: o pântano com a água e 3 raízes (2 no celular), e 4 troncos na página; nada se mexe', () => {
     [[1280, false, 3], [412, false, 2], [1280, true, 3]].forEach(([width, reduced, roots]) => {
       const html = markup('forca', { width, reduced });
-      ['fx-swamp', 'fx-serpent', 'fx-swamp-water', 'fx-swamp-sand', 'fx-swamp-mound', 'fx-swamp-dune'].forEach((name) => (
-        expect(count(html, name), `${name} em ${width}px`).toBe(1)
-      ));
-      expect(count(html, 'fx-serpent-hump')).toBe(3);
-      // A serpente e o monte andam juntos: cada um no seu trilho, com a mesma animação.
-      expect(count(html, 'fx-swamp-track')).toBe(2);
+      ['fx-swamp', 'fx-swamp-water'].forEach((name) => expect(count(html, name), `${name} em ${width}px`).toBe(1));
       expect(count(html, 'fx-swamp-root')).toBe(roots);
-      expect(count(html, 'fx-trunk')).toBe(7);
+      expect(count(html, 'fx-trunk')).toBe(4);
     });
-    // Parados: a página passa na frente deles.
-    expect(fxCss.match(/\n\.fx-trunk \{([\s\S]*?)\n\}/)[1]).not.toContain('animation');
+    const rules = [...fxCss.matchAll(/\n\.fx-(?:swamp|trunk)[^{]*\{([\s\S]*?)\n\}/g)].map((match) => match[1]);
+    expect(rules.length).toBeGreaterThan(3);
+    rules.forEach((rule) => expect(rule).not.toContain('animation'));
   });
 
   it('ilusão: só a neblina (2 manchas); a troca dos sprites e o tremor da logo são CSS sobre o <html> marcado', () => {
