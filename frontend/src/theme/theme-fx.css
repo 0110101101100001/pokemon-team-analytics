@@ -823,35 +823,27 @@ html[data-fx-edge='estrelada'] {
 /* ---------- 1º de abril (ilusao) ---------- */
 
 /*
-  Neblina: duas manchas grandes e esfumadas, derivando devagar. O esfumado é um gradiente radial, não um
-  filter: blur (que em uma camada de 46vmax pesava na GPU a cada quadro); só o transform anima.
+  A parede da logo na borda do header, na mesma faixa de 18px da borda rasgada (--line: 1 = 18px): ela perdeu pedaços por
+  baixo, e o vermelho aparece. Tudo parado.
 */
-.fx-fog {
+.fx-wall {
+  --line: 1;
   position: absolute;
-  width: 46vmax;
-  height: 46vmax;
-  opacity: 0.08;
-  animation: fx-fog ease-in-out infinite alternate;
+  inset: 0 0 auto;
+  height: calc(18px * var(--line));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='18' viewBox='0 0 520 18'%3E%3Cpath fill='%23cf2f47' d='M20.2 15.5l13.8 -.2 18.8 -1.3 19.2 -.2 12.2 1 23.8 .8h20.1l20.9 -1.3 17.9 1.1 39.1 .1 24 -1.6 24.1 .5 17.9 .8 23.6 -.1 22.4 -1 15.3 .8 22.7 .8 25.1 -1.4 16.9 .1 25.7 1.1 17.3 -.1 27.4 -1.3 17.6 -.1 12.6 .7 21.4 -.5v-15.2h-520v15.2z'/%3E%3Cpath fill='%2386192f' d='M2.2 13.2l9.5 -1.4 24.8 .2 12.7 1.8 8.7 -.7 15.3 -.6 12 1.3 7 -.2 4 -2.2 3 -1.2 5.1 -.8 4.9 -.4 1.5 -1.4 2.5 -1.8 6.2 .3 8.8 -1.3 9 1.3h6l3.1 2 1.9 1.6 4.4 .6 5.6 .3 2.8 1.8 2.2 1 14.3 -1.6 8.7 .5 14.4 1.5 12.6 .3 13.5 -1.5 13.5 .2 10.4 -.4 10.6 1.3 4.6 -1.6 2.4 -1.3 5.7 -.6 5.3 -.1 6 2.6 18 1.7 11 -.6 12.6 -1 12.4 -.6 8 -3.1 4.7 -.5 7.3 -.3 2.3 -2 1.7 -1.1 6.4 .6 11.6 .3 23 -1.2 4.5 1.3 4.5 1.6 7.9 .2 4.1 .6 2.5 1.6 2.5 2 13.1 .3 10.9 1.2 12.3 .1 14.7 -1.4 9.7 .9 12.3 .7 11.9 -1.2 4.9 .3v-14.1h-520v14.1z'/%3E%3Cpath fill='%23201e25' d='M0 10.4l9.5 -1.4 24.8 .2 12.7 1.8 8.7 -.7 15.3 -.6 12 1.3 7 -.2 4 -2.2 3 -1.2 5.1 -.8 4.9 -.4 1.5 -1.4 2.5 -1.8 6.2 .2 8.8 -1.2 9 1.3h6l3.1 2 1.9 1.6 4.4 .5 5.6 .4 2.8 1.8 2.2 1 14.3 -1.6 8.7 .5 14.4 1.4 12.6 .4 13.5 -1.5 13.5 .2 10.4 -.4 10.6 1.3 4.6 -1.6 2.4 -1.3 5.7 -.6 5.3 -.1 6 2.6 18 1.7 11 -.6 12.6 -1 12.4 -.6 8 -3.1 4.7 -.5 7.3 -.3 2.3 -2 1.7 -1.1 6.4 .6 11.6 .3 23 -1.2 4.5 1.3 4.5 1.6 7.9 .2 4.1 .6 2.5 1.6 2.5 2 13.1 .3 10.9 1.2 12.3 .1 14.7 -1.4 9.7 .8 12.3 .8 11.9 -1.3 7.1 .5v-11.4h-520z'/%3E%3Cpath fill='%23b02a41' d='M431.7 8.7l1.7 -1.7 2.1 .6 2.5 -.6 .1 .1 4.2 -.8 3.3 -.8h2.4l2 .5 2.6 -.7h2.9l2 .3 3.4 1.6 2.9 -.5 3 -1.8 1.5 -.3 1.6 .6 .2 -.3-1.7 -.8-1.8 .3-3.1 1.7-2.4 .3-3.3 -1.6-2.3 -.5-5.5 .5-4.6 -.3-3.3 .8-3.9 .4-.2 -1-1.3 -1.4 1.3 -.2 2.1 -.9 2.6 -3.2h-1.3l-1.9 2.4-1.9 .4-2.3 1.3 1.4 2.4 .7 .5-1.9 .1-2.5 -.4-1.9 1.9-3.4 .8 .3 1h1.8zM345.4 5.7l-1.8 -1.5-2.2 -.3-2.5 1.1-3.2 -.9 1 -1.2 .8 -1.6-2 -.8-2.9 -1.5h-1.1l.7 .8 2.7 1.9 1.5 .2-.7 .4-.8 1.6-2.7 -.6-5 -.4-2.5 1.6-2.7 1-3 -1.1-2 -1-2.6 .5-1.4 .1v.5h1.4l2.6 -.5 1.7 1.1 3.3 1 3.2 -.6 2.2 -1.5 4.6 .6 6.8 1.7 2.8 -.7 1.4 .2 1.4 .7 .6 -.2zM256.1 4.2l-2.5 .9-3.9 -.6-3.7 .7-3.4 -.5-2.3 -.1-2.2 -1.1-.3 .5 2.3 1.3h2.5l3.4 .6 3.7 -.5 4 .5 2.5 -.7 1.4 .2 1.3 1.5 2.9 1.1 2.3 .1 1 .4 1 -.5 .1 -.7-6.7 -1.6-.8 -.7 3.9 -2.6-1.3 -1.2-2 -2.2h-1.3l1.2 1.2 1.2 2 .8 -.1-2.5 1.3-1 1.1zM150.7 6.6l4.4 -1.7 4.1 .2 2.5 -.6 2.2 .1 2 .6 4 .6 3.9 -1 4.1 1.6 3.2 .4 4.1 -2.1h2.5l1.2 .5 .2 -.3-1.4 -.8h-2.7l-4.1 1.9-2.8 -.4-4.3 -1.9-4 1.3-1.9 -.5h2.3l2.8 -1.3 2.5 -.8-1.6 -3.4h-1l.5 1.4 1 1.6-1.8 .2-2.6 1.4-2.1 -.2-1.9 .6-1.9 -.6-2.5 -.3-2.5 .5-4.2 -.1-2.8 1.1-4.2 .6-2.2 .9 .3 .8 1.6 .2 .7 -.3zM111.2 2.5l-3 -.8-2.5 -1.1-.8 .4 .7 -.6 .6 -1.4h-1.1l-.3 .9-1.4 1.7 4.3 1.2 1.5 .8 .8 .1 1.1 -.7zM45.1 7.6l2 -1.8 1.7 -1.1 2.1 .9 3.6 -.9 3.3 .1 2.2 -1.1 2.1 .8 1.3 1.1h2.9l1.8 -.4-.1 -.5-1.8 .3-2.6 -.1-1.1 -1.1-2.5 -.7-2.4 .7h-3.2l-3.5 .7-1.7 -.8-1 -1.3-1.7 -1.4-.9 .2 .5 -1.1 1 -.5 .6 -.6h-1.6l-.7 .6-.9 1.9 1.4 .6 2.5 2.1-.6 -.2-3.4 2.3-1.8 .8 .6 1.5 1 1.6 1.4 .6 1.5 .2 .4 -.6-2.1 -1.5-1.1 -1.2z'/%3E%3C/svg%3E") 0 0 / auto 100% repeat-x;
 }
 
-.fx-fog-red {
-  top: -12vmax;
-  left: -10vmax;
-  background: radial-gradient(closest-side, #d43d53 55%, transparent);
-  animation-duration: 34s;
+@media (max-width: 639px) {
+  .fx-wall {
+    --line: 0.67;
+    top: 2px;
+  }
 }
 
-.fx-fog-teal {
-  right: -12vmax;
-  bottom: -14vmax;
-  background: radial-gradient(closest-side, #3fc0c4 55%, transparent);
-  animation-duration: 39s;
-  animation-direction: alternate-reverse;
-}
-
-@keyframes fx-fog {
-  from { transform: translate(0, 0); }
-  to { transform: translate(14vw, 10vh); }
+/* 8px: logo abaixo já vêm os rótulos da barra de gerações. */
+.app-header[data-collapsed] .fx-wall {
+  --line: 0.45;
 }
 
 /*
@@ -889,17 +881,16 @@ html[data-fx-illusion] .illusion-sprite::after {
   20%, 75% { opacity: 0; }
 }
 
-/* Tremor da ilusão na logo: 300 ms em degraus, com uma cópia teal a 30% atrás (a sombra não anima). */
+/* A parede treme: a logo balança por 300 ms, em degraus. Em `translate`, porque o header recolhido já usa o `transform` dela. */
 html[data-fx-tremor] .header-brand img {
-  filter: drop-shadow(-3px 0 0 rgb(63 192 196 / 0.3));
   animation: fx-tremor 300ms steps(6) 1;
 }
 
 @keyframes fx-tremor {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(2px); }
-  50% { transform: translateX(-2px); }
-  75% { transform: translateX(1px); }
+  0%, 100% { translate: 0; }
+  25% { translate: 2px; }
+  50% { translate: -2px; }
+  75% { translate: 1px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -910,7 +901,6 @@ html[data-fx-tremor] .header-brand img {
 
   html[data-fx-tremor] .header-brand img {
     animation: none;
-    filter: none;
   }
 }
 

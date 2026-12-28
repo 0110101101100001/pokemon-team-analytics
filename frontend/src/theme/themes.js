@@ -85,9 +85,10 @@ export const THEMES = [
     pokemon: pokemon(383, ['ground']), ...logos('groudon', 2),
   },
   {
+    // 1º de abril: "Ilusão", música do Lvcas e habilidade do Zoroark. A parede racha e mostra o vermelho por baixo. Na logo, o
+    // rombo do "p" é um V (de Lvcas) e a cobra que morde o rabo no pingo do "i" é "Uroboros", outra música dele.
     id: 'zoroark', name: '1º de abril · Zoroark', mode: 'dark', fx: 'ilusao',
-    // A logo tem o "e" de "pedia" de cabeça para baixo de propósito (a pegadinha do 1º de abril): não "corrigir".
-    pokemon: pokemon(571, ['dark']), ...logos('zoroark', 2),
+    pokemon: pokemon(571, ['dark']), ...logos('zoroark', 3),
   },
   {
     // Agosto: o lustre que mora no porão de Memórias do Subsolo (Dostoiévski) e espia pela fresta do assoalho.

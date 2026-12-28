@@ -168,10 +168,14 @@ describe('ThemeFx', () => {
     expect(page).toBeNull();
   });
 
-  it('ilusão: só a neblina (2 manchas); a troca dos sprites e o tremor da logo são CSS sobre o <html> marcado', () => {
-    const { inside, edge } = fxParts('ilusao', { width: 1280, reduced: false });
-    expect(inside.length + edge.length).toBe(0);
-    expect(count(markup('ilusao', { width: 1280, reduced: false }), 'fx-fog')).toBe(2);
+  it('ilusão: só a parede quebrada na borda, parada e igual em qualquer largura; a troca dos sprites e o tremor da logo são CSS sobre o <html> marcado', () => {
+    [[1280, false], [412, false], [1280, true]].forEach(([width, reduced]) => (
+      expect(count(markup('ilusao', { width, reduced }), 'fx-wall'), `${width}px`).toBe(1)
+    ));
+    expect(fxCss.match(/\.fx-wall[^{]*\{[^}]*\}/g).join('')).not.toMatch(/animation/);
+    const { inside, page } = fxParts('ilusao', { width: 1280, reduced: false });
+    expect(inside).toHaveLength(0);
+    expect(page).toBeNull();
     expect(fxCss).toMatch(/@media \(hover: hover\) and \(pointer: fine\)/);
     expect(fxCss).toContain('sprites/pokemon/571.png');
   });
@@ -211,8 +215,8 @@ describe('ThemeFx', () => {
     expect(count(reduced, 'fx-petrova-dot') + count(reduced, 'fx-astrophage') + count(reduced, 'fx-fox-tail')).toBe(0);
   });
 
-  it('petrova, subsolo, cafe, forca, halloween, berserk, tresdias, magma e estrelada: a classe da faixa não é a que a raiz recebe (fx-<fx>), que tem a altura do header', () => {
-    expect(fxCss).not.toMatch(/\.fx-(petrova|subsolo|cafe|forca|halloween|berserk|tresdias|magma|estrelada)\s*[,{]/);
+  it('petrova, subsolo, cafe, forca, halloween, berserk, tresdias, magma, estrelada e ilusao: a classe da faixa não é a que a raiz recebe (fx-<fx>), que tem a altura do header', () => {
+    expect(fxCss).not.toMatch(/\.fx-(petrova|subsolo|cafe|forca|halloween|berserk|tresdias|magma|estrelada|ilusao)\s*[,{]/);
   });
 
   it('noites: o canal com céu, sol e gradil, e o chapéu só onde ele não sai atrás dos filtros; nada solto na página', () => {

@@ -103,12 +103,14 @@
 }
 
 [data-theme='zoroark'] {
+  /* 1º de abril · Zoroark: a parede é o cinza do pelo dele, e o vermelho da juba aparece onde ela quebrou. O claro é o reboco da
+     logo; o azul da conta do cabelo vai nos ícones. */
   color-scheme: dark;
   --is-dark: 1;
   --bg: #17161b;
   --surface: #2a2830;
   --border: #45424f;
-  --ink: #ecebef;
+  --ink: #efebe3;
   --accent: #d43d53;
   --secondary: #3fc0c4;
   --header: #222028;
@@ -122,10 +124,10 @@
   --header-tone: none;
   --shadow-base: #000000;
   --shadow-alpha: 70%;
-  /* Decoração mais contida no escuro: aguadas e pinceladas claras demais apagariam o texto. */
   --decor-opacity: 0.45;
-  --wash-strong: 9%;
-  --wash-soft: 5%;
+  /* Sem aguadas: a parede é lisa. */
+  --wash-strong: 0%;
+  --wash-soft: 0%;
   --chip-edge: color-mix(in srgb, var(--ink) 40%, var(--surface));
 }
 
@@ -593,9 +595,9 @@
 }
 
 /*
-  Os temas de livros e filmes (Nickit, Mr. Rime, Chandelure, Eevee, Serperior e Mimikyu) e o de quadro (Heracross): sem a trama
-  de pontos do site. No lugar dela, as estrelas, o céu, a luz do porão e a névoa do pântano (themes-personality.css); no café,
-  no Halloween e na Noite Estrelada, o fundo liso.
+  Os temas de livros e filmes (Nickit, Mr. Rime, Chandelure, Eevee, Serperior e Mimikyu), o de quadro (Heracross) e o de
+  música (Zoroark): sem a trama de pontos do site. No lugar dela, as estrelas, o céu, a luz do porão e a névoa do pântano
+  (themes-personality.css); no café, no Halloween, na Noite Estrelada e no 1º de abril, o fundo liso.
 */
 [data-theme='nickit'][data-theme],
 [data-theme='mr-rime'][data-theme],
@@ -603,7 +605,8 @@
 [data-theme='eevee'][data-theme],
 [data-theme='serperior'][data-theme],
 [data-theme='mimikyu'][data-theme],
-[data-theme='heracross'][data-theme] {
+[data-theme='heracross'][data-theme],
+[data-theme='zoroark'][data-theme] {
   --dot: transparent;
 }
 

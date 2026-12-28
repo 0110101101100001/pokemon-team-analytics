@@ -102,11 +102,6 @@ const SUMMER_QUOTES = {
   wailord: 'Entrou na água e a maré subiu.',
 };
 
-const APRIL_FOOLS_QUOTES = {
-  zorua: 'Não sou um Zorua. Pode perguntar para o Zoroark.',
-  zoroark: 'Você abriu a ficha errada. Primeiro de abril!',
-};
-
 const VALENTINE_QUOTES = {
   tandemaus: 'Dividem tudo, até a última mordida.',
   maushold: 'Era um jantar a dois. Vieram as crianças.',
@@ -191,6 +186,22 @@ const STARRY_QUOTES = {
   munchlax: 'Comeu as batatas do quadro ao lado.', // Os Comedores de Batata
 };
 
+// No tema do Zoroark (./illusion): mentiras de 1º de abril e nomes de músicas do Lvcas, sem as letras.
+const ILLUSION_QUOTES = {
+  zorua: 'Não sou um Zorua. Pode perguntar para o Zoroark.',
+  zoroark: 'Você abriu a ficha errada. Primeiro de abril!',
+  sudowoodo: 'Jura que é árvore. Todo dia é primeiro de abril.',
+  smeargle: 'Este é o de verdade. Pode confiar.',
+  ekans: 'Mordeu o próprio rabo. Agora a música não acaba.', // Uroboros
+  corviknight: 'Abriu o bico e virou single.', // Bico do Corvo
+  wobbuffet: 'Daqui ninguém sai. São todos reféns.', // Refém, e a habilidade Shadow Tag
+  slowpoke: 'E se…? A resposta vem amanhã.', // E Se?
+  shuckle: 'Um ponto de vida. Abatido, mas não derrotado.', // o EP, e a habilidade Sturdy
+  steelix: 'Inabalável. Já a parede atrás dele, nem tanto.', // Inabalável
+  toxtricity: 'Gravou todos os instrumentos sozinho.', // como o Lvcas em Humanamente
+  primeape: 'Ouviu o riff e quebrou o camarim inteiro.', // Break Stuff, do Limp Bizkit
+};
+
 /** As falas de cada tema que tem uma lista: tema → espécie → fala. */
 export const THEME_QUOTES = {
   nickit: PETROVA_QUOTES,
@@ -203,8 +214,8 @@ export const THEME_QUOTES = {
   darkrai: MAJORA_QUOTES,
   groudon: MAGMA_QUOTES,
   heracross: STARRY_QUOTES,
+  zoroark: ILLUSION_QUOTES,
   wailord: SUMMER_QUOTES,
-  zoroark: APRIL_FOOLS_QUOTES,
   maushold: VALENTINE_QUOTES,
   delibird: CHRISTMAS_QUOTES,
   scorbunny: EASTER_QUOTES,

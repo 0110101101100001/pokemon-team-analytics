@@ -419,14 +419,9 @@ function WhaleTail() {
 
 const TREMOR_MS = 300;
 
-/** Neblina: duas manchas grandes e borradas, vermelho e teal, derivando devagar atrás do conteúdo. */
-function Fog() {
-  return (
-    <>
-      <span className="fx-fog fx-fog-red" />
-      <span className="fx-fog fx-fog-teal" />
-    </>
-  );
+/** A parede que perdeu pedaços na borda do header, com o vermelho por baixo. O desenho todo está no CSS. */
+function CrackedWall() {
+  return <span className="fx-wall" />;
 }
 
 // ---------- Partículas de luz (petrova) e dia de festa ----------
@@ -1227,8 +1222,8 @@ export function fxParts(fx, { width, reduced, lite = false }) {
     edge.push(<SwampLine key="swamp" mobile={mobile} />);
     page = <Woods />;
   } else if (fx === 'ilusao') {
-    // A troca dos sprites e o tremor da logo são CSS sobre o <html> marcado (ThemeFx); aqui, só a neblina.
-    page = <Fog />;
+    // A troca dos sprites no hover dos cards e o tremor da logo são CSS sobre o <html> marcado.
+    edge.push(<CrackedWall key="wall" />);
   } else if (fx === 'namorados') {
     if (!reduced) {
       inside.push(<Hearts key="hearts" count={many(8)} seed={113} />);
@@ -1277,7 +1272,7 @@ function FxParts({ fx, slots, width, reduced }) {
   );
 }
 
-const OWN_EDGE = new Set(['verao', 'petrova', 'noites', 'subsolo', 'cafe', 'forca', 'halloween', 'berserk', 'tresdias', 'magma', 'estrelada']);
+const OWN_EDGE = new Set(['verao', 'petrova', 'noites', 'subsolo', 'cafe', 'forca', 'halloween', 'berserk', 'tresdias', 'magma', 'estrelada', 'ilusao']);
 
 function ThemeFx() {
   const theme = useActiveTheme();
@@ -1287,8 +1282,8 @@ function ThemeFx() {
   const slots = useSlots();
   const fx = enabled ? fxFor(theme) : null;
 
-  // O mar do Verão, a linha de Petrova, o canal, o assoalho, o balcão, o pântano, a prateleira, a colina, a cidade, a lava e
-  // o céu em pinceladas substituem a borda rasgada do header só enquanto a decoração está montada.
+  // O mar do Verão, a linha de Petrova, o canal, o assoalho, o balcão, o pântano, a prateleira, a colina, a cidade, a lava,
+  // o céu em pinceladas e a parede substituem a borda rasgada do header só enquanto a decoração está montada.
   useEffect(() => {
     if (!OWN_EDGE.has(fx)) return undefined;
     document.documentElement.dataset.fxEdge = fx;
