@@ -7,7 +7,7 @@ import { THEME_SOUNDS, useThemeSound } from '../theme/themeSound';
 import { prefersReducedMotion } from '../utils/motion';
 
 /*
-  Decorações animadas dos quatorze temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 6 temas
+  Decorações animadas dos quinze temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 5 temas
   só de cor (ou com "Efeitos do tema" desligado) não renderiza nada.
 
   - Tudo aria-hidden e pointer-events: none, em absolute/fixed: nada muda o layout nem recebe clique.
@@ -980,6 +980,17 @@ function ThreeDays() {
   );
 }
 
+// ---------- Groudon (magma) ----------
+
+/** A lava que escorre da borda do header, com a crosta clara correndo por dentro. O desenho todo está no CSS. */
+function LavaLine() {
+  return (
+    <span className="fx-lava">
+      <span className="fx-lava-crust" />
+    </span>
+  );
+}
+
 // ---------- "Limpar tudo" (petrova, noites, subsolo, cafe, halloween, berserk e tresdias) ----------
 
 // A cauda da logo, virada para a corrida (base à esquerda, ponta preta à direita).
@@ -1200,6 +1211,9 @@ export function fxParts(fx, { width, reduced, lite = false }) {
   } else if (fx === 'tresdias') {
     // A mancha que vira lua no hover dos cards é CSS sobre o <html> marcado.
     edge.push(<ThreeDays key="town" />);
+  } else if (fx === 'magma') {
+    // A mancha de lava e o contorno a tinta no hover dos cards são CSS sobre o <html> marcado.
+    edge.push(<LavaLine key="lava" />);
   } else if (fx === 'verao') {
     edge.push(
       <span key="sea" className="fx-waves">
@@ -1276,7 +1290,7 @@ function FxParts({ fx, slots, width, reduced }) {
   );
 }
 
-const OWN_EDGE = new Set(['verao', 'petrova', 'noites', 'subsolo', 'cafe', 'forca', 'halloween', 'berserk', 'tresdias']);
+const OWN_EDGE = new Set(['verao', 'petrova', 'noites', 'subsolo', 'cafe', 'forca', 'halloween', 'berserk', 'tresdias', 'magma']);
 
 function ThemeFx() {
   const theme = useActiveTheme();
@@ -1286,8 +1300,8 @@ function ThemeFx() {
   const slots = useSlots();
   const fx = enabled ? fxFor(theme) : null;
 
-  // O mar do Verão, a linha de Petrova, o canal, o assoalho, o balcão, o pântano, a prateleira, a colina e a cidade substituem
-  // a borda rasgada do header só enquanto a decoração está montada.
+  // O mar do Verão, a linha de Petrova, o canal, o assoalho, o balcão, o pântano, a prateleira, a colina, a cidade e a lava
+  // substituem a borda rasgada do header só enquanto a decoração está montada.
   useEffect(() => {
     if (!OWN_EDGE.has(fx)) return undefined;
     document.documentElement.dataset.fxEdge = fx;

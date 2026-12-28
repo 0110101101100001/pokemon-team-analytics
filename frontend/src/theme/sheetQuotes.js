@@ -171,6 +171,21 @@ const MAJORA_QUOTES = {
   dustox: 'Segue qualquer luz. Hoje é a da lua.',
 };
 
+// No tema do Groudon (./magma): o recruta da Equipe Magma comenta. Ele torce para o Inter.
+const MAGMA_QUOTES = {
+  groudon: 'Vermelho e gigante. Esse já nasceu colorado.',
+  kyogre: 'Azul e mora no fundo. Só podia ser gremista.',
+  rayquaza: 'Desce do céu só para apitar o Gre-Nal.', // separa a briga dos dois
+  numel: 'Pisei no pé dele ontem. Percebeu agora.',
+  camerupt: 'O preferido do chefe. Dois vulcões e pavio curto.',
+  mightyena: 'Todo recruta começa com um. Este já foi promovido.',
+  torkoal: 'Também abre o sol. Só que mais devagar.',
+  wailord: 'Ocupa muito mar. Sugiro menos mar.',
+  sharpedo: 'Veste azul e torce contra. Finja que não viu.', // da Equipe Aqua
+  cinderace: 'Bate bem na bola e é de fogo. O Inter já ligou.',
+  shedinja: 'Quase nada encosta nele. Invicto, como o Inter de 79.',
+};
+
 /** As falas de cada tema que tem uma lista: tema → espécie → fala. */
 export const THEME_QUOTES = {
   nickit: PETROVA_QUOTES,
@@ -181,6 +196,7 @@ export const THEME_QUOTES = {
   mimikyu: HORROR_QUOTES,
   haxorus: BERSERK_QUOTES,
   darkrai: MAJORA_QUOTES,
+  groudon: MAGMA_QUOTES,
 };
 
 /** A fala da ficha no tema: a da espécie ou, no subsolo, a de quem tem fraqueza 4× (`quadruple`), pelo nº da Pokédex. */

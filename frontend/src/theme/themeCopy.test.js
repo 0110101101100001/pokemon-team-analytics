@@ -5,6 +5,7 @@ import { BERSERK_COPY, BERSERK_THEME } from './berserk';
 import { COFFEE_COPY, COFFEE_THEME } from './coffee';
 import { FORCE_COPY, FORCE_THEME } from './force';
 import { HORROR_COPY, HORROR_THEME } from './horror';
+import { MAGMA_COPY, MAGMA_THEME } from './magma';
 import { MAJORA_COPY, MAJORA_THEME } from './majora';
 import { monthTypeFor } from './monthType';
 import { PETROVA_COPY, PETROVA_THEME } from './petrova';
@@ -24,9 +25,10 @@ const THEMED = [
   [HORROR_THEME, HORROR_COPY],
   [BERSERK_THEME, BERSERK_COPY],
   [MAJORA_THEME, MAJORA_COPY],
+  [MAGMA_THEME, MAGMA_COPY],
 ];
 
-describe('textos dos temas de livros (Nickit, Mr. Rime, Chandelure e Eevee), de filmes (Serperior e Mimikyu), de mangá (Haxorus) e de jogo (Darkrai)', () => {
+describe('textos dos temas de livros (Nickit, Mr. Rime, Chandelure e Eevee), de filmes (Serperior e Mimikyu), de mangá (Haxorus), de jogo (Darkrai) e de futebol (Groudon)', () => {
   it('o personagem só fala em buscas que existem, nunca onde a dica ensina a usar', () => {
     SEARCH_STATES.forEach((key) => expect(STATES).toHaveProperty(key));
     ['favorites', 'history', 'teams', 'builds', 'networkError', 'notFound', 'pokedexSuggestion']
@@ -47,6 +49,14 @@ describe('textos dos temas de livros (Nickit, Mr. Rime, Chandelure e Eevee), de 
 
   it('Rocky conta em base 6: seis é 10', () => {
     expect(PETROVA_COPY.full(6)).toBe('O time já tem 6 Pokémon. Em eridiano, 10.');
+  });
+
+  it('no Groudon, o Kyogre é o rival: os avisos dele são outros, também na forma Primal', () => {
+    expect(MAGMA_COPY.joined('Groudon', '1/6')).toBe('Groudon entrou no time (1/6). A camisa é vermelha.');
+    ['Kyogre', 'Kyogre Primal'].forEach((name) => {
+      expect(MAGMA_COPY.favorite(name)).toBe(`${name} nos favoritos? O Beira-Rio inteiro viu.`);
+      expect(MAGMA_COPY.joined(name, '2/6')).toBe(`${name} entrou no time (2/6). Um gremista no vestiário.`);
+    });
   });
 
   it.each([

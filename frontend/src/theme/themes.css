@@ -100,22 +100,24 @@
 }
 
 [data-theme='groudon'] {
+  /* A lava da logo no escuro: o vermelho do Groudon no header, o laranja no que está ativo e o âmbar nos textos de apoio. */
   color-scheme: dark;
   --is-dark: 1;
-  --bg: #1a1210;
-  --surface: #2f1d18;
-  --border: #55322a;
-  --ink: #f2e8e3;
-  --accent: #e0553a;
-  --secondary: #f0a640;
-  --header: #2a1915;
-  --accent-fill: #e0553a;
-  --on-accent: #1a1210;
+  --bg: #26120d;
+  --surface: #3b1d14;
+  --border: #6b3626;
+  --ink: #f6ece6;
+  --accent: #ff7a1f;
+  --secondary: #f5b04a;
+  --header: #c3161b;
+  --accent-fill: #ff7a1f;
+  --on-accent: #26120d;
   --hover-mix: #ffffff; /* o hover do botão se afasta da cor do texto dele */
-  --accent-text: #e25f45;
-  --secondary-icon: #f0a640;
+  --accent-text: #ff8a3a;
+  --secondary-icon: #ffb21c;
   --header-ink: var(--ink);
-  --header-underline: var(--accent-text);
+  --header-underline: #ffb21c;
+  --header-placeholder-tone: #ffffff; /* 90% do texto do header ficaria abaixo de 4,5:1 no vermelho */
   --header-tone: none;
   --shadow-base: #000000;
   --shadow-alpha: 70%;

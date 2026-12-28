@@ -1,6 +1,6 @@
 /*
   Os 20 temas, em um objeto só: id, nome, grupo (claro, escuro ou especial), modo (claro ou escuro), o Pokémon da
-  prévia, o sprite e os arquivos de logo em public/. Os quatorze especiais têm ainda `fx` (a decoração animada de
+  prévia, o sprite e os arquivos de logo em public/. Os quinze especiais têm ainda `fx` (a decoração animada de
   ThemeFx); além da cor, mudam textura e enfeites (themes-personality.css).
   As cores moram em themes.css (a fonte única); a lista de ids se repete no script do <head> de index.html,
   que roda antes de qualquer módulo. O nome do arquivo de logo é a fonte da verdade: o Darkrai usa os de
@@ -81,7 +81,10 @@ export const THEMES = [
     id: 'empoleon', name: 'Empoleon', group: 'light', pokemon: pokemon(395, ['water', 'steel']), ...logos('empoleon'),
   },
   {
-    id: 'groudon', name: 'Groudon', group: 'dark', pokemon: pokemon(383, ['ground']), ...logos('groudon'),
+    // O Groudon com traço de quadrinho (a estética de Borderlands): lava, contorno a tinta e hachura. Nos textos, ele é do Inter
+    // e o Kyogre, do Grêmio. Não tem data: só por escolha.
+    id: 'groudon', name: 'Groudon', group: 'especial', mode: 'dark', fx: 'magma',
+    pokemon: pokemon(383, ['ground']), ...logos('groudon', 1),
   },
   {
     id: 'zoroark', name: '1º de abril · Zoroark', group: 'especial', mode: 'dark', fx: 'ilusao',
@@ -175,7 +178,7 @@ export const THEME_GROUPS = [
 
 export const MODE_LABELS = { light: 'modo claro', dark: 'modo escuro' };
 
-/** Decoração animada do tema (ThemeFx), ou null nos 6 temas só de cor. */
+/** Decoração animada do tema (ThemeFx), ou null nos 5 temas só de cor. */
 export const fxFor = (theme) => THEMES.find((candidate) => candidate.id === theme)?.fx ?? null;
 
 export const isThemeId = (value) => THEME_IDS.includes(value);
