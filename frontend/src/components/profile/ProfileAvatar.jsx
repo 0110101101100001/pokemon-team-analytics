@@ -20,6 +20,7 @@ function ProfileAvatar({ id, account, signedIn, compact, onOpen, action, buttonR
         aria-haspopup="dialog"
         aria-label={signedIn ? 'Configurações da conta' : 'Entre para trocar o ícone'}
         title={signedIn ? 'Configurações da conta' : 'Entre para trocar o ícone'}
+        data-touch-compact
         className="profile-avatar account-avatar"
       >
         <ProfilePhoto id={id} initial={initial} />

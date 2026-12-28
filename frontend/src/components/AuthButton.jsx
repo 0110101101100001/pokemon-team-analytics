@@ -16,7 +16,7 @@ function AuthButton({ session, onOpen }) {
 
   if (!session) {
     return (
-      <button type="button" onClick={onOpen} aria-label="Entrar" title="Entrar" className="account-action">
+      <button type="button" onClick={onOpen} aria-label="Entrar" title="Entrar" data-touch-compact className="account-action">
         <LogIn className={ICON} aria-hidden="true" />
         <span className="account-action-label">Entrar</span>
       </button>
@@ -24,7 +24,7 @@ function AuthButton({ session, onOpen }) {
   }
 
   return (
-    <button type="button" onClick={handleSignOut} disabled={signingOut} aria-label="Sair" title="Sair" className="account-action">
+    <button type="button" onClick={handleSignOut} disabled={signingOut} aria-label="Sair" title="Sair" data-touch-compact className="account-action">
       {signingOut ? <Loader2 className={`${ICON} animate-spin`} aria-hidden="true" /> : <LogOut className={ICON} aria-hidden="true" />}
       <span className="account-action-label">Sair</span>
     </button>

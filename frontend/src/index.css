@@ -386,8 +386,9 @@
   /*
     Alvos de toque de 44px no celular sem mudar o desenho: uma camada invisível em volta do botão recebe o toque.
     (O avatar não entra: o recorte circular dele cortaria a camada.)
+    O botão leva data-touch-compact: com os 44px da regra geral de toque (fim do arquivo), ele sairia do cartão.
   */
-  @media (max-width: 639px) {
+  @media (max-width: 639px), (pointer: coarse) {
     .account-action {
       position: relative;
     }
@@ -396,7 +397,7 @@
       content: '';
       position: absolute;
       z-index: 10;
-      inset: -8px;
+      inset: -10px -8px;
     }
   }
 
@@ -616,9 +617,17 @@
     padding: 0 2px 0 0;
   }
 
-  .account-action:hover:not(:disabled) {
+  .account-action:active:not(:disabled) {
     background-color: var(--ink);
     color: var(--surface);
+  }
+
+  /* Só com mouse: no toque, o hover ficaria preso depois de fechar o login. */
+  @media (hover: hover) {
+    .account-action:hover:not(:disabled) {
+      background-color: var(--ink);
+      color: var(--surface);
+    }
   }
 
   /* "Sobre": link de texto no header, sem caixa; o sublinhado aparece no hover e o foco usa o anel do header. */
@@ -751,6 +760,13 @@
   .account-card :is(.account-avatar, .account-action):focus-visible {
     outline: none;
     box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--accent);
+  }
+
+  /* No celular o botão quase encosta na borda do cartão: o anel vai para dentro dele. */
+  @media (max-width: 639px) {
+    .account-card .account-action:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
   }
 
   .account-name,
