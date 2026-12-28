@@ -82,7 +82,7 @@ export const THEMES = [
     // O Groudon com traço de quadrinho (a estética de Borderlands): lava, contorno a tinta e hachura. Nos textos, ele é do Inter
     // e o Kyogre, do Grêmio. Não tem data: só por escolha.
     id: 'groudon', name: 'Groudon', mode: 'dark', fx: 'magma',
-    pokemon: pokemon(383, ['ground']), ...logos('groudon', 1),
+    pokemon: pokemon(383, ['ground']), ...logos('groudon', 2),
   },
   {
     id: 'zoroark', name: '1º de abril · Zoroark', mode: 'dark', fx: 'ilusao',
@@ -96,9 +96,9 @@ export const THEMES = [
   },
   {
     // 4 de maio, o Dia de Star Wars: o sabre verde do Qui-Gon, o dourado da República e o pântano de Dagobah. Na logo, a Força
-    // ergue o "pedia" da água, debaixo dos dois sóis de Tatooine: as letras tortas são de propósito.
+    // ergue o "pedia" da água, debaixo dos dois sóis de Tatooine: cada letra flutua de um jeito, de propósito.
     id: 'serperior', name: 'Dia de Star Wars · Serperior', mode: 'dark', fx: 'forca',
-    pokemon: pokemon(497, ['grass']), ...logos('serperior', 5),
+    pokemon: pokemon(497, ['grass']), ...logos('serperior', 6),
   },
   {
     // Berserk, de Kentaro Miura, nas cores do Haxorus: o corte, a espada enorme e o eclipse. Não tem data: só por escolha.
