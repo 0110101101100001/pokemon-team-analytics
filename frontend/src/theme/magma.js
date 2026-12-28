@@ -1,6 +1,6 @@
 /*
   Tema do Groudon: os textos (quem os usa é ./themeCopy). As falas da ficha ficam em ./sheetQuotes, que só a ficha carrega.
-  O traço é o de Borderlands, mas o assunto é o Groudon. Quem fala é um recruta da Equipe Magma, que quer mais terra e menos
+  Quem fala é um recruta da Equipe Magma, que quer mais terra e menos
   mar e torce para o Inter: o Groudon é colorado e o Kyogre, gremista. É provocação de Gre-Nal, sem ofensa.
 */
 export const MAGMA_THEME = 'groudon';

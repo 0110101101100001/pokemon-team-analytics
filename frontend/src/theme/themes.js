@@ -79,10 +79,10 @@ export const THEMES = [
     pokemon: pokemon(321, ['water']), ...logos('wailord', 2),
   },
   {
-    // O Groudon com traço de quadrinho (a estética de Borderlands): lava e contorno a tinta. Nos textos, ele é do Inter
+    // O Groudon em lava: letras chapadas que derretem na logo e contorno a tinta na borda do header. Nos textos, ele é do Inter
     // e o Kyogre, do Grêmio. Não tem data: só por escolha.
     id: 'groudon', name: 'Groudon', mode: 'dark', fx: 'magma',
-    pokemon: pokemon(383, ['ground']), ...logos('groudon', 2),
+    pokemon: pokemon(383, ['ground']), ...logos('groudon', 3),
   },
   {
     // 1º de abril: "Ilusão", música do Lvcas e habilidade do Zoroark. A parede racha e mostra o vermelho por baixo. Na logo, o

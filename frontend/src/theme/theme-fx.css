@@ -794,7 +794,7 @@ html[data-fx-edge='estrelada'] {
 
 /*
   A lava que escorre da borda do header, com a crosta clara logo abaixo da linha de tinta. O desenho é à mão, com línguas de
-  tamanhos diferentes e contorno a tinta, no traço da logo: não trocar por gotas iguais.
+  tamanhos diferentes e contorno a tinta: não trocar por gotas iguais.
 */
 .fx-lava {
   background:
@@ -802,7 +802,7 @@ html[data-fx-edge='estrelada'] {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='18' viewBox='0 0 520 18'%3E%3Cdefs%3E%3Cpath id='l' d='M-9-4V5.4H0l9 1.2 6 -1.4 6 .4 2.5 3.6 1.5 4.2 2.4 1.8 2.6 -1.6 .4 -3.8 2.4 -1.2 2.8 2 2.4 -1.2 2 -3.2q12 -1.2 17.5 -.5 5.5 .7 12 .4 6.5 -.3 10.5 -.9 4 -.6 8.5 0l4.5 .6 2.4 2.6 3 1 2.6 -2.4q11 -1.6 17 -1 6 .6 11 .1l5 -.5 5 1.8 2 4.4 -.4 2.6 2 2 3.4 -.4 1.6 -3 -.4 -3.4 3.2 -1.6 4.6 1.6 2 2.8 3 -.2 1.4 -3.6 3.6 -2.6q15 -1.2 21 -.5 6 .7 12.5 .3 6.5 -.4 11 0l4.5 .4 2.6 2.6 3.2 -.6 3.2 -2.4q13 .6 18.5 -.1 5.5 -.7 10 -.2l4.5 .5 2.4 4 2.4 1.6 2.6 -2.2 2.6 -3q13 -1.2 18.5 -.5l5.5 .7 6 1.2 2 4.2 2.8 1.6 2.8 -2.6 .8 -3.4 3.6 -1.8q14 .6 19.5 -.2 5.5 -.8 11.5 -.3 6 .5 9.5 1l3.5 .5 1.6 3.8 -.6 3.4 2 2.2 3.6 -1 1.2 -3.6 2.2 -2 4.4 1 2.6 2.6 3 -1.2 1 -4 4 -2.4q14 .6 19.5 0 5.5 -.6 9.5 .1l4 .7 2.6 2.2 3.4 .4 2.6 -2.6q11.4 -1.2 16.9 -.7 5.5 .5 9.5 .2l4 -.3 2.6 3.8 .8 3.2 2.6 1.4 2.8 -2.4 .6 -3.6 4.6 -2q13 .6 18.5 -.2 5.5 -.8 11 -.3l5.5 .5 3 2 3.4 -.4 2.6 -2 13 -.2h9V-4z'/%3E%3C/defs%3E%3Cuse href='%23l' fill='%23170805' stroke='%23170805' stroke-width='3' stroke-linejoin='round'/%3E%3Cuse href='%23l' fill='%23dc3d0a'/%3E%3Cuse href='%23l' y='-1.8' fill='%23ff7413'/%3E%3Cpath fill='%23170805' d='M0 0H520V1.5H0z'/%3E%3C/svg%3E") 0 0 / auto 100% repeat-x;
 }
 
-/* No hover do card (só com mouse), a mancha vira lava e o Pokémon ganha o contorno a tinta das letras da logo. */
+/* No hover do card (só com mouse), a mancha vira lava e o Pokémon ganha o contorno a tinta da borda do header. */
 @media (hover: hover) and (pointer: fine) {
   html[data-fx-edge='magma'] .print-card:hover .blob::before {
     background: #ff7413;
