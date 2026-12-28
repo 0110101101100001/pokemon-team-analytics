@@ -150,7 +150,7 @@ export const THEMES = [
   {
     // Maio: o balcão de Antes que o Café Esfrie (Toshikazu Kawaguchi), com uma xícara para cada evolução da Eevee.
     id: 'eevee', name: 'Antes que o Café Esfrie · Eevee', group: 'especial', mode: 'light', fx: 'cafe',
-    pokemon: pokemon(133, ['normal']), ...logos('eevee'),
+    pokemon: pokemon(133, ['normal']), ...logos('eevee', 1),
   },
 ].map((theme) => ({
   mode: theme.group,

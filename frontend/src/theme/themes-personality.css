@@ -127,7 +127,7 @@
 
 /* ---------- Antes que o Café Esfrie · Eevee ---------- */
 [data-theme="eevee"] {
-  /* Cada card é uma xícara cheia: o café e, embaixo dele, a linha de creme do nível das letras da logo. */
+  /* Cada card é uma xícara cheia: o café e, embaixo dele, a linha de creme. */
   --card-deco: linear-gradient(180deg, #3b170d 0 5px, #dc8c3c 5px);
   --card-deco-height: 8px;
   /* O papel liso da capa: cobre as aguadas do site, que aqui seriam vermelhas. */

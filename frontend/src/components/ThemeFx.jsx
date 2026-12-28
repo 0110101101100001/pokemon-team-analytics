@@ -877,7 +877,7 @@ const EARS_TURN = 6;
 
 /*
   O balcão na borda do header. O vapor passa de xícara em xícara com a rolagem da página (só no CSS): a que ficou para trás
-  esfriou. Entre uma e outra, duas orelhas saem de uma das xícaras, como no "i" da logo.
+  esfriou. Entre uma e outra, duas orelhas saem de uma das xícaras, como as do "e" da logo.
 */
 function CafeCounter({ ears }) {
   const stops = Object.fromEntries(CUPS.map((cup, index) => [`--cup-${index + 1}`, `${cup.left}%`]));
@@ -890,7 +890,7 @@ function CafeCounter({ ears }) {
             {ears && (
               <span className="fx-cup-den">
                 <svg className="fx-cup-ears" width="20" height="14" viewBox="0 0 20 14" style={{ animationDelay: `${cup.turn * EARS_TURN + 3}s` }}>
-                  <path d="M3.9 14C2.4 9.5 1.9 4.7 2.9.4 6.7 2.7 9.1 7.7 8.6 14zM16.1 14C17.6 9.5 18.1 4.7 17.1.4 13.3 2.7 10.9 7.7 11.4 14z" fill="#d18d4c" />
+                  <path d="M3.9 14C2.4 9.5 1.9 4.7 2.9.4 6.7 2.7 9.1 7.7 8.6 14zM16.1 14C17.6 9.5 18.1 4.7 17.1.4 13.3 2.7 10.9 7.7 11.4 14z" fill="#e6ac57" />
                   <path d="M4.9 14C3.9 10.5 3.5 7.2 4 4 6.3 6 7.3 9.5 7.1 14zM15.1 14C16.1 10.5 16.5 7.2 16 4 13.7 6 12.7 9.5 12.9 14z" fill="#5a2a15" />
                 </svg>
               </span>
