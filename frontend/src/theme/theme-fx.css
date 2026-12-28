@@ -326,7 +326,7 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   translate: var(--at) 0;
 }
 
-/* A da vez sai da fileira: cada fita tem a sua parte da rolagem. Sem animação ligada a ela, fica fora só a primeira. */
+/* A da vez sai da fileira: cada fita tem a sua parte da rolagem. No topo da página, ou sem animação, todas ficam na tábua. */
 .fx-tape {
   position: absolute;
   bottom: calc(3px * var(--line));
@@ -338,16 +338,12 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   overflow: hidden;
 }
 
-.fx-tape-spot:nth-child(2) .fx-tape {
-  transform: translateY(var(--pull));
-}
-
 @supports (animation-timeline: scroll()) and (animation-range: 0% 10%) {
   .fx-tape {
     --part: calc(100% / var(--tapes));
     animation: fx-tape-out linear both;
     animation-timeline: scroll(root block);
-    animation-range: calc(var(--part) * var(--turn) - 1.5%) calc(var(--part) * (var(--turn) + 1) + 1.5%);
+    animation-range: calc(var(--part) * var(--turn)) calc(var(--part) * (var(--turn) + 1));
   }
 }
 
