@@ -5,6 +5,7 @@ import { BERSERK_COPY, BERSERK_THEME } from './berserk';
 import { COFFEE_COPY, COFFEE_THEME } from './coffee';
 import { FORCE_COPY, FORCE_THEME } from './force';
 import { HORROR_COPY, HORROR_THEME } from './horror';
+import { MAJORA_COPY, MAJORA_THEME } from './majora';
 import { monthTypeFor } from './monthType';
 import { PETROVA_COPY, PETROVA_THEME } from './petrova';
 import { THEME_QUOTES, sheetQuoteFor } from './sheetQuotes';
@@ -22,9 +23,10 @@ const THEMED = [
   [FORCE_THEME, FORCE_COPY],
   [HORROR_THEME, HORROR_COPY],
   [BERSERK_THEME, BERSERK_COPY],
+  [MAJORA_THEME, MAJORA_COPY],
 ];
 
-describe('textos dos temas de livros (Nickit, Mr. Rime, Chandelure e Eevee), de filmes (Serperior e Mimikyu) e de mangá (Haxorus)', () => {
+describe('textos dos temas de livros (Nickit, Mr. Rime, Chandelure e Eevee), de filmes (Serperior e Mimikyu), de mangá (Haxorus) e de jogo (Darkrai)', () => {
   it('o personagem só fala em buscas que existem, nunca onde a dica ensina a usar', () => {
     SEARCH_STATES.forEach((key) => expect(STATES).toHaveProperty(key));
     ['favorites', 'history', 'teams', 'builds', 'networkError', 'notFound', 'pokedexSuggestion']

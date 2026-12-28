@@ -680,6 +680,126 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   }
 }
 
+/* ---------- Majora's Mask (tresdias) ---------- */
+
+/*
+  A cidade na borda do header, na mesma faixa de 18px da borda rasgada: o céu em duas faixas chapadas, a lua e os telhados com
+  a torre do relógio. --line (1 = 18px) mede a faixa; --tall, os telhados, que sobem um pouco acima dela; --disc, a lua; --edge,
+  a distância do centro dela à borda da tela (o meio da margem da página).
+*/
+.fx-town {
+  --line: 1;
+  --tall: 26px;
+  --disc: 22px;
+  --edge: 19px;
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(18px * var(--line));
+  background: linear-gradient(180deg, #4a3a9c 28%, #7f70e2 0);
+}
+
+/* Até 1023px os filtros ficam no header, logo acima da borda: os telhados cabem na faixa. */
+@media (max-width: 1023px) {
+  .fx-town {
+    --tall: 18px;
+    --disc: 16px;
+    --edge: 12px;
+  }
+}
+
+@media (max-width: 639px) {
+  .fx-town {
+    --line: 0.67;
+    --tall: 13px;
+    --disc: 11px;
+    --edge: 8px;
+    top: 2px;
+  }
+}
+
+/* 8px: logo abaixo já vêm os rótulos da barra de gerações. As casas baixam para a cor do dia aparecer; na margem não há nada,
+   e a lua pode ser maior que a faixa. */
+.app-header[data-collapsed] .fx-town {
+  --line: 0.45;
+  --tall: 9px;
+  --disc: 15px;
+}
+
+/* O segundo e o terceiro dia, por cima do primeiro. */
+.fx-town-sky {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.fx-town-sky[data-day='2'] {
+  background: linear-gradient(180deg, #33256b 28%, #54409f 0);
+}
+
+.fx-town-sky[data-day='3'] {
+  background: linear-gradient(180deg, #560e46 28%, #a81c6c 0);
+}
+
+.fx-town-moon {
+  position: absolute;
+  right: calc(var(--edge) - var(--disc) / 2);
+  bottom: calc(2px * var(--line));
+  width: var(--disc);
+  height: var(--disc);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 36%, #cbbfe8 13%, transparent 14%),
+    radial-gradient(circle at 68% 58%, #cbbfe8 9%, transparent 10%),
+    #e6e0f5;
+}
+
+/* O ladrilho é ancorado à direita, onde as casas são mais baixas: a lua fica à vista. */
+.fx-town-roofs {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--tall);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='780' height='26' viewBox='0 0 780 26'%3E%3Cpath fill='%23150a26' d='M0 26V23.500H780V26zM0 26V20L10 15L20 20V26zM14.4 18.5V13.4h2.2V20zM20 26V17.5L27 13.5L34 17.5V26zM34 26V21L47 14.5L60 21V26zM39.7 19.1V12.9h2.2V21zM60 26V16.5L66 12L72 16.5V26zM78 26V19.5L89 14L100 19.5V26zM93.4 17.9V12.4h2.2V19.5zM100 26V21.5L108 17.5L116 21.5V26zM116 26V18L128 12L140 18V26zM121.8 16.2V10.4h2.2V18zM146 26V20L153 15.5L160 20V26zM160 26V17L170 12L180 17V26zM174 15.5V10.4h2.2V17zM180 26V20.5L194 14.5L208 20.5V26zM208 26V18L215 14L222 18V26zM246 26V19.5L255 14.5L264 19.5V26zM250.7 18V12.9h2.2V19.5zM264 26V17.5L277 11.5L290 17.5V26zM282.7 15.7V9.9h2.2V17.5zM290 26V20.5L297 16L304 20.5V26zM310 26V18.5L321 13L332 18.5V26zM332 26V16L340 11.5L348 16V26zM335.2 14.7V9.9h2.2V16zM348 26V21L361 15L374 21V26zM366.7 19.2V13.4h2.2V21zM380 26V19L387 14.5L394 19V26zM394 26V17L406 11.5L418 17V26zM399.8 15.3V9.9h2.2V17zM418 26V20.5L427 15.5L436 20.5V26zM446 26V18L456 13L466 18V26zM460 16.5V11.4h2.2V18zM466 26V20L473 16L480 20V26zM480 26V19L494 12.5L508 19V26zM486.7 17.1V10.9h2.2V19zM508 26V16.5L516 12L524 16.5V26zM530 26V20.5L541 15L552 20.5V26zM545.4 18.9V13.4h2.2V20.5zM552 26V18L560 13.5L568 18V26zM568 26V20L581 14L594 20V26zM574.2 18.2V12.4h2.2V20zM600 26V19L609 14L618 19V26zM618 26V21.5L629 16.5L640 21.5V26zM633.4 20V14.9h2.2V21.5zM646 26V22L655 18.5L664 22V26zM664 26V23L675 19.8L686 23V26zM690 26V22.4L698 19.4L706 22.4V26zM706 26V23.4L718 20L730 23.4V26zM734 26V22.8L743 19.8L752 22.8V26zM752 26V23.2L766 20L780 23.2V26zM226 26V8.4h-1.4V6.6h14.8v1.8H238V26zM225.6 6.8L232 .8L238.4 6.8z'/%3E%3Cpath fill='%23ffcf8a' d='M6 22h1.8v2h-1.8zM25 20h1.8v2h-1.8zM44 22.5h1.8v2h-1.8zM65 19h1.8v2h-1.8zM65 22.5h1.8v2h-1.8zM86 21.5h1.8v2h-1.8zM125 20.5h1.8v2h-1.8zM131 20.5h1.8v2h-1.8zM152 22h1.8v2h-1.8zM167 19.5h1.8v2h-1.8zM192 22.5h1.8v2h-1.8zM213 20h1.8v2h-1.8zM252 21.5h1.8v2h-1.8zM274 20h1.8v2h-1.8zM281 20h1.8v2h-1.8zM316 20.5h1.8v2h-1.8zM338 18.5h1.8v2h-1.8zM338 22h1.8v2h-1.8zM362 22.5h1.8v2h-1.8zM386 21h1.8v2h-1.8zM402 19.5h1.8v2h-1.8zM409 19.5h1.8v2h-1.8zM452 20h1.8v2h-1.8zM490 21h1.8v2h-1.8zM497 21h1.8v2h-1.8zM514 19h1.8v2h-1.8zM538 22h1.8v2h-1.8zM558 20.5h1.8v2h-1.8zM580 21.5h1.8v2h-1.8zM606 21h1.8v2h-1.8z'/%3E%3Ccircle cx='232' cy='13' r='3.9' fill='%23e6e0f5'/%3E%3Cpath d='M232 10.6V13L233.7 14' fill='none' stroke='%23150a26' stroke-width='1.1'/%3E%3C/svg%3E") 100% 100% / auto 100% repeat-x;
+}
+
+/* O céu troca nas duas viradas de dia, conforme a página rola. Sem rolagem, ou com movimento reduzido, fica o primeiro. */
+@supports (animation-timeline: scroll()) {
+  .fx-town-sky {
+    animation: fx-town-second linear both;
+    animation-timeline: scroll(root block);
+  }
+
+  .fx-town-sky[data-day='3'] {
+    animation-name: fx-town-last;
+  }
+}
+
+@keyframes fx-town-second {
+  0%, 31% { opacity: 0; }
+  36%, 100% { opacity: 1; }
+}
+
+@keyframes fx-town-last {
+  0%, 64% { opacity: 0; }
+  69%, 100% { opacity: 1; }
+}
+
+/* No hover do card (só com mouse), a mancha vira a lua cheia atrás do Pokémon. */
+@media (hover: hover) and (pointer: fine) {
+  html[data-fx-edge='tresdias'] .print-card:not([data-sketched='true']):hover .blob {
+    --blob-fill: #e6e0f5;
+    background-color: #b6a7de;
+    clip-path: circle(48% at 50% 50%) !important;
+  }
+
+  html[data-fx-edge='tresdias'] .print-card:not([data-sketched='true']):hover .blob::before {
+    background:
+      radial-gradient(circle at 26% 30%, #cbbfe8 8%, transparent 8.5%),
+      radial-gradient(circle at 74% 26%, #cbbfe8 5%, transparent 5.5%),
+      radial-gradient(circle at 78% 72%, #cbbfe8 9%, transparent 9.5%),
+      #e6e0f5;
+  }
+}
+
 /* ---------- 1º de abril (ilusao) ---------- */
 
 /*
@@ -1615,7 +1735,7 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
   to { transform: scale(0.9, 1.08) rotate(3deg); }
 }
 
-/* ---------- "Limpar tudo" (petrova, noites, subsolo, cafe, halloween e berserk) ---------- */
+/* ---------- "Limpar tudo" (petrova, noites, subsolo, cafe, halloween, berserk e tresdias) ---------- */
 
 /*
   A decoração passa em uma camada fixa por cima, e o clique só segue para o botão no fim (ThemeFx, SWEEPS).

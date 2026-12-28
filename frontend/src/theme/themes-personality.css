@@ -159,6 +159,19 @@
   --page-texture-repeat: no-repeat, repeat;
 }
 
+/* ---------- Majora's Mask · Darkrai shiny ---------- */
+[data-theme="darkrai"] {
+  /* Os três dias no alto do card, nas cores do céu da borda do header. */
+  --card-deco: linear-gradient(90deg, #a596f2 calc(100% / 3 - 1px), transparent 0 calc(100% / 3 + 1px), #7355c8 0 calc(200% / 3 - 1px), transparent 0 calc(200% / 3 + 1px), #e02f86 0);
+  --card-deco-height: 4px;
+  /* A sombra dura preta some no fundo escuro: aqui ela é um roxo. */
+  --card-shadow: 4px 4px 0 #3b2075;
+  /* Noite lisa: cobre as aguadas do site. */
+  --page-texture: linear-gradient(var(--bg), var(--bg)), none;
+  --page-texture-size: 100% 100%, auto;
+  --page-texture-repeat: no-repeat, repeat;
+}
+
 /* ---------- 1º de abril · Zoroark ---------- */
 [data-theme="zoroark"] {
   /* Neblina parada: vermelho a 6% em um canto, teal a 5% no oposto. */
@@ -204,7 +217,8 @@
   Pokédex e Liga). Nos painéis (.paper-card) ele se repetia em toda parte e pesava. `data-no-deco`: o card fica sem ele.
 */
 :is([data-theme="delibird"], [data-theme="alcremie"], [data-theme="mimikyu"],
-  [data-theme="nickit"], [data-theme="mr-rime"], [data-theme="chandelure"], [data-theme="eevee"], [data-theme="haxorus"])
+  [data-theme="nickit"], [data-theme="mr-rime"], [data-theme="chandelure"], [data-theme="eevee"], [data-theme="haxorus"],
+  [data-theme="darkrai"])
   .print-card:not([data-no-deco])::before {
   content: '';
   position: absolute;
@@ -242,9 +256,10 @@
     linear-gradient(90deg, #150e33 10%, #4129b4 0 25%, #7352e6 0 38%, #cbc4ff 0 62%, #7352e6 0 75%, #4129b4 0 90%, #150e33 0);
 }
 
-/* Header recolhido: a borda da barra de busca riscaria o assoalho, o balcão, o pântano, a prateleira e a colina até o canto da tela. */
+/* Header recolhido: a borda da barra de busca riscaria o assoalho, o balcão, o pântano, a prateleira, a colina e a cidade até o canto da tela. */
 @media (min-width: 640px) {
-  :is([data-theme="chandelure"], [data-theme="eevee"], [data-theme="serperior"], [data-theme="mimikyu"], [data-theme="haxorus"]) .app-header[data-collapsed] .header-tools {
+  :is([data-theme="chandelure"], [data-theme="eevee"], [data-theme="serperior"], [data-theme="mimikyu"], [data-theme="haxorus"],
+    [data-theme="darkrai"]) .app-header[data-collapsed] .header-tools {
     border-bottom-color: transparent;
   }
 }
@@ -262,6 +277,16 @@
 /* Berserk: o coração do favorito em vermelho. O --secondary do tema é cinza, para os textos de apoio não saírem rosados. */
 [data-theme="haxorus"] [data-favorite] {
   --secondary: #db4038;
+}
+
+/* Majora's Mask: o item ativo do menu e a pincelada do título da página no magenta do ponteiro. */
+[data-theme="darkrai"] :is(.header-nav, h1) {
+  --ink-paint: #f0308d;
+}
+
+/* Majora's Mask: o coração do favorito em magenta. O --secondary do tema é lilás, para os textos de apoio não saírem rosados. */
+[data-theme="darkrai"] [data-favorite] {
+  --secondary: #f0308d;
 }
 
 /* Halloween: o item ativo do menu no vermelho do telefone, e a pincelada do título da página em sangue. */

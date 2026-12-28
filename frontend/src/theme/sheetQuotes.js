@@ -150,6 +150,27 @@ const BERSERK_QUOTES = {
   dusknoir: 'Vêm quando escurece. Durma com um olho aberto.',
 };
 
+// No tema do Darkrai (./majora): o vendedor de máscaras comenta. Muitas falas lembram alguém ou alguma regra do jogo, sem contar o fim.
+const MAJORA_QUOTES = {
+  darkrai: 'O pesadelo dele dura uma noite. O nosso dura três dias.',
+  lunatone: 'Uma lua desse tamanho eu aguento.',
+  solrock: 'O sol ainda volta. Mais umas duas vezes.',
+  clefairy: 'Dança quando a lua chega perto. Hoje não, por favor.',
+  umbreon: 'Gosta de lua cheia. Esta está cheia demais.',
+  celebi: 'Volta no tempo sem tocar uma nota. Exibido.',
+  dialga: 'Dono do tempo. Só preciso de mais três dias.',
+  xatu: 'Viu o que vem e ficou parado. Eu também ficaria.',
+  bronzong: 'Toca a cada hora cheia. Faltam poucas.',
+  kricketune: 'Aprende qualquer música. Peça a que volta no tempo.', // a ocarina
+  noctowl: 'Já explicou tudo. Quer que ele repita?', // a coruja que nunca encerra a conversa
+  yamask: 'Traz a própria máscara. Não pergunte de quem era.',
+  cubone: 'Nunca tira a dele. Isso eu respeito.',
+  mimikyu: 'Fantasia de pano. Máscara boa é outra coisa.',
+  phantump: 'Uma criança perdida na mata. Essa história eu conheço.', // o Skull Kid
+  golem: 'Vai rolando para chegar logo. Conheço um povo assim.', // os Goron
+  dustox: 'Segue qualquer luz. Hoje é a da lua.',
+};
+
 /** As falas de cada tema que tem uma lista: tema → espécie → fala. */
 export const THEME_QUOTES = {
   nickit: PETROVA_QUOTES,
@@ -159,6 +180,7 @@ export const THEME_QUOTES = {
   serperior: FORCE_QUOTES,
   mimikyu: HORROR_QUOTES,
   haxorus: BERSERK_QUOTES,
+  darkrai: MAJORA_QUOTES,
 };
 
 /** A fala da ficha no tema: a da espécie ou, no subsolo, a de quem tem fraqueza 4× (`quadruple`), pelo nº da Pokédex. */

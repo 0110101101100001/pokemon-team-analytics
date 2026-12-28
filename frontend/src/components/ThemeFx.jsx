@@ -7,7 +7,7 @@ import { THEME_SOUNDS, useThemeSound } from '../theme/themeSound';
 import { prefersReducedMotion } from '../utils/motion';
 
 /*
-  Decorações animadas dos treze temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 7 temas
+  Decorações animadas dos quatorze temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 6 temas
   só de cor (ou com "Efeitos do tema" desligado) não renderiza nada.
 
   - Tudo aria-hidden e pointer-events: none, em absolute/fixed: nada muda o layout nem recebe clique.
@@ -966,7 +966,21 @@ function SwordHill() {
   );
 }
 
-// ---------- "Limpar tudo" (petrova, noites, subsolo, cafe, halloween e berserk) ----------
+// ---------- Majora's Mask (tresdias) ----------
+
+/** A cidade na borda do header, debaixo da lua. O céu passa pelos três dias conforme a página rola (só no CSS). */
+function ThreeDays() {
+  return (
+    <span className="fx-town">
+      <span className="fx-town-sky" data-day="2" />
+      <span className="fx-town-sky" data-day="3" />
+      <span className="fx-town-moon" />
+      <span className="fx-town-roofs" />
+    </span>
+  );
+}
+
+// ---------- "Limpar tudo" (petrova, noites, subsolo, cafe, halloween, berserk e tresdias) ----------
 
 // A cauda da logo, virada para a corrida (base à esquerda, ponta preta à direita).
 const SWEEP_FUR = 'M0 8C9 12 18 15 27 17C46 23 70 31 97 33C113 34 130 33 143 29C141 28 139 26 137 24C142 22 147 21 150 20C147 18 145 16 143 14C146 12 149 11 150 9C143 4 134 1 123 1C107 1 91 6 74 8C57 10 38 10 24 8C15 7 7 7 0 8Z';
@@ -1130,7 +1144,7 @@ function useClearSweep(kind) {
     };
   }, [kind]);
 }
-const SWEEP_OF = { petrova: 'tail', noites: 'hook', subsolo: 'scribble', cafe: 'rewind', halloween: 'slash', berserk: 'slash' };
+const SWEEP_OF = { petrova: 'tail', noites: 'hook', subsolo: 'scribble', cafe: 'rewind', halloween: 'slash', berserk: 'slash', tresdias: 'rewind' };
 
 /** O som do tema ao favoritar, com "Sons do tema" ligado na Aparência. Só ao entrar nos favoritos, não ao sair. */
 function useFavoriteSound(play) {
@@ -1183,6 +1197,9 @@ export function fxParts(fx, { width, reduced, lite = false }) {
   } else if (fx === 'berserk') {
     // O sprite em preto e branco no hover dos cards é CSS sobre o <html> marcado.
     edge.push(<SwordHill key="hill" />);
+  } else if (fx === 'tresdias') {
+    // A mancha que vira lua no hover dos cards é CSS sobre o <html> marcado.
+    edge.push(<ThreeDays key="town" />);
   } else if (fx === 'verao') {
     edge.push(
       <span key="sea" className="fx-waves">
@@ -1259,7 +1276,7 @@ function FxParts({ fx, slots, width, reduced }) {
   );
 }
 
-const OWN_EDGE = new Set(['verao', 'petrova', 'noites', 'subsolo', 'cafe', 'forca', 'halloween', 'berserk']);
+const OWN_EDGE = new Set(['verao', 'petrova', 'noites', 'subsolo', 'cafe', 'forca', 'halloween', 'berserk', 'tresdias']);
 
 function ThemeFx() {
   const theme = useActiveTheme();
@@ -1269,8 +1286,8 @@ function ThemeFx() {
   const slots = useSlots();
   const fx = enabled ? fxFor(theme) : null;
 
-  // O mar do Verão, a linha de Petrova, o canal, o assoalho, o balcão, o pântano, a prateleira e a colina substituem a borda
-  // rasgada do header só enquanto a decoração está montada.
+  // O mar do Verão, a linha de Petrova, o canal, o assoalho, o balcão, o pântano, a prateleira, a colina e a cidade substituem
+  // a borda rasgada do header só enquanto a decoração está montada.
   useEffect(() => {
     if (!OWN_EDGE.has(fx)) return undefined;
     document.documentElement.dataset.fxEdge = fx;

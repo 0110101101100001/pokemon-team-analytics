@@ -273,22 +273,23 @@
 }
 
 [data-theme='darkrai'] {
+  /* Majora's Mask: o roxo do Darkrai shiny é a noite, o branco do cabelo é a lua e o magenta da gola marca o que está ativo. */
   color-scheme: dark;
   --is-dark: 1;
-  --bg: #1a1224;
-  --surface: #2d2040;
-  --border: #4a3866;
-  --ink: #eee9f5;
-  --accent: #4fd3e6;
-  --secondary: #e0506a; /* só para ícones, coração e sublinhados: nunca em texto */
-  --header: #231a2f;
-  --accent-fill: #4fd3e6;
-  --on-accent: #1a1224;
+  --bg: #180b2c;
+  --surface: #251541;
+  --border: #4b3475;
+  --ink: #f3effb;
+  --accent: #b79cff;
+  --secondary: #b6a7de; /* lilás: os textos de apoio derivam dele e não ficam rosados */
+  --header: #29104a;
+  --accent-fill: #9d74f7;
+  --on-accent: #180b2c;
   --hover-mix: #ffffff; /* o hover do botão se afasta da cor do texto dele */
-  --accent-text: #4fd3e6;
-  --secondary-icon: #e0506a;
-  --header-ink: #eee9f5;
-  --header-underline: var(--accent); /* o sublinhado do item ativo do header, como pede o brief */
+  --accent-text: #b79cff;
+  --secondary-icon: #f0308d; /* só ícones, coração e sublinhados: nunca em texto */
+  --header-ink: #f5f2fb;
+  --header-underline: #f0308d;
   --header-tone: none;
   --shadow-base: #000000;
   --shadow-alpha: 70%;

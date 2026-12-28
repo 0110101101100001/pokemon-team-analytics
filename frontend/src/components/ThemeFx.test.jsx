@@ -8,7 +8,7 @@ import { THEME_IDS, THEMES, fxFor } from '../theme/themes';
 import { fxParts, isLiteDevice, seeded, sunLevel } from './ThemeFx';
 
 const SPECIAL = [
-  'wailord', 'zoroark', 'chandelure', 'serperior', 'haxorus', 'maushold', 'delibird', 'scorbunny', 'alcremie',
+  'wailord', 'zoroark', 'chandelure', 'serperior', 'haxorus', 'darkrai', 'maushold', 'delibird', 'scorbunny', 'alcremie',
   'mimikyu', 'nickit', 'mr-rime', 'eevee',
 ];
 const fxCss = readFileSync(fileURLToPath(new URL('../theme/theme-fx.css', import.meta.url)), 'utf8');
@@ -21,7 +21,7 @@ const markup = (fx, options) => {
 const count = (html, className) => [...html.matchAll(/class="([^"]*)"/g)].filter((match) => match[1].split(/\s+/).includes(className)).length;
 
 describe('ThemeFx', () => {
-  it('só os treze especiais têm decoração; os outros 7 não montam nada', () => {
+  it('só os quatorze especiais têm decoração; os outros 6 não montam nada', () => {
     expect(THEME_IDS.filter((id) => fxFor(id))).toEqual(SPECIAL);
     expect(fxFor('smeargle')).toBeNull();
     expect(fxFor('id-que-nao-existe')).toBeNull();
@@ -141,6 +141,17 @@ describe('ThemeFx', () => {
     expect(page).toBeNull();
   });
 
+  it('tresdias: a cidade debaixo da lua, com dois céus por cima do primeiro, igual em qualquer largura; nada solto na página', () => {
+    [[1280, false], [412, false], [1280, true]].forEach(([width, reduced]) => {
+      const html = markup('tresdias', { width, reduced });
+      ['fx-town', 'fx-town-moon', 'fx-town-roofs'].forEach((name) => expect(count(html, name), `${name} em ${width}px`).toBe(1));
+      expect(count(html, 'fx-town-sky')).toBe(2);
+    });
+    const { inside, page } = fxParts('tresdias', { width: 1280, reduced: false });
+    expect(inside).toHaveLength(0);
+    expect(page).toBeNull();
+  });
+
   it('ilusão: só a neblina (2 manchas); a troca dos sprites e o tremor da logo são CSS sobre o <html> marcado', () => {
     const { inside, edge } = fxParts('ilusao', { width: 1280, reduced: false });
     expect(inside.length + edge.length).toBe(0);
@@ -184,8 +195,8 @@ describe('ThemeFx', () => {
     expect(count(reduced, 'fx-petrova-dot') + count(reduced, 'fx-astrophage') + count(reduced, 'fx-fox-tail')).toBe(0);
   });
 
-  it('petrova, subsolo, cafe, forca, halloween e berserk: a classe da faixa não é a que a raiz recebe (fx-<fx>), que tem a altura do header', () => {
-    expect(fxCss).not.toMatch(/\.fx-(petrova|subsolo|cafe|forca|halloween|berserk)\s*[,{]/);
+  it('petrova, subsolo, cafe, forca, halloween, berserk e tresdias: a classe da faixa não é a que a raiz recebe (fx-<fx>), que tem a altura do header', () => {
+    expect(fxCss).not.toMatch(/\.fx-(petrova|subsolo|cafe|forca|halloween|berserk|tresdias)\s*[,{]/);
   });
 
   it('noites: o canal com céu, sol e gradil, e o chapéu só onde ele não sai atrás dos filtros; nada solto na página', () => {
