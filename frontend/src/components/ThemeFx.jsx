@@ -7,7 +7,7 @@ import { THEME_SOUNDS, useThemeSound } from '../theme/themeSound';
 import { prefersReducedMotion } from '../utils/motion';
 
 /*
-  Decorações animadas dos quinze temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 5 temas
+  Decorações animadas dos dezesseis temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 5 temas
   só de cor (ou com "Efeitos do tema" desligado) não renderiza nada.
 
   - Tudo aria-hidden e pointer-events: none, em absolute/fixed: nada muda o layout nem recebe clique.
@@ -980,6 +980,18 @@ function ThreeDays() {
   );
 }
 
+// ---------- Noite Estrelada (estrelada) ----------
+
+/** O vento do quadro na borda do header, com a lua na margem direita. O desenho todo está no CSS. */
+function StarryNight() {
+  return (
+    <span className="fx-starry">
+      <span className="fx-starry-sky"><span className="fx-starry-wind" /></span>
+      <span className="fx-starry-moon"><span className="fx-starry-halo" /></span>
+    </span>
+  );
+}
+
 // ---------- Groudon (magma) ----------
 
 /** A lava que escorre da borda do header, com a crosta clara correndo por dentro. O desenho todo está no CSS. */
@@ -1214,6 +1226,9 @@ export function fxParts(fx, { width, reduced, lite = false }) {
   } else if (fx === 'magma') {
     // A mancha de lava e o contorno a tinta no hover dos cards são CSS sobre o <html> marcado.
     edge.push(<LavaLine key="lava" />);
+  } else if (fx === 'estrelada') {
+    // A mancha que vira estrela no hover dos cards é CSS sobre o <html> marcado.
+    edge.push(<StarryNight key="starry" />);
   } else if (fx === 'verao') {
     edge.push(
       <span key="sea" className="fx-waves">
@@ -1290,7 +1305,7 @@ function FxParts({ fx, slots, width, reduced }) {
   );
 }
 
-const OWN_EDGE = new Set(['verao', 'petrova', 'noites', 'subsolo', 'cafe', 'forca', 'halloween', 'berserk', 'tresdias', 'magma']);
+const OWN_EDGE = new Set(['verao', 'petrova', 'noites', 'subsolo', 'cafe', 'forca', 'halloween', 'berserk', 'tresdias', 'magma', 'estrelada']);
 
 function ThemeFx() {
   const theme = useActiveTheme();
@@ -1300,8 +1315,8 @@ function ThemeFx() {
   const slots = useSlots();
   const fx = enabled ? fxFor(theme) : null;
 
-  // O mar do Verão, a linha de Petrova, o canal, o assoalho, o balcão, o pântano, a prateleira, a colina, a cidade e a lava
-  // substituem a borda rasgada do header só enquanto a decoração está montada.
+  // O mar do Verão, a linha de Petrova, o canal, o assoalho, o balcão, o pântano, a prateleira, a colina, a cidade, a lava e
+  // o céu em pinceladas substituem a borda rasgada do header só enquanto a decoração está montada.
   useEffect(() => {
     if (!OWN_EDGE.has(fx)) return undefined;
     document.documentElement.dataset.fxEdge = fx;

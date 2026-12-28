@@ -186,6 +186,21 @@ const MAGMA_QUOTES = {
   shedinja: 'Quase nada encosta nele. Invicto, como o Inter de 79.',
 };
 
+// No tema do Heracross (./starry): o audioguia do museu apresenta cada um como obra. Várias lembram outro quadro de Van Gogh.
+const STARRY_QUOTES = {
+  heracross: 'A peça principal. Azul sobre azul, com um chifre no meio.',
+  pinsir: 'Retrato do rival. A moldura já veio riscada.',
+  smeargle: 'Autor de metade das paredes. Assina com o rabo.',
+  lunatone: 'A lua do canto direito, em tamanho natural.',
+  staryu: 'Uma das onze estrelas da tela. Conte quando tiver tempo.',
+  sunflora: 'Da série dos girassóis. Esta sai andando.',
+  cherrim: 'Da amendoeira em flor. Só abre quando tem sol.',
+  polteageist: 'Do terraço do café. Pediu a conta e ninguém trouxe.',
+  komala: 'Do quarto em Arles. Dorme desde que a tinta secou.',
+  munchlax: 'Comeu as batatas do quadro ao lado.', // Os Comedores de Batata
+  ditto: 'Falsificação excelente. O perito pediu demissão.',
+};
+
 /** As falas de cada tema que tem uma lista: tema → espécie → fala. */
 export const THEME_QUOTES = {
   nickit: PETROVA_QUOTES,
@@ -197,6 +212,7 @@ export const THEME_QUOTES = {
   haxorus: BERSERK_QUOTES,
   darkrai: MAJORA_QUOTES,
   groudon: MAGMA_QUOTES,
+  heracross: STARRY_QUOTES,
 };
 
 /** A fala da ficha no tema: a da espécie ou, no subsolo, a de quem tem fraqueza 4× (`quadruple`), pelo nº da Pokédex. */

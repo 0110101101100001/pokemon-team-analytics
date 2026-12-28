@@ -1,6 +1,6 @@
 /*
-  Os 20 temas, em um objeto só: id, nome, grupo (claro, escuro ou especial), modo (claro ou escuro), o Pokémon da
-  prévia, o sprite e os arquivos de logo em public/. Os quinze especiais têm ainda `fx` (a decoração animada de
+  Os 21 temas, em um objeto só: id, nome, grupo (claro, escuro ou especial), modo (claro ou escuro), o Pokémon da
+  prévia, o sprite e os arquivos de logo em public/. Os dezesseis especiais têm ainda `fx` (a decoração animada de
   ThemeFx); além da cor, mudam textura e enfeites (themes-personality.css).
   As cores moram em themes.css (a fonte única); a lista de ids se repete no script do <head> de index.html,
   que roda antes de qualquer módulo. O nome do arquivo de logo é a fonte da verdade: o Darkrai usa os de
@@ -108,6 +108,12 @@ export const THEMES = [
     // Berserk, de Kentaro Miura, nas cores do Haxorus: o corte, a espada enorme e o eclipse. Não tem data: só por escolha.
     id: 'haxorus', name: 'Berserk · Haxorus', group: 'especial', mode: 'dark', fx: 'berserk',
     pokemon: pokemon(612, ['dragon']), ...logos('haxorus', 1),
+  },
+  {
+    // A Noite Estrelada, de Van Gogh (1889, domínio público), nas cores do Heracross: o céu em pinceladas e a lua. Não
+    // tem data: só por escolha.
+    id: 'heracross', name: 'Noite Estrelada · Heracross', group: 'especial', mode: 'dark', fx: 'estrelada',
+    pokemon: pokemon(214, ['bug', 'fighting']), ...logos('heracross', 4),
   },
   {
     // Majora's Mask nas cores do Darkrai shiny: a lua, o relógio e os três dias. Não tem data: só por escolha.

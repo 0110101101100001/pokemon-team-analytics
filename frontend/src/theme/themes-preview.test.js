@@ -29,18 +29,18 @@ it('cada tema mostra um Pokémon diferente', () => {
   expect(new Set(numbers).size).toBe(numbers.length);
 });
 
-it('os quinze especiais ficam só no grupo Especiais, com fx; os outros 5 ficam sem fx', () => {
+it('os dezesseis especiais ficam só no grupo Especiais, com fx; os outros 5 ficam sem fx', () => {
   const special = THEMES.filter((theme) => theme.group === 'especial');
   expect(special.map((theme) => theme.id)).toEqual([
-    'wailord', 'groudon', 'zoroark', 'chandelure', 'serperior', 'haxorus', 'darkrai', 'maushold', 'delibird', 'scorbunny', 'alcremie',
-    'mimikyu', 'nickit', 'mr-rime', 'eevee',
+    'wailord', 'groudon', 'zoroark', 'chandelure', 'serperior', 'haxorus', 'heracross', 'darkrai', 'maushold', 'delibird',
+    'scorbunny', 'alcremie', 'mimikyu', 'nickit', 'mr-rime', 'eevee',
   ]);
   expect(special.map((theme) => theme.fx)).toEqual([
-    'verao', 'magma', 'ilusao', 'subsolo', 'forca', 'berserk', 'tresdias', 'namorados', 'natal', 'pascoa', 'junina',
-    'halloween', 'petrova', 'noites', 'cafe',
+    'verao', 'magma', 'ilusao', 'subsolo', 'forca', 'berserk', 'estrelada', 'tresdias', 'namorados', 'natal', 'pascoa',
+    'junina', 'halloween', 'petrova', 'noites', 'cafe',
   ]);
   expect(THEMES.filter((theme) => theme.group !== 'especial').every((theme) => !theme.fx)).toBe(true);
-  expect(THEMES).toHaveLength(20);
+  expect(THEMES).toHaveLength(21);
 });
 
 it('o número do card tem a classe que os temas pintam (Star Wars, dourado)', () => {

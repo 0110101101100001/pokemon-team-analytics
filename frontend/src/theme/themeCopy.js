@@ -6,11 +6,12 @@ import { HORROR_COPY, HORROR_THEME } from './horror';
 import { MAGMA_COPY, MAGMA_THEME } from './magma';
 import { MAJORA_COPY, MAJORA_THEME } from './majora';
 import { PETROVA_COPY, PETROVA_THEME } from './petrova';
+import { STARRY_COPY, STARRY_THEME } from './starry';
 import { UNDERGROUND_COPY, UNDERGROUND_THEME } from './underground';
 import { NIGHTS_COPY, NIGHTS_THEME } from './whiteNights';
 
 /*
-  Textos dos temas especiais que vêm de livros, filmes, mangá, jogos e futebol. Valem só com o tema ativo e trocam o texto normal,
+  Textos dos temas especiais que vêm de livros, filmes, mangá, jogos, futebol e pintura. Valem só com o tema ativo e trocam o texto normal,
   sem somar frases; tema sem entrada aqui usa os de sempre. Cada entrada:
   - speaker e lines: quem fala no lugar da dica das buscas sem resultado, e as falas (uma sorteada);
   - notFound: título, descrição e, se mudar, o rótulo do botão da 404; networkError: título do erro de rede;
@@ -26,6 +27,7 @@ const COPY = {
   [BERSERK_THEME]: BERSERK_COPY,
   [MAJORA_THEME]: MAJORA_COPY,
   [MAGMA_THEME]: MAGMA_COPY,
+  [STARRY_THEME]: STARRY_COPY,
 };
 
 /** Os textos do tema ativo, ou null (fora do React: avisos, cliques). */

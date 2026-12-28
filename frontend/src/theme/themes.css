@@ -274,6 +274,35 @@
   --chip-edge: color-mix(in srgb, var(--ink) 40%, var(--surface));
 }
 
+[data-theme='heracross'] {
+  /* A Noite Estrelada: o azul do Heracross é o céu, o amarelo das estrelas marca o que está ativo e o creme é a tela. */
+  color-scheme: dark;
+  --is-dark: 1;
+  --bg: #161e42;
+  --surface: #1d2751;
+  --border: #3b4a84;
+  --ink: #f5efdd;
+  --accent: #f4cb46;
+  --secondary: #a9c4e8; /* azul-claro: os textos de apoio derivam dele */
+  --header: #121936;
+  --accent-fill: #f4cb46;
+  --on-accent: #161e42;
+  --hover-mix: #ffffff; /* o hover do botão se afasta da cor do texto dele */
+  --accent-text: #f6d35f;
+  --secondary-icon: #f4cb46;
+  --header-ink: #f7f0de;
+  --header-underline: #f4cb46;
+  --header-tone: none;
+  --shadow-base: #000000;
+  --shadow-alpha: 70%;
+  /* Decoração mais contida no escuro: aguadas e pinceladas claras demais apagariam o texto. */
+  --decor-opacity: 0.45;
+  --wash-strong: 9%;
+  --wash-soft: 5%;
+  /* Fio opaco de 3:1 com a superfície (os tipos escuros somem no fundo). */
+  --chip-edge: color-mix(in srgb, var(--ink) 40%, var(--surface));
+}
+
 [data-theme='darkrai'] {
   /* Majora's Mask: o roxo do Darkrai shiny é a noite, o branco do cabelo é a lua e o magenta da gola marca o que está ativo. */
   color-scheme: dark;
@@ -679,16 +708,17 @@
 }
 
 /*
-  Os temas de livros e filmes (Nickit, Mr. Rime, Chandelure, Eevee, Serperior e Mimikyu): sem a trama de pontos do site. No
-  lugar dela, as estrelas, o céu, a luz do porão e a névoa do pântano (themes-personality.css); no café e no Halloween, o
-  fundo liso.
+  Os temas de livros e filmes (Nickit, Mr. Rime, Chandelure, Eevee, Serperior e Mimikyu) e o de quadro (Heracross): sem a trama
+  de pontos do site. No lugar dela, as estrelas, o céu, a luz do porão e a névoa do pântano (themes-personality.css); no café,
+  no Halloween e na Noite Estrelada, o fundo liso.
 */
 [data-theme='nickit'][data-theme],
 [data-theme='mr-rime'][data-theme],
 [data-theme='chandelure'][data-theme],
 [data-theme='eevee'][data-theme],
 [data-theme='serperior'][data-theme],
-[data-theme='mimikyu'][data-theme] {
+[data-theme='mimikyu'][data-theme],
+[data-theme='heracross'][data-theme] {
   --dot: transparent;
 }
 
