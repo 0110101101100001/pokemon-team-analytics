@@ -129,6 +129,27 @@ const HORROR_QUOTES = {
   jirachi: 'Realiza o desejo ao pé da letra. Cuidado com a letra.', // Obsessão
 };
 
+// No tema do Haxorus (./berserk): o Espadachim Negro comenta. Muitas falas lembram alguém da história, sem contar o que acontece.
+const BERSERK_QUOTES = {
+  haxorus: 'A espada se chama Matadora de Dragões. Ele levou para o lado pessoal.',
+  registeel: 'Muito ferro e pouca conversa. Gostei dele.',
+  aegislash: 'Espada que escolhe o dono. A minha só pesa.',
+  tinkaton: 'Martelo maior que ela. Gente assim eu respeito.',
+  machamp: 'Quatro braços e nenhuma espada. Que desperdício.',
+  falinks: 'Seis contra um? Já enfrentei cem.', // a luta contra os cem homens
+  corviknight: 'Preto dos pés à cabeça. Combina comigo.',
+  talonflame: 'Falcão no céu. Todo mundo olha para cima.', // o Bando do Falcão
+  kingambit: 'A armadura não cansa. Quem está dentro, sim.', // a armadura do Berserker
+  ceruledge: 'Armadura amaldiçoada. A conta chega depois.',
+  marowak: 'Cavaleiro de caveira. Só aparece para dar aviso.', // o Cavaleiro Caveira
+  tauros: 'Chifre, músculo e trezentos anos de briga.', // Zodd
+  exeggcute: 'Ovo com rosto. Não guarde no bolso.', // o Behelit
+  floette: 'Cabe na mão, voa e não para de falar.', // Puck
+  chespin: 'Castanha que fala? Já viajei com uma.', // Puck, de novo
+  solrock: 'Se o sol ficar preto, não olhe. Corra.', // o Eclipse
+  dusknoir: 'Vêm quando escurece. Durma com um olho aberto.',
+};
+
 /** As falas de cada tema que tem uma lista: tema → espécie → fala. */
 export const THEME_QUOTES = {
   nickit: PETROVA_QUOTES,
@@ -137,6 +158,7 @@ export const THEME_QUOTES = {
   eevee: COFFEE_QUOTES,
   serperior: FORCE_QUOTES,
   mimikyu: HORROR_QUOTES,
+  haxorus: BERSERK_QUOTES,
 };
 
 /** A fala da ficha no tema: a da espécie ou, no subsolo, a de quem tem fraqueza 4× (`quadruple`), pelo nº da Pokédex. */

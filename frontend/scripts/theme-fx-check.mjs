@@ -71,7 +71,7 @@ const TOUCHES = `(() => {
   const content = [...header.querySelectorAll('*')].filter((el) => !el.closest(skip)
     && (el.childElementCount === 0 || /^(A|BUTTON|INPUT|SELECT|IMG|LABEL)$/.test(el.tagName) || el.getAttribute('role')))
     .map((el) => ({ el, box: el.getBoundingClientRect() })).filter(({ box }) => box.width > 0 && box.height > 0);
-  const decor = [...header.querySelectorAll('[data-fx-slot] :is(.fx-flag, .fx-egg, .fx-bulb, .fx-tail:not([data-hidden]), .fx-petrova-sun, .fx-petrova-planet, .fx-canal-sun, .fx-swamp-root, .fx-tape)')]
+  const decor = [...header.querySelectorAll('[data-fx-slot] :is(.fx-flag, .fx-egg, .fx-bulb, .fx-tail:not([data-hidden]), .fx-petrova-sun, .fx-petrova-planet, .fx-canal-sun, .fx-swamp-root, .fx-tape, .fx-eclipse)')]
     .map((el) => el.getBoundingClientRect()).filter((box) => box.width > 0 || box.height > 0);
   const near = (a, b) => a.left - 6 < b.right && b.left - 6 < a.right && a.top - 6 < b.bottom && b.top - 6 < a.bottom;
   const hits = [];

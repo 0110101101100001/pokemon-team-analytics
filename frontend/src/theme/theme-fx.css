@@ -579,6 +579,107 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   opacity: 0.55;
 }
 
+/* ---------- Berserk (berserk) ---------- */
+
+/*
+  A Colina das Espadas na borda do header, na mesma faixa de 18px da borda rasgada: o céu vermelho em duas faixas chapadas, o
+  eclipse e a colina com as espadas fincadas. --line (1 = 18px) mede a faixa; --tall, a colina com as espadas, que sobem um
+  pouco acima dela; --disc, o eclipse; --edge, a distância do centro dele à borda da tela (o meio da margem da página).
+*/
+.fx-hill {
+  --line: 1;
+  --tall: 26px;
+  --disc: 22px;
+  --edge: 19px;
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(18px * var(--line));
+  background: linear-gradient(180deg, #2e0c10 28%, #5a1117 0);
+}
+
+/* Até 1023px os filtros ficam no header, logo acima da borda: as espadas cabem na faixa. */
+@media (max-width: 1023px) {
+  .fx-hill {
+    --tall: 18px;
+    --disc: 16px;
+    --edge: 12px;
+  }
+}
+
+@media (max-width: 639px) {
+  .fx-hill {
+    --line: 0.67;
+    --tall: 14px;
+    --disc: 11px;
+    --edge: 8px;
+    top: 2px;
+  }
+}
+
+/* 8px: logo abaixo já vêm os rótulos da barra de gerações. Na margem não há nada: o eclipse pode ser maior que a faixa. */
+.app-header[data-collapsed] .fx-hill {
+  --line: 0.45;
+  --tall: 11px;
+  --disc: 15px;
+}
+
+/* O ladrilho é ancorado à direita, onde ele tem uma clareira: nenhuma espada passa na frente do eclipse. */
+.fx-hill-swords {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--tall);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='780' height='26' viewBox='0 0 780 26'%3E%3Cg transform='translate(42 22.9) rotate(-7)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-10.5H0.9V0zM-2.7 -11.9H2.7V-10.5H-2.7zM-.7 -14H.7V-10.5H-.7zM-1.2 -15H1.2V-13.2H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(86 19.6) rotate(12)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-9.1H0.9V0zM-2.7 -10.5H2.7V-9.1H-2.7zM-.7 -12H.7V-9.1H-.7zM-1.2 -13H1.2V-11.2H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(168 19.2) rotate(5)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-10.2H0.9V0zM-2.7 -11.6H2.7V-10.2H-2.7zM-.7 -13.5H.7V-10.2H-.7zM-1.2 -14.5H1.2V-12.7H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(196 20.2) rotate(-14)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-8.8H0.9V0zM-2.7 -10.2H2.7V-8.8H-2.7zM-.7 -11.5H.7V-8.8H-.7zM-1.2 -12.5H1.2V-10.7H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(262 20.1) rotate(9)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-9.8H0.9V0zM-2.7 -11.2H2.7V-9.8H-2.7zM-.7 -13H.7V-9.8H-.7zM-1.2 -14H1.2V-12.2H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(352 25.6) rotate(-5)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-10.2H0.9V0zM-2.7 -11.6H2.7V-10.2H-2.7zM-.7 -13.5H.7V-10.2H-.7zM-1.2 -14.5H1.2V-12.7H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(376 23.9) rotate(13)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-8.8H0.9V0zM-2.7 -10.2H2.7V-8.8H-2.7zM-.7 -11.5H.7V-8.8H-.7zM-1.2 -12.5H1.2V-10.7H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(437 21.4) rotate(-9)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-9.8H0.9V0zM-2.7 -11.2H2.7V-9.8H-2.7zM-.7 -13H.7V-9.8H-.7zM-1.2 -14H1.2V-12.2H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(532 18.4) rotate(5)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-10.5H0.9V0zM-2.7 -11.9H2.7V-10.5H-2.7zM-.7 -14H.7V-10.5H-.7zM-1.2 -15H1.2V-13.2H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(596 18) rotate(-12)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-9.1H0.9V0zM-2.7 -10.5H2.7V-9.1H-2.7zM-.7 -12H.7V-9.1H-.7zM-1.2 -13H1.2V-11.2H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(655 22.7) rotate(8)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-9.8H0.9V0zM-2.7 -11.2H2.7V-9.8H-2.7zM-.7 -13H.7V-9.8H-.7zM-1.2 -14H1.2V-12.2H-1.2z'/%3E%3C/g%3E%3Cpath fill='%23141316' d='M0 26V22.6L0 22.6L12 22.4L24 21.8L36 21.2L48 20.7L60 20.2L72 19.3L84 17.9L96 16.6L108 15.9L120 16L132 16.6L144 17.1L156 17.2L168 17.2L180 17.4L192 18L204 18.5L216 18.4L228 17.8L240 17.3L252 17.4L264 18.3L276 19.4L288 20.3L300 20.8L312 21.3L324 22.1L336 23L348 23.6L360 23.3L372 22.3L384 21.1L396 20.4L408 20.1L420 20L432 19.6L444 19L456 18.7L468 18.8L480 19.3L492 19.4L504 18.9L516 17.8L528 16.7L540 16.1L552 16.1L564 16.1L576 15.9L588 15.8L600 16.2L612 17.4L624 18.9L636 20.1L648 20.7L660 20.7L672 20.6L684 20.9L696 21.2L708 21.3L720 20.9L732 20.4L744 20.5L756 21.1L768 22L780 22.6V26z'/%3E%3Cg transform='translate(24 23.8) rotate(6)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-14H1.4V0zM-3.9 -15.4H3.9V-14H-3.9zM-.7 -19H.7V-14H-.7zM-1.2 -20H1.2V-18.2H-1.2z'/%3E%3Cpath d='M-1.4 0V-14h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(61 22.2) rotate(-11)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-14.8H1.4V0zM-3.9 -16.2H3.9V-14.8H-3.9zM-.7 -20.2H.7V-14.8H-.7zM-1.2 -21.2H1.2V-19.4H-1.2z'/%3E%3Cpath d='M-1.4 0V-14.8h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(118 18) rotate(15)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-11.9H1.4V0zM-3.9 -13.3H3.9V-11.9H-3.9zM-.7 -16H.7V-11.9H-.7zM-1.2 -17H1.2V-15.2H-1.2z'/%3E%3Cpath d='M-1.4 0V-11.9h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(133 18.7) rotate(-3)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-12.4H1.4V0zM-3.9 -13.8H3.9V-12.4H-3.9zM-.7 -16.7H.7V-12.4H-.7zM-1.2 -17.7H1.2V-15.9H-1.2z'/%3E%3Cpath d='M-1.4 0V-12.4h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(228 19.8) rotate(7)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-13.2H1.4V0zM-3.9 -14.6H3.9V-13.2H-3.9zM-.7 -17.8H.7V-13.2H-.7zM-1.2 -18.8H1.2V-17H-1.2z'/%3E%3Cpath d='M-1.4 0V-13.2h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(300 22.8) rotate(-14)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-13.3H1.4V0zM-3.9 -14.7H3.9V-13.3H-3.9zM-.7 -18H.7V-13.3H-.7zM-1.2 -19H1.2V-17.2H-1.2z'/%3E%3Cpath d='M-1.4 0V-13.3h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(322 24) rotate(5)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-15.4H1.4V0zM-3.9 -16.8H3.9V-15.4H-3.9zM-.7 -21H.7V-15.4H-.7zM-1.2 -22H1.2V-20.2H-1.2z'/%3E%3Cpath d='M-1.4 0V-15.4h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(401 22.2) rotate(11)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-11.9H1.4V0zM-3.9 -13.3H3.9V-11.9H-3.9zM-.7 -16H.7V-11.9H-.7zM-1.2 -17H1.2V-15.2H-1.2z'/%3E%3Cpath d='M-1.4 0V-11.9h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(474 21.1) rotate(-7)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-14H1.4V0zM-3.9 -15.4H3.9V-14H-3.9zM-.7 -19.1H.7V-14H-.7zM-1.2 -20.1H1.2V-18.3H-1.2z'/%3E%3Cpath d='M-1.4 0V-14h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(497 21.3) rotate(13)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-13.3H1.4V0zM-3.9 -14.7H3.9V-13.3H-3.9zM-.7 -18H.7V-13.3H-.7zM-1.2 -19H1.2V-17.2H-1.2z'/%3E%3Cpath d='M-1.4 0V-13.3h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(566 18) rotate(-10)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-11.9H1.4V0zM-3.9 -13.3H3.9V-11.9H-3.9zM-.7 -16H.7V-11.9H-.7zM-1.2 -17H1.2V-15.2H-1.2z'/%3E%3Cpath d='M-1.4 0V-11.9h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(627 21.3) rotate(6)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-14H1.4V0zM-3.9 -15.4H3.9V-14H-3.9zM-.7 -19H.7V-14H-.7zM-1.2 -20H1.2V-18.2H-1.2z'/%3E%3Cpath d='M-1.4 0V-14h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3C/svg%3E") 100% 100% / auto 100% repeat-x;
+}
+
+/* O sol em osso e, dentro dele, o disco preto. */
+.fx-eclipse {
+  position: absolute;
+  right: calc(var(--edge) - var(--disc) / 2);
+  bottom: calc(2px * var(--line));
+  width: var(--disc);
+  height: var(--disc);
+  border-radius: 50%;
+  background: #ece6d8;
+  overflow: hidden;
+}
+
+/* Já começa mordido, avança com a rolagem e no fim da página só sobra a coroa, como no "i" da logo. Sem animação ligada à
+   rolagem, ele aparece completo. */
+.fx-eclipse-moon {
+  position: absolute;
+  inset: 9% 19% 19% 9%;
+  border-radius: 50%;
+  background: #121114;
+}
+
+@supports (animation-timeline: scroll()) {
+  .fx-eclipse-moon {
+    animation: fx-eclipse linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes fx-eclipse {
+  from { transform: translate(-40%, 12%); }
+  to { transform: translate(0, 0); }
+}
+
+/* No hover do card (só com mouse), o sprite vira página de mangá: tinta preta no papel. */
+@media (hover: hover) and (pointer: fine) {
+  html[data-fx-edge='berserk'] .print-card:hover .illusion-sprite img {
+    filter: grayscale(1) contrast(1.5);
+  }
+
+  /* A mancha e a segunda passada da impressão acompanham. */
+  html[data-fx-edge='berserk'] .print-card:hover .illusion-sprite {
+    --riso: #8d8b98 !important;
+  }
+
+  html[data-fx-edge='berserk'] .print-card:hover .blob {
+    --blob-dom: #ece6d8 !important;
+  }
+}
+
 /* ---------- 1º de abril (ilusao) ---------- */
 
 /*
@@ -1514,7 +1615,7 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
   to { transform: scale(0.9, 1.08) rotate(3deg); }
 }
 
-/* ---------- "Limpar tudo" (petrova, noites, subsolo, cafe e halloween) ---------- */
+/* ---------- "Limpar tudo" (petrova, noites, subsolo, cafe, halloween e berserk) ---------- */
 
 /*
   A decoração passa em uma camada fixa por cima, e o clique só segue para o botão no fim (ThemeFx, SWEEPS).

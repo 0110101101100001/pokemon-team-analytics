@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { STATES } from '../copy/states';
+import { BERSERK_COPY, BERSERK_THEME } from './berserk';
 import { COFFEE_COPY, COFFEE_THEME } from './coffee';
 import { FORCE_COPY, FORCE_THEME } from './force';
 import { HORROR_COPY, HORROR_THEME } from './horror';
@@ -20,9 +21,10 @@ const THEMED = [
   [COFFEE_THEME, COFFEE_COPY],
   [FORCE_THEME, FORCE_COPY],
   [HORROR_THEME, HORROR_COPY],
+  [BERSERK_THEME, BERSERK_COPY],
 ];
 
-describe('textos dos temas de livros (Nickit, Mr. Rime, Chandelure e Eevee) e de filmes (Serperior e Mimikyu)', () => {
+describe('textos dos temas de livros (Nickit, Mr. Rime, Chandelure e Eevee), de filmes (Serperior e Mimikyu) e de mangá (Haxorus)', () => {
   it('o personagem só fala em buscas que existem, nunca onde a dica ensina a usar', () => {
     SEARCH_STATES.forEach((key) => expect(STATES).toHaveProperty(key));
     ['favorites', 'history', 'teams', 'builds', 'networkError', 'notFound', 'pokedexSuggestion']

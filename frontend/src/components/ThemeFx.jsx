@@ -7,7 +7,7 @@ import { THEME_SOUNDS, useThemeSound } from '../theme/themeSound';
 import { prefersReducedMotion } from '../utils/motion';
 
 /*
-  Decorações animadas dos doze temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 8 temas
+  Decorações animadas dos treze temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 7 temas
   só de cor (ou com "Efeitos do tema" desligado) não renderiza nada.
 
   - Tudo aria-hidden e pointer-events: none, em absolute/fixed: nada muda o layout nem recebe clique.
@@ -954,7 +954,19 @@ function Woods() {
   ));
 }
 
-// ---------- "Limpar tudo" (petrova, noites, subsolo, cafe e halloween) ----------
+// ---------- Berserk (berserk) ----------
+
+/** A Colina das Espadas na borda do header, sob o céu do Eclipse. O disco preto cobre o sol conforme a página rola (só no CSS). */
+function SwordHill() {
+  return (
+    <span className="fx-hill">
+      <span className="fx-eclipse"><span className="fx-eclipse-moon" /></span>
+      <span className="fx-hill-swords" />
+    </span>
+  );
+}
+
+// ---------- "Limpar tudo" (petrova, noites, subsolo, cafe, halloween e berserk) ----------
 
 // A cauda da logo, virada para a corrida (base à esquerda, ponta preta à direita).
 const SWEEP_FUR = 'M0 8C9 12 18 15 27 17C46 23 70 31 97 33C113 34 130 33 143 29C141 28 139 26 137 24C142 22 147 21 150 20C147 18 145 16 143 14C146 12 149 11 150 9C143 4 134 1 123 1C107 1 91 6 74 8C57 10 38 10 24 8C15 7 7 7 0 8Z';
@@ -1054,7 +1066,8 @@ const SWEEPS = {
       return { left: box.left, top: box.top, width: end, height: box.height, html: `<span class="fx-rewind">${REWIND_CLOCK}</span>` };
     },
   },
-  // A facada de Pânico, na mesma direção do corte da logo: os chips se partem em duas metades (cópias deles) e caem.
+  // A facada de Pânico e o golpe de Berserk, na mesma direção do corte da logo: os chips se partem em duas metades (cópias
+  // deles) e caem.
   slash: {
     ms: 540,
     prepare(group, box) {
@@ -1117,7 +1130,7 @@ function useClearSweep(kind) {
     };
   }, [kind]);
 }
-const SWEEP_OF = { petrova: 'tail', noites: 'hook', subsolo: 'scribble', cafe: 'rewind', halloween: 'slash' };
+const SWEEP_OF = { petrova: 'tail', noites: 'hook', subsolo: 'scribble', cafe: 'rewind', halloween: 'slash', berserk: 'slash' };
 
 /** O som do tema ao favoritar, com "Sons do tema" ligado na Aparência. Só ao entrar nos favoritos, não ao sair. */
 function useFavoriteSound(play) {
@@ -1167,6 +1180,9 @@ export function fxParts(fx, { width, reduced, lite = false }) {
     );
   } else if (fx === 'halloween') {
     edge.push(<VideoShelf key="shelf" />);
+  } else if (fx === 'berserk') {
+    // O sprite em preto e branco no hover dos cards é CSS sobre o <html> marcado.
+    edge.push(<SwordHill key="hill" />);
   } else if (fx === 'verao') {
     edge.push(
       <span key="sea" className="fx-waves">
@@ -1243,7 +1259,7 @@ function FxParts({ fx, slots, width, reduced }) {
   );
 }
 
-const OWN_EDGE = new Set(['verao', 'petrova', 'noites', 'subsolo', 'cafe', 'forca', 'halloween']);
+const OWN_EDGE = new Set(['verao', 'petrova', 'noites', 'subsolo', 'cafe', 'forca', 'halloween', 'berserk']);
 
 function ThemeFx() {
   const theme = useActiveTheme();
@@ -1253,8 +1269,8 @@ function ThemeFx() {
   const slots = useSlots();
   const fx = enabled ? fxFor(theme) : null;
 
-  // O mar do Verão, a linha de Petrova, o canal, o assoalho, o balcão, o pântano e a prateleira substituem a borda rasgada do
-  // header só enquanto a decoração está montada.
+  // O mar do Verão, a linha de Petrova, o canal, o assoalho, o balcão, o pântano, a prateleira e a colina substituem a borda
+  // rasgada do header só enquanto a decoração está montada.
   useEffect(() => {
     if (!OWN_EDGE.has(fx)) return undefined;
     document.documentElement.dataset.fxEdge = fx;

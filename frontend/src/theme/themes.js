@@ -1,6 +1,6 @@
 /*
   Os 20 temas, em um objeto só: id, nome, grupo (claro, escuro ou especial), modo (claro ou escuro), o Pokémon da
-  prévia, o sprite e os arquivos de logo em public/. Os doze especiais têm ainda `fx` (a decoração animada de
+  prévia, o sprite e os arquivos de logo em public/. Os treze especiais têm ainda `fx` (a decoração animada de
   ThemeFx); além da cor, mudam textura e enfeites (themes-personality.css).
   As cores moram em themes.css (a fonte única); a lista de ids se repete no script do <head> de index.html,
   que roda antes de qualquer módulo. O nome do arquivo de logo é a fonte da verdade: o Darkrai usa os de
@@ -102,7 +102,9 @@ export const THEMES = [
     id: 'sylveon', name: 'Sylveon', group: 'light', pokemon: pokemon(700, ['fairy']), ...logos('sylveon', 2),
   },
   {
-    id: 'haxorus', name: 'Haxorus', group: 'dark', pokemon: pokemon(612, ['dragon']), ...logos('haxorus'),
+    // Berserk, de Kentaro Miura, nas cores do Haxorus: o corte, a espada enorme e o eclipse. Não tem data: só por escolha.
+    id: 'haxorus', name: 'Berserk · Haxorus', group: 'especial', mode: 'dark', fx: 'berserk',
+    pokemon: pokemon(612, ['dragon']), ...logos('haxorus', 1),
   },
   {
     id: 'darkrai', name: 'Darkrai Shiny', group: 'dark', pokemon: pokemon(491, ['dark'], true), ...logos('darkraishiny'),
@@ -171,7 +173,7 @@ export const THEME_GROUPS = [
 
 export const MODE_LABELS = { light: 'modo claro', dark: 'modo escuro' };
 
-/** Decoração animada do tema (ThemeFx), ou null nos 8 temas só de cor. */
+/** Decoração animada do tema (ThemeFx), ou null nos 7 temas só de cor. */
 export const fxFor = (theme) => THEMES.find((candidate) => candidate.id === theme)?.fx ?? null;
 
 export const isThemeId = (value) => THEME_IDS.includes(value);

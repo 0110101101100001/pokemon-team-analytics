@@ -146,6 +146,19 @@
   --page-texture-repeat: no-repeat, repeat;
 }
 
+/* ---------- Berserk · Haxorus ---------- */
+[data-theme="haxorus"] {
+  /* O gume da espada no alto do card: o ferro, o fio vermelho e os dentes que ela perdeu. */
+  --card-deco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='5' viewBox='0 0 230 5'%3E%3Cpath fill='%23c5171c' d='M0 0H230V5H207L204.6 3L203 5H147L143.4 2L141 5H99.6L97.4 3.2L96 5H39L36.0 2.4L34 5H0z'/%3E%3Cpath fill='%23575563' d='M0 0H230V3.4H0z'/%3E%3Cpath fill='%23a9a7b4' d='M0 0H230V1.2H0z'/%3E%3Cpath fill='%23222026' d='M34 5L36.0 2.4L39 5z'/%3E%3Cpath fill='%23222026' d='M96 5L97.4 3.2L99.6 5z'/%3E%3Cpath fill='%23222026' d='M141 5L143.4 2.0L147 5z'/%3E%3Cpath fill='%23222026' d='M203 5L204.6 3.0L207 5z'/%3E%3C/svg%3E") 0 0 / 230px 5px;
+  --card-deco-height: 5px;
+  /* A sombra dura preta some no fundo preto: aqui ela é o vermelho-escuro da logo, no mesmo deslocamento. */
+  --card-shadow: 4px 4px 0 #3a0d10;
+  /* Preto liso: cobre as aguadas do site. */
+  --page-texture: linear-gradient(var(--bg), var(--bg)), none;
+  --page-texture-size: 100% 100%, auto;
+  --page-texture-repeat: no-repeat, repeat;
+}
+
 /* ---------- 1º de abril · Zoroark ---------- */
 [data-theme="zoroark"] {
   /* Neblina parada: vermelho a 6% em um canto, teal a 5% no oposto. */
@@ -191,7 +204,7 @@
   Pokédex e Liga). Nos painéis (.paper-card) ele se repetia em toda parte e pesava. `data-no-deco`: o card fica sem ele.
 */
 :is([data-theme="delibird"], [data-theme="alcremie"], [data-theme="mimikyu"],
-  [data-theme="nickit"], [data-theme="mr-rime"], [data-theme="chandelure"], [data-theme="eevee"])
+  [data-theme="nickit"], [data-theme="mr-rime"], [data-theme="chandelure"], [data-theme="eevee"], [data-theme="haxorus"])
   .print-card:not([data-no-deco])::before {
   content: '';
   position: absolute;
@@ -229,9 +242,9 @@
     linear-gradient(90deg, #150e33 10%, #4129b4 0 25%, #7352e6 0 38%, #cbc4ff 0 62%, #7352e6 0 75%, #4129b4 0 90%, #150e33 0);
 }
 
-/* Header recolhido: a borda da barra de busca riscaria o assoalho, o balcão, o pântano e a prateleira até o canto da tela. */
+/* Header recolhido: a borda da barra de busca riscaria o assoalho, o balcão, o pântano, a prateleira e a colina até o canto da tela. */
 @media (min-width: 640px) {
-  :is([data-theme="chandelure"], [data-theme="eevee"], [data-theme="serperior"], [data-theme="mimikyu"]) .app-header[data-collapsed] .header-tools {
+  :is([data-theme="chandelure"], [data-theme="eevee"], [data-theme="serperior"], [data-theme="mimikyu"], [data-theme="haxorus"]) .app-header[data-collapsed] .header-tools {
     border-bottom-color: transparent;
   }
 }
@@ -239,6 +252,16 @@
 /* Dia de Star Wars: o item ativo do menu no verde da lâmina. */
 [data-theme="serperior"] .header-nav {
   --ink-paint: #86ff83;
+}
+
+/* Berserk: o item ativo do menu e a pincelada do título da página em sangue. */
+[data-theme="haxorus"] :is(.header-nav, h1) {
+  --ink-paint: #c5171c;
+}
+
+/* Berserk: o coração do favorito em vermelho. O --secondary do tema é cinza, para os textos de apoio não saírem rosados. */
+[data-theme="haxorus"] [data-favorite] {
+  --secondary: #db4038;
 }
 
 /* Halloween: o item ativo do menu no vermelho do telefone, e a pincelada do título da página em sangue. */

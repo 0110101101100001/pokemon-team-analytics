@@ -244,22 +244,23 @@
 }
 
 [data-theme='haxorus'] {
+  /* Berserk: tinta preta, osso e ferro. O oliva do Haxorus vai nos botões e links; o vermelho das presas dele, nos ícones. */
   color-scheme: dark;
   --is-dark: 1;
-  --bg: #17160f;
-  --surface: #2b291f;
-  --border: #4a4630;
-  --ink: #efecdd;
-  --accent: #d4c24a;
-  --secondary: #d0443a; /* só para ícones, coração e sublinhados: nunca em texto */
-  --header: #221f14;
-  --accent-fill: #d4c24a;
-  --on-accent: #17160f;
+  --bg: #141316;
+  --surface: #222026;
+  --border: #45424d;
+  --ink: #ece6d8;
+  --accent: #b5bd3a;
+  --secondary: #a9a7b4; /* ferro: os textos de apoio derivam dele e ficam cinza, não rosados */
+  --header: #121114;
+  --accent-fill: #a4ac18;
+  --on-accent: #141316;
   --hover-mix: #ffffff; /* o hover do botão se afasta da cor do texto dele */
-  --accent-text: #d4c24a;
-  --secondary-icon: #d0443a;
-  --header-ink: #efecdd;
-  --header-underline: var(--accent); /* o sublinhado do item ativo do header, como pede o brief */
+  --accent-text: #b5bd3a;
+  --secondary-icon: #db4038; /* só ícones, coração e sublinhados: nunca em texto */
+  --header-ink: #ece6d8;
+  --header-underline: #db4038;
   --header-tone: none;
   --shadow-base: #000000;
   --shadow-alpha: 70%;

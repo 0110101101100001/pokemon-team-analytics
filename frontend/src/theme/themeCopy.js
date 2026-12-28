@@ -1,4 +1,5 @@
 import { readTheme, useActiveTheme } from './activeTheme';
+import { BERSERK_COPY, BERSERK_THEME } from './berserk';
 import { COFFEE_COPY, COFFEE_THEME } from './coffee';
 import { FORCE_COPY, FORCE_THEME } from './force';
 import { HORROR_COPY, HORROR_THEME } from './horror';
@@ -20,6 +21,7 @@ const COPY = {
   [COFFEE_THEME]: COFFEE_COPY,
   [FORCE_THEME]: FORCE_COPY,
   [HORROR_THEME]: HORROR_COPY,
+  [BERSERK_THEME]: BERSERK_COPY,
 };
 
 /** Os textos do tema ativo, ou null (fora do React: avisos, cliques). */
