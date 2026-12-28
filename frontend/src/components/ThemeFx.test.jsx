@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { THEME_IDS, THEMES, fxFor } from '../theme/themes';
-import { fxParts, isLiteDevice, seeded, sunLevel } from './ThemeFx';
+import { fxParts, isLiteDevice, plankAt, seeded, sunLevel } from './ThemeFx';
 
 const SPECIAL = [
   'wailord', 'groudon', 'zoroark', 'chandelure', 'serperior', 'haxorus', 'heracross', 'darkrai', 'maushold', 'delibird',
@@ -21,7 +21,7 @@ const markup = (fx, options) => {
 const count = (html, className) => [...html.matchAll(/class="([^"]*)"/g)].filter((match) => match[1].split(/\s+/).includes(className)).length;
 
 describe('ThemeFx', () => {
-  it('só os dezesseis especiais têm decoração; os outros 5 não montam nada', () => {
+  it('só os dezesseis especiais têm decoração; o do Smeargle não monta nada', () => {
     expect(THEME_IDS.filter((id) => fxFor(id))).toEqual(SPECIAL);
     expect(fxFor('smeargle')).toBeNull();
     expect(fxFor('id-que-nao-existe')).toBeNull();
@@ -59,16 +59,11 @@ describe('ThemeFx', () => {
     expect(count(phone, 'fx-confetti')).toBe(4 + 10);
   });
 
-  it('halloween: 12 fitas na prateleira, em qualquer largura, uma por vez fora da fileira; nada solto na página', () => {
+  it('halloween: a prateleira só com as fitas sem nome, em qualquer largura; nada solto na página', () => {
     [[1280, false], [412, false], [1280, true]].forEach(([width, reduced]) => {
       const html = markup('halloween', { width, reduced });
       expect(count(html, 'fx-shelf')).toBe(1);
-      expect(count(html, 'fx-tape'), `${width}px`).toBe(12);
-      // A fatia da rolagem de cada uma sai destes dois números, na ordem da prateleira.
-      expect(html).toContain('--tapes:12');
-      expect([...html.matchAll(/--turn:(\d+)/g)].map((match) => Number(match[1]))).toEqual(Array.from({ length: 12 }, (_, index) => index));
-      const places = [...html.matchAll(/--at:([\d.]+)%/g)].map((match) => Number(match[1]));
-      expect(places).toEqual([...places].sort((a, b) => a - b));
+      expect(html).not.toContain('fx-tape');
     });
     const { inside, page } = fxParts('halloween', { width: 1280, reduced: false });
     expect(inside).toHaveLength(0);
@@ -134,7 +129,7 @@ describe('ThemeFx', () => {
   it('berserk: a colina com as espadas e o eclipse, iguais em qualquer largura; nada solto na página', () => {
     [[1280, false], [412, false], [1280, true]].forEach(([width, reduced]) => {
       const html = markup('berserk', { width, reduced });
-      ['fx-hill', 'fx-hill-swords', 'fx-eclipse', 'fx-eclipse-moon'].forEach((name) => expect(count(html, name), `${name} em ${width}px`).toBe(1));
+      ['fx-hill', 'fx-horizon-ground', 'fx-horizon-disc', 'fx-eclipse'].forEach((name) => expect(count(html, name), `${name} em ${width}px`).toBe(1));
     });
     const { inside, page } = fxParts('berserk', { width: 1280, reduced: false });
     expect(inside).toHaveLength(0);
@@ -144,7 +139,7 @@ describe('ThemeFx', () => {
   it('tresdias: a cidade debaixo da lua, com dois céus por cima do primeiro, igual em qualquer largura; nada solto na página', () => {
     [[1280, false], [412, false], [1280, true]].forEach(([width, reduced]) => {
       const html = markup('tresdias', { width, reduced });
-      ['fx-town', 'fx-town-moon', 'fx-town-roofs'].forEach((name) => expect(count(html, name), `${name} em ${width}px`).toBe(1));
+      ['fx-town', 'fx-horizon-disc', 'fx-horizon-ground'].forEach((name) => expect(count(html, name), `${name} em ${width}px`).toBe(1));
       expect(count(html, 'fx-town-sky')).toBe(2);
     });
     const { inside, page } = fxParts('tresdias', { width: 1280, reduced: false });
@@ -162,11 +157,12 @@ describe('ThemeFx', () => {
     expect(page).toBeNull();
   });
 
-  it('estrelada: o céu em pinceladas e a lua com o halo, iguais em qualquer largura; nada solto na página', () => {
+  it('estrelada: o céu em pinceladas e a lua, parados e iguais em qualquer largura; nada solto na página', () => {
     [[1280, false], [412, false], [1280, true]].forEach(([width, reduced]) => {
       const html = markup('estrelada', { width, reduced });
-      ['fx-starry', 'fx-starry-wind', 'fx-starry-moon', 'fx-starry-halo'].forEach((name) => expect(count(html, name), `${name} em ${width}px`).toBe(1));
+      ['fx-starry', 'fx-starry-moon'].forEach((name) => expect(count(html, name), `${name} em ${width}px`).toBe(1));
     });
+    expect(fxCss.match(/\.fx-starry[^{]*\{[^}]*\}/g).join('')).not.toMatch(/animation/);
     const { inside, page } = fxParts('estrelada', { width: 1280, reduced: false });
     expect(inside).toHaveLength(0);
     expect(page).toBeNull();
@@ -241,12 +237,20 @@ describe('ThemeFx', () => {
       ['fx-floor', 'fx-floor-planks', 'fx-floor-light', 'fx-floor-eyes'].forEach((name) => (
         expect(count(html, name), `${name} em ${width}px`).toBe(1)
       ));
-      // A luz e os olhos andam juntos: cada um no seu trilho, com a mesma animação.
-      expect(count(html, 'fx-floor-track')).toBe(2);
+      // Só a luz anda no trilho; os olhos ficam na tábua em cima dela.
+      expect(count(html, 'fx-floor-track')).toBe(1);
     });
     const { inside, page } = fxParts('subsolo', { width: 1280, reduced: false });
     expect(inside).toHaveLength(0);
     expect(page).toBeNull();
+  });
+
+  it('subsolo: os olhos abrem uma tábua inteira, de fresta a fresta, também quando o desenho se repete', () => {
+    expect(plankAt(20)).toEqual({ left: 0, width: 43 });
+    expect(plankAt(44)).toEqual({ left: 0, width: 43 });
+    expect(plankAt(45)).toEqual({ left: 46, width: 49 });
+    expect(plankAt(329)).toEqual({ left: 294, width: 33 });
+    expect(plankAt(330 + 150)).toEqual({ left: 330 + 136, width: 62 });
   });
 
   it('cafe: uma xícara por evolução da Eevee, com o vapor parando em cada uma', () => {

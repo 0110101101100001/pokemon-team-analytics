@@ -10,9 +10,7 @@ export const MAJORA_COPY = {
   speaker: 'Vendedor de máscaras',
   lines: [
     'Olhei a mochila inteira. Esse não está nela.',
-    'Procurei nos três dias. Em nenhum.',
     'Volte ao primeiro dia e digite outro nome.',
-    'Com esse nome, nem a torre do relógio responde.',
     'Ainda faltam algumas horas. Tente mais uma vez.',
     'Que rosto sério. Quer uma máscara enquanto procura?',
   ],

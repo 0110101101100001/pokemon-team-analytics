@@ -81,18 +81,18 @@ describe('textos dos temas de livros (Nickit, Mr. Rime, Chandelure e Eevee), de 
 
   it('as falas da ficha são de Pokémon que existem; as da Taumoeba, que entregam a história, ficam de fora', () => {
     const index = readFileSync(new URL('../data/pokedex-index.json', import.meta.url), 'utf8');
-    THEMED.forEach(([id]) => Object.entries(THEME_QUOTES[id]).forEach(([name, quote]) => {
+    Object.entries(THEME_QUOTES).forEach(([id, quotes]) => Object.entries(quotes).forEach(([name, quote]) => {
       expect(index, `${id}: ${name}`).toMatch(new RegExp(`"${name}(-[a-z-]+)?"`));
       expect(typeof quote).toBe('string');
     }));
     ['solosis', 'duosion', 'reuniclus'].forEach((name) => expect(THEME_QUOTES[PETROVA_THEME]).not.toHaveProperty(name));
-    expect(THEME_QUOTES[PETROVA_THEME].crustle).toBe('Amaze! Amaze! Amaze!');
+    expect(THEME_QUOTES[PETROVA_THEME].crustle).toContain('Amaze! Amaze! Amaze!');
     Object.keys(THEME_QUOTES).forEach((id) => expect(THEME_IDS).toContain(id));
   });
 
   it('no subsolo, quem tem fraqueza 4× e não tem fala própria ganha a conta; nos outros temas, não', () => {
-    const own = sheetQuoteFor(UNDERGROUND_THEME, 'nincada', { number: 290, quadruple: true });
-    expect(own).toBe(THEME_QUOTES[UNDERGROUND_THEME].nincada);
+    const own = sheetQuoteFor(UNDERGROUND_THEME, 'gengar', { number: 94, quadruple: true });
+    expect(own).toBe(THEME_QUOTES[UNDERGROUND_THEME].gengar);
     const lines = [0, 1, 2].map((number) => sheetQuoteFor(UNDERGROUND_THEME, 'garchomp', { number, quadruple: true }));
     expect(new Set(lines).size).toBe(3);
     lines.forEach((line) => expect(line.toLowerCase()).toMatch(/dois,? vezes dois|duas vezes dois/));
@@ -101,9 +101,28 @@ describe('textos dos temas de livros (Nickit, Mr. Rime, Chandelure e Eevee), de 
     expect(sheetQuoteFor('smeargle', 'garchomp', { number: 445, quadruple: true })).toBeUndefined();
   });
 
+  it('a forma com fala própria usa a dela; sem uma, vale a da espécie', () => {
+    const quotes = THEME_QUOTES[UNDERGROUND_THEME];
+    expect(sheetQuoteFor(UNDERGROUND_THEME, 'chandelure', { form: 'chandelure-mega' })).toBe(quotes['chandelure-mega']);
+    expect(sheetQuoteFor(UNDERGROUND_THEME, 'chandelure', { form: 'chandelure' })).toBe(quotes.chandelure);
+    expect(sheetQuoteFor(UNDERGROUND_THEME, 'gengar', { form: 'gengar-mega' })).toBe(quotes.gengar);
+    expect(sheetQuoteFor('smeargle', 'chandelure', { form: 'chandelure-mega' })).toBeUndefined();
+  });
+
   it('no café, a Eevee e cada evolução dela têm fala', () => {
     ['eevee', 'vaporeon', 'jolteon', 'flareon', 'espeon', 'umbreon', 'leafeon', 'glaceon', 'sylveon']
       .forEach((name) => expect(THEME_QUOTES[COFFEE_THEME], name).toHaveProperty(name));
+  });
+
+  it.each([
+    ['wailord', ['wailmer', 'wailord']],
+    ['zoroark', ['zorua', 'zoroark']],
+    ['maushold', ['tandemaus', 'maushold']],
+    ['delibird', ['delibird', 'eiscue', 'iron-bundle']],
+    ['scorbunny', ['scorbunny', 'raboot', 'cinderace']],
+    ['alcremie', ['milcery', 'alcremie']],
+  ])('no tema de data do %s, a linha dele tem fala', (id, names) => {
+    names.forEach((name) => expect(sheetQuoteFor(id, name), name).toBeTruthy());
   });
 
   it('os sons são só de temas que existem', () => {

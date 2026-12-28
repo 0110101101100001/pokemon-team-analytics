@@ -12,8 +12,6 @@ export const BERSERK_COPY = {
     'Esse já foi cortado da lista.',
     'Procurei na névoa. Só achei névoa.',
     'Nome errado. Levante e tente de novo.',
-    'Nem o destino escreveu esse nome.',
-    'Cem resultados eu enfrento. Zero não tem graça.',
     'O elfo jurou que sabia. Não sabia.',
   ],
   // O mesmo corte da logo.

@@ -6,8 +6,8 @@
 // Gera em public/ logo-<arquivo>.png (1x e @2x), logo-reduzida-<arquivo>.png e as WebP de cada uma (o formato que o
 // site usa; os PNG ficam como referência para os testes).
 // Uso: npm run build:logos (na pasta frontend), ou só alguns temas, pelo nome do arquivo:
-//   npm run build:logos -- aggron ninetalesshiny
-// O Darkrai Shiny é "darkraishiny"; o Ninetales Shiny, "ninetalesshiny".
+//   npm run build:logos -- groudon darkraishiny
+// O Darkrai Shiny é "darkraishiny".
 import sharp from 'sharp';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

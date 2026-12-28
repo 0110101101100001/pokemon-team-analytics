@@ -1,9 +1,9 @@
 /*
   Personalidade dos três temas especiais: textura e enfeites, além da cor de themes.css. O formato é o
-  mesmo em todos os 19 temas (cantos, botões, chips e cards do layout padrão), e as fontes também: nenhum especial
+  mesmo em todos os temas (cantos, botões, chips e cards do layout padrão), e as fontes também: nenhum especial
   muda raios nem tipografia.
   Os tokens têm valor neutro (= o visual de sempre) no :root e em qualquer [data-theme]; só os especiais os mudam,
-  então os 16 temas só de cor não mudam. Nada aqui mexe em font-size, padding ou espaçamento: trocar de tema não
+  então os temas só de cor não mudam. Nada aqui mexe em font-size, padding ou espaçamento: trocar de tema não
   desloca o layout.
 
   Os seletores daqui usam aspas duplas ([data-theme="..."]) de propósito: o teste themes.test.js lê a lista de ids
@@ -34,7 +34,7 @@
   de destaque (.print-card:hover).
 */
 :is([data-theme="groudon"], [data-theme="zoroark"], [data-theme="chandelure"], [data-theme="serperior"],
-  [data-theme="haxorus"], [data-theme="heracross"], [data-theme="darkrai"], [data-theme="aggron"],
+  [data-theme="haxorus"], [data-theme="heracross"], [data-theme="darkrai"],
   [data-theme="mimikyu"], [data-theme="nickit"]) {
   --card-border: 1.5px solid color-mix(in srgb, var(--ink) 55%, var(--surface));
 }
@@ -130,7 +130,10 @@
   /* Cada card é uma xícara cheia: o café e, embaixo dele, a linha de creme. */
   --card-deco: linear-gradient(180deg, #3b170d 0 5px, #dc8c3c 5px);
   --card-deco-height: 8px;
-  /* O papel liso da capa: cobre as aguadas do site, que aqui seriam vermelhas. */
+}
+
+/* Fundo liso: cobre as aguadas do site, que não combinam com estes temas. */
+:is([data-theme="eevee"], [data-theme="haxorus"], [data-theme="heracross"], [data-theme="darkrai"]) {
   --page-texture: linear-gradient(var(--bg), var(--bg)), none;
   --page-texture-size: 100% 100%, auto;
   --page-texture-repeat: no-repeat, repeat;
@@ -148,41 +151,26 @@
 
 /* ---------- Berserk · Haxorus ---------- */
 [data-theme="haxorus"] {
-  /* O gume da espada no alto do card: o ferro, o fio vermelho e os dentes que ela perdeu. */
-  --card-deco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='5' viewBox='0 0 230 5'%3E%3Cpath fill='%23c5171c' d='M0 0H230V5H207L204.6 3L203 5H147L143.4 2L141 5H99.6L97.4 3.2L96 5H39L36.0 2.4L34 5H0z'/%3E%3Cpath fill='%23575563' d='M0 0H230V3.4H0z'/%3E%3Cpath fill='%23a9a7b4' d='M0 0H230V1.2H0z'/%3E%3Cpath fill='%23222026' d='M34 5L36.0 2.4L39 5z'/%3E%3Cpath fill='%23222026' d='M96 5L97.4 3.2L99.6 5z'/%3E%3Cpath fill='%23222026' d='M141 5L143.4 2.0L147 5z'/%3E%3Cpath fill='%23222026' d='M203 5L204.6 3.0L207 5z'/%3E%3C/svg%3E") 0 0 / 230px 5px;
-  --card-deco-height: 5px;
+  /* O gume da espada no alto do card: o ferro e o fio vermelho. */
+  --card-deco: linear-gradient(180deg, #757280 3px, #c5171c 0);
+  --card-deco-height: 4px;
   /* A sombra dura preta some no fundo preto: aqui ela é o vermelho-escuro da logo, no mesmo deslocamento. */
   --card-shadow: 4px 4px 0 #3a0d10;
-  /* Preto liso: cobre as aguadas do site. */
-  --page-texture: linear-gradient(var(--bg), var(--bg)), none;
-  --page-texture-size: 100% 100%, auto;
-  --page-texture-repeat: no-repeat, repeat;
 }
 
 /* ---------- Noite Estrelada · Heracross ---------- */
 [data-theme="heracross"] {
   /* O céu em pinceladas no alto do card, no traço da logo. */
-  --card-deco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='238' height='7' viewBox='0 0 238 7'%3E%3Cpath fill='%23263c90' d='M0 0H238V3H0z'/%3E%3Cpath fill='%233350ab' d='M187.9 3.4q10.3 1.3 20.6 -.3l0 -1.2q-10.2 -2.1 -20.5 -1.4zM225 3.9q2.7 1.1 5.3 -.6l0 -1.6q-2.7 -1.6 -5.3 -.5zM-4.5 6.8q8.6 .9 17.1 -.6l0 -1.6q-8.6 -1 -17.1 0zM233.5 6.8q8.6 .9 17.1 -.6l0 -1.6q-8.6 -1 -17.1 0zM15.6 7q5.8 .9 11.6 -.6l0 -1.7q-5.8 -1.2 -11.6 -.2z'/%3E%3Cpath fill='%235583ca' d='M76.7 3.4q11.7 1.5 23.4 .2l.1 -2q-11.7 -1.7 -23.4 -.9zM121.9 6.8q5.8 1.3 11.7 -.4l0 -1.5q-5.9 -1.4 -11.7 -.2zM135.8 6.1q6.5 1 13.1 -.7l-.1 -.9q-6.5 -1.5 -13.1 -.2zM204.7 6.1q6.9 1.4 13.9 0l.1 -1.4q-7 -1.7 -14 -.6zM220.7 6.6q5.3 .9 10.6 -.3l0 -1.1q-5.3 -1.3 -10.5 -.7z'/%3E%3Cpath fill='%2397bce0' d='M36.5 3.6q11.5 1 22.8 -1.1l0 -1.4q-11.5 -1.6 -22.9 .1zM147.1 2.8q7.5 .9 15 -.3l0 -1.7q-7.5 -1.4 -15 -.3zM209.8 4q7 1.1 14 -.8l-.1 -1.4q-7 -1.6 -13.9 -.6zM109.6 7q4.8 1.1 9.6 -.6l0 -1.3q-4.8 -1.6 -9.6 -.6z'/%3E%3Cpath fill='%23d8e6dc' d='M-6.3 3.5q9.1 1.8 18.3 -.2l0 -1.7q-9 -2.5 -18.2 -1.2zM231.7 3.5q9.1 1.8 18.3 -.2l0 -1.7q-9 -2.5 -18.2 -1.2zM13.6 3.7q10.8 1.1 21.4 -1.3l0 -1.2q-10.8 -1.8 -21.5 -.1zM102 3.8q12.8 1.3 25.5 -.3l0 -1.9q-12.7 -1.2 -25.4 -.6zM129.4 4.2q7.9 1.5 15.8 -.7l0 -2.1q-7.9 -1.8 -15.8 -.4zM163.1 3.1q11.9 .9 23.7 -.3l.1 -2.1q-11.9 -1.7 -23.8 -.4zM29.5 6.8q7.7 .7 15.3 -.7l-.1 -1.3q-7.6 -1.1 -15.2 -.1z'/%3E%3Cpath fill='%23f3e8a6' d='M60.4 3.4q7.5 1.1 14.9 -.7l0 -2.2q-7.5 -1.7 -14.9 -.2zM47.2 5.9q7 .7 13.9 -.3l.1 -1.5q-7 -1.1 -14 -.2z'/%3E%3C/svg%3E") 0 0 / 238px 100% repeat-x;
-  --card-deco-height: 7px;
+  --card-deco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='238' height='5' viewBox='0 0 238 5'%3E%3Cpath fill='%23263c90' d='M0 0H238V3H0z'/%3E%3Cpath fill='%233350ab' d='M187.9 3.4q10.3 1.3 20.6 -.3l0 -1.2q-10.2 -2.1 -20.5 -1.4zM225 3.9q2.7 1.1 5.3 -.6l0 -1.6q-2.7 -1.6 -5.3 -.5z'/%3E%3Cpath fill='%235583ca' d='M76.7 3.4q11.7 1.5 23.4 .2l.1 -2q-11.7 -1.7 -23.4 -.9z'/%3E%3Cpath fill='%2397bce0' d='M36.5 3.6q11.5 1 22.8 -1.1l0 -1.4q-11.5 -1.6 -22.9 .1zM147.1 2.8q7.5 .9 15 -.3l0 -1.7q-7.5 -1.4 -15 -.3zM209.8 4q7 1.1 14 -.8l-.1 -1.4q-7 -1.6 -13.9 -.6z'/%3E%3Cpath fill='%23d8e6dc' d='M-6.3 3.5q9.1 1.8 18.3 -.2l0 -1.7q-9 -2.5 -18.2 -1.2zM231.7 3.5q9.1 1.8 18.3 -.2l0 -1.7q-9 -2.5 -18.2 -1.2zM13.6 3.7q10.8 1.1 21.4 -1.3l0 -1.2q-10.8 -1.8 -21.5 -.1zM102 3.8q12.8 1.3 25.5 -.3l0 -1.9q-12.7 -1.2 -25.4 -.6zM129.4 4.2q7.9 1.5 15.8 -.7l0 -2.1q-7.9 -1.8 -15.8 -.4zM163.1 3.1q11.9 .9 23.7 -.3l.1 -2.1q-11.9 -1.7 -23.8 -.4z'/%3E%3Cpath fill='%23f3e8a6' d='M60.4 3.4q7.5 1.1 14.9 -.7l0 -2.2q-7.5 -1.7 -14.9 -.2z'/%3E%3C/svg%3E") 0 0 / 238px 100% repeat-x;
+  --card-deco-height: 5px;
   /* A sombra dura preta some no fundo escuro: aqui ela é o ultramar das letras da logo. */
   --card-shadow: 4px 4px 0 #2b4199;
-  /* Noite lisa: cobre as aguadas do site. */
-  --page-texture: linear-gradient(var(--bg), var(--bg)), none;
-  --page-texture-size: 100% 100%, auto;
-  --page-texture-repeat: no-repeat, repeat;
 }
 
 /* ---------- Majora's Mask · Darkrai shiny ---------- */
 [data-theme="darkrai"] {
-  /* Os três dias no alto do card, nas cores do céu da borda do header. */
-  --card-deco: linear-gradient(90deg, #a596f2 calc(100% / 3 - 1px), transparent 0 calc(100% / 3 + 1px), #7355c8 0 calc(200% / 3 - 1px), transparent 0 calc(200% / 3 + 1px), #e02f86 0);
-  --card-deco-height: 4px;
   /* A sombra dura preta some no fundo escuro: aqui ela é um roxo. */
   --card-shadow: 4px 4px 0 #3b2075;
-  /* Noite lisa: cobre as aguadas do site. */
-  --page-texture: linear-gradient(var(--bg), var(--bg)), none;
-  --page-texture-size: 100% 100%, auto;
-  --page-texture-repeat: no-repeat, repeat;
 }
 
 /* ---------- Groudon ---------- */
@@ -241,7 +229,7 @@
 */
 :is([data-theme="delibird"], [data-theme="alcremie"], [data-theme="mimikyu"],
   [data-theme="nickit"], [data-theme="mr-rime"], [data-theme="chandelure"], [data-theme="eevee"], [data-theme="haxorus"],
-  [data-theme="darkrai"], [data-theme="groudon"], [data-theme="heracross"])
+  [data-theme="groudon"], [data-theme="heracross"])
   .print-card:not([data-no-deco])::before {
   content: '';
   position: absolute;
@@ -258,21 +246,30 @@
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 35%, transparent);
 }
 
-/* Devoradores de Estrelas: a pincelada e o ícone do item ativo do menu no vermelho Petrova. */
-[data-theme="nickit"] .header-nav {
-  --ink-paint: #ff4157;
+/*
+  Nas artes antigas da logo, o "Smeargle" está 70px à direita e 80px abaixo das novas (3px e 10px na do celular): a imagem
+  volta o mesmo tanto, em % do recorte de scripts/build-logos.mjs. A origem acompanha, para o header recolhido encolher a
+  logo no lugar certo. O tema que ganhar logo nova sai desta lista.
+*/
+:is([data-theme="smeargle"], [data-theme="wailord"], [data-theme="zoroark"], [data-theme="maushold"], [data-theme="delibird"],
+  [data-theme="scorbunny"], [data-theme="alcremie"]) .header-brand img {
+  translate: -0.27% -5.75%;
 }
 
-/* Noites Brancas: o item ativo do menu no pêssego do horizonte. */
-[data-theme="mr-rime"] .header-nav {
-  --ink-paint: #fcdcc8;
+@media (min-width: 640px) {
+  :is([data-theme="smeargle"], [data-theme="wailord"], [data-theme="zoroark"], [data-theme="maushold"], [data-theme="delibird"],
+    [data-theme="scorbunny"], [data-theme="alcremie"]) .header-brand img {
+    translate: -2.31% -13.58%;
+    transform-origin: 2.31% 63.58%;
+  }
 }
 
-/* Memórias do Subsolo: o item ativo do menu na luz da chama, que também passa pelas frestas do card no hover e no foco. */
-[data-theme="chandelure"] .header-nav {
-  --ink-paint: #cbc4ff;
+/* O item ativo do menu tem a cor do tema em qualquer seção; só no Smeargle cada seção tem a sua. */
+[data-theme]:not([data-theme="smeargle"]) .header-nav {
+  --ink-paint: var(--header-underline);
 }
 
+/* Memórias do Subsolo: a luz da chama passa pelas frestas do card no hover e no foco. */
 [data-theme="chandelure"] .print-card:is(:hover, :has(> button:focus-visible)) {
   --card-deco:
     var(--floor-planks),
@@ -287,29 +284,14 @@
   }
 }
 
-/* Dia de Star Wars: o item ativo do menu no verde da lâmina. */
-[data-theme="serperior"] .header-nav {
-  --ink-paint: #86ff83;
+/* Haxorus e Darkrai: a pincelada do título e o coração do favorito na cor dos ícones. */
+:is([data-theme="haxorus"], [data-theme="darkrai"]) h1 {
+  --ink-paint: var(--secondary-icon);
 }
 
-/* Berserk: o item ativo do menu e a pincelada do título da página em sangue. */
-[data-theme="haxorus"] :is(.header-nav, h1) {
-  --ink-paint: #c5171c;
-}
-
-/* Berserk: o coração do favorito em vermelho. O --secondary do tema é cinza, para os textos de apoio não saírem rosados. */
-[data-theme="haxorus"] [data-favorite] {
-  --secondary: #db4038;
-}
-
-/* Majora's Mask: o item ativo do menu e a pincelada do título da página no magenta do ponteiro. */
-[data-theme="darkrai"] :is(.header-nav, h1) {
-  --ink-paint: #f0308d;
-}
-
-/* Majora's Mask: o coração do favorito em magenta. O --secondary do tema é lilás, para os textos de apoio não saírem rosados. */
-[data-theme="darkrai"] [data-favorite] {
-  --secondary: #f0308d;
+/* O --secondary deles é acinzentado, para os textos de apoio não saírem rosados. */
+:is([data-theme="haxorus"], [data-theme="darkrai"]) [data-favorite] {
+  --secondary: var(--secondary-icon);
 }
 
 /* Groudon: a hachura a tinta no canto de baixo do card, atrás do conteúdo, por cima do grão de papel de sempre. */
@@ -320,38 +302,22 @@
   background-size: 64px 64px, 220px 220px;
 }
 
-/* Groudon: a pincelada do item ativo do menu e do título da página em lava. */
-[data-theme="groudon"] .header-nav {
-  --ink-paint: #ffb21c;
-}
-
+/* Groudon: a pincelada do título da página em lava. */
 [data-theme="groudon"] h1 {
   --ink-paint: #e93f0b;
 }
 
-/* Noite Estrelada: a pincelada do item ativo do menu em amarelo e a do título da página no azul do céu. */
-[data-theme="heracross"] .header-nav {
-  --ink-paint: #f4cb46;
-}
-
+/* Noite Estrelada: a pincelada do título da página no azul do céu. */
 [data-theme="heracross"] h1 {
   --ink-paint: #3f63c4;
 }
 
-/* Halloween: o item ativo do menu no vermelho do telefone, e a pincelada do título da página em sangue. */
-[data-theme="mimikyu"] .header-nav {
-  --ink-paint: #e5545c;
-}
-
+/* Halloween: a pincelada do título da página em sangue. */
 [data-theme="mimikyu"] h1 {
   --ink-paint: #c91f2a;
 }
 
-/* Antes que o Café Esfrie: o item ativo do menu no café com leite, e a marca de xícara em volta do coração do favorito. */
-[data-theme="eevee"] .header-nav {
-  --ink-paint: #f0cda3;
-}
-
+/* Antes que o Café Esfrie: a marca de xícara em volta do coração do favorito. */
 [data-theme="eevee"] .print-card [data-favorite] {
   position: relative;
 }

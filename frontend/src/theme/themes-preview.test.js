@@ -17,10 +17,9 @@ describe.each(THEMES)('prévia do tema $id', (theme) => {
     types.forEach((type) => expect(TYPES.has(type), type).toBe(true));
   });
 
-  it('tem o sprite da PokéAPI, com modo claro ou escuro e grupo conhecido', () => {
+  it('tem o sprite da PokéAPI, e entra em um dos grupos do seletor', () => {
     expect(themeSpriteUrl(theme, 'https://cdn.exemplo')).toMatch(/^https:\/\/cdn\.exemplo\/pokemon\/(shiny\/)?\d+\.png$/);
-    expect(['light', 'dark']).toContain(theme.mode);
-    expect(THEME_GROUPS.map((group) => group.id)).toContain(theme.group);
+    expect(THEME_GROUPS.map((group) => group.id)).toContain(theme.mode);
   });
 });
 
@@ -29,8 +28,14 @@ it('cada tema mostra um Pokémon diferente', () => {
   expect(new Set(numbers).size).toBe(numbers.length);
 });
 
-it('os dezesseis especiais ficam só no grupo Especiais, com fx; os outros 5 ficam sem fx', () => {
-  const special = THEMES.filter((theme) => theme.group === 'especial');
+it('o seletor só tem os grupos Claros e Escuros, com os 17 temas divididos entre eles', () => {
+  expect(THEME_GROUPS.map((group) => group.label)).toEqual(['Claros', 'Escuros']);
+  const sizes = THEME_GROUPS.map((group) => THEMES.filter((theme) => theme.mode === group.id).length);
+  expect(sizes).toEqual([8, 9]);
+});
+
+it('dezesseis temas têm fx; só o do Smeargle fica sem', () => {
+  const special = THEMES.filter((theme) => theme.fx);
   expect(special.map((theme) => theme.id)).toEqual([
     'wailord', 'groudon', 'zoroark', 'chandelure', 'serperior', 'haxorus', 'heracross', 'darkrai', 'maushold', 'delibird',
     'scorbunny', 'alcremie', 'mimikyu', 'nickit', 'mr-rime', 'eevee',
@@ -39,8 +44,7 @@ it('os dezesseis especiais ficam só no grupo Especiais, com fx; os outros 5 fic
     'verao', 'magma', 'ilusao', 'subsolo', 'forca', 'berserk', 'estrelada', 'tresdias', 'namorados', 'natal', 'pascoa',
     'junina', 'halloween', 'petrova', 'noites', 'cafe',
   ]);
-  expect(THEMES.filter((theme) => theme.group !== 'especial').every((theme) => !theme.fx)).toBe(true);
-  expect(THEMES).toHaveLength(21);
+  expect(THEMES).toHaveLength(17);
 });
 
 it('o número do card tem a classe que os temas pintam (Star Wars, dourado)', () => {

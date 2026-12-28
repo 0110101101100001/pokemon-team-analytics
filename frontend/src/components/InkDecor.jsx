@@ -13,7 +13,7 @@ export const InkEdge = memo(function InkEdge({ className = '' }) {
 });
 
 /**
- * Cor de uma mancha de tinta: a do tema (--ink-paint, hoje só no Pokémon Day) quando ele define uma, senão a pedida.
+ * Cor de uma mancha de tinta: a do tema (--ink-paint, em themes-personality.css) quando ele define uma, senão a pedida.
  * Transparente continua transparente.
  */
 export const paint = (color) => (color === 'transparent' ? color : `var(--ink-paint, ${color})`);

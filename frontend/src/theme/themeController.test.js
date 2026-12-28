@@ -38,7 +38,9 @@ function setup({ stored, saved = {}, saveError = null, date = JULY } = {}) {
 describe('padrão pela data (defaultThemeFor): o dia ganha do mês', () => {
   it.each([
     [new Date(2026, 9, 8), 'mimikyu'],
-    [new Date(2026, 9, 9), 'mimikyu'],
+    [new Date(2026, 9, 9), 'darkrai'],
+    [new Date(2026, 9, 9, 23, 59), 'darkrai'],
+    [new Date(2026, 9, 10), 'mimikyu'],
     [new Date(2026, 9, 31), 'mimikyu'],
     [new Date(2027, 1, 13), 'smeargle'],
     [new Date(2027, 1, 14), 'maushold'],
@@ -298,11 +300,11 @@ describe('createThemeController', () => {
   it('escolher aplica na hora, guarda e faz o upsert', async () => {
     const { controller, root, storage, api } = setup();
     await controller.restore('a');
-    const pending = controller.choose('empoleon');
-    expect(root.dataset.theme).toBe('empoleon');
-    expect(storage.getItem(THEME_STORAGE_KEY)).toBe('empoleon');
+    const pending = controller.choose('haxorus');
+    expect(root.dataset.theme).toBe('haxorus');
+    expect(storage.getItem(THEME_STORAGE_KEY)).toBe('haxorus');
     await expect(pending).resolves.toBe(true);
-    expect(api.save).toHaveBeenCalledWith('a', 'empoleon');
+    expect(api.save).toHaveBeenCalledWith('a', 'haxorus');
   });
 
   it('erro no upsert reverte ao tema anterior e avisa', async () => {

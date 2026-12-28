@@ -16,7 +16,7 @@
   /*
     Especificidade zero (:where): o Tailwind 3 compila @layer base para CSS comum, depois das folhas importadas no
     topo (themes.css, themes-personality.css, type-colors.css). Sem o :where, este bloco ganhava dos overrides por
-    tema com a mesma especificidade (as cores de tipo do Aggron, por exemplo).
+    tema com a mesma especificidade (as cores de tipo do Natal, por exemplo).
   */
   :where(:root, [data-theme]) {
     /*

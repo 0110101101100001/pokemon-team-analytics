@@ -73,32 +73,6 @@
   --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
 }
 
-[data-theme='empoleon'] {
-  color-scheme: light;
-  --bg: #f4f6fa;
-  --surface: #ffffff;
-  --border: #b8c2d6;
-  --ink: #172744;
-  --accent: #2a4a85;
-  --secondary: #a87b14;
-  --header: #223256;
-  --accent-fill: #2a4a85;
-  --on-accent: #ffffff;
-  --hover-mix: #000000; /* o hover do botão se afasta da cor do texto dele */
-  --accent-text: #2a4a85;
-  --secondary-icon: #a87b14;
-  --header-ink: #ffffff;
-  --header-underline: #e0bb58;
-  --header-tone: none;
-  --shadow-base: var(--ink);
-  --shadow-alpha: 80%;
-  --decor-opacity: 1;
-  --wash-strong: 22%;
-  --wash-soft: 12%;
-  --chip-edge: transparent;
-  --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
-}
-
 [data-theme='groudon'] {
   /* A lava da logo no escuro: o vermelho do Groudon no header, o laranja no que está ativo e o âmbar nos textos de apoio. */
   color-scheme: dark;
@@ -216,35 +190,6 @@
   --chip-edge: color-mix(in srgb, var(--ink) 40%, var(--surface));
 }
 
-[data-theme='sylveon'] {
-  color-scheme: light;
-  --bg: #fbf6f8;
-  --surface: #ffffff;
-  --border: #e3b2c6;
-  --ink: #3a2430;
-  --accent: #b8436f;
-  --secondary: #2a63a8; /* só para ícones, coração e sublinhados: nunca em texto */
-  --header: #f3c6d6;
-  --accent-fill: #b8436f;
-  --on-accent: #ffffff;
-  --hover-mix: #000000; /* o hover do botão se afasta da cor do texto dele */
-  --accent-text: #b8436f;
-  --secondary-icon: #2a63a8;
-  --header-ink: #3a2430;
-  --header-underline: var(--accent); /* o sublinhado do item ativo do header, como pede o brief */
-  --header-tone: none;
-  /* Header claro: o grão do papel em multiply sujaria o amarelo e o rosa; fica bem mais fraco. */
-  --header-grain: 0.06;
-  --shadow-base: var(--ink);
-  --shadow-alpha: 80%;
-  --decor-opacity: 1;
-  --wash-strong: 22%;
-  --wash-soft: 12%;
-  --chip-edge: transparent;
-  /* Electric e Ice ficam abaixo de 3:1 na superfície clara: só eles ganham um fio (≥3:1). */
-  --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
-}
-
 [data-theme='haxorus'] {
   /* Berserk: tinta preta, osso e ferro. O oliva do Haxorus vai nos botões e links; o vermelho das presas dele, nos ícones. */
   color-scheme: dark;
@@ -330,66 +275,6 @@
   --wash-soft: 5%;
   /* Fio opaco de 3:1 com a superfície (os tipos escuros somem no fundo). */
   --chip-edge: color-mix(in srgb, var(--ink) 40%, var(--surface));
-}
-
-[data-theme='aggron'] {
-  color-scheme: dark;
-  --is-dark: 1;
-  --bg: #121315;
-  --surface: #24272b;
-  --border: #43484f;
-  --ink: #eceef0;
-  --accent: #5fa0e6;
-  --secondary: #c6ccd3; /* só para ícones, coração e sublinhados: nunca em texto */
-  --header: #1c1e21;
-  --accent-fill: #5fa0e6;
-  --on-accent: #121315;
-  --hover-mix: #ffffff; /* o hover do botão se afasta da cor do texto dele */
-  --accent-text: #5fa0e6;
-  --secondary-icon: #c6ccd3;
-  --header-ink: #eceef0;
-  --header-underline: #5fa0e6;
-  --header-tone: none;
-  --sprite-blot: #33373d;
-  --shadow-base: #000000;
-  --shadow-alpha: 70%;
-  /* Decoração mais contida no escuro: aguadas e pinceladas claras demais apagariam o texto. */
-  --decor-opacity: 0.45;
-  --wash-strong: 9%;
-  --wash-soft: 5%;
-  /* Fio opaco de 3:1 com a superfície (os tipos escuros somem no fundo). */
-  --chip-edge: color-mix(in srgb, var(--ink) 40%, var(--surface));
-  /* Water mais claro, para não se confundir com o azul de destaque do tema (texto na cor do fundo, ≥4,5:1). */
-  --type-water: #4f86c9;
-  --type-water-text: #121315;
-}
-
-[data-theme='ninetales-shiny'] {
-  /* Claro desde 2026-12-08: página prateada, header escuro de propósito (a logo tem letras claras), como no Empoleon. */
-  color-scheme: light;
-  --bg: #f2f4f9;
-  --surface: #ffffff;
-  --border: #cfd6e6;
-  --ink: #1e2233;
-  /* Azul-gelo, longe dos selos de Água, Gelo e Aço: não trocar por um azul mais puro. */
-  --accent: #24708f;
-  --secondary: #7a64c2; /* lavanda: só ícones, nunca texto */
-  --header: #22212b;
-  --accent-fill: #24708f;
-  --on-accent: #ffffff;
-  --hover-mix: #000000; /* o hover do botão se afasta da cor do texto dele */
-  --accent-text: #24708f;
-  --secondary-icon: #7a64c2;
-  --header-ink: #f0eff5;
-  --header-underline: #9cc3f0;
-  --header-tone: none;
-  --shadow-base: var(--ink);
-  --shadow-alpha: 80%;
-  --decor-opacity: 1;
-  --wash-strong: 22%;
-  --wash-soft: 12%;
-  --chip-edge: transparent;
-  --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));
 }
 
 [data-theme='maushold'] {

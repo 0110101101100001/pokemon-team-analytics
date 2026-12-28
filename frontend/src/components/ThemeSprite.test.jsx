@@ -21,6 +21,5 @@ describe.each(THEMES)('sprite do tema $id', (theme) => {
 it('o shiny vem da pasta shiny da PokéAPI', () => {
   const html = (id) => renderToStaticMarkup(<ThemeSprite theme={THEMES.find((theme) => theme.id === id)} />);
   expect(html('darkrai')).toContain('/pokemon/shiny/491.png');
-  expect(html('ninetales-shiny')).toContain('/pokemon/shiny/38.png');
   expect(html('smeargle')).toContain('/pokemon/235.png');
 });

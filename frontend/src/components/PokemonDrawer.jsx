@@ -746,8 +746,9 @@ export default function PokemonDrawer({
   // As estatísticas são buscadas pelo nome exato da variedade na Smogon ("Urshifu-Rapid-Strike").
   // Uma forma sem nome próprio na Smogon fica sem dados; nunca recebe os da espécie base.
   const speciesName = species?.name ?? detail?.species?.name;
-  // A fala da espécie, nos temas que têm uma lista (theme/sheetQuotes).
+  // A fala da forma ou da espécie, nos temas que têm uma lista (theme/sheetQuotes).
   const sheetQuote = sheetQuoteFor(useActiveTheme(), speciesName, {
+    form: currentFormName,
     number: species?.id ?? detail?.id,
     quadruple: typeEffectiveness?.quadruple.length > 0,
   });

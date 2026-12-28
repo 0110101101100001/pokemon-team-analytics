@@ -9,10 +9,8 @@ export const STARRY_COPY = {
   speaker: 'Audioguia',
   lines: [
     'À sua frente, uma parede vazia. Esse nome não está no acervo.',
-    'Procurei em todas as salas. Até no depósito.',
     'Esta obra foi emprestada a outro museu. Tente outro nome.',
     'Cuidado com a busca: a tinta ainda está fresca.',
-    'Siga para a próxima sala e digite de novo.',
     'Nada por aqui. A lojinha fica à direita.',
   ],
   notFound: { title: 'Moldura vazia', description: 'O quadro deste endereço saiu da parede.', action: 'Voltar à galeria' },

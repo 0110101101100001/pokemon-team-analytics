@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { fxFor, partyThemeFor } from '../theme/themes';
 import { useActiveTheme } from '../theme/activeTheme';
@@ -7,7 +7,7 @@ import { THEME_SOUNDS, useThemeSound } from '../theme/themeSound';
 import { prefersReducedMotion } from '../utils/motion';
 
 /*
-  Decorações animadas dos dezesseis temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; nos 5 temas
+  Decorações animadas dos dezesseis temas especiais (campo `fx` de THEMES). Montado uma vez no layout raiz; no do Smeargle,
   só de cor (ou com "Efeitos do tema" desligado) não renderiza nada.
 
   - Tudo aria-hidden e pointer-events: none, em absolute/fixed: nada muda o layout nem recebe clique.
@@ -307,38 +307,9 @@ const CONFETTI_PAGE = { duration: [10, 18], spin: [3, 6] };
 
 // ---------- Halloween (halloween) ----------
 
-/*
-  A prateleira da locadora na borda do header (em Pânico, quem sabe as regras trabalha em uma): fitas sem nome e, entre
-  elas, uma de cada filme, só com formas e cores. A da vez sai um pouco da fileira conforme a página rola.
-  `left`: a posição no header (%); `art`: a lombada, em 16 × 14.
-*/
-const TAPES = [
-  { film: 'Pânico', left: 5, art: <><rect width="16" height="14" fill="#f3ede2" /><path d="M0 9.5L16 3v3.2L0 12.7z" fill="#c91f2a" /></> },
-  { film: 'A Hora do Pesadelo', left: 13, art: <><rect width="16" height="14" fill="#c22f38" /><path d="M0 2.8h16v2.8H0zM0 8.4h16v2.8H0z" fill="#4d6b3c" /></> },
-  { film: 'It: A Coisa', left: 21, art: <><rect width="16" height="14" fill="#ecd078" /><circle cx="8" cy="5.6" r="3.8" fill="#c91f2a" /><path d="M8 9.4V14" stroke="#4a2f22" strokeWidth="0.9" /></> },
-  { film: 'O Chamado', left: 29, art: <><rect width="16" height="14" fill="#24303a" /><circle cx="8" cy="7" r="4.2" fill="none" stroke="#dfe8ea" strokeWidth="1.6" /></> },
-  { film: 'O Iluminado', left: 37, art: <><rect width="16" height="14" fill="#d9722a" /><path d="M0 7L4 3.5 8 7l4-3.5L16 7v3.5L12 7l-4 3.5L4 7 0 10.5z" fill="#6b2a1c" /></> },
-  { film: 'Psicose', left: 45, art: <><rect width="16" height="14" fill="#e6eaec" /><path d="M1 2.5h14" stroke="#7d8a92" strokeWidth="1.2" /><path d="M4 3v11M8 3v11M12 3v11" stroke="#b9c3c8" strokeWidth="1.4" /></> },
-  { film: 'Halloween', left: 53, art: <><rect width="16" height="14" fill="#1f1a24" /><circle cx="8" cy="7.5" r="5" fill="#f08a24" /><path d="M4.8 6.5l2.4-1.5v2.2zM11.2 6.5L8.8 5v2.2zM4.8 9h6.4L9.8 10.8 8 9.8l-1.8 1z" fill="#1f1a24" /></> },
-  { film: 'Tubarão', left: 61, art: <><rect width="16" height="14" fill="#cfe3ea" /><path d="M0 8.5h16V14H0z" fill="#2b6d94" /><path d="M5 8.5C6.5 5 8.5 3 11 2.5c-.8 2-.8 4 .2 6z" fill="#4b545c" /></> },
-  { film: 'Obsessão', left: 69, art: <><rect width="16" height="14" fill="#f1c9c4" /><path d="M8 11.5C4.5 9 3 7.2 3 5.3 3 3.7 4.1 2.7 5.5 2.7c1.1 0 2 .6 2.5 1.6.5-1 1.4-1.6 2.5-1.6 1.4 0 2.5 1 2.5 2.6 0 1.9-1.5 3.7-5 6.2z" fill="#c91f2a" /><path d="M1 10l6-2.6M9 7.8l6-3.8" stroke="#5b3b20" strokeWidth="1.2" strokeLinecap="round" /></> },
-  { film: 'Poltergeist', left: 77, art: <><rect width="16" height="14" fill="#8d9094" /><path d="M0 1h5v1.5H0zM8 0h6v1.5H8zM3 4h7v1.5H3zM12 3.5h4V5h-4zM0 7h4v1.5H0zM7 7h9v1.5H7zM2 10h8v1.5H2zM12 10.5h4V12h-4zM5 12.8h7V14H5z" fill="#2a2a2f" /><path d="M5 2.5h4V4H5zM0 5.5h3V7H0zM10 5.5h4V7h-4zM4 8.5h5V10H4zM0 11.5h2V13H0z" fill="#eceeef" /></> },
-  { film: 'Sexta-Feira 13', left: 85, art: <><rect width="16" height="14" fill="#1b3550" /><circle cx="11" cy="4.2" r="2.3" fill="#e6eaec" /><path d="M0 9.5l3-4.5 3 4.5 2.5-3.5L11 9.5l2.5-3L16 9.5V14H0z" fill="#0f2017" /></> },
-  { film: 'Alien', left: 93, art: <><rect width="16" height="14" fill="#101310" /><path d="M8 12.5C5 12.5 4 9.5 4.5 7 5 4.5 6.5 2 8 2s3 2.5 3.5 5c.5 2.5-.5 5.5-3.5 5.5z" fill="#27401f" /><path d="M8 4.5v5" stroke="#b9f04a" strokeWidth="1.6" strokeLinecap="round" /></> },
-];
-
+/* A prateleira da locadora na borda do header (em Pânico, quem sabe as regras trabalha em uma): só fitas sem nome, paradas. */
 function VideoShelf() {
-  return (
-    <span className="fx-shelf" style={{ '--tapes': TAPES.length }}>
-      <span className="fx-shelf-row" />
-      {TAPES.map((tape, index) => (
-        <span key={tape.film} className="fx-tape-spot" style={{ '--at': `${tape.left}%`, '--turn': index }}>
-          <svg className="fx-tape" viewBox="0 0 16 14">{tape.art}</svg>
-        </span>
-      ))}
-      <span className="fx-shelf-board" />
-    </span>
-  );
+  return <span className="fx-shelf" />;
 }
 
 // ---------- Verão (verao) ----------
@@ -826,31 +797,46 @@ function useShyEyes(ref) {
   }, [ref]);
 }
 
+// As tábuas de .fx-floor-planks (theme-fx.css): onde cada uma começa e termina, em px, no desenho que se repete.
+const PLANKS = [[0, 43], [46, 95], [98, 133], [136, 198], [201, 238], [241, 291], [294, 327]];
+const PLANKS_WIDTH = 330;
+
+/** A tábua mais perto de `x`, em px desde a esquerda do assoalho: { left, width }. */
+export function plankAt(x) {
+  const tile = Math.floor(x / PLANKS_WIDTH) * PLANKS_WIDTH;
+  const [start, end] = PLANKS.find((plank) => x - tile <= plank[1] + 1.5) ?? PLANKS.at(-1);
+  return { left: tile + start, width: end - start };
+}
+
 /*
   O assoalho na borda do header: o site é o porão embaixo dele. O Chandelure anda lá conforme a página rola (só no CSS), e a
-  luz da chama passa pelas frestas entre as tábuas, começando embaixo da vela da logo. De tempos em tempos, uma fresta se
-  abre em cima da luz e os olhos dele espiam. Chama e olhos nas cores do sprite.
+  luz da chama passa pelas frestas entre as tábuas, começando embaixo da vela da logo. De tempos em tempos, a tábua em
+  cima da luz se abre e os olhos dele espiam. Chama e olhos nas cores do sprite.
 */
 function FloorLine({ width }) {
   const ref = useRef(null);
   const eyes = useRef(null);
   useShyEyes(eyes);
   useLogoAnchor(ref, '--candle', CANDLE_AT, width);
+  // A tábua é escolhida com os olhos fechados: ao montar e no começo de cada volta da animação.
+  const choosePlank = useCallback(() => {
+    const floor = ref.current;
+    const light = floor.querySelector('.fx-floor-light').getBoundingClientRect();
+    const plank = plankAt(light.left + light.width / 2 - floor.getBoundingClientRect().left);
+    floor.style.setProperty('--plank-left', `${plank.left}px`);
+    floor.style.setProperty('--plank-width', `${plank.width}px`);
+  }, []);
+  useEffect(choosePlank, [choosePlank, width]);
   return (
     <span ref={ref} className="fx-floor">
       <span className="fx-floor-under">
         <span className="fx-floor-track"><span className="fx-floor-light" /></span>
       </span>
       <span className="fx-floor-planks" />
-      <span className="fx-floor-over">
-        <span className="fx-floor-track">
-          <span ref={eyes} className="fx-floor-eyes">
-            <svg width="40" height="11" viewBox="0 0 40 11">
-              <path d="M2 .6 38 0 40 9.6 1 11z" fill="#050205" />
-              <g className="fx-floor-glance" fill="#ffe620"><circle cx="11" cy="5.5" r="3.5" /><circle cx="29" cy="5.5" r="3.5" /></g>
-            </svg>
-          </span>
-        </span>
+      <span ref={eyes} className="fx-floor-eyes">
+        <svg viewBox="0 0 26 10" onAnimationStart={choosePlank} onAnimationIteration={choosePlank}>
+          <g className="fx-floor-glance" fill="#ffe620"><circle cx="5.5" cy="5" r="3.5" /><circle cx="20.5" cy="5" r="3.5" /></g>
+        </svg>
       </span>
     </span>
   );
@@ -954,40 +940,26 @@ function Woods() {
   ));
 }
 
-// ---------- Berserk (berserk) ----------
+// ---------- Berserk (berserk) e Majora's Mask (tresdias) ----------
 
-/** A Colina das Espadas na borda do header, sob o céu do Eclipse. O disco preto cobre o sol conforme a página rola (só no CSS). */
-function SwordHill() {
+/** O horizonte na borda do header: o céu e o que muda nele com a rolagem (só no CSS), o disco e o chão. */
+function Horizon({ className, sky, disc }) {
   return (
-    <span className="fx-hill">
-      <span className="fx-eclipse"><span className="fx-eclipse-moon" /></span>
-      <span className="fx-hill-swords" />
-    </span>
-  );
-}
-
-// ---------- Majora's Mask (tresdias) ----------
-
-/** A cidade na borda do header, debaixo da lua. O céu passa pelos três dias conforme a página rola (só no CSS). */
-function ThreeDays() {
-  return (
-    <span className="fx-town">
-      <span className="fx-town-sky" data-day="2" />
-      <span className="fx-town-sky" data-day="3" />
-      <span className="fx-town-moon" />
-      <span className="fx-town-roofs" />
+    <span className={`fx-horizon ${className}`}>
+      {sky}
+      <span className="fx-horizon-disc">{disc}</span>
+      <span className="fx-horizon-ground" />
     </span>
   );
 }
 
 // ---------- Noite Estrelada (estrelada) ----------
 
-/** O vento do quadro na borda do header, com a lua na margem direita. O desenho todo está no CSS. */
+/** O vento do quadro na borda do header, com a lua na margem direita, tudo parado. O desenho todo está no CSS. */
 function StarryNight() {
   return (
     <span className="fx-starry">
-      <span className="fx-starry-sky"><span className="fx-starry-wind" /></span>
-      <span className="fx-starry-moon"><span className="fx-starry-halo" /></span>
+      <span className="fx-starry-moon" />
     </span>
   );
 }
@@ -1219,10 +1191,10 @@ export function fxParts(fx, { width, reduced, lite = false }) {
     edge.push(<VideoShelf key="shelf" />);
   } else if (fx === 'berserk') {
     // O sprite em preto e branco no hover dos cards é CSS sobre o <html> marcado.
-    edge.push(<SwordHill key="hill" />);
+    edge.push(<Horizon key="hill" className="fx-hill" disc={<span className="fx-eclipse" />} />);
   } else if (fx === 'tresdias') {
     // A mancha que vira lua no hover dos cards é CSS sobre o <html> marcado.
-    edge.push(<ThreeDays key="town" />);
+    edge.push(<Horizon key="town" className="fx-town" sky={<><span className="fx-town-sky" /><span className="fx-town-sky" /></>} />);
   } else if (fx === 'magma') {
     // A mancha de lava e o contorno a tinta no hover dos cards são CSS sobre o <html> marcado.
     edge.push(<LavaLine key="lava" />);

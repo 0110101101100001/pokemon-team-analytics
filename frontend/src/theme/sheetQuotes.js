@@ -6,8 +6,9 @@
   de fora.
 */
 const PETROVA_QUOTES = {
-  dwebble: 'Fist my bump.',
-  crustle: 'Amaze! Amaze! Amaze!',
+  // Os dois são o Rocky: a rocha nas costas e o jeito de falar.
+  dwebble: 'Fist my bump, amigo Grace.',
+  crustle: 'Amaze! Amaze! Amaze! Rocky conserta, Grace faz ciência.',
   solgaleo: 'O Sol está esfriando. Culpa do Astrófago.',
   necrozma: 'Nem o Astrófago come tanta luz.',
   vikavolt: 'John, Paul, George e Ringo levam os dados para casa.',
@@ -15,11 +16,7 @@ const PETROVA_QUOTES = {
   nickit: 'Eu dou aula de ciências! Não sou astronauta!',
   thievul: 'Acordou em uma nave e não lembra nem o próprio nome.',
   solrock: 'Sol doente, pergunta?',
-  carbink: 'Não é xenonita, mas é bonita.',
   roggenrola: 'Rocha com pernas. Amigo, pergunta?',
-  chatot: 'Fala em acordes. Fluente em eridiano.',
-  minior: 'Caiu do lado errado da linha de Petrova.',
-  beheeyem: 'Primeiro contato. Alguém anota tudo.',
   umbreon: 'No escuro, só o infravermelho acha.',
 };
 
@@ -28,35 +25,15 @@ const NIGHTS_QUOTES = {
   'mr-rime': 'Primeiro o número de dança. Depois, duzentos graus abaixo de zero.',
   'mr-mime': 'Apoiado na grade do canal. Só ele vê a grade.',
   'mime-jr': 'Já aprendeu o passo. Falta o bigode.',
-  hoothoot: 'Esperando escurecer desde maio.',
-  noctowl: 'Usa máscara de dormir. Não adianta.',
-  darkrai: 'Procura uma noite escura. Nesta cidade não tem.',
-  lampent: 'Acendedor de lampiões. De férias: aqui não escurece.',
-  lunatone: 'Chegou para o turno da noite. Não teve noite.',
-  solrock: 'Fazendo hora extra.',
-  hypno: 'Ninguém dorme, ninguém contrata.',
-  musharna: 'Sonhador profissional.',
-  spinarak: 'Mora no teto do Sonhador. Ninguém varre.',
-  snorlax: 'Dorme de dia, de noite e de noite branca.',
 };
 
 // No tema do Chandelure (./underground): o homem do subsolo comenta, com inveja. Só a Parte I.
 const UNDERGROUND_QUOTES = {
   chandelure: 'Um lustre no porão. Ele reclama da luz.',
+  'chandelure-mega': 'Um dos eu(s) falava demais. Adeus.', // "Eu(s)", do Sid
   lampent: 'Ronda hospitais. Ele não vai a nenhum, por despeito.',
   litwick: 'Mostra o caminho. É sempre para baixo.',
-  // A Pokédex dá uns dez anos debaixo da terra; ele tem vinte de porão, e tentou virar inseto mais de uma vez.
-  nincada: 'Dez anos no subsolo e já é inseto. Ele tentou por vinte.',
-  diglett: 'Ninguém sabe o que há embaixo. Ele sabe e não conta.',
-  // Onde se vê um, há outros quarenta (Pokédex).
-  rattata: 'Quarenta na mesma toca. Ele, quarenta anos e sozinho.',
-  lickitung: 'Mostra a língua para o palácio de cristal.',
-  metagross: 'Quatro cérebros, todos certos de que dois e dois são quatro.',
-  stonjourner: 'Um muro de pedra. Ele não se conforma.',
-  sharpedo: 'Perde um dente e nasce outro na hora. Que desperdício de dor.',
-  spiritomb: 'Cento e oito ressentimentos em uma pedra. Vizinho ideal.',
   weezing: 'Deve ser o fígado. Ele não vai ao médico.',
-  annihilape: 'A raiva dele transbordou. A do vizinho ainda cabe no porão.',
   gengar: 'Ri baixinho, bem debaixo da fresta.',
 };
 // Duas vezes dois: a fala de quem tem fraqueza 4× e não tem uma própria.
@@ -79,29 +56,24 @@ const COFFEE_QUOTES = {
   sylveon: 'Estica o laço e alcança o açúcar.',
   celebi: 'Voltou no tempo. O presente continuou igual.',
   dialga: 'Atrasou os três relógios e pediu a conta.',
-  xatu: 'Vê o passado e o futuro. Dispensa a cadeira.',
   sinistea: 'Nasceu de um chá que esfriou.',
   slowpoke: 'Ainda escolhendo. O café já esfriou.',
-  spinda: 'Cada mancha é de um café diferente.',
-  rotom: 'A cafeteira é ele.',
 };
 
 // No tema do Serperior (./force): o Qui-Gon comenta. As três do fim são de Duna.
 const FORCE_QUOTES = {
-  serperior: 'Tem a calma de quem treinou o Obi-Wan.',
+  serperior: 'Medita no meio do duelo. A barreira de laser que espere.', // Qui-Gon, sabre verde
+  // A linha do Empoleon é o Obi-Wan, sabre azul.
+  piplup: 'Padawan orgulhoso. Tem um mau pressentimento sobre isto.',
+  prinplup: 'Treina o Chimchar porque prometeu ao Serperior.',
+  empoleon: 'Acabou, Infernape. Eu estou no terreno alto.',
+  // A do Infernape vai do Anakin ao Darth Vader, sabre vermelho.
+  chimchar: 'Nove anos e já pilota. O Conselho achou velho demais.',
+  monferno: 'Não gosta de areia. É áspera e entra em todo lugar.',
+  infernape: 'O Empoleon nunca contou o que aconteceu com o seu pai.',
+  beautifly: 'Bela capa, belo sorriso. Leia o acordo duas vezes.', // Lando Calrissian; a Pokédex diz que ele é bonito e agressivo
   snivy: 'Ainda é Padawan e já olha de cima.',
-  wailord: 'Sempre há um peixe maior. É este.',
-  wishiwashi: 'Sozinho, é lanche. Em cardume, é o peixe maior.',
-  chatot: 'Aprendeu a falar. Isso não o torna inteligente.',
-  gallade: 'Cavaleiro de dois sabres. Saem dos cotovelos.',
-  lucario: 'Sente a aura de tudo. No Templo, o nome é outro.',
-  swampert: 'Reboca até navio. Tirar uma nave do pântano é fácil.',
   porygon: 'Não é este o droide que você procura.',
-  ninjask: 'Venceria a corrida de pods sem o pod.',
-  sudowoodo: 'Finge que é árvore. Neste pântano, quase funciona.',
-  // A regra dos Sith: sempre dois. As cabeças dele não se dão bem (Pokédex).
-  zweilous: 'Sempre dois. Estes nem se dão bem.',
-  snorlax: 'Tem a pose de um Hutt e deve bem menos.',
   steelix: 'Sinal de verme. Ande sem ritmo.',
   orthworm: 'Verme do deserto. Falta só quem monte nele.',
   cacturne: 'Cruza o deserto à noite. Sem ritmo, por garantia.',
@@ -110,65 +82,94 @@ const FORCE_QUOTES = {
 // No tema do Mimikyu (./horror): cada fala é um filme de terror, sempre pela premissa.
 const HORROR_QUOTES = {
   mimikyu: 'Por baixo do pano pode ser qualquer um.', // Pânico
-  zoroark: 'O principal suspeito é sempre outro.', // Pânico
-  gourgeist: 'Bateu à porta na noite das bruxas. Não abra.', // Halloween
-  hypno: 'Ele come sonhos. Não durma.', // A Hora do Pesadelo
-  drifloon: 'Um balão na boca do bueiro? Não aceite.', // It: A Coisa
-  banette: 'Brinquedo jogado fora. Voltou para procurar o dono.', // Brinquedo Assassino
-  sharpedo: 'Você vai precisar de um time maior.', // Tubarão
-  froslass: 'Hotel vazio, inverno inteiro. Procura-se zelador.', // O Iluminado
-  rotom: 'A televisão ligou sozinha. Não responda.', // Poltergeist
-  ditto: 'Um de nós não é um de nós.', // O Enigma de Outro Mundo
-  parasect: 'O inseto já não está aí. Quem pensa é o cogumelo.', // Os Invasores de Corpos
-  houndstone: 'Foi enterrado com carinho. Voltou.', // Cemitério Maldito
-  murkrow: 'Um no fio. Dez no fio. Entre em casa.', // Os Pássaros
-  beedrill: 'Não repita o nome cinco vezes no espelho.', // Candyman
-  nihilego: 'Não deixe chegar perto do seu rosto.', // Alien
-  audino: 'Escuta uma pedrinha a um quilômetro. Fale baixo.', // Um Lugar Silencioso
-  trevenant: 'Floresta, cabana e nenhum sinal de celular.', // A Morte do Demônio
-  jirachi: 'Realiza o desejo ao pé da letra. Cuidado com a letra.', // Obsessão
+  // O Pikachu, que o Mimikyu imita, e os parecidos com ele.
+  pikachu: 'Tem alguém lá fora com a cara dele.', // Nós
+  plusle: 'Venha brincar com a gente.', // As gêmeas de O Iluminado; o Minun completa
+  minun: 'Para todo o sempre.', // O Iluminado
+  pachirisu: 'Acharam a câmera na floresta. Ele, não.', // A Bruxa de Blair
+  emolga: 'Plana até a janela e espera o convite para entrar.', // Deixa Ela Entrar
+  dedenne: 'O bigode captou uma ligação: sete dias.', // O Chamado
+  togedemaru: 'Cheio de espinhos. Quem abriu a caixa?', // Hellraiser
+  morpeko: 'Não dê comida depois da meia-noite. Nem deixe com fome.', // Gremlins
+  pawmi: 'Vem andando devagar. Não para nunca.', // Corrente do Mal
+  pawmo: 'A serra é elétrica. Ele é a tomada.', // O Massacre da Serra Elétrica
+  pawmot: 'Reanima quem caiu. O laboratório quer saber como.', // Re-Animator
+};
+
+// Nos temas de datas, só o Pokémon do tema e a linha evolutiva dele têm fala; no Natal, também o Eiscue e o Iron Bundle.
+const SUMMER_QUOTES = {
+  wailmer: 'Guarda água do mar e espirra em quem passa. Leve toalha.',
+  wailord: 'Entrou na água e a maré subiu.',
+};
+
+const APRIL_FOOLS_QUOTES = {
+  zorua: 'Não sou um Zorua. Pode perguntar para o Zoroark.',
+  zoroark: 'Você abriu a ficha errada. Primeiro de abril!',
+};
+
+const VALENTINE_QUOTES = {
+  tandemaus: 'Dividem tudo, até a última mordida.',
+  maushold: 'Era um jantar a dois. Vieram as crianças.',
+};
+
+const CHRISTMAS_QUOTES = {
+  delibird: 'Tem presente para todo mundo. Um ou outro explode.', // O golpe Present
+  eiscue: 'Mantém a cabeça fria até na ceia em família.',
+  'eiscue-noice': 'O gelo derreteu. Culpa do pisca-pisca.',
+  'iron-bundle': 'Já está entregando os presentes do Natal que vem.', // O Delibird do futuro
+};
+
+const EASTER_QUOTES = {
+  scorbunny: 'Correu o quintal inteiro e achou os ovos antes de todo mundo.',
+  raboot: 'Diz que passou da idade de caçar ovos. Já achou três.',
+  cinderace: 'Chutou o ovo de chocolate. Chegou derretido.',
+};
+
+const JUNE_QUOTES = {
+  milcery: 'Ainda falta bater o creme, e a quermesse já começou.',
+  alcremie: 'Passou na barraca de doces e quase foi vendida.',
 };
 
 // No tema do Haxorus (./berserk): o Espadachim Negro comenta. Muitas falas lembram alguém da história, sem contar o que acontece.
+// Os dragões e cavaleiros vêm também de Dark Souls e War Thunder.
 const BERSERK_QUOTES = {
+  axew: 'Presa quebrada, como a espada de quem está começando.', // Dark Souls, o punho da espada quebrada
+  fraxure: 'Afia as presas depois de cada luta. Só faltou sentar na fogueira.', // Dark Souls
   haxorus: 'A espada se chama Matadora de Dragões. Ele levou para o lado pessoal.',
-  registeel: 'Muito ferro e pouca conversa. Gostei dele.',
-  aegislash: 'Espada que escolhe o dono. A minha só pesa.',
-  tinkaton: 'Martelo maior que ela. Gente assim eu respeito.',
-  machamp: 'Quatro braços e nenhuma espada. Que desperdício.',
   falinks: 'Seis contra um? Já enfrentei cem.', // a luta contra os cem homens
-  corviknight: 'Preto dos pés à cabeça. Combina comigo.',
   talonflame: 'Falcão no céu. Todo mundo olha para cima.', // o Bando do Falcão
   kingambit: 'A armadura não cansa. Quem está dentro, sim.', // a armadura do Berserker
-  ceruledge: 'Armadura amaldiçoada. A conta chega depois.',
-  marowak: 'Cavaleiro de caveira. Só aparece para dar aviso.', // o Cavaleiro Caveira
-  tauros: 'Chifre, músculo e trezentos anos de briga.', // Zodd
-  exeggcute: 'Ovo com rosto. Não guarde no bolso.', // o Behelit
-  floette: 'Cabe na mão, voa e não para de falar.', // Puck
-  chespin: 'Castanha que fala? Já viajei com uma.', // Puck, de novo
-  solrock: 'Se o sol ficar preto, não olhe. Corra.', // o Eclipse
-  dusknoir: 'Vêm quando escurece. Durma com um olho aberto.',
+  // Dark Souls
+  armarouge: 'Cavaleiro que ergue os braços para o sol. Boa companhia.', // Solaire
+  ceruledge: 'Voltou do Abismo com a armadura diferente.', // Artorias
+  salamence: 'Passou voando e a ponte inteira pegou fogo.', // o dragão da ponte do Burgo
+  goodra: 'Dragão sem escamas. Não toque no assunto.', // Seath
+  // War Thunder
+  archaludon: 'O manual dele é secreto. Vazou em um fórum para ganhar uma discussão.',
+  // Fallout
+  golurk: 'A guerra. A guerra nunca muda.',
 };
 
 // No tema do Darkrai (./majora): o vendedor de máscaras comenta. Muitas falas lembram alguém ou alguma regra do jogo, sem contar o fim.
 const MAJORA_QUOTES = {
   darkrai: 'O pesadelo dele dura uma noite. O nosso dura três dias.',
-  lunatone: 'Uma lua desse tamanho eu aguento.',
-  solrock: 'O sol ainda volta. Mais umas duas vezes.',
-  clefairy: 'Dança quando a lua chega perto. Hoje não, por favor.',
-  umbreon: 'Gosta de lua cheia. Esta está cheia demais.',
   celebi: 'Volta no tempo sem tocar uma nota. Exibido.',
-  dialga: 'Dono do tempo. Só preciso de mais três dias.',
-  xatu: 'Viu o que vem e ficou parado. Eu também ficaria.',
-  bronzong: 'Toca a cada hora cheia. Faltam poucas.',
-  kricketune: 'Aprende qualquer música. Peça a que volta no tempo.', // a ocarina
   noctowl: 'Já explicou tudo. Quer que ele repita?', // a coruja que nunca encerra a conversa
-  yamask: 'Traz a própria máscara. Não pergunte de quem era.',
-  cubone: 'Nunca tira a dele. Isso eu respeito.',
-  mimikyu: 'Fantasia de pano. Máscara boa é outra coisa.',
-  phantump: 'Uma criança perdida na mata. Essa história eu conheço.', // o Skull Kid
+  heracross: 'Veio de Hallownest. Lá, cada máscara é uma vida.', // Hollow Knight
+  swampert: 'Nada como um Zora. Só falta a guitarra.', // a máscara Zora
+  garganacl: 'Os Goron comem pedra. Este já vem salgado.', // a máscara Goron
+  vileplume: 'Um Deku entraria nesta flor e sairia voando.', // a máscara Deku
+  gogoat: 'Aceita cela e vem quando ouve a música certa.', // a Epona
+  rowlet: 'Asa ele já tem. Falta a bolsa de carteiro dos Rito.', // The Wind Waker
+  smeargle: 'Pinta a paisagem e sabe dizer onde ela fica.', // o Pikango, de Breath of the Wild
+  'iron-bundle': 'Ele NÃO é um idiota. Só apertou o botão errado.', // o Wheatley, de Portal 2
   golem: 'Vai rolando para chegar logo. Conheço um povo assim.', // os Goron
-  dustox: 'Segue qualquer luz. Hoje é a da lua.',
+  // O que o dev gosta: PEAK, Monster Hunter e programação.
+  teddiursa: 'Bing Bong!',
+  charizard: 'Fugiu para outra área. Rathalos, é você?',
+  porygon: 'Hello, world!',
+  porygon2: 'Funciona. Ninguém sabe por quê, então não mexa.',
+  'porygon-z': 'Atualização enviada direto para produção, na sexta à noite.',
 };
 
 // No tema do Groudon (./magma): o recruta da Equipe Magma comenta. Ele torce para o Inter.
@@ -176,21 +177,11 @@ const MAGMA_QUOTES = {
   groudon: 'Vermelho e gigante. Esse já nasceu colorado.',
   kyogre: 'Azul e mora no fundo. Só podia ser gremista.',
   rayquaza: 'Desce do céu só para apitar o Gre-Nal.', // separa a briga dos dois
-  numel: 'Pisei no pé dele ontem. Percebeu agora.',
-  camerupt: 'O preferido do chefe. Dois vulcões e pavio curto.',
-  mightyena: 'Todo recruta começa com um. Este já foi promovido.',
-  torkoal: 'Também abre o sol. Só que mais devagar.',
-  wailord: 'Ocupa muito mar. Sugiro menos mar.',
-  sharpedo: 'Veste azul e torce contra. Finja que não viu.', // da Equipe Aqua
-  cinderace: 'Bate bem na bola e é de fogo. O Inter já ligou.',
-  shedinja: 'Quase nada encosta nele. Invicto, como o Inter de 79.',
 };
 
-// No tema do Heracross (./starry): o audioguia do museu apresenta cada um como obra. Várias lembram outro quadro de Van Gogh.
+// No tema do Heracross (./starry): o audioguia do museu apresenta cada um como obra, sempre por um quadro de Van Gogh.
 const STARRY_QUOTES = {
   heracross: 'A peça principal. Azul sobre azul, com um chifre no meio.',
-  pinsir: 'Retrato do rival. A moldura já veio riscada.',
-  smeargle: 'Autor de metade das paredes. Assina com o rabo.',
   lunatone: 'A lua do canto direito, em tamanho natural.',
   staryu: 'Uma das onze estrelas da tela. Conte quando tiver tempo.',
   sunflora: 'Da série dos girassóis. Esta sai andando.',
@@ -198,7 +189,6 @@ const STARRY_QUOTES = {
   polteageist: 'Do terraço do café. Pediu a conta e ninguém trouxe.',
   komala: 'Do quarto em Arles. Dorme desde que a tinta secou.',
   munchlax: 'Comeu as batatas do quadro ao lado.', // Os Comedores de Batata
-  ditto: 'Falsificação excelente. O perito pediu demissão.',
 };
 
 /** As falas de cada tema que tem uma lista: tema → espécie → fala. */
@@ -213,11 +203,21 @@ export const THEME_QUOTES = {
   darkrai: MAJORA_QUOTES,
   groudon: MAGMA_QUOTES,
   heracross: STARRY_QUOTES,
+  wailord: SUMMER_QUOTES,
+  zoroark: APRIL_FOOLS_QUOTES,
+  maushold: VALENTINE_QUOTES,
+  delibird: CHRISTMAS_QUOTES,
+  scorbunny: EASTER_QUOTES,
+  alcremie: JUNE_QUOTES,
 };
 
-/** A fala da ficha no tema: a da espécie ou, no subsolo, a de quem tem fraqueza 4× (`quadruple`), pelo nº da Pokédex. */
-export function sheetQuoteFor(theme, species, { number = 0, quadruple = false } = {}) {
-  const own = THEME_QUOTES[theme]?.[species];
+/**
+ * A fala da ficha no tema: a da forma aberta (`form`), a da espécie ou, no subsolo, a de quem tem fraqueza 4×
+ * (`quadruple`), pelo nº da Pokédex.
+ */
+export function sheetQuoteFor(theme, species, { form, number = 0, quadruple = false } = {}) {
+  const quotes = THEME_QUOTES[theme];
+  const own = quotes?.[form] ?? quotes?.[species];
   if (own || theme !== 'chandelure' || !quadruple) return own;
   return FOUR_TIMES[number % FOUR_TIMES.length];
 }

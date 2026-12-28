@@ -269,23 +269,23 @@ html[data-fx-edge] .app-header .ink-brush-edge {
 /* ---------- Halloween (halloween) ---------- */
 
 /*
-  A prateleira da locadora na borda do header, na mesma faixa de 18px da borda rasgada: a fileira de fitas sem nome, as dos
-  filmes e a tábua. --line (1 = 18px) mede a faixa; --tape, as fitas; --pull, quanto a da vez sai.
+  A prateleira da locadora na borda do header, na mesma faixa de 18px da borda rasgada: a tábua e a fileira de fitas sem
+  nome. --line (1 = 18px) mede a faixa; --tape, a largura das fitas.
 */
 .fx-shelf {
   --line: 1;
   --tape: 1;
-  --pull: -6px;
   position: absolute;
   inset: 0 0 auto;
   height: calc(18px * var(--line));
+  background:
+    linear-gradient(#6d2027, #6d2027) 0 100% / 100% calc(3px * var(--line)) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='154' height='18' viewBox='0 0 154 18' preserveAspectRatio='none'%3E%3Cpath fill='%231b1318' d='M0 0H154V18H0z'/%3E%3Cpath fill='%23352831' d='M1 3H12V16H1zM27 3H38V16H27zM66 3H77V16H66zM105 3H116V16H105zM131 3H142V16H131z'/%3E%3Cpath fill='%23442a31' d='M14 2H25V16H14zM53 2H64V16H53zM92 3H103V16H92zM144 2H153V16H144z'/%3E%3Cpath fill='%23291f27' d='M40 2H51V16H40zM79 3H90V16H79zM118 2H129V16H118z'/%3E%3Cpath fill='%23746671' d='M3 6H10V8H3zM29 10H36V12H29zM42 5H49V7H42zM55 9H62V11H55zM81 6H88V8H81zM107 5H114V7H107zM133 9H140V11H133z'/%3E%3Cpath fill='%238a5a5f' d='M16 5H23V7H16zM94 9H101V11H94zM68 6H75V8H68zM120 5H127V7H120zM146 6H151V8H146z'/%3E%3C/svg%3E") 0 0 / calc(154px * var(--tape)) 100% repeat-x;
 }
 
-/* Até 1023px os filtros ficam no header, logo acima da borda: fitas menores, e a da vez não chega neles. */
 @media (max-width: 1023px) {
   .fx-shelf {
     --tape: 0.8;
-    --pull: -3px;
   }
 }
 
@@ -293,7 +293,6 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   .fx-shelf {
     --line: 0.67;
     --tape: 0.68;
-    --pull: -2px;
     top: 2px;
   }
 }
@@ -302,54 +301,6 @@ html[data-fx-edge] .app-header .ink-brush-edge {
 .app-header[data-collapsed] .fx-shelf {
   --line: 0.45;
   --tape: 0.45;
-  --pull: -3px;
-}
-
-.fx-shelf-row {
-  position: absolute;
-  inset: 0;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='154' height='18' viewBox='0 0 154 18' preserveAspectRatio='none'%3E%3Cpath fill='%231b1318' d='M0 0H154V18H0z'/%3E%3Cpath fill='%23352831' d='M1 3H12V16H1zM27 3H38V16H27zM66 3H77V16H66zM105 3H116V16H105zM131 3H142V16H131z'/%3E%3Cpath fill='%23442a31' d='M14 2H25V16H14zM53 2H64V16H53zM92 3H103V16H92zM144 2H153V16H144z'/%3E%3Cpath fill='%23291f27' d='M40 2H51V16H40zM79 3H90V16H79zM118 2H129V16H118z'/%3E%3Cpath fill='%23746671' d='M3 6H10V8H3zM29 10H36V12H29zM42 5H49V7H42zM55 9H62V11H55zM81 6H88V8H81zM107 5H114V7H107zM133 9H140V11H133z'/%3E%3Cpath fill='%238a5a5f' d='M16 5H23V7H16zM94 9H101V11H94zM68 6H75V8H68zM120 5H127V7H120zM146 6H151V8H146z'/%3E%3C/svg%3E") 0 0 / calc(154px * var(--tape)) 100% repeat-x;
-}
-
-.fx-shelf-board {
-  position: absolute;
-  inset: auto 0 0;
-  height: calc(3px * var(--line));
-  background: #6d2027;
-}
-
-/* O lugar de cada fita: uma caixa da largura do header, deslocada. */
-.fx-tape-spot {
-  position: absolute;
-  inset: 0;
-  translate: var(--at) 0;
-}
-
-/* A da vez sai da fileira: cada fita tem a sua parte da rolagem. No topo da página, ou sem animação, todas ficam na tábua. */
-.fx-tape {
-  position: absolute;
-  bottom: calc(3px * var(--line));
-  left: 0;
-  width: calc(16px * var(--tape));
-  height: calc(14px * var(--tape));
-  margin-left: calc(-8px * var(--tape));
-  border-radius: 1px;
-  overflow: hidden;
-}
-
-@supports (animation-timeline: scroll()) and (animation-range: 0% 10%) {
-  .fx-tape {
-    --part: calc(100% / var(--tapes));
-    animation: fx-tape-out linear both;
-    animation-timeline: scroll(root block);
-    animation-range: calc(var(--part) * var(--turn)) calc(var(--part) * (var(--turn) + 1));
-  }
-}
-
-@keyframes fx-tape-out {
-  0%, 100% { transform: translateY(0); }
-  12%, 88% { transform: translateY(var(--pull)); }
 }
 
 /* ---------- verão ---------- */
@@ -579,14 +530,14 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   opacity: 0.55;
 }
 
-/* ---------- Berserk (berserk) ---------- */
+/* ---------- Berserk (berserk) e Majora's Mask (tresdias) ---------- */
 
 /*
-  A Colina das Espadas na borda do header, na mesma faixa de 18px da borda rasgada: o céu vermelho em duas faixas chapadas, o
-  eclipse e a colina com as espadas fincadas. --line (1 = 18px) mede a faixa; --tall, a colina com as espadas, que sobem um
-  pouco acima dela; --disc, o eclipse; --edge, a distância do centro dele à borda da tela (o meio da margem da página).
+  Um horizonte na borda do header, na faixa de 18px da borda rasgada: o céu em duas faixas chapadas, um disco na margem direita
+  e o chão (--ground), que sobe um pouco acima dela. --line (1 = 18px) mede a faixa; --tall, o chão; --disc, o disco; --edge, a
+  distância do centro dele à borda da tela.
 */
-.fx-hill {
+.fx-horizon {
   --line: 1;
   --tall: 26px;
   --disc: 22px;
@@ -594,12 +545,11 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   position: absolute;
   inset: 0 0 auto;
   height: calc(18px * var(--line));
-  background: linear-gradient(180deg, #2e0c10 28%, #5a1117 0);
 }
 
-/* Até 1023px os filtros ficam no header, logo acima da borda: as espadas cabem na faixa. */
+/* Até 1023px os filtros ficam no header, logo acima da borda: o chão cabe na faixa. */
 @media (max-width: 1023px) {
-  .fx-hill {
+  .fx-horizon {
     --tall: 18px;
     --disc: 16px;
     --edge: 12px;
@@ -607,108 +557,7 @@ html[data-fx-edge] .app-header .ink-brush-edge {
 }
 
 @media (max-width: 639px) {
-  .fx-hill {
-    --line: 0.67;
-    --tall: 14px;
-    --disc: 11px;
-    --edge: 8px;
-    top: 2px;
-  }
-}
-
-/* 8px: logo abaixo já vêm os rótulos da barra de gerações. Na margem não há nada: o eclipse pode ser maior que a faixa. */
-.app-header[data-collapsed] .fx-hill {
-  --line: 0.45;
-  --tall: 11px;
-  --disc: 15px;
-}
-
-/* O ladrilho é ancorado à direita, onde ele tem uma clareira: nenhuma espada passa na frente do eclipse. */
-.fx-hill-swords {
-  position: absolute;
-  inset: auto 0 0;
-  height: var(--tall);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='780' height='26' viewBox='0 0 780 26'%3E%3Cg transform='translate(42 22.9) rotate(-7)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-10.5H0.9V0zM-2.7 -11.9H2.7V-10.5H-2.7zM-.7 -14H.7V-10.5H-.7zM-1.2 -15H1.2V-13.2H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(86 19.6) rotate(12)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-9.1H0.9V0zM-2.7 -10.5H2.7V-9.1H-2.7zM-.7 -12H.7V-9.1H-.7zM-1.2 -13H1.2V-11.2H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(168 19.2) rotate(5)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-10.2H0.9V0zM-2.7 -11.6H2.7V-10.2H-2.7zM-.7 -13.5H.7V-10.2H-.7zM-1.2 -14.5H1.2V-12.7H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(196 20.2) rotate(-14)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-8.8H0.9V0zM-2.7 -10.2H2.7V-8.8H-2.7zM-.7 -11.5H.7V-8.8H-.7zM-1.2 -12.5H1.2V-10.7H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(262 20.1) rotate(9)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-9.8H0.9V0zM-2.7 -11.2H2.7V-9.8H-2.7zM-.7 -13H.7V-9.8H-.7zM-1.2 -14H1.2V-12.2H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(352 25.6) rotate(-5)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-10.2H0.9V0zM-2.7 -11.6H2.7V-10.2H-2.7zM-.7 -13.5H.7V-10.2H-.7zM-1.2 -14.5H1.2V-12.7H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(376 23.9) rotate(13)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-8.8H0.9V0zM-2.7 -10.2H2.7V-8.8H-2.7zM-.7 -11.5H.7V-8.8H-.7zM-1.2 -12.5H1.2V-10.7H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(437 21.4) rotate(-9)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-9.8H0.9V0zM-2.7 -11.2H2.7V-9.8H-2.7zM-.7 -13H.7V-9.8H-.7zM-1.2 -14H1.2V-12.2H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(532 18.4) rotate(5)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-10.5H0.9V0zM-2.7 -11.9H2.7V-10.5H-2.7zM-.7 -14H.7V-10.5H-.7zM-1.2 -15H1.2V-13.2H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(596 18) rotate(-12)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-9.1H0.9V0zM-2.7 -10.5H2.7V-9.1H-2.7zM-.7 -12H.7V-9.1H-.7zM-1.2 -13H1.2V-11.2H-1.2z'/%3E%3C/g%3E%3Cg transform='translate(655 22.7) rotate(8)' fill='%231b1013'%3E%3Cpath d='M-0.9 0V-9.8H0.9V0zM-2.7 -11.2H2.7V-9.8H-2.7zM-.7 -13H.7V-9.8H-.7zM-1.2 -14H1.2V-12.2H-1.2z'/%3E%3C/g%3E%3Cpath fill='%23141316' d='M0 26V22.6L0 22.6L12 22.4L24 21.8L36 21.2L48 20.7L60 20.2L72 19.3L84 17.9L96 16.6L108 15.9L120 16L132 16.6L144 17.1L156 17.2L168 17.2L180 17.4L192 18L204 18.5L216 18.4L228 17.8L240 17.3L252 17.4L264 18.3L276 19.4L288 20.3L300 20.8L312 21.3L324 22.1L336 23L348 23.6L360 23.3L372 22.3L384 21.1L396 20.4L408 20.1L420 20L432 19.6L444 19L456 18.7L468 18.8L480 19.3L492 19.4L504 18.9L516 17.8L528 16.7L540 16.1L552 16.1L564 16.1L576 15.9L588 15.8L600 16.2L612 17.4L624 18.9L636 20.1L648 20.7L660 20.7L672 20.6L684 20.9L696 21.2L708 21.3L720 20.9L732 20.4L744 20.5L756 21.1L768 22L780 22.6V26z'/%3E%3Cg transform='translate(24 23.8) rotate(6)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-14H1.4V0zM-3.9 -15.4H3.9V-14H-3.9zM-.7 -19H.7V-14H-.7zM-1.2 -20H1.2V-18.2H-1.2z'/%3E%3Cpath d='M-1.4 0V-14h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(61 22.2) rotate(-11)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-14.8H1.4V0zM-3.9 -16.2H3.9V-14.8H-3.9zM-.7 -20.2H.7V-14.8H-.7zM-1.2 -21.2H1.2V-19.4H-1.2z'/%3E%3Cpath d='M-1.4 0V-14.8h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(118 18) rotate(15)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-11.9H1.4V0zM-3.9 -13.3H3.9V-11.9H-3.9zM-.7 -16H.7V-11.9H-.7zM-1.2 -17H1.2V-15.2H-1.2z'/%3E%3Cpath d='M-1.4 0V-11.9h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(133 18.7) rotate(-3)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-12.4H1.4V0zM-3.9 -13.8H3.9V-12.4H-3.9zM-.7 -16.7H.7V-12.4H-.7zM-1.2 -17.7H1.2V-15.9H-1.2z'/%3E%3Cpath d='M-1.4 0V-12.4h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(228 19.8) rotate(7)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-13.2H1.4V0zM-3.9 -14.6H3.9V-13.2H-3.9zM-.7 -17.8H.7V-13.2H-.7zM-1.2 -18.8H1.2V-17H-1.2z'/%3E%3Cpath d='M-1.4 0V-13.2h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(300 22.8) rotate(-14)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-13.3H1.4V0zM-3.9 -14.7H3.9V-13.3H-3.9zM-.7 -18H.7V-13.3H-.7zM-1.2 -19H1.2V-17.2H-1.2z'/%3E%3Cpath d='M-1.4 0V-13.3h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(322 24) rotate(5)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-15.4H1.4V0zM-3.9 -16.8H3.9V-15.4H-3.9zM-.7 -21H.7V-15.4H-.7zM-1.2 -22H1.2V-20.2H-1.2z'/%3E%3Cpath d='M-1.4 0V-15.4h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(401 22.2) rotate(11)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-11.9H1.4V0zM-3.9 -13.3H3.9V-11.9H-3.9zM-.7 -16H.7V-11.9H-.7zM-1.2 -17H1.2V-15.2H-1.2z'/%3E%3Cpath d='M-1.4 0V-11.9h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(474 21.1) rotate(-7)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-14H1.4V0zM-3.9 -15.4H3.9V-14H-3.9zM-.7 -19.1H.7V-14H-.7zM-1.2 -20.1H1.2V-18.3H-1.2z'/%3E%3Cpath d='M-1.4 0V-14h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(497 21.3) rotate(13)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-13.3H1.4V0zM-3.9 -14.7H3.9V-13.3H-3.9zM-.7 -18H.7V-13.3H-.7zM-1.2 -19H1.2V-17.2H-1.2z'/%3E%3Cpath d='M-1.4 0V-13.3h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(566 18) rotate(-10)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-11.9H1.4V0zM-3.9 -13.3H3.9V-11.9H-3.9zM-.7 -16H.7V-11.9H-.7zM-1.2 -17H1.2V-15.2H-1.2z'/%3E%3Cpath d='M-1.4 0V-11.9h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3Cg transform='translate(627 21.3) rotate(6)' fill='%23575563'%3E%3Cpath d='M-1.4 0V-14H1.4V0zM-3.9 -15.4H3.9V-14H-3.9zM-.7 -19H.7V-14H-.7zM-1.2 -20H1.2V-18.2H-1.2z'/%3E%3Cpath d='M-1.4 0V-14h0.8V0z' fill='%23a9a7b4'/%3E%3C/g%3E%3C/svg%3E") 100% 100% / auto 100% repeat-x;
-}
-
-/* O sol em osso e, dentro dele, o disco preto. */
-.fx-eclipse {
-  position: absolute;
-  right: calc(var(--edge) - var(--disc) / 2);
-  bottom: calc(2px * var(--line));
-  width: var(--disc);
-  height: var(--disc);
-  border-radius: 50%;
-  background: #ece6d8;
-  overflow: hidden;
-}
-
-/* Já começa mordido, avança com a rolagem e no fim da página só sobra a coroa, como no "i" da logo. Sem animação ligada à
-   rolagem, ele aparece completo. */
-.fx-eclipse-moon {
-  position: absolute;
-  inset: 9% 19% 19% 9%;
-  border-radius: 50%;
-  background: #121114;
-}
-
-@supports (animation-timeline: scroll()) {
-  .fx-eclipse-moon {
-    animation: fx-eclipse linear both;
-    animation-timeline: scroll(root block);
-  }
-}
-
-@keyframes fx-eclipse {
-  from { transform: translate(-40%, 12%); }
-  to { transform: translate(0, 0); }
-}
-
-/* No hover do card (só com mouse), o sprite vira página de mangá: tinta preta no papel. */
-@media (hover: hover) and (pointer: fine) {
-  html[data-fx-edge='berserk'] .print-card:hover .illusion-sprite img {
-    filter: grayscale(1) contrast(1.5);
-  }
-
-  /* A mancha e a segunda passada da impressão acompanham. */
-  html[data-fx-edge='berserk'] .print-card:hover .illusion-sprite {
-    --riso: #8d8b98 !important;
-  }
-
-  html[data-fx-edge='berserk'] .print-card:hover .blob {
-    --blob-dom: #ece6d8 !important;
-  }
-}
-
-/* ---------- Majora's Mask (tresdias) ---------- */
-
-/*
-  A cidade na borda do header, na mesma faixa de 18px da borda rasgada: o céu em duas faixas chapadas, a lua e os telhados com
-  a torre do relógio. --line (1 = 18px) mede a faixa; --tall, os telhados, que sobem um pouco acima dela; --disc, a lua; --edge,
-  a distância do centro dela à borda da tela (o meio da margem da página).
-*/
-.fx-town {
-  --line: 1;
-  --tall: 26px;
-  --disc: 22px;
-  --edge: 19px;
-  position: absolute;
-  inset: 0 0 auto;
-  height: calc(18px * var(--line));
-  background: linear-gradient(180deg, #4a3a9c 28%, #7f70e2 0);
-}
-
-/* Até 1023px os filtros ficam no header, logo acima da borda: os telhados cabem na faixa. */
-@media (max-width: 1023px) {
-  .fx-town {
-    --tall: 18px;
-    --disc: 16px;
-    --edge: 12px;
-  }
-}
-
-@media (max-width: 639px) {
-  .fx-town {
+  .fx-horizon {
     --line: 0.67;
     --tall: 13px;
     --disc: 11px;
@@ -717,60 +566,88 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   }
 }
 
-/* 8px: logo abaixo já vêm os rótulos da barra de gerações. As casas baixam para a cor do dia aparecer; na margem não há nada,
-   e a lua pode ser maior que a faixa. */
-.app-header[data-collapsed] .fx-town {
+/* 8px: logo abaixo já vêm os rótulos da barra de gerações. */
+.app-header[data-collapsed] .fx-horizon {
   --line: 0.45;
-  --tall: 9px;
+  --tall: 10px;
   --disc: 15px;
 }
 
-/* O segundo e o terceiro dia, por cima do primeiro. */
-.fx-town-sky {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
-
-.fx-town-sky[data-day='2'] {
-  background: linear-gradient(180deg, #33256b 28%, #54409f 0);
-}
-
-.fx-town-sky[data-day='3'] {
-  background: linear-gradient(180deg, #560e46 28%, #a81c6c 0);
-}
-
-.fx-town-moon {
+.fx-horizon-disc {
   position: absolute;
   right: calc(var(--edge) - var(--disc) / 2);
   bottom: calc(2px * var(--line));
   width: var(--disc);
   height: var(--disc);
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 34% 36%, #cbbfe8 13%, transparent 14%),
-    radial-gradient(circle at 68% 58%, #cbbfe8 9%, transparent 10%),
-    #e6e0f5;
+  overflow: hidden;
 }
 
-/* O ladrilho é ancorado à direita, onde as casas são mais baixas: a lua fica à vista. */
-.fx-town-roofs {
+/* O ladrilho é ancorado à direita, onde o desenho é baixo: o disco fica à vista. */
+.fx-horizon-ground {
   position: absolute;
   inset: auto 0 0;
   height: var(--tall);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='780' height='26' viewBox='0 0 780 26'%3E%3Cpath fill='%23150a26' d='M0 26V23.500H780V26zM0 26V20L10 15L20 20V26zM14.4 18.5V13.4h2.2V20zM20 26V17.5L27 13.5L34 17.5V26zM34 26V21L47 14.5L60 21V26zM39.7 19.1V12.9h2.2V21zM60 26V16.5L66 12L72 16.5V26zM78 26V19.5L89 14L100 19.5V26zM93.4 17.9V12.4h2.2V19.5zM100 26V21.5L108 17.5L116 21.5V26zM116 26V18L128 12L140 18V26zM121.8 16.2V10.4h2.2V18zM146 26V20L153 15.5L160 20V26zM160 26V17L170 12L180 17V26zM174 15.5V10.4h2.2V17zM180 26V20.5L194 14.5L208 20.5V26zM208 26V18L215 14L222 18V26zM246 26V19.5L255 14.5L264 19.5V26zM250.7 18V12.9h2.2V19.5zM264 26V17.5L277 11.5L290 17.5V26zM282.7 15.7V9.9h2.2V17.5zM290 26V20.5L297 16L304 20.5V26zM310 26V18.5L321 13L332 18.5V26zM332 26V16L340 11.5L348 16V26zM335.2 14.7V9.9h2.2V16zM348 26V21L361 15L374 21V26zM366.7 19.2V13.4h2.2V21zM380 26V19L387 14.5L394 19V26zM394 26V17L406 11.5L418 17V26zM399.8 15.3V9.9h2.2V17zM418 26V20.5L427 15.5L436 20.5V26zM446 26V18L456 13L466 18V26zM460 16.5V11.4h2.2V18zM466 26V20L473 16L480 20V26zM480 26V19L494 12.5L508 19V26zM486.7 17.1V10.9h2.2V19zM508 26V16.5L516 12L524 16.5V26zM530 26V20.5L541 15L552 20.5V26zM545.4 18.9V13.4h2.2V20.5zM552 26V18L560 13.5L568 18V26zM568 26V20L581 14L594 20V26zM574.2 18.2V12.4h2.2V20zM600 26V19L609 14L618 19V26zM618 26V21.5L629 16.5L640 21.5V26zM633.4 20V14.9h2.2V21.5zM646 26V22L655 18.5L664 22V26zM664 26V23L675 19.8L686 23V26zM690 26V22.4L698 19.4L706 22.4V26zM706 26V23.4L718 20L730 23.4V26zM734 26V22.8L743 19.8L752 22.8V26zM752 26V23.2L766 20L780 23.2V26zM226 26V8.4h-1.4V6.6h14.8v1.8H238V26zM225.6 6.8L232 .8L238.4 6.8z'/%3E%3Cpath fill='%23ffcf8a' d='M6 22h1.8v2h-1.8zM25 20h1.8v2h-1.8zM44 22.5h1.8v2h-1.8zM65 19h1.8v2h-1.8zM65 22.5h1.8v2h-1.8zM86 21.5h1.8v2h-1.8zM125 20.5h1.8v2h-1.8zM131 20.5h1.8v2h-1.8zM152 22h1.8v2h-1.8zM167 19.5h1.8v2h-1.8zM192 22.5h1.8v2h-1.8zM213 20h1.8v2h-1.8zM252 21.5h1.8v2h-1.8zM274 20h1.8v2h-1.8zM281 20h1.8v2h-1.8zM316 20.5h1.8v2h-1.8zM338 18.5h1.8v2h-1.8zM338 22h1.8v2h-1.8zM362 22.5h1.8v2h-1.8zM386 21h1.8v2h-1.8zM402 19.5h1.8v2h-1.8zM409 19.5h1.8v2h-1.8zM452 20h1.8v2h-1.8zM490 21h1.8v2h-1.8zM497 21h1.8v2h-1.8zM514 19h1.8v2h-1.8zM538 22h1.8v2h-1.8zM558 20.5h1.8v2h-1.8zM580 21.5h1.8v2h-1.8zM606 21h1.8v2h-1.8z'/%3E%3Ccircle cx='232' cy='13' r='3.9' fill='%23e6e0f5'/%3E%3Cpath d='M232 10.6V13L233.7 14' fill='none' stroke='%23150a26' stroke-width='1.1'/%3E%3C/svg%3E") 100% 100% / auto 100% repeat-x;
+  background: var(--ground) 100% 100% / auto 100% repeat-x;
 }
 
-/* O céu troca nas duas viradas de dia, conforme a página rola. Sem rolagem, ou com movimento reduzido, fica o primeiro. */
+/* A Colina das Espadas, sob o céu do Eclipse. */
+.fx-hill {
+  --ground: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='780' height='26' viewBox='0 0 780 26'%3E%3Cdefs%3E%3Cpath id='e' d='M-1.4 0V-15H-4V-16.6H-.8V-21H.8V-16.6H4V-15H1.4V0z'/%3E%3C/defs%3E%3Cg fill='%23757280'%3E%3Cuse href='%23e' transform='translate(24 25) rotate(6)'/%3E%3Cuse href='%23e' transform='translate(61 24) rotate(-11)'/%3E%3Cuse href='%23e' transform='translate(133 20) rotate(-3)'/%3E%3Cuse href='%23e' transform='translate(228 21) rotate(7)'/%3E%3Cuse href='%23e' transform='translate(300 25) rotate(-14)'/%3E%3Cuse href='%23e' transform='translate(322 26) rotate(5)'/%3E%3Cuse href='%23e' transform='translate(474 22) rotate(-7)'/%3E%3Cuse href='%23e' transform='translate(566 19) rotate(-10)'/%3E%3C/g%3E%3Cpath fill='%23141316' d='M0 26V22.6C60 21 90 16 125 16S200 19 230 18S320 24 350 23.6S420 20 440 19S500 20 540 16S600 15 640 20S740 20 780 22.6V26z'/%3E%3C/svg%3E");
+  background: linear-gradient(180deg, #2e0c10 28%, #5a1117 0);
+}
+
+.fx-hill .fx-horizon-disc {
+  background: #ece6d8;
+}
+
+/* O disco preto cobre o sol com a rolagem, até sobrar só a coroa. Sem animação ligada à rolagem, já aparece assim. */
+.fx-eclipse {
+  position: absolute;
+  inset: 9% 19% 19% 9%;
+  border-radius: 50%;
+  background: #121114;
+}
+
+/* A cidade da torre do relógio. O segundo e o terceiro dia ficam por cima do primeiro. */
+.fx-town {
+  --ground: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='780' height='26' viewBox='0 0 780 26'%3E%3Cpath fill='%23150a26' d='M0 23.5H780V26H0zM0 26V20L15 13L30 20V26zM30 26V17L41 11.5L52 17V26zM52 26V20L71 13.5L90 20V26zM104 26V18L116 12L128 18V26zM128 26V20.5L145 14L162 20.5V26zM162 26V16.5L173 11L184 16.5V26zM184 26V20L200 14.5L216 20V26zM262 26V18.5L277 12.5L292 18.5V26zM292 26V16L303 11L314 16V26zM314 26V20L334 13L354 20V26zM368 26V19.5L385 13.5L402 19.5V26zM402 26V16.5L413 11L424 16.5V26zM424 26V20L441 14L458 20V26zM472 26V17L484 11.5L496 17V26zM496 26V20L515 13L534 20V26zM534 26V18L547 12.5L560 18V26zM574 26V20.5L592 15L610 20.5V26zM610 26V19.5L624 14.5L638 19.5V26zM638 26V21.5L655 17L672 21.5V26zM690 26V22L707 18.5L724 22V26zM724 26V22.5L738 19.5L752 22.5V26zM226 26V8H224L232 1L240 8H238V26z'/%3E%3Ccircle cx='232' cy='13' r='3.9' fill='%23e6e0f5'/%3E%3Cpath d='M232 10.6V13L233.7 14' fill='none' stroke='%23150a26' stroke-width='1.1'/%3E%3C/svg%3E");
+  background: linear-gradient(180deg, #4a3a9c 28%, #7f70e2 0);
+}
+
+.fx-town .fx-horizon-disc {
+  background: var(--moon);
+}
+
+.fx-town-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #33256b 28%, #54409f 0);
+  opacity: 0;
+}
+
+.fx-town-sky + .fx-town-sky {
+  background: linear-gradient(180deg, #560e46 28%, #a81c6c 0);
+}
+
 @supports (animation-timeline: scroll()) {
+  .fx-eclipse,
   .fx-town-sky {
-    animation: fx-town-second linear both;
+    animation: fx-eclipse linear both;
     animation-timeline: scroll(root block);
   }
 
-  .fx-town-sky[data-day='3'] {
+  .fx-town-sky {
+    animation-name: fx-town-second;
+  }
+
+  .fx-town-sky + .fx-town-sky {
     animation-name: fx-town-last;
   }
+}
+
+@keyframes fx-eclipse {
+  from { transform: translate(-40%, 12%); }
 }
 
 @keyframes fx-town-second {
@@ -783,20 +660,30 @@ html[data-fx-edge] .app-header .ink-brush-edge {
   69%, 100% { opacity: 1; }
 }
 
-/* No hover do card (só com mouse), a mancha vira a lua cheia atrás do Pokémon. */
+html[data-fx-edge='tresdias'] {
+  --moon: radial-gradient(circle at 26% 30%, #cbbfe8 11%, transparent 12%), radial-gradient(circle at 76% 66%, #cbbfe8 8%, transparent 9%), #e6e0f5;
+}
+
+/* No hover do card (só com mouse): em Berserk, tudo em preto e branco, como página de mangá; em Majora, a mancha vira a lua. */
 @media (hover: hover) and (pointer: fine) {
-  html[data-fx-edge='tresdias'] .print-card:not([data-sketched='true']):hover .blob {
-    --blob-fill: #e6e0f5;
-    background-color: #b6a7de;
-    clip-path: circle(48% at 50% 50%) !important;
+  html[data-fx-edge='berserk'] .print-card:hover .illusion-sprite {
+    --riso: #8d8b98 !important;
   }
 
-  html[data-fx-edge='tresdias'] .print-card:not([data-sketched='true']):hover .blob::before {
-    background:
-      radial-gradient(circle at 26% 30%, #cbbfe8 8%, transparent 8.5%),
-      radial-gradient(circle at 74% 26%, #cbbfe8 5%, transparent 5.5%),
-      radial-gradient(circle at 78% 72%, #cbbfe8 9%, transparent 9.5%),
-      #e6e0f5;
+  html[data-fx-edge='berserk'] .print-card:hover .illusion-sprite img {
+    filter: grayscale(1) contrast(1.5);
+  }
+
+  html[data-fx-edge='berserk'] .print-card:hover .blob {
+    --blob-dom: #ece6d8 !important;
+  }
+
+  html[data-fx-edge='tresdias'] .print-card:not([data-sketched='true']):hover .blob {
+    clip-path: circle(48%) !important;
+  }
+
+  html[data-fx-edge='tresdias'] .print-card:hover .blob::before {
+    background: var(--moon);
   }
 }
 
@@ -804,13 +691,13 @@ html[data-fx-edge] .app-header .ink-brush-edge {
 
 /* Uma estrela do quadro: pinceladas em anéis. É a mancha dos cards no hover e o halo da lua do header. */
 html[data-fx-edge='estrelada'] {
-  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='-40 -40 80 80'%3E%3Cpath fill='%23f3e8a6' d='M3.1 19q-4.9 -1.3 -10.1 -.3l-.7 2.7q5.3 4 11.1 1.4zM-17.3 -8q4.4 -5.4 9.3 -11l-1.2 -2.1q-9.3 2.4 -11.7 11.1zM7.2 -18q3.9 4.2 9.1 7.1l2.5 -1.7q-1.6 -7.7 -9.2 -9.6zM16.5 -9.2q1.3 5 3.9 9.9l2.5 -.2q1.9 -6.8 -2.4 -11.7zM19.6 2.7q-2.7 6.1 -5.3 12.5l1.4 1.6q9.3 -3.9 7.9 -13.5zM12.1 15.7q-4.5 .4 -7.8 3.9l.4 2.2q5.8 2 9.4 -2.7zM17.1 -20q2.1 5.4 6.9 8.7l3.2 -1.6q-.4 -7.3 -6.9 -10.3zM24.5 -9.8q1.5 9.2 1.5 18.7l3.3 .9q5.7 -11.1 -1.1 -21zM25 11q-5.3 6.9 -11.5 12.8l1.4 2.5q10.9 -2.6 13.6 -13.6zM-20.1 17.4q-4.1 -7.7 -7.4 -15.9l-2.6 .1q-3.3 11.6 5.8 19zM-26.9 -.8q2.7 -5.2 2.4 -11.3l-1.8 -.9q-5.7 4.7 -4.3 11.7zM-23 -12.9q5.5 -4.9 9.7 -11.4l-1.2 -1.9q-9.5 2.3 -11.7 11.3zM-10.7 -24.6q7.9 -1.7 16.3 -3.1l.4 -1.9q-9.8 -5.3 -18.4 1.1zM6.9 -25.7q4.2 3.3 9.9 4.2l1.7 -2q-3 -6.6 -9.9 -6.9z'/%3E%3Cpath fill='%23f0dc74' d='M-8.1 17.6q-7.7 -4.3 -12.1 -12.1l-2 .5q.8 12.4 12.4 15.4zM-18.9 4q1.4 -5.2 .2 -11l-2.2 -.9q-6 5.2 -3.1 12.3zM-6.3 -18.2q6.3 -.3 12.8 -.8l1.2 -3.4q-7.7 -6.1 -15.7 -.8z'/%3E%3Cpath fill='%23e2e6b8' d='M11.6 23.9q-9.3 1.1 -18.7 1.8l-.7 3.5q10.8 5.2 20.8 -1.3zM-8.5 24.7q-5.1 -3.6 -11.7 -5.2l-1.5 1.6q3.6 7.9 11.6 8.2z'/%3E%3Cpath fill='%2397bce0' d='M10.9 32.2q-7 -.6 -13.7 2l-.1 2.8q7.8 3.6 14.8 -1.1zM-5.3 32.6q-6.9 -3.1 -14.9 -4.2l-1.6 2.5q6.2 7.9 15.6 7.1zM-20.7 26.3q-4.1 -5.2 -9.9 -9.3l-3 1.7q1.5 8.8 9.3 12.2zM-30.9 14.5q-1.6 -8.8 -3.8 -17.7l-2.5 -.3q-4.8 10.4 1.6 19.8zM-22.1 -25.5q7.7 -4.2 15.4 -8.8l-.7 -3.2q-11.3 -.2 -17.5 8.7zM-4.5 -34.5q9.6 1.2 19.3 2.4l.8 -1.8q-9 -8.4 -20.4 -4.4zM16.2 -29.4q3.6 5.3 10.3 7.3l2 -1.6q-1.6 -8.3 -9.4 -10.1zM26.9 -19.5q2.1 7 7.3 12.9l2.1 -.5q1.7 -9.4 -5.2 -15.1zM33.4 -4.8q-.9 8.6 -.3 17.7l2.1 .7q7 -9 2.7 -19z'/%3E%3Cpath fill='%23d8e6dc' d='M-33.1 -5.6q4.6 -9.4 8.9 -19.1l-1.9 -1.8q-11.3 6.8 -11.7 19.7zM31.5 14q-5.7 8.7 -13.4 15.4l1.7 3q12 -4.3 15.6 -16.4z'/%3E%3Ccircle r='17' fill='%23f4d84f'/%3E%3C/svg%3E");
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='-40 -40 80 80'%3E%3Cpath fill='%23f3e8a6' d='M3.1 19q-4.9 -1.3 -10.1 -.3l-.7 2.7q5.3 4 11.1 1.4zM-17.3 -8q4.4 -5.4 9.3 -11l-1.2 -2.1q-9.3 2.4 -11.7 11.1zM7.2 -18q3.9 4.2 9.1 7.1l2.5 -1.7q-1.6 -7.7 -9.2 -9.6zM16.5 -9.2q1.3 5 3.9 9.9l2.5 -.2q1.9 -6.8 -2.4 -11.7zM19.6 2.7q-2.7 6.1 -5.3 12.5l1.4 1.6q9.3 -3.9 7.9 -13.5zM12.1 15.7q-4.5 .4 -7.8 3.9l.4 2.2q5.8 2 9.4 -2.7zM17.1 -20q2.1 5.4 6.9 8.7l3.2 -1.6q-.4 -7.3 -6.9 -10.3zM24.5 -9.8q1.5 9.2 1.5 18.7l3.3 .9q5.7 -11.1 -1.1 -21zM25 11q-5.3 6.9 -11.5 12.8l1.4 2.5q10.9 -2.6 13.6 -13.6zM-20.1 17.4q-4.1 -7.7 -7.4 -15.9l-2.6 .1q-3.3 11.6 5.8 19zM-26.9 -.8q2.7 -5.2 2.4 -11.3l-1.8 -.9q-5.7 4.7 -4.3 11.7zM-23 -12.9q5.5 -4.9 9.7 -11.4l-1.2 -1.9q-9.5 2.3 -11.7 11.3zM-10.7 -24.6q7.9 -1.7 16.3 -3.1l.4 -1.9q-9.8 -5.3 -18.4 1.1zM6.9 -25.7q4.2 3.3 9.9 4.2l1.7 -2q-3 -6.6 -9.9 -6.9zM-8.1 17.6q-7.7 -4.3 -12.1 -12.1l-2 .5q.8 12.4 12.4 15.4zM-18.9 4q1.4 -5.2 .2 -11l-2.2 -.9q-6 5.2 -3.1 12.3zM-6.3 -18.2q6.3 -.3 12.8 -.8l1.2 -3.4q-7.7 -6.1 -15.7 -.8zM11.6 23.9q-9.3 1.1 -18.7 1.8l-.7 3.5q10.8 5.2 20.8 -1.3zM-8.5 24.7q-5.1 -3.6 -11.7 -5.2l-1.5 1.6q3.6 7.9 11.6 8.2z'/%3E%3Cpath fill='%2397bce0' d='M10.9 32.2q-7 -.6 -13.7 2l-.1 2.8q7.8 3.6 14.8 -1.1zM-5.3 32.6q-6.9 -3.1 -14.9 -4.2l-1.6 2.5q6.2 7.9 15.6 7.1zM-20.7 26.3q-4.1 -5.2 -9.9 -9.3l-3 1.7q1.5 8.8 9.3 12.2zM-30.9 14.5q-1.6 -8.8 -3.8 -17.7l-2.5 -.3q-4.8 10.4 1.6 19.8zM-22.1 -25.5q7.7 -4.2 15.4 -8.8l-.7 -3.2q-11.3 -.2 -17.5 8.7zM-4.5 -34.5q9.6 1.2 19.3 2.4l.8 -1.8q-9 -8.4 -20.4 -4.4zM16.2 -29.4q3.6 5.3 10.3 7.3l2 -1.6q-1.6 -8.3 -9.4 -10.1zM26.9 -19.5q2.1 7 7.3 12.9l2.1 -.5q1.7 -9.4 -5.2 -15.1zM33.4 -4.8q-.9 8.6 -.3 17.7l2.1 .7q7 -9 2.7 -19zM-33.1 -5.6q4.6 -9.4 8.9 -19.1l-1.9 -1.8q-11.3 6.8 -11.7 19.7zM31.5 14q-5.7 8.7 -13.4 15.4l1.7 3q12 -4.3 15.6 -16.4z'/%3E%3Ccircle r='17' fill='%23f4d84f'/%3E%3C/svg%3E");
 }
 
 /*
-  O vento do quadro na borda do header: pinceladas que dão a volta nos redemoinhos, na faixa da borda rasgada. A borda de baixo é
-  a das próprias pinceladas, sem linha reta. --line (1 = 20px) mede a faixa; --disc, a lua com o halo; --edge, a distância do
-  centro dela à borda da tela (o meio da margem da página).
+  O vento do quadro na borda do header: pinceladas que dão a volta nos redemoinhos, na faixa da borda rasgada. Tudo parado.
+  A borda de baixo é a das próprias pinceladas, sem linha reta. --line (1 = 20px) mede a faixa; --disc, a lua com o halo;
+  --edge, a distância do centro dela à borda da tela (o meio da margem da página).
 */
 .fx-starry {
   --line: 1;
@@ -819,6 +706,7 @@ html[data-fx-edge='estrelada'] {
   position: absolute;
   inset: 0 0 auto;
   height: calc(20px * var(--line));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='330' height='20' viewBox='0 0 330 20'%3E%3Cpath fill='%23263c90' d='M0 0H330V14.3L310 11.9L290 10.8L270 11.6L250 11.7L230 14.7L210 12.2L190 12.1L170 10.5L150 11.4L130 14L110 12.6L90 13.3L70 10.1L50 11.5L30 12.6L10 13.2z'/%3E%3Cpath fill='%235583ca' d='M85.6 3.2q6.3 4.1 3.4 10.2l1.4 1q6.3 -8.3 -3.5 -13.6zM228.4 15.8q8.8 2.8 9.7 -5.7l-1.3 -.3q-2.1 4.5 -7.7 3.7zM191.1 16.4q14.5 0 28.9 -1.1l.1 -1.7q-14.6 -1.7 -29.1 .4zM-11.6 12.9q14.7 -2.1 29.6 -1.9l.1 -1.8q-15.2 -2.7 -30.1 1.4zM318.4 12.9q14.7 -2.1 29.6 -1.9l.1 -1.8q-15.2 -2.7 -30.1 1.4zM300.1 16.1q7.8 .2 14.8 -3l-.4 -1.8q-7.5 .2 -14.7 2.3zM277.2 3.1q17.7 5.3 35.1 -.9l-.4 -1.9q-17.1 3.1 -34.1 -.2zM-10.8 8.8q14.9 -2 29.1 -2l.1 -2.1q-14.5 -2.9 -29.7 1zM319.2 8.8q14.9 -2 29.1 -2l.1 -2.1q-14.5 -2.9 -29.7 1zM241.7 8.6q9.8 -4 20.8 -2.3l.3 -2q-11.3 -4.4 -22.3 2.5zM194.8 5.8q14.7 -.9 28.2 .3l.7 -1.6q-14.3 -4.5 -29 -1.8zM-9.6 19.4q13.3 -1.1 26.6 -1.7l.1 -1.8q-13.7 -2.9 -27.1 1.1zM320.4 19.4q13.3 -1.1 26.6 -1.7l.1 -1.8q-13.7 -2.9 -27.1 1.1zM103.2 9q13.3 -1.6 25 -4.4l-.1 -1.9q-12.7 -.9 -25.3 3.6zM241.2 18.3q4 .4 7.8 -1.3l-.1 -1.6q-4.3 -1.3 -8.1 .8zM20.1 15q16.7 2.2 32.5 1.2l.1 -1.8q-15.7 -1.9 -32.4 -2.1zM21 8.2q9.2 1.5 17.5 .7l.1 -1.9q-8.1 -1.4 -17.4 -1.3zM171.9 8.5q10.1 .8 20 -1.6l-.1 -1.4q-10 -.6 -19.9 .6zM112.4 18.3q6.3 0 11.1 -2.6l-.2 -1.4q-5.6 -1.5 -11.5 1.4zM143.8 13.9q5.1 2.2 10.9 1.8l.3 -1.6q-5 -2.7 -10.6 -2.8zM194.9 9.4q4.3 .9 7.5 -.8l-.1 -1.9q-3.3 -1.4 -7.5 0zM305.6 10.3q5.2 .3 9.7 -2.4l-.4 -1.9q-5.2 -.5 -9.9 1.6zM158.4 4.4q7.7 2.7 14.7 .2l0 -1.3q-6.5 -2.3 -14.2 -2zM175.2 16.8q6.8 .8 12.4 -1.3l-.1 -1.3q-5.8 -1.1 -12.4 .1zM125 19.1q5.4 .8 10.9 -.1l.1 -1.6q-5.5 -2.1 -11.1 -.6zM175.9 4.4q8.1 .6 16 -1.6l-.1 -1.3q-8.1 -1 -16 .3zM131.2 3q3.3 1.4 6.9 0l.2 -1.5q-3.3 -2.3 -7 -1.3z'/%3E%3Cpath fill='%2397bce0' d='M77.5 11.7q.3 -7.7 7.1 -8.3l.1 -1.1q-10.1 -1.4 -9.9 9.4zM88.9 14.5q-6.7 3.4 -10.5 -2.2l-1.5 .7q4 9.6 13.4 3.8zM86.6 11.6q-2 1 -4 .9l-.6 1.1q3.1 3 6 -.4zM83.2 12q-.9 -1.4 -1.5 -2.9l-1.4 -.5q-2.5 3.3 1.1 5.5zM227.7 2.2q-6.9 6.2 .2 11.2l.7 -.9q-2.6 -4.1 .8 -8.6zM239.9 8.4q-2 -9 -9.8 -5.5l.4 1.2q4.9 -.4 7 4.9zM236.6 9.1q.4 -3.9 -3.4 -3.6l-.4 1.1q.6 1.4 1.4 2.8zM233.1 5q-3.3 -1.2 -3.7 2.2l1.2 .7q1.2 -.1 2.3 -.8zM141.3 4.6q12.9 4.2 26.8 4.1l.2 -2.1q-13.1 -2.6 -26.4 -4.9zM169.4 13.1q10.9 .8 20.6 -1.5l-.1 -1.5q-9.8 -.4 -20.4 .4zM92.6 9.9q10.1 7.9 20.8 1.3l-.4 -1.7q-10.6 2.7 -18.9 -1.8zM264 10q12.2 4.8 25.6 4.8l.3 -2.1q-12.4 -3.6 -25.4 -5.3zM-14.8 4.7q8.6 -1.2 16 -3.4l0 -1q-8.1 -1 -16.6 1.8zM315.2 4.7q8.6 -1.2 16 -3.4l0 -1q-8.1 -1 -16.6 1.8zM116.6 13.8q11.7 -1.2 23.5 -1l.3 -1.4q-12.1 -4.2 -24.2 -.4zM146.6 9.8q7.1 3 14.9 2.2l.3 -2q-7 -3 -14.5 -3.4zM49.3 2.2q7.6 1.7 14.5 .6l.1 -1.2q-6.6 -2.3 -14.5 -1.5zM242.1 14.6q3.4 -.4 6.3 -2.6l-.2 -1.2q-4.1 -1.2 -7.1 1.3zM87.4 2.2q11.8 4.6 22.6 -.3l-.4 -2q-10.4 1.7 -21.8 -.1zM240.7 4.8q3.2 -2.2 8 -3.7l-.1 -1.4q-6 -2.2 -10.3 2.8zM276 9.2q5.6 2.9 12 1.4l.2 -1.4q-5.5 -3 -11.5 -3zM116.7 9.7q6.3 0 11.3 -1.6l-.1 -1.6q-5.4 -1.3 -11.5 1z'/%3E%3Cpath fill='%23d8e6dc' d='M81.3 8q2.1 -.9 4 -.7l.8 -1.5q-3.2 -2.9 -6.1 .6zM85 7.4q1 1.5 1.3 3.1l1.3 .4q2.2 -3.1 -1.2 -5.1zM227.4 8.5q-.5 3.9 3.3 3.8l.6 -1.5q-.7 -1.3 -1.5 -2.6zM230.9 12.5q3.2 1.1 3.6 -2.1l-1 -.6q-1.2 .2 -2.4 .8zM131.3 7q6.3 1.6 12.9 1.1l.3 -1.5q-6.2 -3.4 -12.9 -2.5zM291.5 12.5q5.7 1.5 11.1 -1l-.2 -2q-5.5 -.9 -10.8 .1zM17.7 3.6q11.4 2.1 23 .9l.1 -2q-11.4 -2 -22.9 -1.7zM247.9 9.5q3.4 .7 6.8 -.8l.1 -1.6q-3.6 -1.9 -7.2 -.3zM137.4 16.8q3.9 2.3 7.4 1.2l.4 -2.3q-2.8 -2.6 -7.4 -1.5z'/%3E%3Cpath fill='%23f3e8a6' d='M92 13.7q6.6 7.4 14.9 2.2l-.3 -1.1q-7.7 .8 -12.6 -2.9z'/%3E%3C/svg%3E") 0 0 / auto 100% repeat-x;
 }
 
 /* Até 1023px a margem é mais estreita. */
@@ -843,41 +731,16 @@ html[data-fx-edge='estrelada'] {
   --line: 0.42;
 }
 
-.fx-starry-sky {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-/* O céu corre devagar. O ladrilho repete a cada 330px, na proporção da faixa. */
-.fx-starry-wind {
-  position: absolute;
-  inset: 0 calc(330px * var(--line) * -1) 0 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='330' height='20' viewBox='0 0 330 20'%3E%3Cpath fill='%23263c90' d='M0 0H330V14.3L310 11.9L290 10.8L270 11.6L250 11.7L230 14.7L210 12.2L190 12.1L170 10.5L150 11.4L130 14L110 12.6L90 13.3L70 10.1L50 11.5L30 12.6L10 13.2z'/%3E%3Cpath fill='%233350ab' d='M49.1 6q14.6 3.7 28.9 -2.4l-.4 -1.1q-13.7 2.9 -28.4 1.1zM220.9 19.4q8.6 1.7 17.1 -1.2l-.3 -1.5q-8.3 0 -16.8 .5zM251.2 14.8q9.4 1.9 18.2 1.9l.3 -1.6q-8.3 -4.4 -18.4 -2.9zM206.3 9.4q8.5 -.2 16.2 1.6l.6 -1.2q-8.1 -5.2 -16.9 -2.7zM259.8 2.7q7.8 2.6 15.2 2.5l.4 -1.5q-6.6 -3.7 -15.2 -3.7zM42.2 10.9q16.1 4 31.7 -2.3l-.6 -1.4q-14.6 2 -31 1zM4.8 2.8q4.4 .9 8.9 -.4l.1 -1.3q-4.5 -1.7 -9.1 -.7zM271.9 15.7q3.9 2.3 7.5 1l.4 -1.5q-2.8 -2.6 -7.2 -2.3z'/%3E%3Cpath fill='%235583ca' d='M85.6 3.2q6.3 4.1 3.4 10.2l1.4 1q6.3 -8.3 -3.5 -13.6zM228.4 15.8q8.8 2.8 9.7 -5.7l-1.3 -.3q-2.1 4.5 -7.7 3.7zM191.1 16.4q14.5 0 28.9 -1.1l.1 -1.7q-14.6 -1.7 -29.1 .4zM-11.6 12.9q14.7 -2.1 29.6 -1.9l.1 -1.8q-15.2 -2.7 -30.1 1.4zM318.4 12.9q14.7 -2.1 29.6 -1.9l.1 -1.8q-15.2 -2.7 -30.1 1.4zM300.1 16.1q7.8 .2 14.8 -3l-.4 -1.8q-7.5 .2 -14.7 2.3zM277.2 3.1q17.7 5.3 35.1 -.9l-.4 -1.9q-17.1 3.1 -34.1 -.2zM-10.8 8.8q14.9 -2 29.1 -2l.1 -2.1q-14.5 -2.9 -29.7 1zM319.2 8.8q14.9 -2 29.1 -2l.1 -2.1q-14.5 -2.9 -29.7 1zM241.7 8.6q9.8 -4 20.8 -2.3l.3 -2q-11.3 -4.4 -22.3 2.5zM194.8 5.8q14.7 -.9 28.2 .3l.7 -1.6q-14.3 -4.5 -29 -1.8zM-9.6 19.4q13.3 -1.1 26.6 -1.7l.1 -1.8q-13.7 -2.9 -27.1 1.1zM320.4 19.4q13.3 -1.1 26.6 -1.7l.1 -1.8q-13.7 -2.9 -27.1 1.1zM103.2 9q13.3 -1.6 25 -4.4l-.1 -1.9q-12.7 -.9 -25.3 3.6zM241.2 18.3q4 .4 7.8 -1.3l-.1 -1.6q-4.3 -1.3 -8.1 .8zM20.1 15q16.7 2.2 32.5 1.2l.1 -1.8q-15.7 -1.9 -32.4 -2.1zM21 8.2q9.2 1.5 17.5 .7l.1 -1.9q-8.1 -1.4 -17.4 -1.3zM171.9 8.5q10.1 .8 20 -1.6l-.1 -1.4q-10 -.6 -19.9 .6zM112.4 18.3q6.3 0 11.1 -2.6l-.2 -1.4q-5.6 -1.5 -11.5 1.4zM143.8 13.9q5.1 2.2 10.9 1.8l.3 -1.6q-5 -2.7 -10.6 -2.8zM194.9 9.4q4.3 .9 7.5 -.8l-.1 -1.9q-3.3 -1.4 -7.5 0zM305.6 10.3q5.2 .3 9.7 -2.4l-.4 -1.9q-5.2 -.5 -9.9 1.6zM158.4 4.4q7.7 2.7 14.7 .2l0 -1.3q-6.5 -2.3 -14.2 -2zM175.2 16.8q6.8 .8 12.4 -1.3l-.1 -1.3q-5.8 -1.1 -12.4 .1zM125 19.1q5.4 .8 10.9 -.1l.1 -1.6q-5.5 -2.1 -11.1 -.6zM175.9 4.4q8.1 .6 16 -1.6l-.1 -1.3q-8.1 -1 -16 .3zM131.2 3q3.3 1.4 6.9 0l.2 -1.5q-3.3 -2.3 -7 -1.3z'/%3E%3Cpath fill='%2397bce0' d='M77.5 11.7q.3 -7.7 7.1 -8.3l.1 -1.1q-10.1 -1.4 -9.9 9.4zM88.9 14.5q-6.7 3.4 -10.5 -2.2l-1.5 .7q4 9.6 13.4 3.8zM86.6 11.6q-2 1 -4 .9l-.6 1.1q3.1 3 6 -.4zM83.2 12q-.9 -1.4 -1.5 -2.9l-1.4 -.5q-2.5 3.3 1.1 5.5zM227.7 2.2q-6.9 6.2 .2 11.2l.7 -.9q-2.6 -4.1 .8 -8.6zM239.9 8.4q-2 -9 -9.8 -5.5l.4 1.2q4.9 -.4 7 4.9zM236.6 9.1q.4 -3.9 -3.4 -3.6l-.4 1.1q.6 1.4 1.4 2.8zM233.1 5q-3.3 -1.2 -3.7 2.2l1.2 .7q1.2 -.1 2.3 -.8zM141.3 4.6q12.9 4.2 26.8 4.1l.2 -2.1q-13.1 -2.6 -26.4 -4.9zM169.4 13.1q10.9 .8 20.6 -1.5l-.1 -1.5q-9.8 -.4 -20.4 .4zM92.6 9.9q10.1 7.9 20.8 1.3l-.4 -1.7q-10.6 2.7 -18.9 -1.8zM264 10q12.2 4.8 25.6 4.8l.3 -2.1q-12.4 -3.6 -25.4 -5.3zM-14.8 4.7q8.6 -1.2 16 -3.4l0 -1q-8.1 -1 -16.6 1.8zM315.2 4.7q8.6 -1.2 16 -3.4l0 -1q-8.1 -1 -16.6 1.8zM116.6 13.8q11.7 -1.2 23.5 -1l.3 -1.4q-12.1 -4.2 -24.2 -.4zM146.6 9.8q7.1 3 14.9 2.2l.3 -2q-7 -3 -14.5 -3.4zM49.3 2.2q7.6 1.7 14.5 .6l.1 -1.2q-6.6 -2.3 -14.5 -1.5zM242.1 14.6q3.4 -.4 6.3 -2.6l-.2 -1.2q-4.1 -1.2 -7.1 1.3zM87.4 2.2q11.8 4.6 22.6 -.3l-.4 -2q-10.4 1.7 -21.8 -.1zM240.7 4.8q3.2 -2.2 8 -3.7l-.1 -1.4q-6 -2.2 -10.3 2.8zM276 9.2q5.6 2.9 12 1.4l.2 -1.4q-5.5 -3 -11.5 -3zM116.7 9.7q6.3 0 11.3 -1.6l-.1 -1.6q-5.4 -1.3 -11.5 1z'/%3E%3Cpath fill='%23d8e6dc' d='M81.3 8q2.1 -.9 4 -.7l.8 -1.5q-3.2 -2.9 -6.1 .6zM85 7.4q1 1.5 1.3 3.1l1.3 .4q2.2 -3.1 -1.2 -5.1zM227.4 8.5q-.5 3.9 3.3 3.8l.6 -1.5q-.7 -1.3 -1.5 -2.6zM230.9 12.5q3.2 1.1 3.6 -2.1l-1 -.6q-1.2 .2 -2.4 .8zM131.3 7q6.3 1.6 12.9 1.1l.3 -1.5q-6.2 -3.4 -12.9 -2.5zM291.5 12.5q5.7 1.5 11.1 -1l-.2 -2q-5.5 -.9 -10.8 .1zM17.7 3.6q11.4 2.1 23 .9l.1 -2q-11.4 -2 -22.9 -1.7zM247.9 9.5q3.4 .7 6.8 -.8l.1 -1.6q-3.6 -1.9 -7.2 -.3zM137.4 16.8q3.9 2.3 7.4 1.2l.4 -2.3q-2.8 -2.6 -7.4 -1.5z'/%3E%3Cpath fill='%23f3e8a6' d='M92 13.7q6.6 7.4 14.9 2.2l-.3 -1.1q-7.7 .8 -12.6 -2.9z'/%3E%3C/svg%3E") 0 0 / auto 100% repeat-x;
-  animation: fx-starry-wind 60s linear infinite;
-}
-
-@keyframes fx-starry-wind {
-  from { transform: translateX(calc(330px * var(--line) * -1)); }
-  to { transform: translateX(0); }
-}
-
 .fx-starry-moon {
   position: absolute;
   top: calc(9px * var(--line) - var(--disc) / 2);
   right: calc(var(--edge) - var(--disc) / 2);
   width: var(--disc);
   height: var(--disc);
-}
-
-/* As pinceladas do halo giram em volta da lua; o crescente fica parado. */
-.fx-starry-halo {
-  position: absolute;
-  inset: 0;
   background: var(--star) center / contain no-repeat;
-  animation: fx-starry-spin 70s linear infinite;
 }
 
+/* O crescente, por cima do disco da estrela. */
 .fx-starry-moon::after {
   content: '';
   position: absolute;
@@ -886,16 +749,11 @@ html[data-fx-edge='estrelada'] {
   background: radial-gradient(circle at 64% 38%, #f4d84f 52%, #ea9a1c 54%);
 }
 
-@keyframes fx-starry-spin {
-  to { rotate: 360deg; }
-}
-
 /* No hover do card (só com mouse), a mancha vira uma estrela do quadro. */
 @media (hover: hover) and (pointer: fine) {
   html[data-fx-edge='estrelada'] .print-card:hover .blob {
     background-color: #263c90;
     clip-path: circle(49%) !important;
-    scale: 1.16;
   }
 
   html[data-fx-edge='estrelada'] .print-card:hover .blob::before {
@@ -1568,7 +1426,6 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
 */
 .fx-floor {
   --line: 1;
-  --eyes: 1;
   position: absolute;
   inset: 0 0 auto;
   height: calc(18px * var(--line));
@@ -1577,7 +1434,6 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
 @media (max-width: 639px) {
   .fx-floor {
     --line: 0.67;
-    --eyes: 0.85;
     top: 2px;
   }
 }
@@ -1585,21 +1441,17 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
 /* 8px: logo abaixo já vêm os rótulos da barra de gerações. */
 .app-header[data-collapsed] .fx-floor {
   --line: 0.45;
-  --eyes: 0.7;
 }
 
-.fx-floor-under,
-.fx-floor-over {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
+/* Para dentro das vigas: com o zoom do navegador, a luz vazaria pela borda delas. */
 .fx-floor-under {
+  position: absolute;
+  inset: 1px 0;
+  overflow: hidden;
   background: #050205;
 }
 
-/* Trilho da largura do header: a luz e os olhos andam juntos. Sem animação ligada à rolagem, ficam embaixo da vela da logo. */
+/* Trilho da largura do header, por onde a luz anda. Sem animação ligada à rolagem, ficam embaixo da vela da logo. */
 .fx-floor-track {
   position: absolute;
   inset: 0;
@@ -1635,40 +1487,57 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
   76% { opacity: 1; }
 }
 
+/* As frestas ficam entre as duas vigas, a de cima e a de baixo, que são contínuas. */
 .fx-floor-planks {
   position: absolute;
   inset: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='330' height='18' viewBox='0 0 330 18' preserveAspectRatio='none'%3E%3Cpath fill='%234e1434' d='M0 0H43V18H0zM46 0H95V18H46zM98 0H133V18H98zM136 0H198V18H136zM201 0H238V18H201zM241 0H291V18H241zM294 0H327V18H294z'/%3E%3Cpath fill='%238a1c67' d='M0 0H43V2H0zM46 0H95V2H46zM98 0H133V2H98zM136 0H198V2H136zM201 0H238V2H201zM241 0H291V2H241zM294 0H327V2H294z'/%3E%3Cpath fill='%232b0a1d' d='M0 15H43V18H0zM46 15H95V18H46zM98 15H133V18H98zM136 15H198V18H136zM201 15H238V18H201zM241 15H291V18H241zM294 15H327V18H294z'/%3E%3Cpath fill='%231a0511' d='M4 7h2v2h-2zM37 7h2v2h-2zM50 7h2v2h-2zM89 7h2v2h-2zM102 7h2v2h-2zM127 7h2v2h-2zM140 7h2v2h-2zM192 7h2v2h-2zM205 7h2v2h-2zM232 7h2v2h-2zM245 7h2v2h-2zM285 7h2v2h-2zM298 7h2v2h-2zM321 7h2v2h-2z'/%3E%3C/svg%3E") 0 0 / 330px 100% repeat-x;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='330' height='18' viewBox='0 0 330 18' preserveAspectRatio='none'%3E%3Cpath fill='%234e1434' d='M0 0H43V18H0zM46 0H95V18H46zM98 0H133V18H98zM136 0H198V18H136zM201 0H238V18H201zM241 0H291V18H241zM294 0H327V18H294z'/%3E%3Cpath fill='%238a1c67' d='M0 0H330V2H0z'/%3E%3Cpath fill='%232b0a1d' d='M0 15H330V18H0z'/%3E%3Cpath fill='%231a0511' d='M4 7h2v2h-2zM37 7h2v2h-2zM50 7h2v2h-2zM89 7h2v2h-2zM102 7h2v2h-2zM127 7h2v2h-2zM140 7h2v2h-2zM192 7h2v2h-2zM205 7h2v2h-2zM232 7h2v2h-2zM245 7h2v2h-2zM285 7h2v2h-2zM298 7h2v2h-2zM321 7h2v2h-2z'/%3E%3C/svg%3E") 0 0 / 330px 100% repeat-x;
 }
 
-/* Os olhos do Chandelure: a fresta se abre (scaleY), eles olham para os lados, piscam e somem. Com o mouse por perto, fecham. */
+/*
+  Os olhos do Chandelure: a tábua em cima da luz (--plank-left e --plank-width, do FloorLine) se abre inteira, de fresta a
+  fresta e de viga a viga, do centro para os lados (scaleX);
+  só então os olhos se abrem, olham em volta, piscam e somem. Com o mouse por perto, fecham.
+*/
 .fx-floor-eyes {
   position: absolute;
-  top: 50%;
-  left: 0;
-  width: calc(40px * var(--eyes));
-  height: calc(11px * var(--eyes));
-  margin: calc(-5.5px * var(--eyes)) 0 0 calc(-20px * var(--eyes));
-  transition: scale 90ms ease-in;
+  top: calc(100% * 2 / 18);
+  left: var(--plank-left, 0);
+  width: var(--plank-width, 43px);
+  height: calc(100% * 13 / 18);
+  transition: scale 120ms ease-in;
 }
 
 .fx-floor-eyes[data-shy] {
-  scale: 1 0;
+  scale: 0 1;
 }
 
 .fx-floor-eyes > svg {
   display: block;
   width: 100%;
   height: 100%;
+  background: #050205;
   animation: fx-floor-peek 15s ease-out 2s infinite both;
 }
 
 @keyframes fx-floor-peek {
-  0%, 6% { transform: scaleY(0); }
-  8%, 25% { transform: scaleY(1); }
+  0%, 5% { transform: scaleX(0); }
+  8%, 44% { transform: scaleX(1); }
+  46%, 100% { transform: scaleX(0); }
+}
+
+.fx-floor-glance circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fx-floor-blink 15s ease-out 2s infinite both;
+}
+
+@keyframes fx-floor-blink {
+  0%, 8% { transform: scaleY(0); }
+  9%, 25% { transform: scaleY(1); }
   26% { transform: scaleY(0.15); }
-  27%, 44% { transform: scaleY(1); }
-  46%, 100% { transform: scaleY(0); }
+  27%, 43% { transform: scaleY(1); }
+  44%, 100% { transform: scaleY(0); }
 }
 
 .fx-floor-glance {
@@ -1677,8 +1546,8 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
 
 @keyframes fx-floor-glance {
   0%, 12% { transform: translateX(0); }
-  14%, 20% { transform: translateX(-2.2px); }
-  23%, 32% { transform: translateX(2.2px); }
+  14%, 20% { transform: translateX(-1.6px); }
+  23%, 32% { transform: translateX(1.6px); }
   36%, 100% { transform: translateX(0); }
 }
 

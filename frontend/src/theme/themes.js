@@ -1,6 +1,6 @@
 /*
-  Os 21 temas, em um objeto só: id, nome, grupo (claro, escuro ou especial), modo (claro ou escuro), o Pokémon da
-  prévia, o sprite e os arquivos de logo em public/. Os dezesseis especiais têm ainda `fx` (a decoração animada de
+  Os 17 temas, em um objeto só: id, nome, modo (claro ou escuro, que é também o grupo no seletor), o Pokémon da
+  prévia, o sprite e os arquivos de logo em public/. Dezesseis deles, os especiais, têm ainda `fx` (a decoração animada de
   ThemeFx); além da cor, mudam textura e enfeites (themes-personality.css).
   As cores moram em themes.css (a fonte única); a lista de ids se repete no script do <head> de index.html,
   que roda antes de qualquer módulo. O nome do arquivo de logo é a fonte da verdade: o Darkrai usa os de
@@ -11,15 +11,16 @@ export const DEFAULT_THEME = 'smeargle';
 
 /*
   Tema padrão pela data (de quem não está logado ou nunca escolheu um): o 1º de abril tem o Zoroark, o Dia de Star
-  Wars (4 de maio), o Serperior, e os dois Dias dos Namorados (14 de fevereiro e 12 de junho), o Maushold; um dia
-  ganha do mês. Por mês, Verão em janeiro, Devoradores de Estrelas em março (o filme estreou no Brasil em 19/3/2026),
+  Wars (4 de maio), o Serperior, os dois Dias dos Namorados (14 de fevereiro e 12 de junho), o Maushold, e o aniversário
+  do dev (9 de outubro), o Darkrai; um dia ganha do mês. Por mês, Verão em janeiro, Devoradores de
+  Estrelas em março (o filme estreou no Brasil em 19/3/2026),
   Páscoa em abril, Antes que o Café Esfrie em maio (o Dia Nacional do Café é 24/5), Festa Junina em junho, Memórias do
   Subsolo em agosto (o mês do desgosto), Halloween em outubro, Noites Brancas em novembro (Dostoiévski nasceu em
   11/11/1821) e Natal em dezembro; no resto, o Smeargle. Mês (0 = janeiro) e dia são os do relógio do navegador. O
   script do <head> de index.html repete a regra.
 */
 export const SEASONAL_DAYS = {
-  '1-14': 'maushold', '3-1': 'zoroark', '4-4': 'serperior', '5-12': 'maushold',
+  '1-14': 'maushold', '3-1': 'zoroark', '4-4': 'serperior', '5-12': 'maushold', '9-9': 'darkrai',
 };
 export const SEASONAL_THEMES = {
   0: 'wailord', 2: 'nickit', 3: 'scorbunny', 4: 'eevee', 5: 'alcremie', 7: 'chandelure', 9: 'mimikyu', 10: 'mr-rime',
@@ -60,7 +61,7 @@ const logos = (file, version = 0) => {
 };
 
 // `pokemon` é quem aparece na prévia do tema (Configurações → Aparência): número da Pokédex, tipos, se é shiny e o
-// nome da espécie quando ele não é o id do tema (ninetales-shiny mostra "Ninetales").
+// nome da espécie quando ele não é o id do tema.
 // `label` (opcional) substitui o nome quando ele não sai de um id; `number` é null quando não há número na Pokédex.
 const pokemon = (number, types, shiny = false, species = null) => ({ number, types, shiny, species });
 
@@ -71,103 +72,88 @@ const pokemon = (number, types, shiny = false, species = null) => ({ number, typ
 */
 export const THEMES = [
   {
-    id: 'smeargle', name: 'Smeargle', group: 'light', pokemon: pokemon(235, ['normal']), ...logos('smeargle'),
+    id: 'smeargle', name: 'Smeargle', mode: 'light', pokemon: pokemon(235, ['normal']), ...logos('smeargle'),
   },
   {
-    id: 'wailord', name: 'Verão · Wailord', group: 'especial', mode: 'light', fx: 'verao',
+    id: 'wailord', name: 'Verão · Wailord', mode: 'light', fx: 'verao',
     pokemon: pokemon(321, ['water']), ...logos('wailord', 2),
-  },
-  {
-    id: 'empoleon', name: 'Empoleon', group: 'light', pokemon: pokemon(395, ['water', 'steel']), ...logos('empoleon'),
   },
   {
     // O Groudon com traço de quadrinho (a estética de Borderlands): lava, contorno a tinta e hachura. Nos textos, ele é do Inter
     // e o Kyogre, do Grêmio. Não tem data: só por escolha.
-    id: 'groudon', name: 'Groudon', group: 'especial', mode: 'dark', fx: 'magma',
+    id: 'groudon', name: 'Groudon', mode: 'dark', fx: 'magma',
     pokemon: pokemon(383, ['ground']), ...logos('groudon', 1),
   },
   {
-    id: 'zoroark', name: '1º de abril · Zoroark', group: 'especial', mode: 'dark', fx: 'ilusao',
+    id: 'zoroark', name: '1º de abril · Zoroark', mode: 'dark', fx: 'ilusao',
     // A logo tem o "e" de "pedia" de cabeça para baixo de propósito (a pegadinha do 1º de abril): não "corrigir".
     pokemon: pokemon(571, ['dark']), ...logos('zoroark', 2),
   },
   {
     // Agosto: o lustre que mora no porão de Memórias do Subsolo (Dostoiévski) e espia pela fresta do assoalho.
-    id: 'chandelure', name: 'Memórias do Subsolo · Chandelure', group: 'especial', mode: 'dark', fx: 'subsolo',
+    id: 'chandelure', name: 'Memórias do Subsolo · Chandelure', mode: 'dark', fx: 'subsolo',
     pokemon: pokemon(609, ['ghost', 'fire']), ...logos('chandelure', 1),
   },
   {
     // 4 de maio, o Dia de Star Wars: o sabre verde do Qui-Gon, o dourado da República e o pântano de Dagobah. Na logo, a Força
     // ergue o "pedia" da água, debaixo dos dois sóis de Tatooine: as letras tortas são de propósito.
-    id: 'serperior', name: 'Dia de Star Wars · Serperior', group: 'especial', mode: 'dark', fx: 'forca',
+    id: 'serperior', name: 'Dia de Star Wars · Serperior', mode: 'dark', fx: 'forca',
     pokemon: pokemon(497, ['grass']), ...logos('serperior', 5),
   },
   {
-    id: 'sylveon', name: 'Sylveon', group: 'light', pokemon: pokemon(700, ['fairy']), ...logos('sylveon', 2),
-  },
-  {
     // Berserk, de Kentaro Miura, nas cores do Haxorus: o corte, a espada enorme e o eclipse. Não tem data: só por escolha.
-    id: 'haxorus', name: 'Berserk · Haxorus', group: 'especial', mode: 'dark', fx: 'berserk',
+    id: 'haxorus', name: 'Haxorus', mode: 'dark', fx: 'berserk',
     pokemon: pokemon(612, ['dragon']), ...logos('haxorus', 1),
   },
   {
     // A Noite Estrelada, de Van Gogh (1889, domínio público), nas cores do Heracross: o céu em pinceladas e a lua. Não
     // tem data: só por escolha.
-    id: 'heracross', name: 'Noite Estrelada · Heracross', group: 'especial', mode: 'dark', fx: 'estrelada',
+    id: 'heracross', name: 'Noite Estrelada · Heracross', mode: 'dark', fx: 'estrelada',
     pokemon: pokemon(214, ['bug', 'fighting']), ...logos('heracross', 4),
   },
   {
-    // Majora's Mask nas cores do Darkrai shiny: a lua, o relógio e os três dias. Não tem data: só por escolha.
-    id: 'darkrai', name: 'Majora’s Mask · Darkrai Shiny', group: 'especial', mode: 'dark', fx: 'tresdias',
+    // Majora's Mask nas cores do Darkrai shiny: a lua, o relógio e os três dias. É o de 9 de outubro, o aniversário do dev.
+    id: 'darkrai', name: 'Darkrai Shiny', mode: 'dark', fx: 'tresdias',
     pokemon: pokemon(491, ['dark'], true), ...logos('darkraishiny', 1),
   },
   {
-    id: 'aggron', name: 'Aggron', group: 'dark', pokemon: pokemon(306, ['steel', 'rock']), ...logos('aggron'),
-  },
-  {
-    // O id tem hífen; os arquivos de logo, não (logo-ninetalesshiny.png).
-    id: 'ninetales-shiny', name: 'Ninetales Shiny', group: 'light', pokemon: pokemon(38, ['fire'], true, 'ninetales'), ...logos('ninetalesshiny'),
-  },
-  {
     // Dia dos Namorados (14/2 e 12/6): família de ratinhos, mordidas e corações.
-    id: 'maushold', name: 'Dia dos Namorados · Maushold', group: 'especial', mode: 'light', fx: 'namorados',
+    id: 'maushold', name: 'Dia dos Namorados · Maushold', mode: 'light', fx: 'namorados',
     pokemon: pokemon(925, ['normal']), ...logos('maushold', 2),
   },
-  // Especiais: o grupo é "especial" e o modo vem à parte.
   {
-    id: 'delibird', name: 'Natal · Delibird', group: 'especial', mode: 'light', fx: 'natal',
+    id: 'delibird', name: 'Natal · Delibird', mode: 'light', fx: 'natal',
     pokemon: pokemon(225, ['ice', 'flying'], false, 'delibird'), ...logos('delibird'),
   },
   {
-    id: 'scorbunny', name: 'Páscoa · Scorbunny', group: 'especial', mode: 'light', fx: 'pascoa',
+    id: 'scorbunny', name: 'Páscoa · Scorbunny', mode: 'light', fx: 'pascoa',
     pokemon: pokemon(813, ['fire'], false, 'scorbunny'), ...logos('scorbunny'),
   },
   {
-    id: 'alcremie', name: 'Festa Junina · Alcremie', group: 'especial', mode: 'light', fx: 'junina',
+    id: 'alcremie', name: 'Festa Junina · Alcremie', mode: 'light', fx: 'junina',
     pokemon: pokemon(869, ['fairy'], false, 'alcremie'), ...logos('alcremie'),
   },
   {
-    // Outubro: o pano do Mimikyu no lugar da máscara de Pânico, e uma prateleira de locadora com outros filmes de terror.
-    id: 'mimikyu', name: 'Halloween · Mimikyu', group: 'especial', mode: 'dark', fx: 'halloween',
+    // Outubro: o pano do Mimikyu no lugar da máscara de Pânico, e uma prateleira de locadora.
+    id: 'mimikyu', name: 'Halloween · Mimikyu', mode: 'dark', fx: 'halloween',
     pokemon: pokemon(778, ['ghost', 'fairy']), ...logos('mimikyu'),
   },
   {
     // Março: Devoradores de Estrelas (Project Hail Mary). Na logo, a linha de Petrova sai do Sol e vira a cauda do Nickit.
-    id: 'nickit', name: 'Devoradores de Estrelas · Nickit', group: 'especial', mode: 'dark', fx: 'petrova',
+    id: 'nickit', name: 'Devoradores de Estrelas · Nickit', mode: 'dark', fx: 'petrova',
     pokemon: pokemon(827, ['dark']), ...logos('nickit', 1),
   },
   {
     // Novembro: a noite que não escurece, com o chapéu e a bengala do Mr. Rime (Noites Brancas, de Dostoiévski).
-    id: 'mr-rime', name: 'Noites Brancas · Mr. Rime', group: 'especial', mode: 'light', fx: 'noites',
+    id: 'mr-rime', name: 'Noites Brancas · Mr. Rime', mode: 'light', fx: 'noites',
     pokemon: { ...pokemon(866, ['ice', 'psychic']), label: 'Mr. Rime' }, ...logos('mr-rime'),
   },
   {
     // Maio: o balcão de Antes que o Café Esfrie (Toshikazu Kawaguchi), com uma xícara para cada evolução da Eevee.
-    id: 'eevee', name: 'Antes que o Café Esfrie · Eevee', group: 'especial', mode: 'light', fx: 'cafe',
+    id: 'eevee', name: 'Antes que o Café Esfrie · Eevee', mode: 'light', fx: 'cafe',
     pokemon: pokemon(133, ['normal']), ...logos('eevee', 1),
   },
 ].map((theme) => ({
-  mode: theme.group,
   sprite: { pokeapiId: theme.pokemon.number, shiny: theme.pokemon.shiny },
   ...theme,
 }));
@@ -177,15 +163,15 @@ export const themeSpriteUrl = ({ sprite }, base) => `${base}/pokemon/${sprite.sh
 
 export const THEME_IDS = THEMES.map((theme) => theme.id);
 
+/** Os grupos do seletor: o id é o `mode` do tema. */
 export const THEME_GROUPS = [
-  { id: 'light', label: 'Modo claro' },
-  { id: 'dark', label: 'Modo escuro' },
-  { id: 'especial', label: 'Especiais' },
+  { id: 'light', label: 'Claros' },
+  { id: 'dark', label: 'Escuros' },
 ];
 
 export const MODE_LABELS = { light: 'modo claro', dark: 'modo escuro' };
 
-/** Decoração animada do tema (ThemeFx), ou null nos 5 temas só de cor. */
+/** Decoração animada do tema (ThemeFx), ou null no do Smeargle, só de cor. */
 export const fxFor = (theme) => THEMES.find((candidate) => candidate.id === theme)?.fx ?? null;
 
 export const isThemeId = (value) => THEME_IDS.includes(value);

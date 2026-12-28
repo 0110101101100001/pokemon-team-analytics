@@ -91,7 +91,7 @@ const ThemeCard = memo(function ThemeCard({ theme, checked }) {
   );
 });
 
-/** "Tema do site": um radiogroup com os três grupos; as setas andam pelos temas na ordem da tela e já escolhem. */
+/** "Tema do site": um radiogroup com os grupos Claros e Escuros; as setas andam pelos temas na ordem da tela e já escolhem. */
 function AppearancePanel({ theme, onChooseTheme }) {
   return (
     <div>
@@ -103,7 +103,7 @@ function AppearancePanel({ theme, onChooseTheme }) {
             <div key={group.id} role="group" aria-labelledby={`grupo-${group.id}`}>
               <h4 id={`grupo-${group.id}`} className="mb-2 text-sm font-semibold text-muted">{group.label}</h4>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {THEMES.filter((candidate) => candidate.group === group.id).map((candidate) => (
+                {THEMES.filter((candidate) => candidate.mode === group.id).map((candidate) => (
                   <ThemeCard key={candidate.id} theme={candidate} checked={candidate.id === theme} />
                 ))}
               </div>
@@ -119,14 +119,14 @@ function AppearancePanel({ theme, onChooseTheme }) {
   );
 }
 
-/** Só com um tema especial ativo: liga ou desliga as decorações animadas dele (fica neste navegador). */
+/** Só com um tema decorado ativo: liga ou desliga as decorações animadas dele (fica neste navegador). */
 function ThemeFxToggle() {
   const enabled = useThemeFxEnabled();
   return (
     <div className="mt-5">
       <Toggle
         label="Efeitos do tema"
-        description="Neve, luzes e outros enfeites que se mexem nos temas especiais. Só neste aparelho."
+        description="Neve, luzes e outros enfeites que se mexem no tema. Só neste aparelho."
         checked={enabled}
         onChange={setThemeFxEnabled}
       />
