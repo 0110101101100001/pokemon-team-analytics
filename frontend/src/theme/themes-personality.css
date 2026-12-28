@@ -87,10 +87,10 @@
 
 /* ---------- Devoradores de Estrelas · Nickit ---------- */
 [data-theme="nickit"] {
-  /* Cauda de raposa no topo do card: faixa laranja com a ponta creme em zigue-zague, como na logo. */
+  /* Cauda de raposa no topo do card: faixa ferrugem com a ponta preta em zigue-zague, como na logo. */
   --card-deco:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='4' viewBox='0 0 44 4'%3E%3Cpath d='M4 0H44V4H2L7 2.7 1 1.3z' fill='%23f4ecdf'/%3E%3C/svg%3E") 100% 0 / 44px 4px no-repeat,
-    #ec6a33;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='4' viewBox='0 0 44 4'%3E%3Cpath d='M4 0H44V4H2L7 2.7 1 1.3z' fill='%232e2e27'/%3E%3C/svg%3E") 100% 0 / 44px 4px no-repeat,
+    #c4501e;
   /* A sombra dura preta some no fundo preto: aqui ela é o marrom-avermelhado da logo, no mesmo deslocamento. */
   --card-shadow: 4px 4px 0 var(--border);
   /* Estrelas paradas e esparsas, no lugar da trama de pontos. */

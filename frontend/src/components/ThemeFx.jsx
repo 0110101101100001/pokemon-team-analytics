@@ -696,15 +696,20 @@ function PetrovaLine({ mobile, reduced, tail }) {
   );
 }
 
-// A cauda da logo em pé, para espiar por cima da linha.
+/*
+  A cauda da logo em pé, para espiar por cima da linha: ferrugem com a ponta preta, as cores do Nickit. O contorno da ponta é na
+  cor do pelo, porque o preto dela some no preto do header.
+*/
+const FOX_FUR = 'M12 38C11 30 3 26 4 16 5 7 12 3 20 0c-1 5 5 9 4 18-1 10-8 12-8 20z';
 const FOX_WAIT = [14, 24];
 
 function FoxTail() {
   return (
     <PeekingTail className="fx-fox-tail" den="fx-fox-den" seed={151} wait={FOX_WAIT}>
       <svg width="28" height="38" viewBox="0 0 28 38">
-        <path d="M12 38C11 30 3 26 4 16 5 7 12 3 20 0c-1 5 5 9 4 18-1 10-8 12-8 20z" fill="#ec6a33" />
-        <path d="M4.4 13.5 8.6 16.5l3-4 3.8 4.5 3.4-4 5.3 3.5C24.4 9 19 5 20 0 12 3 5.8 6.5 4.4 13.5z" fill="#f4ecdf" />
+        <path d={FOX_FUR} fill="#c4501e" />
+        <path d="M4.4 13.5 8.6 16.5l3-4 3.8 4.5 3.4-4 5.3 3.5C24.4 9 19 5 20 0 12 3 5.8 6.5 4.4 13.5z" fill="#2e2e27" />
+        <path d={FOX_FUR} fill="none" stroke="#c4501e" strokeWidth="1.8" />
       </svg>
     </PeekingTail>
   );
@@ -951,8 +956,9 @@ function Woods() {
 
 // ---------- "Limpar tudo" (petrova, noites, subsolo, cafe e halloween) ----------
 
-// A cauda da logo, virada para a corrida (base à esquerda, ponta creme à direita).
-const SWEEP_TAIL = '<svg width="150" height="34" viewBox="0 0 150 34"><path d="M0 8C9 12 18 15 27 17C46 23 70 31 97 33C113 34 130 33 143 29C141 28 139 26 137 24C142 22 147 21 150 20C147 18 145 16 143 14C146 12 149 11 150 9C143 4 134 1 123 1C107 1 91 6 74 8C57 10 38 10 24 8C15 7 7 7 0 8Z" fill="#ec6a33"/><path d="M106 2C111 1 117 1 123 1C134 1 143 4 150 9C149 11 146 12 143 14C145 16 147 18 150 20C147 21 142 22 137 24C139 26 141 28 143 29C132 32 118 34 104 33L98 26L107 21L97 16L106 11L98 7Z" fill="#f4ecdf"/></svg>';
+// A cauda da logo, virada para a corrida (base à esquerda, ponta preta à direita).
+const SWEEP_FUR = 'M0 8C9 12 18 15 27 17C46 23 70 31 97 33C113 34 130 33 143 29C141 28 139 26 137 24C142 22 147 21 150 20C147 18 145 16 143 14C146 12 149 11 150 9C143 4 134 1 123 1C107 1 91 6 74 8C57 10 38 10 24 8C15 7 7 7 0 8Z';
+const SWEEP_TAIL = `<svg width="150" height="34" viewBox="0 0 150 34"><path d="${SWEEP_FUR}" fill="#c4501e"/><path d="M106 2C111 1 117 1 123 1C134 1 143 4 150 9C149 11 146 12 143 14C145 16 147 18 150 20C147 21 142 22 137 24C139 26 141 28 143 29C132 32 118 34 104 33L98 26L107 21L97 16L106 11L98 7Z" fill="#2e2e27"/><path d="${SWEEP_FUR}" fill="none" stroke="#c4501e" stroke-width="2.4"/></svg>`;
 
 /** A bengala de gelo deitada, da borda da janela até passar do último chip, com a volta em quinas em torno dele. */
 function hookSvg(length, height) {

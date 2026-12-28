@@ -138,9 +138,9 @@ export const THEMES = [
     pokemon: pokemon(778, ['ghost', 'fairy']), ...logos('mimikyu'),
   },
   {
-    // Março: a linha de Petrova que vira cauda de raposa (Devoradores de Estrelas, o Project Hail Mary).
+    // Março: Devoradores de Estrelas (Project Hail Mary). Na logo, a linha de Petrova sai do Sol e vira a cauda do Nickit.
     id: 'nickit', name: 'Devoradores de Estrelas · Nickit', group: 'especial', mode: 'dark', fx: 'petrova',
-    pokemon: pokemon(827, ['dark']), ...logos('nickit'),
+    pokemon: pokemon(827, ['dark']), ...logos('nickit', 1),
   },
   {
     // Novembro: a noite que não escurece, com o chapéu e a bengala do Mr. Rime (Noites Brancas, de Dostoiévski).
