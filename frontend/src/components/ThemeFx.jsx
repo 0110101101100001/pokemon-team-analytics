@@ -961,13 +961,9 @@ function StarryNight() {
 
 // ---------- Groudon (magma) ----------
 
-/** A lava que escorre da borda do header, com a crosta clara correndo por dentro. O desenho todo está no CSS. */
+/** A lava que escorre da borda do header, parada. O desenho todo está no CSS. */
 function LavaLine() {
-  return (
-    <span className="fx-lava">
-      <span className="fx-lava-crust" />
-    </span>
-  );
+  return <span className="fx-lava" />;
 }
 
 // ---------- "Limpar tudo" (petrova, noites, subsolo, cafe, halloween, berserk e tresdias) ----------

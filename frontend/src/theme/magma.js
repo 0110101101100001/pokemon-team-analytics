@@ -12,11 +12,9 @@ export const MAGMA_COPY = {
   speaker: 'Recruta colorado',
   lines: [
     'Escavei até o magma. Esse nome não estava lá.',
-    'Procurei no vulcão inteiro e perdi as sobrancelhas.',
     'Deve ser coisa da turma de azul. Sempre é.',
     'Nada aqui. Quer que eu acorde o Groudon e pergunte?',
     'Perguntei no Beira-Rio. Com esse nome não joga ninguém.',
-    'Só achei terra. Por mim, está ótimo.',
   ],
   notFound: { title: 'Aqui agora é terra firme', description: 'Aumentamos o continente e passamos por cima desta página.', action: 'Voltar para a superfície' },
   networkError: 'Muito sol e nenhum sinal',

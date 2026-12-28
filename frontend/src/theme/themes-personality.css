@@ -133,7 +133,8 @@
 }
 
 /* Fundo liso: cobre as aguadas do site, que não combinam com estes temas. */
-:is([data-theme="eevee"], [data-theme="haxorus"], [data-theme="heracross"], [data-theme="darkrai"], [data-theme="zoroark"]) {
+:is([data-theme="eevee"], [data-theme="haxorus"], [data-theme="heracross"], [data-theme="darkrai"], [data-theme="groudon"],
+  [data-theme="zoroark"]) {
   --page-texture: linear-gradient(var(--bg), var(--bg)), none;
   --page-texture-size: 100% 100%, auto;
   --page-texture-repeat: no-repeat, repeat;
@@ -284,14 +285,6 @@
 /* O --secondary deles é acinzentado, para os textos de apoio não saírem rosados. */
 :is([data-theme="haxorus"], [data-theme="darkrai"]) [data-favorite] {
   --secondary: var(--secondary-icon);
-}
-
-/* Groudon: a hachura a tinta no canto de baixo do card, atrás do conteúdo, por cima do grão de papel de sempre. */
-[data-theme="groudon"] .print-card:not(.list-row) {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath fill='%23170805' d='M0 64l2.4-3L2 64zM5 64l3.2-4L7 64zM10 64l4.8-6L12 64zM15 64l6.4-8L17 64zM20 64l7.2-9L22 64zM25 64l8.8-11L27 64zM30 64l10.4-13L32 64zM35 64l12-15L37 64zM40 64l13.6-17L42 64zM45 64l15.2-19L47 64zM50 64l16-20L52 64zM55 64l16.8-21L57 64zM60 64l17.6-22L62 64z'/%3E%3C/svg%3E"), var(--paper-grain);
-  background-position: 100% 100%, 0 0;
-  background-repeat: no-repeat, repeat;
-  background-size: 64px 64px, 220px 220px;
 }
 
 /* 1º de abril: um canto do card quebrou, e o vermelho aparece por trás do conteúdo, sobre o grão de papel de sempre. */

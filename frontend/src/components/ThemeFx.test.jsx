@@ -147,11 +147,12 @@ describe('ThemeFx', () => {
     expect(page).toBeNull();
   });
 
-  it('magma: só a lava da borda, com a crosta por dentro, igual em qualquer largura; nenhuma gota solta', () => {
+  it('magma: só a lava da borda, parada e igual em qualquer largura; nenhuma gota solta', () => {
     [[1280, false], [412, false], [1280, true]].forEach(([width, reduced]) => {
       const html = markup('magma', { width, reduced });
-      ['fx-lava', 'fx-lava-crust'].forEach((name) => expect(count(html, name), `${name} em ${width}px`).toBe(1));
+      expect(count(html, 'fx-lava'), `${width}px`).toBe(1);
     });
+    expect(fxCss.match(/\.fx-lava[^{]*\{[^}]*\}/g).join('')).not.toMatch(/animation/);
     const { inside, page } = fxParts('magma', { width: 1280, reduced: false });
     expect(inside).toHaveLength(0);
     expect(page).toBeNull();

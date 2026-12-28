@@ -79,7 +79,7 @@ export const THEMES = [
     pokemon: pokemon(321, ['water']), ...logos('wailord', 2),
   },
   {
-    // O Groudon com traço de quadrinho (a estética de Borderlands): lava, contorno a tinta e hachura. Nos textos, ele é do Inter
+    // O Groudon com traço de quadrinho (a estética de Borderlands): lava e contorno a tinta. Nos textos, ele é do Inter
     // e o Kyogre, do Grêmio. Não tem data: só por escolha.
     id: 'groudon', name: 'Groudon', mode: 'dark', fx: 'magma',
     pokemon: pokemon(383, ['ground']), ...logos('groudon', 2),
