@@ -97,9 +97,10 @@ export const THEMES = [
     pokemon: pokemon(609, ['ghost', 'fire']), ...logos('chandelure', 1),
   },
   {
-    // 4 de maio, o Dia de Star Wars: o sabre verde do Qui-Gon, o dourado da República e o pântano de Dagobah.
+    // 4 de maio, o Dia de Star Wars: o sabre verde do Qui-Gon, o dourado da República e o pântano de Dagobah. Na logo, a Força
+    // ergue o "pedia" da água, debaixo dos dois sóis de Tatooine: as letras tortas são de propósito.
     id: 'serperior', name: 'Dia de Star Wars · Serperior', group: 'especial', mode: 'dark', fx: 'forca',
-    pokemon: pokemon(497, ['grass']), ...logos('serperior', 4),
+    pokemon: pokemon(497, ['grass']), ...logos('serperior', 5),
   },
   {
     id: 'sylveon', name: 'Sylveon', group: 'light', pokemon: pokemon(700, ['fairy']), ...logos('sylveon', 2),
