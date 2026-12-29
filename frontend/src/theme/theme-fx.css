@@ -1772,9 +1772,9 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
 /* A base da cauda (à esquerda) puxa; a ponta varre para cima e para baixo. */
 .fx-sweep-tail svg {
   position: absolute;
-  top: -17px;
+  top: -22px;
   right: -40px;
-  transform-origin: 0 40%;
+  transform-origin: 0 23%;
   animation: fx-sweep-wag 140ms ease-in-out infinite alternate;
 }
 

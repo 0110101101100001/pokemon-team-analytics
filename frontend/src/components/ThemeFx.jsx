@@ -663,19 +663,19 @@ function PetrovaLine({ mobile, reduced, tail }) {
 }
 
 /*
-  A cauda da logo em pé, para espiar por cima da linha: ferrugem com a ponta preta, as cores do Nickit. O contorno da ponta é na
-  cor do pelo, porque o preto dela some no preto do header.
+  A cauda da logo em pé, para espiar por cima da linha: as mesmas curvas e as mesmas duas cores, sem contorno. A ponta é mais
+  clara que o preto do sprite do Nickit, que some no preto do header.
 */
-const FOX_FUR = 'M12 38C11 30 3 26 4 16 5 7 12 3 20 0c-1 5 5 9 4 18-1 10-8 12-8 20z';
+const FOX_FUR = 'M5 45.2C8.6 39.1 8.8 32.9 7.3 28.3C6.3 25 4.3 22.9 3.4 19.3C5.8 20.7 8.1 23.6 9.4 28.3C10.2 22.5 12.2 18.2 15.8 14.6C15.1 18.9 15.6 22.5 17.5 26.1C18.4 21.4 20.5 17.1 24 13.5C23.2 20.7 24 25.7 22.9 31.5C22.3 36.4 20.8 41.2 18.7 45.9Z';
+const FOX_TIP = 'M9.4 31.9C6.1 26.5 1.2 21.4 1.7 14.6C2.5 6.7 10.4 2 21.6 0.2C18.6 3.4 17.4 7 18 10.8C19.4 9.8 21.6 8.1 23.9 5.7C22.2 10.1 21.8 14.6 22.5 19.3L19.8 30.1Z';
 const FOX_WAIT = [14, 24];
 
 function FoxTail() {
   return (
     <PeekingTail className="fx-fox-tail" den="fx-fox-den" seed={151} wait={FOX_WAIT}>
       <svg width="28" height="38" viewBox="0 0 28 38">
+        <path d={FOX_TIP} fill="#4f4b41" />
         <path d={FOX_FUR} fill="#c4501e" />
-        <path d="M4.4 13.5 8.6 16.5l3-4 3.8 4.5 3.4-4 5.3 3.5C24.4 9 19 5 20 0 12 3 5.8 6.5 4.4 13.5z" fill="#2e2e27" />
-        <path d={FOX_FUR} fill="none" stroke="#c4501e" strokeWidth="1.8" />
       </svg>
     </PeekingTail>
   );
@@ -968,9 +968,10 @@ function LavaLine() {
 
 // ---------- "Limpar tudo" (petrova, noites, subsolo, cafe, halloween, berserk e tresdias) ----------
 
-// A cauda da logo, virada para a corrida (base à esquerda, ponta preta à direita).
-const SWEEP_FUR = 'M0 8C9 12 18 15 27 17C46 23 70 31 97 33C113 34 130 33 143 29C141 28 139 26 137 24C142 22 147 21 150 20C147 18 145 16 143 14C146 12 149 11 150 9C143 4 134 1 123 1C107 1 91 6 74 8C57 10 38 10 24 8C15 7 7 7 0 8Z';
-const SWEEP_TAIL = `<svg width="150" height="34" viewBox="0 0 150 34"><path d="${SWEEP_FUR}" fill="#c4501e"/><path d="M106 2C111 1 117 1 123 1C134 1 143 4 150 9C149 11 146 12 143 14C145 16 147 18 150 20C147 21 142 22 137 24C139 26 141 28 143 29C132 32 118 34 104 33L98 26L107 21L97 16L106 11L98 7Z" fill="#2e2e27"/><path d="${SWEEP_FUR}" fill="none" stroke="#c4501e" stroke-width="2.4"/></svg>`;
+// A cauda da logo, inclinada para a corrida (base à esquerda, ponta escura à direita).
+const SWEEP_FUR = 'M0 11.6C25.2 27.4 52.3 39.5 74.7 35.7C86.5 33.7 94.3 28.5 98.3 23.2C101.1 19.6 101.4 15.9 104.7 12C105.8 15.3 105 19.9 100.7 25C108.9 20.9 116.6 18.9 125.3 19C119.2 22.1 115.3 25.7 113.1 30.4C119.9 27.2 127.8 25.4 136.4 25.4C126.5 30.8 121.3 35.9 112.9 39.8C87.9 50.7 43.8 49.2 0 11.6Z';
+const SWEEP_TIP = 'M96.3 28.1C99.1 20.6 99.5 11.9 108.4 6.4C119.2 0.4 134.5 3.4 150 11.8C142.4 11.9 136.6 14 132.6 17.7C135.6 18.1 140.2 18.6 146 18.5C138.4 20.8 132.5 24.4 127.5 29L111 35.9Z';
+const SWEEP_TAIL = `<svg width="150" height="51" viewBox="0 0 150 51"><path d="${SWEEP_TIP}" fill="#4f4b41"/><path d="${SWEEP_FUR}" fill="#c4501e"/></svg>`;
 
 /** A bengala de gelo deitada, da borda da janela até passar do último chip, com a volta em quinas em torno dele. */
 function hookSvg(length, height) {
