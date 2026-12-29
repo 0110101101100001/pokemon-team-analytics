@@ -29,7 +29,7 @@ function Colophon({ onOpenAbout }) {
   const { data: edition } = useQuery({ queryKey: ['smogon-edition'], queryFn: () => fetchSmogonEdition(), retry: false }, queryClient);
 
   return (
-    <footer className="page-container flex flex-col items-center gap-1.5 pb-24 pt-2 text-center font-reading text-sm text-ink-soft">
+    <footer data-colophon className="page-container flex flex-col items-center gap-1.5 pb-24 pt-2 text-center font-reading text-sm text-ink-soft">
       <SmeargleSprite />
       <p>
         <span className="font-serif font-bold text-ink">{FOOTER.name}</span>

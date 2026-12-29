@@ -16,6 +16,7 @@ const TeamSlot = memo(function TeamSlot({ pokemon, selected, onSelect, onRemove,
           type="button"
           onClick={onAdd}
           aria-label={`Vaga ${position} livre: adicionar Pokémon`}
+          data-empty-slot
           className="flex h-full min-h-14 w-full cursor-pointer items-center justify-center rounded-sketch border-2 border-dashed border-muted/30 text-muted transition-colors hover:border-ink/60 hover:bg-surface/60 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-paint-cobalt"
         >
           <Plus className="h-6 w-6" aria-hidden="true" />

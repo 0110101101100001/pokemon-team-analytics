@@ -1689,6 +1689,90 @@ html.reduce-motion[data-fx-illusion] .print-card:hover .illusion-sprite::after {
 }
 
 /*
+  Os relógios da parede, à esquerda do ponto do encaixe (o fim do vão ao lado do título). Pendurados cada um em uma altura, e o
+  primeiro torto; a sombra é dura, como a dos cards, no tom da parede. O tamanho deixa 11px livres em cima e embaixo do maior.
+*/
+.fx-clocks {
+  position: absolute;
+  right: 44px;
+  bottom: -2px;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  scale: 0.93;
+  transform-origin: 100% 100%;
+}
+
+[data-end] .fx-clocks {
+  right: 6px;
+}
+
+/* Sem vão ao lado do título (useFitsHeading). Continua medindo, para voltar quando ele abrir. */
+.fx-clocks[data-tight] {
+  visibility: hidden;
+}
+
+/* Nas páginas sem barra de filtros o título fica colado no header, e não sobra altura para eles. */
+.app-header:has([data-toolbar-slot]:empty) ~ main .fx-clocks {
+  display: none;
+}
+
+.fx-clock {
+  position: relative;
+  flex: none;
+}
+
+.fx-clock-case {
+  display: block;
+  filter: drop-shadow(3px 3px 0 #d0ae80);
+}
+
+.fx-clock[data-clock='late'] {
+  margin-top: 7px;
+  rotate: -2.5deg;
+}
+
+.fx-clock[data-clock='early'] {
+  margin-top: 13px;
+}
+
+/* Cada caixa tem o pêndulo de um tamanho: o mais comprido é o mais lento. O balanço cabe no vidro. */
+.fx-pendulum {
+  position: absolute;
+  overflow: visible;
+  animation: fx-pendulum 0.92s ease-in-out infinite alternate;
+}
+
+.fx-clock[data-clock='right'] .fx-pendulum {
+  animation-duration: 1.18s;
+  animation-delay: -0.5s;
+}
+
+.fx-clock[data-clock='early'] .fx-pendulum {
+  animation-duration: 0.98s;
+  animation-delay: -0.3s;
+}
+
+@keyframes fx-pendulum {
+  from { transform: rotate(4deg); }
+  to { transform: rotate(-4deg); }
+}
+
+.fx-clock-hand {
+  transform: rotate(var(--turn));
+}
+
+/* No Histórico, a volta no tempo: os ponteiros correm três horas para trás e param na hora de sempre. */
+[data-collection='history'] .fx-clock-hand {
+  animation: fx-clock-back 1.7s cubic-bezier(0.35, 0, 0.2, 1) both;
+}
+
+@keyframes fx-clock-back {
+  from { transform: rotate(calc(var(--turn) + var(--spin))); }
+  to { transform: rotate(var(--turn)); }
+}
+
+/*
   No hover do card (só com mouse): no subsolo ele é uma vela, e acende em cima do assoalho; no café, uma xícara, e solta vapor.
   Fica no vão entre as linhas da grade; a Lista não tem esse vão.
 */

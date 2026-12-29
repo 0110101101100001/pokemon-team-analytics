@@ -21,6 +21,7 @@ import BrushLoader from '../components/BrushLoader';
 import { useChampionsFormats } from '../hooks/useChampionsFormats';
 import { useChampionsRoster } from '../hooks/useChampionsRoster';
 import { useActiveTheme } from '../theme/activeTheme';
+import { useThemeCopy } from '../theme/themeCopy';
 import { monthTypeFor } from '../theme/monthType';
 
 const MegaGrid = lazy(() => import('../components/MegaGrid'));
@@ -243,9 +244,11 @@ function PokedexSection({
   const { typeLabel } = useTypeNames();
   const { addFilter } = pokedex;
   const monthType = showGenerations ? monthTypeFor(theme) : null;
+  // No Histórico, a frase do tema que tem uma (o café, onde se volta no tempo).
+  const historyLine = useThemeCopy()?.history;
 
   return (
-    <div className="space-y-2 font-reading sm:space-y-5 lg:space-y-4">
+    <div data-collection={collection} className="space-y-2 font-reading sm:space-y-5 lg:space-y-4">
       <HeaderToolbar>
         <ToolbarRow>
           <FiltersBar
@@ -335,6 +338,7 @@ function PokedexSection({
                   </button>
                 </span>
               )}
+              {historyLine && collection === 'history' && count > 0 && <span className="text-muted"> · {historyLine}</span>}
               {isRegional && !showingSpecial && <span className="text-muted"> · numeração regional</span>}
               {isChampions && !showingSpecial && championsFormat && <span className="text-muted"> · {championsFormat.label}</span>}
             </span>

@@ -150,7 +150,8 @@ export const THEMES = [
     pokemon: { ...pokemon(866, ['ice', 'psychic']), label: 'Mr. Rime' }, ...logos('mr-rime'),
   },
   {
-    // Maio: o balcão de Antes que o Café Esfrie (Toshikazu Kawaguchi), com uma xícara para cada evolução da Eevee.
+    // Maio: o café de Antes que o Café Esfrie (Toshikazu Kawaguchi), com uma xícara no balcão para cada evolução da Eevee e os
+    // três relógios na parede.
     id: 'eevee', name: 'Antes que o Café Esfrie · Eevee', mode: 'light', fx: 'cafe',
     pokemon: pokemon(133, ['normal']), ...logos('eevee', 1),
   },

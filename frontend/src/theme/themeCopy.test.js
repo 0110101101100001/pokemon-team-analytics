@@ -55,6 +55,11 @@ describe('textos dos temas de livros (Nickit, Mr. Rime, Chandelure e Eevee), de 
     expect(PETROVA_COPY.full(6)).toBe('O time já tem 6 Pokémon. Em eridiano, 10.');
   });
 
+  it('só o café tem uma frase para o Histórico: a regra de quem dá para reencontrar', () => {
+    expect(COFFEE_COPY.history).toBe('Só dá para voltar a quem já passou pelo café.');
+    THEMED.filter(([id]) => id !== COFFEE_THEME).forEach(([id, copy]) => expect(copy.history, id).toBeUndefined());
+  });
+
   it('no Groudon, o Kyogre é o rival: os avisos dele são outros, também na forma Primal', () => {
     expect(MAGMA_COPY.joined('Groudon', '1/6')).toBe('Groudon entrou no time (1/6). A camisa é vermelha.');
     ['Kyogre', 'Kyogre Primal'].forEach((name) => {

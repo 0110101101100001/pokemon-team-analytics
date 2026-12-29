@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { createPortal } from 'react-dom';
 import { fxFor, partyThemeFor } from '../theme/themes';
 import { useActiveTheme } from '../theme/activeTheme';
+import { useHeadingSlot } from '../theme/headingSlot';
 import { useThemeFxEnabled } from '../theme/themeFxPreference';
 import { THEME_SOUNDS, useThemeSound } from '../theme/themeSound';
 import { prefersReducedMotion } from '../utils/motion';
@@ -12,8 +13,9 @@ import { prefersReducedMotion } from '../utils/motion';
 
   - Tudo aria-hidden e pointer-events: none, em absolute/fixed: nada muda o layout nem recebe clique.
   - As partes do header vão por portal para os encaixes do AppHeader ([data-fx-slot="inside"], atrás do conteúdo do
-    papel, e [data-fx-slot="edge"], na borda de baixo), então acompanham o header grande e o compacto. A neve da página
-    vai para o <body>, em uma camada fixa atrás do conteúdo (z-index -1): aparecem só nos vãos.
+    papel, e [data-fx-slot="edge"], na borda de baixo), então acompanham o header grande e o compacto. O que fica ao lado
+    do título da página vai para o encaixe do SectionHeading ([data-fx-slot="heading"], theme/headingSlot.js). A neve da
+    página vai para o <body>, em uma camada fixa atrás do conteúdo (z-index -1): aparecem só nos vãos.
   - Animação só em CSS (theme-fx.css, transform e opacity). O JS só gera os elementos, com posições e atrasos
     sorteados por uma semente fixa, e refaz as quantidades no resize (ResizeObserver, 150 ms de espera).
   - Movimento reduzido (sistema ou "Reduzir animações" da conta): data-reduced na raiz; o que cai (neve e confete) nem é
@@ -895,6 +897,141 @@ function CafeCounter({ ears }) {
   );
 }
 
+// ---------- Os relógios da parede (cafe) ----------
+
+/** Os minutos desde a meia-noite no relógio do aparelho, refeitos na virada de cada minuto. */
+function useMinutes() {
+  const read = () => new Date().getHours() * 60 + new Date().getMinutes();
+  const [minutes, setMinutes] = useState(read);
+  useEffect(() => {
+    let timer = 0;
+    const wait = () => {
+      timer = setTimeout(() => {
+        setMinutes(read());
+        wait();
+      }, 60050 - (Date.now() % 60000));
+    };
+    wait();
+    return () => clearTimeout(timer);
+  }, []);
+  return minutes;
+}
+
+const DAY = 24 * 60;
+const WOOD = { dark: '#5a2a19', light: '#7d4226', glass: '#2b130b', brass: '#dd943f', face: '#fbeccb', ink: '#26140b' };
+// O peso de cada numeral romano, do XII ao XI: de longe, é o que se vê deles.
+const NUMERALS = [2.3, 0.8, 1.2, 1.7, 1.9, 1.3, 1.8, 2.1, 2.4, 1.5, 1.1, 1.6];
+
+/** O mostrador e os ponteiros. `minutes`: a hora que ele marca; `--spin`: quanto cada ponteiro volta ao abrir o Histórico (CSS). */
+function ClockFace({ x, y, r, minutes }) {
+  const hand = (turn, spin) => ({ '--turn': `${turn}deg`, '--spin': `${spin}deg`, transformOrigin: `${x}px ${y}px` });
+  const size = r / 13.3;
+  return (
+    <>
+      <circle cx={x} cy={y} r={r + 1.3} fill={WOOD.brass} />
+      <circle cx={x} cy={y} r={r} fill={WOOD.face} />
+      {NUMERALS.map((width, hour) => (
+        <path key={hour} d={`M${x} ${y - r + 1.1}v3`} stroke={WOOD.ink} strokeWidth={width} transform={`rotate(${hour * 30} ${x} ${y})`} />
+      ))}
+      <g className="fx-clock-hand" style={hand((minutes % 720) / 2, 90)}>
+        <path transform={`translate(${x} ${y}) scale(${size})`} fill={WOOD.ink} d="M-.75 1.8L-.55-3.6C-2.1-4.4-1.9-6 0-8.6 1.9-6 2.1-4.4 .55-3.6L.75 1.8z" />
+      </g>
+      <g className="fx-clock-hand" style={hand((minutes % 60) * 6, 1080)}>
+        <path transform={`translate(${x} ${y}) scale(${size})`} fill={WOOD.ink} d="M-.85 2.6L-.4-10.9H.4L.85 2.6z" />
+      </g>
+      <circle cx={x} cy={y} r="1.3" fill={WOOD.ink} />
+    </>
+  );
+}
+
+/**
+ * O pêndulo, preso atrás do mostrador (`from`): `top` é onde a haste aparece no vidro; `y` e `r`, o disco. Um SVG só dele, por
+ * cima da caixa: assim a animação é da GPU, sem refazer o desenho do relógio a cada quadro.
+ */
+function Pendulum({ x, from, top, y, r }) {
+  const height = y + r - top;
+  return (
+    <svg
+      className="fx-pendulum"
+      width={2 * r}
+      height={height}
+      viewBox={`0 0 ${2 * r} ${height}`}
+      style={{ left: `${x - r}px`, top: `${top}px`, transformOrigin: `50% ${from - top}px` }}
+    >
+      <path d={`M${r} 0V${y - top}`} stroke={WOOD.brass} strokeWidth="1.3" />
+      <circle cx={r} cy={y - top} r={r} fill={WOOD.brass} />
+    </svg>
+  );
+}
+
+// O vão livre mínimo entre o título e os relógios, em px: com menos que isso eles não aparecem.
+const CLOCKS_GAP = 64;
+
+/** Se a peça cabe no vão ao lado do título: os botões do time e o "Limpar histórico" o estreitam, e um filtro alonga o texto. */
+function useFitsHeading(ref) {
+  const [fits, setFits] = useState(true);
+  useLayoutEffect(() => {
+    const heading = ref.current?.closest('[data-heading]');
+    if (!heading) return undefined;
+    const title = heading.firstElementChild;
+    const measure = () => {
+      if (ref.current) setFits(ref.current.getBoundingClientRect().left - title.getBoundingClientRect().right >= CLOCKS_GAP);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    [heading, ...heading.children].forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [ref]);
+  return fits;
+}
+
+/*
+  Os três relógios antigos da parede do café, ao lado do título da página. Como no livro, cada um marca uma hora, e só o do meio
+  está certo: o da esquerda ficou no passado, o da direita se adiantou. As caixas são as dos relógios de parede dos cafés do
+  Japão: a de oito lados, a comprida com frontão e a de dois círculos.
+*/
+function WallClocks() {
+  const ref = useRef(null);
+  const fits = useFitsHeading(ref);
+  const now = useMinutes();
+  const at = (shift) => (now + shift + DAY) % DAY;
+  return (
+    <span ref={ref} className="fx-clocks" data-tight={!fits || undefined}>
+      <span className="fx-clock" data-clock="late">
+        <svg className="fx-clock-case" width="41" height="65" viewBox="0 0 41 65" fill="none">
+          <path fill={WOOD.dark} d="M10.8 36C10.3 42 10.2 48 10.6 53.6 10.8 57 12.8 58.6 15.8 59.2 17.6 59.8 19 61 20.3 63.4 21.6 61 23 59.8 24.8 59.1 27.6 58.4 29.5 56.9 29.7 53.6 30.1 48 29.9 42 29.4 36z" />
+          <path fill={WOOD.glass} d="M14.4 43.2C14.3 42.2 14.8 41.7 15.8 41.7L24.7 41.6C25.7 41.6 26.2 42.1 26.1 43.1L25.8 53C25.7 54.2 25.1 54.8 23.9 54.8L16.4 54.9C15.2 54.9 14.7 54.3 14.6 53.2z" />
+          <path fill={WOOD.light} d="M13.6 1.1C18 .5 23.4 .7 27.3 1.2 28.4 1.4 29.2 1.9 30 2.7L38.1 11C38.9 11.8 39.2 12.7 39.3 13.8 39.7 18 39.6 22.6 39.2 26.6 39.1 27.7 38.7 28.5 37.9 29.3L29.7 37.6C28.9 38.4 28.1 38.8 27 38.9 22.6 39.4 17.6 39.3 13.3 38.9 12.2 38.8 11.4 38.4 10.6 37.6L2.5 29.2C1.7 28.4 1.3 27.6 1.2 26.5 .8 22.2 .9 17.7 1.3 13.4 1.4 12.4 1.8 11.6 2.6 10.8L10.8 2.6C11.6 1.8 12.5 1.3 13.6 1.1z" />
+          <path fill={WOOD.dark} d="M12.9 4.6C17.8 4 23 4.1 27.6 4.6L35.9 13C36.3 17.8 36.3 22.4 35.8 27L27.4 35.5C22.6 36 17.6 36 12.8 35.5L4.7 27.1C4.2 22.4 4.2 17.7 4.7 12.9z" />
+          <ClockFace x={20.2} y={20} r={13.3} minutes={at(-205)} />
+        </svg>
+        <Pendulum x={20.2} from={18} top={42.4} y={48.6} r={3.5} />
+      </span>
+      <span className="fx-clock" data-clock="right">
+        <svg className="fx-clock-case" width="36" height="84" viewBox="0 0 36 84" fill="none">
+          <path fill={WOOD.light} d="M5.4 13.4C5.6 10.9 8.6 10.6 10.7 9.4 13.4 7.8 13.6 4.4 16.1 3.1 16 1.3 16.8 .5 18.1 .5 19.4 .5 20.2 1.4 20 3.1 22.6 4.5 22.7 7.9 25.4 9.4 27.6 10.6 30.4 10.9 30.6 13.4z" />
+          <path fill={WOOD.dark} d="M4.9 15C4.4 33 4.5 52 5 71.6L31 71.6C31.5 52 31.6 33 31.1 15zM7.6 74C8.4 77.4 13 77.2 15.2 79.2 16.4 80.3 17.2 81.4 18 83 18.9 81.3 19.8 80.2 21 79.2 23.2 77.3 27.6 77.3 28.5 74z" />
+          <path fill={WOOD.light} d="M2.3 12.8C12.8 12.1 23.3 12.1 33.8 12.7 34.3 13.9 34.1 15.2 33.4 16.2 23.2 16.8 12.8 16.8 2.7 16.3 2 15.2 1.9 13.9 2.3 12.8zM2.8 70.4C13 69.8 23.2 69.8 33.3 70.3 33.9 71.4 33.8 72.6 33.1 73.7 23 74.2 13 74.2 3 73.8 2.3 72.7 2.2 71.5 2.8 70.4z" />
+          <path fill={WOOD.glass} d="M9.9 47.6C9.9 46.7 10.4 46.2 11.3 46.2L24.8 46.1C25.7 46.1 26.2 46.6 26.2 47.5 26.4 53.5 26.4 59.5 26.2 65.3 26.2 66.2 25.7 66.7 24.8 66.7L11.4 66.8C10.5 66.8 10 66.3 10 65.4 9.7 59.5 9.7 53.5 9.9 47.6z" />
+          <ClockFace x={18} y={30.4} r={11.7} minutes={now} />
+        </svg>
+        <Pendulum x={18} from={28} top={47} y={59.4} r={4.5} />
+      </span>
+      <span className="fx-clock" data-clock="early">
+        <svg className="fx-clock-case" width="39" height="64" viewBox="0 0 39 64" fill="none">
+          <path fill={WOOD.light} d="M11.6 32.6C8.6 31.6 5.2 33 5 36 4.9 38.6 7.6 40.4 10.4 39.4zM27.4 32.4C30.4 31.5 33.8 33 33.9 35.9 34 38.5 31.3 40.2 28.6 39.2z" />
+          <path fill={WOOD.dark} d="M19.4 33.1C26.9 32.8 32.6 38.6 32.5 46 32.4 52.4 28.2 57.2 22.5 58.6 21.4 59.5 20.2 61 19.5 63 18.6 61 17.6 59.6 16.4 58.7 10.6 57.3 6.4 52.4 6.3 46.1 6.2 38.8 11.9 33.3 19.4 33.1z" />
+          <circle cx="19.4" cy="46.4" r="8.7" fill={WOOD.glass} />
+          <path fill={WOOD.light} d="M19.2 .8C29.8 .6 37.9 8.7 38 18.9 38.1 29.4 29.9 37.4 19.5 37.5 9 37.6 .9 29.5 .8 19.2 .7 8.8 8.9 .9 19.2 .8z" />
+          <path fill={WOOD.dark} d="M19.3 3.9C28 3.8 34.7 10.4 34.8 18.9 34.9 27.5 28.1 34.2 19.5 34.3 10.8 34.4 4.1 27.7 4 19.1 3.9 10.6 10.7 4 19.3 3.9z" />
+          <ClockFace x={19.4} y={19} r={12.6} minutes={at(340)} />
+        </svg>
+        <Pendulum x={19.4} from={17} top={38.4} y={48.4} r={3.4} />
+      </span>
+    </span>
+  );
+}
+
 // ---------- Dia de Star Wars (forca) ----------
 
 // As raízes na beira do pântano, com musgo em cima, como no "pedia" da logo: a posição no header (%) e a virada.
@@ -1148,8 +1285,8 @@ function useFavoriteSound(play) {
 // ---------- Montagem por tema ----------
 
 /**
- * O que cada decoração monta, sem DOM: { inside, edge, page } (atrás do conteúdo do header, na borda de baixo dele e
- * na camada fixa da página). Puro, para os testes.
+ * O que cada decoração monta, sem DOM: { inside, edge, heading, page } (atrás do conteúdo do header, na borda de baixo
+ * dele, ao lado do título da página e na camada fixa dela). Puro, para os testes.
  */
 export function fxParts(fx, { width, reduced, lite = false }) {
   const mobile = width < 640;
@@ -1157,6 +1294,7 @@ export function fxParts(fx, { width, reduced, lite = false }) {
   const many = (desktop) => Math.max(1, Math.round((mobile ? desktop / 2 : desktop) * (lite ? 0.5 : 1)));
   const inside = [];
   const edge = [];
+  const heading = [];
   let page = null;
 
   if (fx === 'natal') {
@@ -1246,13 +1384,16 @@ export function fxParts(fx, { width, reduced, lite = false }) {
   } else if (fx === 'cafe') {
     // As orelhas só com o menu na mesma linha da logo: abaixo disso ele fica colado na borda, e elas subiriam por trás dele.
     edge.push(<CafeCounter key="counter" ears={!reduced && width >= 1280} />);
+    // Do lg em diante, e só onde sobra espaço: ao lado do título (useFitsHeading) e na altura (theme-fx.css).
+    if (width >= 1024) heading.push(<WallClocks key="clocks" />);
   }
 
-  return { inside, edge, page };
+  return { inside, edge, heading, page };
 }
 
 function FxParts({ fx, slots, width, reduced }) {
-  const { inside, edge, page } = fxParts(fx, { width, reduced, lite: LITE });
+  const { inside, edge, heading, page } = fxParts(fx, { width, reduced, lite: LITE });
+  const headingSlot = useHeadingSlot();
 
   const root = (children) => (
     <div aria-hidden="true" className={`fx-root fx-${fx}`} data-fx={fx} data-reduced={reduced || undefined}>
@@ -1264,6 +1405,7 @@ function FxParts({ fx, slots, width, reduced }) {
     <>
       {slots.inside && inside.length > 0 && createPortal(root(inside), slots.inside)}
       {slots.edge && edge.length > 0 && createPortal(root(edge), slots.edge)}
+      {headingSlot && heading.length > 0 && createPortal(root(heading), headingSlot)}
       {page && createPortal(<div aria-hidden="true" className="fx-root fx-page" data-fx={fx} data-reduced={reduced || undefined}>{page}</div>, document.body)}
     </>
   );

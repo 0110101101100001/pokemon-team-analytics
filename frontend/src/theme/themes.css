@@ -485,28 +485,28 @@
 }
 
 [data-theme='eevee'] {
-  /* Antes que o Café Esfrie · Eevee: a madeira da capa no header, o papel na página, a tinta preta-café nos textos, o laranja
-     da mancha de xícara nas linhas e o vermelho do selo nos botões e no coração. */
+  /* Antes que o Café Esfrie · Eevee: a madeira da capa no header, a parede sépia do café na página, a tinta preta-café e o
+     marrom nos textos, o laranja da mancha de xícara nas linhas e o vermelho do selo nos botões e no coração. */
   color-scheme: light;
-  --bg: #ebe0d8;
-  --surface: #fffaf5;
-  --border: #cbb3a3;
-  --ink: #24130c;
+  --bg: #efe1c9;
+  --surface: #fffaf1;
+  --border: #d2b78f;
+  --ink: #26140b;
   --accent: #b2561a;
-  --secondary: #d0183a;
+  --secondary: #8a4c1c;
   --header: #884e38;
   --accent-fill: #d3163a;
   --on-accent: #ffffff;
   --hover-mix: #000000; /* o hover do botão se afasta da cor do texto dele */
   --accent-text: #96420f;
-  --secondary-icon: #d0183a;
+  --secondary-icon: #a8541a;
   --header-ink: #fffaf4;
   --header-underline: #f0cda3; /* café com leite no item ativo do header: 4,4:1, não é texto */
   --header-tone: none;
   --shadow-base: var(--ink);
   --shadow-alpha: 80%;
   --decor-opacity: 0.8;
-  --wash-strong: 0%; /* sem aguadas: o vermelho delas deixaria o papel rosa */
+  --wash-strong: 0%; /* sem aguadas: a parede é lisa */
   --wash-soft: 0%;
   --chip-edge: transparent;
   --chip-edge-pale: color-mix(in srgb, var(--ink) 55%, var(--surface));

@@ -12,7 +12,7 @@ function GenerationPlate({ generation, region, count, unit = 'Pokémon', blurb: 
   // Em Rumo à Liga a placa vai dentro da seção da região: vira um div, sem rótulo próprio.
   const landmark = Tag === 'section' ? { 'aria-label': `Geração ${generation}: ${region}` } : {};
   return (
-    <Tag {...landmark} className={`border-b border-ink/15 pb-2 ${className}`}>
+    <Tag {...landmark} data-plate className={`border-b border-ink/15 pb-2 ${className}`}>
       <div className="flex items-end gap-4">
         <h2 className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5">
           <span className="font-serif text-xl font-black leading-none tracking-tight text-ink sm:text-2xl">

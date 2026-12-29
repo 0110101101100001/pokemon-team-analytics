@@ -47,6 +47,24 @@ describe('SectionHeading com asideBesideTitle', () => {
   });
 });
 
+describe('SectionHeading: encaixe das decorações dos temas', () => {
+  const slot = (props) => renderToStaticMarkup(<SectionHeading title="Golpes" {...props} />).match(/<span[^>]*data-fx-slot="heading"[^>]*>/)?.[0];
+
+  it('fica à esquerda do bloco da direita ou, sem ele, no fim da linha, sem ocupar lugar', () => {
+    const beside = slot({ subtitle: '834 golpes', aside: <div>x</div> });
+    expect(beside).toMatch(/right-full/);
+    expect(beside).not.toContain('data-end');
+    const end = slot({ subtitle: '834 golpes' });
+    expect(end).toMatch(/data-end="true"/);
+    [beside, end].forEach((html) => expect(html).toMatch(/aria-hidden="true".*pointer-events-none absolute bottom-0 h-0 w-0/));
+  });
+
+  it('sem subtítulo a linha é baixa demais, e não há encaixe', () => {
+    expect(slot({ aside: <div>x</div> })).toBeUndefined();
+    expect(slot({})).toBeUndefined();
+  });
+});
+
 describe('ClearHistoryLink', () => {
   it('aparece só na aba Histórico com algo nela', () => {
     expect(renderToStaticMarkup(<ClearHistoryLink view="history" count={3} onClearHistory={() => {}} />)).toContain('Limpar histórico');

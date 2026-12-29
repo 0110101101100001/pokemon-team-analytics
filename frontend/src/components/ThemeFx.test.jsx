@@ -282,6 +282,34 @@ describe('ThemeFx', () => {
     expect(count(reduced, 'fx-cup-ears')).toBe(0);
   });
 
+  it('cafe: três relógios ao lado do título, do lg em diante, e só o do meio com a hora certa', () => {
+    vi.useFakeTimers();
+    const heading = (width, reduced = false) => renderToStaticMarkup(<>{fxParts('cafe', { width, reduced }).heading}</>);
+    // O ponteiro das horas e o dos minutos de cada um, da esquerda para a direita.
+    const turns = () => [...heading(1280).matchAll(/--turn:([\d.]+)deg/g)].map((match) => Number(match[1]));
+    vi.setSystemTime(new Date(2027, 4, 24, 15, 10));
+    expect(turns()).toEqual([352.5, 270, 95, 60, 265, 300]); // 11h45, 15h10 e 20h50
+    vi.setSystemTime(new Date(2027, 4, 24, 1, 0));
+    expect(turns()).toEqual([287.5, 210, 30, 0, 200, 240]); // 21h35 da véspera, 1h00 e 6h40
+    vi.useRealTimers();
+    expect(count(heading(1280), 'fx-pendulum')).toBe(3);
+    // Com movimento reduzido eles ficam na parede, parados.
+    expect(count(heading(1280, true), 'fx-clock')).toBe(3);
+    expect(heading(1023)).toBe('');
+  });
+
+  it('cafe: na volta do Histórico, o ponteiro das horas anda o que o dos minutos manda', () => {
+    const spins = [...renderToStaticMarkup(<>{fxParts('cafe', { width: 1280, reduced: false }).heading}</>).matchAll(/--spin:(\d+)deg/g)].map((match) => Number(match[1]));
+    expect(spins).toEqual([90, 1080, 90, 1080, 90, 1080]);
+    expect(fxCss).toContain("[data-collection='history'] .fx-clock-hand");
+  });
+
+  it('só o café põe algo ao lado do título da página', () => {
+    THEMES.filter((theme) => theme.fx && theme.fx !== 'cafe').forEach((theme) => {
+      expect(fxParts(theme.fx, { width: 1280, reduced: false }).heading, theme.id).toEqual([]);
+    });
+  });
+
   it('petrova: o sol enfraquece ao longo de março e fica cheio nos outros meses', () => {
     expect(sunLevel(new Date(2027, 2, 1))).toBe(1);
     expect(sunLevel(new Date(2027, 2, 16))).toBeCloseTo(0.75);

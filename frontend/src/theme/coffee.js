@@ -23,4 +23,5 @@ export const COFFEE_COPY = {
   joined: (name, place) => `Mais uma xícara: ${name} entrou no time (${place}).`,
   full: (size) => `Balcão cheio: o time já tem ${size} Pokémon.`,
   saved: 'Build salva. Ainda está quente.',
+  history: 'Só dá para voltar a quem já passou pelo café.',
 };

@@ -1,6 +1,22 @@
 import { BrushHighlight } from '../InkDecor';
 import { useHashPath } from '../../hooks/useHashPath';
 import { sectionFromPath } from '../../navigation/sections';
+import { setHeadingSlot } from '../../theme/headingSlot';
+
+/*
+  Encaixe das decorações dos temas (ThemeFx) no vão entre o título e o bloco da direita ou, sem o bloco (`end`), no fim da linha.
+  Um ponto sem tamanho: não ocupa lugar nem muda a linha. Só com subtítulo: sem ele a linha é baixa e a decoração sumiria sob o
+  header.
+*/
+const HeadingSlot = ({ end = false }) => (
+  <span
+    ref={setHeadingSlot}
+    aria-hidden="true"
+    data-fx-slot="heading"
+    data-end={end || undefined}
+    className={`pointer-events-none absolute bottom-0 h-0 w-0 ${end ? 'right-0' : 'right-full'}`}
+  />
+);
 
 /**
  * Cabeçalho de página: o título da aba sobre uma pincelada na tinta da aba, o subtítulo logo abaixo (contagem de
@@ -15,9 +31,10 @@ export default function SectionHeading({ title, subtitle, aside, wideSubtitle = 
   const beside = asideBesideTitle && aside;
   return (
     <div
-      className={`flex flex-col justify-between gap-2.5 px-1 sm:flex-row sm:items-end sm:gap-4 ${
+      className={`relative flex flex-col justify-between gap-2.5 px-1 sm:flex-row sm:items-end sm:gap-4 ${
         beside ? 'max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-2 max-sm:gap-y-1' : ''
       }`}
+      data-heading
     >
       <div className={beside ? 'max-sm:contents' : ''}>
         <h1
@@ -34,14 +51,15 @@ export default function SectionHeading({ title, subtitle, aside, wideSubtitle = 
           </p>
         )}
       </div>
-      {aside && (
+      {aside ? (
         <div
           data-heading-aside
-          className={`min-w-0 self-stretch sm:self-auto ${beside ? 'max-sm:ml-auto max-sm:shrink-0 max-sm:self-center' : ''}`}
+          className={`relative min-w-0 self-stretch sm:self-auto ${beside ? 'max-sm:ml-auto max-sm:shrink-0 max-sm:self-center' : ''}`}
         >
+          {subtitle && <HeadingSlot />}
           {aside}
         </div>
-      )}
+      ) : subtitle && <HeadingSlot end />}
     </div>
   );
 }

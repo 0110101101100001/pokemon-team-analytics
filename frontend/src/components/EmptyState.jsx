@@ -30,7 +30,7 @@ function Illustration() {
   };
   if (index >= sources.length) return <div aria-hidden="true" className="h-[128px]" />;
   return (
-    <div aria-hidden="true" className="flex min-h-[128px] items-center justify-center">
+    <div aria-hidden="true" data-illustration className="flex min-h-[128px] items-center justify-center">
       <img
         key={sources[index]}
         src={sources[index]}
