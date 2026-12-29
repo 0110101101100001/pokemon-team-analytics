@@ -397,7 +397,7 @@
       content: '';
       position: absolute;
       z-index: 10;
-      inset: -10px -8px;
+      inset: -10px -9px;
     }
   }
 
@@ -592,9 +592,23 @@
   }
 
   /*
-    Cartão da conta: uma ficha de papel com avatar, nome e e-mail e o botão de entrar ou sair. A ficha tem a altura
-    dos outros botões do header e o avatar passa dela por igual em cima e embaixo, como um selo: a linha não cresce.
-    Abaixo de 640px fica só o avatar e o botão em ícone.
+    Lugar que a logo do celular deixa para a conta (LOGO_SIZE em AppHeader.jsx): margens da página (32px), vão entre
+    as duas (8px) e a conta. O cartão com "Visitante" tem 107px, e 115px na fonte reserva,
+    enquanto a Playfair carrega: a conta é pela maior, para ele não descer de linha nesse meio-tempo.
+  */
+  .app-header {
+    --account-room: 130px;
+  }
+
+  @media (min-width: 360px) {
+    .app-header[data-guest] {
+      --account-room: 156px;
+    }
+  }
+
+  /*
+    Cartão do visitante: uma ficha de papel com "Visitante", o convite e o botão Entrar, na altura dos outros botões do
+    header. De 360 a 639px fica sem o convite e com o botão em ícone; abaixo de 360px, só o botão.
   */
   .account-card {
     flex-shrink: 0;
@@ -613,8 +627,8 @@
 
   .account-card {
     display: flex;
-    gap: 2px;
-    padding: 0 2px 0 0;
+    gap: 6px;
+    padding: 0 2px;
   }
 
   .account-action:active:not(:disabled) {
@@ -661,7 +675,7 @@
     outline-offset: 2px;
   }
 
-  /* Avatar do menu da conta (logado): o selo sozinho, sem o cartão; o mesmo tamanho do avatar do cartão. */
+  /* Avatar do menu da conta (logado): o selo sozinho, sem cartão. */
   .account-avatar.account-menu-avatar {
     width: 40px;
     height: 40px;
@@ -720,11 +734,6 @@
     box-shadow: 0 3px 7px color-mix(in srgb, var(--shadow-base) 40%, transparent);
   }
 
-  .account-card[data-guest] .profile-photo {
-    filter: grayscale(0.4);
-  }
-
-  .account-divider,
   .account-text {
     display: none;
   }
@@ -757,7 +766,7 @@
   }
 
   /* O anel verde fica sobre um contorno escuro: assim aparece tanto no creme da ficha quanto no marrom do header. */
-  .account-card :is(.account-avatar, .account-action):focus-visible {
+  .account-card .account-action:focus-visible {
     outline: none;
     box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--accent);
   }
@@ -800,6 +809,23 @@
     color: var(--muted);
   }
 
+  /* Depois do display: block acima, que anularia o none. */
+  @media (max-width: 639px) {
+    .account-detail {
+      display: none;
+    }
+  }
+
+  @media (min-width: 360px) {
+    .account-card {
+      padding-left: 8px;
+    }
+
+    .account-text {
+      display: block;
+    }
+  }
+
   @media (min-width: 640px) {
     .account-card {
       height: 40px;
@@ -810,28 +836,7 @@
       padding: 0 var(--header-control-pad);
     }
 
-    .account-avatar {
-      width: 52px;
-      height: 52px;
-    }
-
-    /* Header recolhido: a linha tem 40px, e o selo encolhe para não encostar na borda de cima. */
-    .account-card[data-compact] .account-avatar {
-      width: 44px;
-      height: 44px;
-    }
-
-    .account-divider {
-      display: block;
-      flex-shrink: 0;
-      width: 1px;
-      height: 24px;
-      margin: 0 8px;
-      background-color: var(--border);
-    }
-
     .account-text {
-      display: block;
       min-width: 0;
       max-width: 100px;
       margin-right: 8px;
@@ -882,15 +887,11 @@
 
   /*
     Onde a linha de cima fica apertada (de 640 a 767px e de 1280px em diante, quando menu, logo e botões dividem a
-    mesma linha), o convite do visitante desce para 11px e o traço encosta mais: assim ele cabe inteiro, sem reticências.
+    mesma linha), o convite do visitante desce para 11px e o botão encosta mais: assim ele cabe inteiro, sem reticências.
   */
   @media (min-width: 640px) and (max-width: 767px), (min-width: 1280px) {
     .account-card[data-guest] .account-detail {
       font-size: 0.6875rem;
-    }
-
-    .account-divider {
-      margin: 0 4px;
     }
 
     .account-text {

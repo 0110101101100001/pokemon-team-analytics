@@ -561,7 +561,6 @@ export default function App() {
         )}
 
         <AppHeader activeId={section.id} collapsed={collapsed} toolbarRef={setToolbarSlot} profilePool={pokemonList} profileUser={session?.user} onProfileError={notifyProfileError}
-          onLogin={openAuth}
           theme={theme}
           onChooseTheme={chooseTheme}
           accountTab={accountTab}

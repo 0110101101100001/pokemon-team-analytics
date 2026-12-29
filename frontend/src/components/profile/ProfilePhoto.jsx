@@ -2,7 +2,7 @@ import { memo, useState } from 'react';
 import { gridSpriteUrl, officialSpriteUrl, thumbnailSpriteUrl } from '../../services/api';
 import { DEFAULT_PROFILE_POKEMON } from '../../utils/profilePokemon';
 
-// O Pokémon padrão (o de todo visitante) vem de uma cópia local em 112 px (scripts/build-default-avatar.mjs); os outros,
+// O Pokémon padrão (o de toda conta que não escolheu outro) vem de uma cópia local em 112 px (scripts/build-default-avatar.mjs); os outros,
 // da miniatura da grade (192 px, scripts/build-grid-sprites.mjs). A arte oficial tem 475 px e ~115 KB para um avatar
 // de 52 px: fica só de reserva.
 const officialAvatarUrl = (id) => (id === DEFAULT_PROFILE_POKEMON ? '/avatar-default.webp' : gridSpriteUrl(id, 'official'));

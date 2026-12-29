@@ -1,5 +1,5 @@
 // Gera public/avatar-default.webp: a arte oficial do Pokémon padrão do perfil (DEFAULT_PROFILE_POKEMON) em 112 px,
-// o dobro do avatar do header. A arte da PokéAPI tem 475 px e ~115 KB; o visitante vê sempre este avatar.
+// o dobro do avatar do header. A arte da PokéAPI tem 475 px e ~115 KB; toda conta que não escolheu outro vê este avatar.
 // Uso: node scripts/build-default-avatar.mjs (rodar de novo se o Pokémon padrão mudar).
 import sharp from 'sharp';
 import { readFile, writeFile } from 'node:fs/promises';

@@ -340,7 +340,7 @@ frontend/
   public/data/       arquivos baixados sob demanda (builds por Pokémon e por tier, quem aprende cada golpe, efeitos de itens, traduções)
   scripts/
     build-accurate-heights.mjs alturas do PokéSprites (public/data/accurate-heights.json)
-    build-default-avatar.mjs   avatar padrão do visitante em 112 px (public/avatar-default.webp)
+    build-default-avatar.mjs   avatar padrão da conta em 112 px (public/avatar-default.webp)
     build-grid-sprites.mjs     miniaturas locais da arte oficial e do HOME para a grade
     build-logos.mjs            logos de cada tema em WebP
     build-move-descriptions.mjs descrição de cada golpe nos jogos (public/data/move-descriptions.json)

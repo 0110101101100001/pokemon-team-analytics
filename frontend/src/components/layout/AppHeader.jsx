@@ -1,7 +1,7 @@
 import { Suspense, lazy, memo, useCallback, useMemo, useRef, useState } from 'react';
 import SectionTabs from './SectionTabs';
 import { InkEdge, PaintSpeckle } from '../InkDecor';
-import ProfileAvatar from '../profile/ProfileAvatar';
+import GuestCard from '../profile/GuestCard';
 import AccountMenu from './AccountMenu';
 import { seedHeaderReserve, useMeasureHeader } from './headerHeight';
 import { useProfilePokemon } from '../../hooks/useProfilePokemon';
@@ -22,8 +22,8 @@ const AccountSettings = lazy(() => import('../account/AccountSettings'));
   largura de tela e não muda ao recolher: o header recolhido só encolhe a logo com transform (e, onde ela sai para dar
   lugar à busca, com opacidade), então nada no layout se mexe durante a animação.
 */
-// No celular a altura acompanha a tela, e abaixo de ~345px cede o lugar dos botões da conta (78px) para não descer de linha.
-const LOGO_SIZE = 'h-[clamp(28px,min(10vw,calc((100vw-130px)/6.3)),40px)] w-auto sm:h-[52px] lg:h-16 xl:h-[52px] min-[1340px]:h-16';
+// No celular a altura acompanha a tela e cede o lugar da conta (--account-room, no index.css) para ela não descer de linha.
+const LOGO_SIZE = 'h-[clamp(28px,min(10vw,calc((100vw-var(--account-room))/6.3)),40px)] w-auto sm:h-[52px] lg:h-16 xl:h-[52px] min-[1340px]:h-16';
 const LOGO_MOTION = 'origin-left transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none';
 const BRAND_ALT = 'Smearglepedia';
 
@@ -59,12 +59,12 @@ function BrandMark({ collapsed }) {
  * clara (.header-tools); abaixo do lg o papel cobre as duas, como antes. Para isso a barra só é `relative` no lg:
  * abaixo dele a textura, os respingos e a borda rasgada se posicionam pelo <header> inteiro.
  *
- * Canto direito: o cartão da conta (avatar, nome, entrar ou sair) e Sobre. De xl em diante o grupo reserva sempre 261px e o que passa disso
+ * Canto direito: Sobre e, na ponta, a conta (o avatar com o menu ou, sem login, o cartão do visitante). De xl em diante o grupo reserva sempre 261px e o que passa disso
  * avança sobre a folga até o menu, que assim fica no mesmo lugar com ou sem conta. O grupo tem de caber em 270px até
  * 1699px e em 365px depois: por isso, nas faixas apertadas, os rótulos perdem o ícone (.header-action-icon).
  */
 function AppHeader({
-  activeId, collapsed, toolbarRef, profilePool, profileUser, onProfileError, onLogin, accountAction, children,
+  activeId, collapsed, toolbarRef, profilePool, profileUser, onProfileError, accountAction, children,
   accountTab, onOpenAccount, onAccountTab, onCloseAccount, onOpenTeam, onCreateTeam, theme, onChooseTheme, collections,
 }) {
   const [profileId, chooseProfile, profileStatus, profileIconStyle, chooseIconStyle] = useProfilePokemon(profileUser?.id ?? null, onProfileError);
@@ -97,6 +97,7 @@ function AppHeader({
     <header
       ref={headerRef}
       data-collapsed={collapsed || undefined}
+      data-guest={profileUser ? undefined : ''}
       className="app-header header-paper fixed inset-x-0 top-0 z-40 bg-header text-header-ink lg:bg-transparent"
     >
       <div className="header-bar lg:relative lg:isolate lg:z-10">
@@ -126,7 +127,9 @@ function AppHeader({
           <SectionTabs activeId={activeId} compact={collapsed} className="header-nav order-3 w-full max-sm:hidden xl:order-2 xl:w-auto xl:flex-1" />
 
           <div className="header-actions order-2 ml-auto flex shrink-0 items-center justify-end gap-1 sm:gap-2 xl:order-3 xl:ml-0 xl:w-[261px] xl:gap-1.5 min-[1700px]:gap-2">
-            {/* Logado: só o avatar, que abre o menu da conta. Visitante: o cartão com o convite e o botão Entrar. */}
+            {/* O Sobre vai para o "Mais" da barra de baixo no celular. */}
+            <span className="hidden sm:contents">{children}</span>
+            {/* A conta fica na ponta. Logado: só o avatar, que abre o menu. Visitante: o cartão com o convite e o Entrar. */}
             {profileUser ? (
               <AccountMenu
                 profileId={profileId}
@@ -139,18 +142,8 @@ function AppHeader({
                 buttonRef={avatarRef}
               />
             ) : (
-              <ProfileAvatar
-                id={profileId}
-                account={account}
-                signedIn={false}
-                compact={collapsed}
-                onOpen={onLogin}
-                action={accountAction}
-                buttonRef={avatarRef}
-              />
+              <GuestCard action={accountAction} />
             )}
-            {/* O Sobre vai para o "Mais" da barra de baixo no celular. */}
-            <span className="hidden sm:contents">{children}</span>
           </div>
         </div>
 
