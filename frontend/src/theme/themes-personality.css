@@ -244,13 +244,13 @@
   volta o mesmo tanto, em % do recorte de scripts/build-logos.mjs. A origem acompanha, para o header recolhido encolher a
   logo no lugar certo. O tema que ganhar logo nova sai desta lista.
 */
-:is([data-theme="smeargle"], [data-theme="wailord"], [data-theme="maushold"], [data-theme="delibird"],
+:is([data-theme="wailord"], [data-theme="maushold"], [data-theme="delibird"],
   [data-theme="scorbunny"], [data-theme="alcremie"]) .header-brand img {
   translate: -0.27% -5.75%;
 }
 
 @media (min-width: 640px) {
-  :is([data-theme="smeargle"], [data-theme="wailord"], [data-theme="maushold"], [data-theme="delibird"],
+  :is([data-theme="wailord"], [data-theme="maushold"], [data-theme="delibird"],
     [data-theme="scorbunny"], [data-theme="alcremie"]) .header-brand img {
     translate: -2.31% -13.58%;
     transform-origin: 2.31% 63.58%;

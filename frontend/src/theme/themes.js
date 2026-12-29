@@ -72,7 +72,7 @@ const pokemon = (number, types, shiny = false, species = null) => ({ number, typ
 */
 export const THEMES = [
   {
-    id: 'smeargle', name: 'Smeargle', mode: 'light', pokemon: pokemon(235, ['normal']), ...logos('smeargle'),
+    id: 'smeargle', name: 'Smeargle', mode: 'light', pokemon: pokemon(235, ['normal']), ...logos('smeargle', 2),
   },
   {
     id: 'wailord', name: 'Verão · Wailord', mode: 'light', fx: 'verao',
